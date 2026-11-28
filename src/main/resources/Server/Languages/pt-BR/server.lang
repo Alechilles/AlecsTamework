@@ -1528,11 +1528,11 @@ tamework.commands.npcClean.removedWithProtected=Removidos {removed} NPC(s) sem d
 tamework.commands.npcClean.unable.to.resolve.role.id=Não foi possível determinar o ID da função: {0}
 tamework.commands.npcClean.usage.tw.npcclean.roleid=Uso: /tw npc clean <roleId>
 tamework.commands.npcSpawn.description=Gera NPCs do Tamework.
-tamework.commands.npcSpawnTamed.argument.attachment=Substituição de anexo no formato slot:value.
+tamework.commands.npcSpawnTamed.argument.attachment=Substituições de anexos no formato slot:value, separadas por vírgulas.
 tamework.commands.npcSpawnTamed.argument.count=Quantidade de NPCs a gerar.
 tamework.commands.npcSpawnTamed.argument.radius=Raio máximo da formação de geração em lote.
 tamework.commands.npcSpawnTamed.argument.role=Função do NPC a gerar.
-tamework.commands.npcSpawnTamed.attachment.must.use.slot.value.for.example=--attachment deve usar slot:value, por exemplo --attachment=coat:browntabby.
+tamework.commands.npcSpawnTamed.attachment.must.use.slot.value.for.example=--attachment deve usar slot:value, por exemplo --attachment=coat:browntabby. Separe vários com vírgulas: --attachment=base:2001,fluff:2002.
 tamework.commands.npcSpawnTamed.count.must.be.greater.than.zero=--count deve ser maior que zero.
 tamework.commands.npcSpawnTamed.description=Gerar NPCs com dono e domesticados a partir de um ID de função.
 tamework.commands.npcSpawnTamed.playerContextUnavailable=Sem contexto de jogador.

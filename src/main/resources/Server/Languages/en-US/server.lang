@@ -1475,11 +1475,11 @@ tamework.commands.npcSpawn.description=Spawn Tamework NPCs.
 tamework.commands.npcSpawnTamed.count.must.be.greater.than.zero=--count must be greater than zero.
 tamework.commands.npcSpawnTamed.radius.must.be.a.positive.number=--radius must be a positive number.
 tamework.commands.npcSpawnTamed.unable.to.resolve.npc.role.id=Unable to resolve NPC role id.
-tamework.commands.npcSpawnTamed.attachment.must.use.slot.value.for.example=--attachment must use slot:value, for example --attachment=coat:browntabby.
+tamework.commands.npcSpawnTamed.attachment.must.use.slot.value.for.example=--attachment must use slot:value, for example --attachment=coat:browntabby. Separate several with commas: --attachment=base:2001,fluff:2002.
 tamework.commands.npcSpawnTamed.argument.role=NPC role to spawn.
 tamework.commands.npcSpawnTamed.argument.count=Number of NPCs to spawn.
 tamework.commands.npcSpawnTamed.argument.radius=Maximum radius for the batch spawn formation.
-tamework.commands.npcSpawnTamed.argument.attachment=Attachment override formatted as slot:value.
+tamework.commands.npcSpawnTamed.argument.attachment=Attachment overrides formatted as slot:value, separated by commas.
 tamework.commands.npcSpawnTamed.description=Spawn owned and tamed NPCs from a role id.
 tamework.commands.reloadConfig.tamework.plugin.not.available=Tamework plugin not available.
 tamework.commands.reloadConfig.reloading.tamework.configs=Reloading Tamework configs...

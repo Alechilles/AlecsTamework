@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `/tw npc spawn tamed` takes several attachments again, separated by commas:
+  `--attachment=base:2001,fluff:2002`. Since 3.0.0 it used only one and dropped the rest.
+- `/tw npc spawn tamed` matches the role in any letter case again, so `cow` finds `Cow`.
+- `/tw debug set breedingready` no longer raises happiness when it makes an animal not ready, or when the animal
+  has no breeding.
+
 ## 5.15.3 - Saved Player Preferences - 2026-11-18
 
 ### Added

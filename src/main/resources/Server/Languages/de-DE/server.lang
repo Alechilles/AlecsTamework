@@ -1550,11 +1550,11 @@ tamework.commands.npcClean.removedWithProtected={removed} NPC(s) ohne Besitzer m
 tamework.commands.npcClean.unable.to.resolve.role.id=Die Rollen-ID konnte nicht ermittelt werden: {0}
 tamework.commands.npcClean.usage.tw.npcclean.roleid=Verwendung: /tw npc clean <RolleId>
 tamework.commands.npcSpawn.description=Erzeuge Tamework-NPCs.
-tamework.commands.npcSpawnTamed.argument.attachment=Anhangüberschreibung im Format slot:value.
+tamework.commands.npcSpawnTamed.argument.attachment=Anhangüberschreibungen im Format slot:value, durch Kommas getrennt.
 tamework.commands.npcSpawnTamed.argument.count=Anzahl der zu erzeugenden NPCs.
 tamework.commands.npcSpawnTamed.argument.radius=Maximaler Radius für die Formation beim gebündelten Spawn.
 tamework.commands.npcSpawnTamed.argument.role=Zu erzeugende NPC-Rolle.
-tamework.commands.npcSpawnTamed.attachment.must.use.slot.value.for.example=--attachment muss das Format slot:value verwenden, zum Beispiel --attachment=coat:browntabby.
+tamework.commands.npcSpawnTamed.attachment.must.use.slot.value.for.example=--attachment muss das Format slot:value verwenden, zum Beispiel --attachment=coat:browntabby. Trenne mehrere mit Kommas: --attachment=base:2001,fluff:2002.
 tamework.commands.npcSpawnTamed.count.must.be.greater.than.zero=--count muss größer als null sein.
 tamework.commands.npcSpawnTamed.description=Erzeuge NPCs mit Besitzer, die gezähmt sind, anhand einer Rollen-ID.
 tamework.commands.npcSpawnTamed.playerContextUnavailable=Kein Spielerkontext.

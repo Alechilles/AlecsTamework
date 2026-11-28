@@ -199,7 +199,8 @@ Additional runtime diagnostics include:
   online player's name, or `clear`.
 - `/tw npc spawn tamed <Role> [--count=<n>] --owner <uuid|name> --at <x> <y> <z> [--world <name>]` spawns owned, tamed
   animals for that owner without a player, through the same limits and ownership steps as a player's spawn. The
-  reply is one `ok ... entity=<uuid>[,<uuid>...]` line.
+  reply is one `ok ... entity=<uuid>[,<uuid>...]` line. `--attachment=<slot:value>[,<slot:value>...]` sets the model
+  attachments, with or without `--owner`.
 - `/tw debug share add <player> <caretaker|handler|manager> --owner <uuid|name>`,
   `/tw debug share remove <player> --owner <uuid|name>` and `/tw debug share list --owner <uuid|name>` share an
   owner's animals for them, without the owner's confirmation, from the console too. Each change is written to the server log with the admin who

@@ -1422,11 +1422,11 @@ tamework.commands.npcSpawn.description=Genera PNJ de Tamework.
 tamework.commands.npcSpawnTamed.count.must.be.greater.than.zero=--count debe ser mayor que cero.
 tamework.commands.npcSpawnTamed.radius.must.be.a.positive.number=--radius debe ser un número positivo.
 tamework.commands.npcSpawnTamed.unable.to.resolve.npc.role.id=No se puede resolver la identificación del rol de NPC.
-tamework.commands.npcSpawnTamed.attachment.must.use.slot.value.for.example=--attachment debe usar slot:value, por ejemplo --attachment=coat:browntabby.
+tamework.commands.npcSpawnTamed.attachment.must.use.slot.value.for.example=--attachment debe usar slot:value, por ejemplo --attachment=coat:browntabby. Separa varios con comas: --attachment=base:2001,fluff:2002.
 tamework.commands.npcSpawnTamed.argument.role=Rol de NPC para generar.
 tamework.commands.npcSpawnTamed.argument.count=Número de NPC que aparecerán.
 tamework.commands.npcSpawnTamed.argument.radius=Radio máximo para la formación de desove por lotes.
-tamework.commands.npcSpawnTamed.argument.attachment=Anulación de archivos adjuntos con formato slot:value.
+tamework.commands.npcSpawnTamed.argument.attachment=Anulaciones de archivos adjuntos con formato slot:value, separadas por comas.
 tamework.commands.npcSpawnTamed.description=Genera NPC propios y domesticados a partir de una identificación de rol.
 tamework.commands.reloadConfig.tamework.plugin.not.available=El complemento Tamework no está disponible.
 tamework.commands.reloadConfig.reloading.tamework.configs=Recargando configuraciones de Tamework...

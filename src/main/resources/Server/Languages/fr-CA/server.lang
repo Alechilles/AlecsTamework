@@ -1507,11 +1507,11 @@ tamework.commands.npcSpawn.description=Faire apparaître des PNJ Tamework.
 tamework.commands.npcSpawnTamed.count.must.be.greater.than.zero=--count doit être supérieur à zéro.
 tamework.commands.npcSpawnTamed.radius.must.be.a.positive.number=--radius doit être un nombre positif.
 tamework.commands.npcSpawnTamed.unable.to.resolve.npc.role.id=Impossible de résoudre l'identifiant de rôle du PNJ.
-tamework.commands.npcSpawnTamed.attachment.must.use.slot.value.for.example=--attachment doit utiliser slot:value, par exemple --attachment=coat:browntabby.
+tamework.commands.npcSpawnTamed.attachment.must.use.slot.value.for.example=--attachment doit utiliser slot:value, par exemple --attachment=coat:browntabby. Séparez-en plusieurs par des virgules : --attachment=base:2001,fluff:2002.
 tamework.commands.npcSpawnTamed.argument.role=Rôle du PNJ à faire apparaître.
 tamework.commands.npcSpawnTamed.argument.count=Nombre de PNJ à faire apparaître.
 tamework.commands.npcSpawnTamed.argument.radius=Rayon maximal de la formation d'apparition par lot.
-tamework.commands.npcSpawnTamed.argument.attachment=Remplacement d'attachement au format slot:value.
+tamework.commands.npcSpawnTamed.argument.attachment=Remplacements d'attachements au format slot:value, séparés par des virgules.
 tamework.commands.npcSpawnTamed.description=Faire apparaître des PNJ possédés et apprivoisés depuis un identifiant de rôle.
 tamework.commands.reloadConfig.tamework.plugin.not.available=Le plugin Tamework n'est pas disponible.
 tamework.commands.reloadConfig.reloading.tamework.configs=Rechargement des configurations Tamework...

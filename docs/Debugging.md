@@ -350,7 +350,8 @@ animals for that owner without a player. The owner may be offline when given by 
 steps: the owner's population limits, then the owner component write and tamed state that the ownership systems
 register and admit, as for a player. Nothing is linked to a command item, and the animals face and follow the owner
 only when the owner is online in that world. Without `--owner` a player owns what they spawn, in front of them, as
-before. The reply lists every spawned NPC:
+before. `--attachment=<slot:value>[,<slot:value>...]` sets the model attachments of every spawned NPC in both forms.
+The reply lists every spawned NPC:
 
 ```
 ok role=Cow owner=<uuid> entity=<uuid>,<uuid> world=default x=10.00 y=64.00 z=-4.00

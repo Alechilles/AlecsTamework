@@ -398,13 +398,13 @@ combat target that is the owner or a player with access.
 - `/tw config reload`
 - `/tw debug get happiness`
 - `/tw debug set happiness <value>`
-- `/tw debug get needs [--entity=<uuid>|--ray|--cone|--coneAll|--sphere] [--world=<world>] [--angle=<degrees>] [--range=<blocks>] [--roles=<role,...>] [--nearest]`
+- `/tw debug get needs [--entity=<uuid>|--ray|--cone|--coneAll|--sphere] [--world=<world>] [--angle=<degrees>] [--range=<blocks>] [--roles="<role>,..."] [--nearest]`
 - `/tw debug set needs <hunger> <thirst> [NPC selectors]`
 - `/tw debug set hunger <value> [NPC selectors]`
 - `/tw debug set thirst <value> [NPC selectors]`
 - `/tw debug needs advance <seconds> [NPC selectors]`
 - `/tw debug set breedingready [--mode=true|false|toggle] [NPC selectors]`
-- `/tw npc spawn tamed <role> [--count=<quantity>] [--radius=<blocks>] [--attachment=<slot:value>]`
+- `/tw npc spawn tamed <role> [--count=<quantity>] [--radius=<blocks>] [--attachment=<slot:value>[,<slot:value>...]]`
 - `/tw debug get traits`
 - `/tw debug set traits <TraitId> <Value> [TraitId Value ...]`
 - `/tw debug set trait <TraitId> <Value>`
@@ -425,7 +425,8 @@ combat target that is the owner or a player with access.
 - `/tw debug clear-owned [self|player|UUID] [confirm]`
 
 `NPC selectors` use Hytale's standard NPC debug selection: `--world`, `--entity`, `--angle`,
-`--range`, `--roles`, `--nearest`, `--ray`, `--cone`, `--coneAll`, and `--sphere`.
+`--range`, `--roles`, `--nearest`, `--ray`, `--cone`, `--coneAll`, and `--sphere`. Quote a list of several
+`--roles`, because the game cuts an unquoted one at its first comma.
 
 ## Notes
 - Components persist across reloads.

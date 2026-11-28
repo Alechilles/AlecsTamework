@@ -9,11 +9,15 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.command.system.CommandContext;
+import com.hypixel.hytale.server.core.command.system.CommandSender;
+import com.hypixel.hytale.server.core.command.system.ParseResult;
 import com.hypixel.hytale.server.core.command.system.arguments.system.DefaultArg;
 import com.hypixel.hytale.server.core.command.system.arguments.system.OptionalArg;
 import com.hypixel.hytale.server.core.command.system.arguments.system.RequiredArg;
 import com.hypixel.hytale.server.core.command.system.arguments.types.RelativeDoublePosition;
+import com.hypixel.hytale.server.core.command.system.arguments.types.SingleArgumentType;
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractWorldCommand;
+import com.hypixel.hytale.server.core.command.system.suggestion.SuggestionResult;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
@@ -22,6 +26,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderInfo;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -43,15 +48,31 @@ import static com.hypixel.hytale.server.npc.commands.NPCCommand.NPC_ROLE;
  * console and replies with one machine-readable line.
  */
 public final class TameworkNpcSpawnTamedCommand extends AbstractWorldCommand {
-    /** Uses Hytale's native role type so tab completion mirrors {@code /npc spawn}. */
-    private final RequiredArg<BuilderInfo> roleArg = withRequiredArg("role", "server.tamework.commands.npcSpawnTamed.argument.role", NPC_ROLE);
+    /** Hytale's native role type and completion, but a role id also matches in any letter case. */
+    private static final SingleArgumentType<BuilderInfo> ROLE = new SingleArgumentType<>(
+            "server.commands.parsing.argtype.npcrole.name", "server.commands.parsing.argtype.npcrole.usage"
+    ) {
+        @Override
+        public BuilderInfo parse(String input, ParseResult parseResult) {
+            String roleId = TameworkNpcRoleResolver.resolveRole(input, NPCPlugin.get()).roleId();
+            return NPC_ROLE.parse(roleId == null ? input : roleId, parseResult);
+        }
+
+        @Override
+        public void suggest(@Nonnull CommandSender sender, @Nonnull String entered, int parametersTyped,
+                            @Nonnull SuggestionResult suggestions) {
+            NPC_ROLE.suggest(sender, entered, parametersTyped, suggestions);
+        }
+    };
+
+    private final RequiredArg<BuilderInfo> roleArg = withRequiredArg("role", "server.tamework.commands.npcSpawnTamed.argument.role", ROLE);
     private final DefaultArg<Integer> countArg = withDefaultArg(
             "count", "server.tamework.commands.npcSpawnTamed.argument.count", INTEGER, 1, "1"
     );
     private final OptionalArg<Double> radiusArg = withOptionalArg(
             "radius", "server.tamework.commands.npcSpawnTamed.argument.radius", DOUBLE
     );
-    private final OptionalArg<String> attachmentArg = withOptionalArg(
+    private final OptionalArg<List<String>> attachmentArg = withListOptionalArg(
             "attachment", "server.tamework.commands.npcSpawnTamed.argument.attachment", STRING
     );
     private final OptionalArg<String> ownerArg = withOptionalArg(
@@ -93,10 +114,7 @@ public final class TameworkNpcSpawnTamedCommand extends AbstractWorldCommand {
             commandContext.sender().sendMessage(Message.translation("server.tamework.commands.npcSpawnTamed.radius.must.be.a.positive.number"));
             return;
         }
-        Map<String, String> attachments = parseAttachment(
-                attachmentArg.provided(commandContext) ? attachmentArg.get(commandContext) : null,
-                commandContext
-        );
+        Map<String, String> attachments = attachments(commandContext);
         if (attachments == null) {
             return;
         }
@@ -149,8 +167,7 @@ public final class TameworkNpcSpawnTamedCommand extends AbstractWorldCommand {
             context.sendMessage(Message.raw("refused reason=invalid-radius"));
             return;
         }
-        Map<String, String> attachments = parseAttachment(
-                attachmentArg.provided(context) ? attachmentArg.get(context) : null, context);
+        Map<String, String> attachments = attachments(context);
         if (attachments == null) {
             return;
         }
@@ -261,20 +278,39 @@ public final class TameworkNpcSpawnTamedCommand extends AbstractWorldCommand {
         return String.format(Locale.ROOT, "%.2f", value);
     }
 
+    /** The requested attachments, or null after the sender was told that one is malformed. */
     @Nullable
-    private static Map<String, String> parseAttachment(@Nullable String raw, @Nonnull CommandContext context) {
-        if (raw == null || raw.isBlank()) {
-            return Map.of();
-        }
-        int separator = raw.indexOf(':');
-        if (separator <= 0 || separator == raw.length() - 1
-                || raw.substring(0, separator).trim().isBlank()
-                || raw.substring(separator + 1).trim().isBlank()) {
+    private Map<String, String> attachments(@Nonnull CommandContext context) {
+        Map<String, String> attachments = attachmentArg.provided(context)
+                ? parseAttachments(attachmentArg.get(context))
+                : Map.of();
+        if (attachments == null) {
             context.sender().sendMessage(Message.translation("server.tamework.commands.npcSpawnTamed.attachment.must.use.slot.value.for.example"));
-            return null;
         }
+        return attachments;
+    }
+
+    /**
+     * Reads {@code slot:value} entries into a map, or null when one is malformed. The engine splits an
+     * unquoted list at its commas, leaves a quoted one whole, and passes a null entry for a trailing comma.
+     */
+    @Nullable
+    static Map<String, String> parseAttachments(@Nonnull List<String> entries) {
         Map<String, String> attachments = new LinkedHashMap<>();
-        attachments.put(raw.substring(0, separator).trim(), raw.substring(separator + 1).trim());
+        for (String entry : entries) {
+            if (entry == null) {
+                return null;
+            }
+            for (String pair : entry.split(",", -1)) {
+                int separator = pair.indexOf(':');
+                String slot = separator < 0 ? "" : pair.substring(0, separator).trim();
+                String value = pair.substring(separator + 1).trim();
+                if (slot.isEmpty() || value.isEmpty()) {
+                    return null;
+                }
+                attachments.put(slot, value);
+            }
+        }
         return attachments;
     }
 
