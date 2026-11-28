@@ -1,6 +1,6 @@
 # Changelog
 
-## 5.15.4 - Spawn Command Fixes - Unreleased
+## 5.15.4 - Spawn Command Fixes - 2026-11-28
 
 ### Fixed
 
