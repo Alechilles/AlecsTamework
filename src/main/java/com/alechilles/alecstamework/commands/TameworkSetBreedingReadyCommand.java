@@ -59,7 +59,6 @@ public final class TameworkSetBreedingReadyCommand extends NPCMultiSelectCommand
             context.sendMessage(Message.translation("server.tamework.commands.setBreedingReady.breeding.component.is.not.available"));
             return;
         }
-        applyReadyHappiness(npcRef, store);
         MutationResult result = applyMutation(npcRef, npc, store, breedingType, mode);
         sendResult(context, npc, result);
     }
@@ -109,10 +108,11 @@ public final class TameworkSetBreedingReadyCommand extends NPCMultiSelectCommand
             if (!cooldownResetService.forceReady(npcRef, npc, breeding, store)) {
                 return MutationResult.alarmClearFailed(readyBefore);
             }
+            applyReadyHappiness(npcRef, store);
+            breeding.setHappiness(resolveReadyHappiness(npcRef, store));
         } else {
             breeding.setReady(false);
         }
-        breeding.setHappiness(resolveReadyHappiness(npcRef, store));
         breeding.setLastHappinessUpdateMs(System.currentTimeMillis());
         populateConfigId(npcRef, store, breeding);
         store.putComponent(npcRef, breedingType, breeding);
