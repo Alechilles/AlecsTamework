@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.items;
 
+import com.alechilles.alecstamework.companion.bonded.BondedCompanionNames;
 import com.alechilles.alecstamework.companion.flow.ReleaseFlow;
 import com.alechilles.alecstamework.companion.identity.ProfileId;
 import com.alechilles.alecstamework.companion.index.LocationKind;
@@ -7,7 +8,6 @@ import com.alechilles.alecstamework.companion.item.CaptureItemFlows;
 import com.alechilles.alecstamework.companion.index.CompanionRecord;
 import com.alechilles.alecstamework.companion.runtime.CompanionQueries;
 import com.alechilles.alecstamework.config.assets.TwCommandItemConfig;
-import com.alechilles.alecstamework.localization.LocalizedText;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import java.util.List;
@@ -26,6 +26,7 @@ final class CommandOwnerReleaseService {
     @Nullable private final CommandPersistenceView persistenceView;
     private final CommandToolInventoryService inventory;
     private final CommandLinkMutationService links;
+    private final CommandNpcNameResolver npcNames = new CommandNpcNameResolver();
     @Nullable private final CommandLinkedNpcInventoryRepairService inventoryRepair;
     /** Forgets a companion in a capture item; null until configured or without a ready index. */
     @Nullable private volatile CaptureItemFlows captureItemFlows;
@@ -156,11 +157,12 @@ final class CommandOwnerReleaseService {
         }
     }
 
-    private static String displayName(Player player, CompanionRecord record) {
-        String displayName = record.displayName();
-        return displayName == null || displayName.isBlank()
-                ? LocalizedText.resolve(player, "tamework.ui.notifications.command.shared.defaultMobName")
-                : displayName;
+    /** The companion's name, else its species in the player's language, as its panel card shows it. */
+    private String displayName(Player player, CompanionRecord record) {
+        String nameKey = record.summary().nameKey();
+        String species = npcNames.resolveRoleDisplayName(record.roleId(), nameKey);
+        String language = player.getPlayerRef() == null ? null : player.getPlayerRef().getLanguage();
+        return BondedCompanionNames.displayName(record.displayName(), species, nameKey, record.roleId(), language);
     }
 
     /**
