@@ -320,8 +320,8 @@ of the shared player groups, so an animal can be selected without a group, in se
 groups, or in no group. Recall, Locate, and Revive/Recover also work for unlinked
 generic profiles after a fresh ownership read, with the existing lifecycle and
 recovery rules. Home and permanent ownership-release actions retain their existing
-link/storage requirements. Captured and cooped animals must leave their storage
-lifecycle first.
+link/storage requirements. Coop residents can be released; a captured animal is
+forgotten instead.
 Managed command-roster companions remain read-only through generic command items;
 their roster controls own removal.
 Release checks only the target companion's record; it does not request owner
