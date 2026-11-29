@@ -1,8 +1,7 @@
-"""Both sleeping chickens count toward the deployed limit when either one wakes."""
+"""Sleeping chickens count toward the deployed limit, and still come out when the owner is over it."""
 import json
 import os
 from pathlib import Path
-import re
 import sys
 from uuid import UUID
 
@@ -75,24 +74,18 @@ def coop_deployed_limit(t):
                 return
             t.B.tp(x + 0.5, coop.FEET, z + 4.5)
 
-        # Each release must see the other sleeping resident. Require the admission reason
-        # for each slot so a missed morning sweep cannot look like a successful check.
-        set_limit(1)
-        mark = t.log.mark()
-        coop.set_hour(t, coop.MORNING)
-        pattern = re.compile(r"Coop slot (\d+) .*could not release its Tamed_Chicken resident \(DEPLOYED_LIMIT\)")
-
-        def refused_slots():
-            lines = t.log.since(mark, regex=pattern.pattern, noise=True) or []
-            slots = {pattern.search(line).group(1) for side, line in lines if side == coop.HUB}
-            return sorted(slots) if len(slots) == local_count else None
-
-        slots = t.wait(refused_slots, 60)
-        if not t.check(bool(slots), "Each release counts the other resident against the limit of one", slots):
+        # A tamed spawn must see every sleeping resident, the other server's included.
+        third = t.hook(f"tw npc spawn tamed {coop.OWNED} --owner {coop.OWNER} --at {x} {coop.FEET} {z + 4}",
+                       side=coop.HUB)
+        if not t.check(third.refused and "deployed-limit" in (third.reason, third.get("detail")),
+                       "A third chicken is refused while two sleep at a limit of two", third.describe()):
             return
-        set_limit(2)
+        # Over the limit, with every animal asleep: nothing else could ever free a slot.
+        set_limit(1)
+        coop.set_hour(t, coop.MORNING)
         released = t.wait(lambda: coop.chickens(t)[coop.OWNED] == local_count, 75)
-        t.check(bool(released), "The local residents come out at the exact limit of two", coop.chickens(t))
+        t.check(bool(released), "The local residents come out although the owner is over the limit of one",
+                coop.chickens(t))
     finally:
         path.write_bytes(original)
         t.console(coop.HUB, "tw config reload --world default")
