@@ -2,7 +2,6 @@ package com.alechilles.alecstamework.companion.admission;
 
 import com.alechilles.alecstamework.companion.index.CompanionRecord;
 import com.alechilles.alecstamework.companion.index.DomainClaim;
-import com.alechilles.alecstamework.companion.index.LocationKind;
 import com.alechilles.alecstamework.companion.population.group.PopulationGroupPolicy;
 import com.alechilles.alecstamework.companion.population.group.PopulationGroupScope;
 import java.util.Collection;
@@ -26,9 +25,11 @@ import javax.annotation.Nullable;
  * in a coop, dead or lost. The deployed limit counts the records that
  * {@link CompanionRecord#countsAsDeployed() count as deployed}: out in the world (LIVE), loaded or
  * not, except an import whose body has not been seen yet, and resting in a coop. Population groups
- * count their deployed records the same way. Only a change that puts a record out (LIVE) is
- * checked, so a coop resident's morning release is checked against the others, coop residents
- * included, while going into a coop never is.</p>
+ * count their deployed records the same way. Only a change that gives a record a
+ * {@link CompanionRecord#holdsDeployedSlot() deployed slot} it did not hold is checked: one that
+ * puts it out (LIVE) or puts it from an item into a coop. Going into a coop from the world and
+ * coming out of it keep the slot, so an owner over a limit still gets every coop resident out.
+ * The check on the way in is what keeps that from passing the limit.</p>
  *
  * <p>A per-world limit counts a record in {@link #scopeWorld its world}. A record that has been in
  * no world yet (a provisioned companion before its first summon, which has no home world) was
@@ -128,10 +129,10 @@ public final class CompanionAdmission {
                 && 1 + count(ownerRecords, after, ownerBucket) > rules.ownedLimit()) {
             return Refusal.OWNED;
         }
-        // The record itself is read as LIVE or not: a never-seen import that gets its body was
+        // The record itself is read by the slot it holds: a never-seen import that gets its body was
         // LIVE before, so matching it adds nothing and is never refused.
-        if (rules.deployedLimit() > 0 && after.isDeployed()
-                && !(prior != null && prior.isDeployed() && ownerBucket.test(prior))
+        if (rules.deployedLimit() > 0 && after.holdsDeployedSlot()
+                && !(prior != null && prior.holdsDeployedSlot() && ownerBucket.test(prior))
                 && 1 + count(ownerRecords, after, ownerBucket.and(CompanionRecord::countsAsDeployed))
                 > rules.deployedLimit()) {
             return Refusal.DEPLOYED;
@@ -145,7 +146,8 @@ public final class CompanionAdmission {
                     && 1 + count(ownerRecords, after, bucket) > group.maxOwnedPerOwner()) {
                 return Refusal.GROUP_OWNED;
             }
-            if (group.maxActivePerOwner() > 0 && after.isDeployed() && !(wasInGroup && prior.isDeployed())
+            if (group.maxActivePerOwner() > 0 && after.holdsDeployedSlot()
+                    && !(wasInGroup && prior.holdsDeployedSlot())
                     && 1 + count(ownerRecords, after, bucket.and(CompanionRecord::countsAsDeployed))
                     > group.maxActivePerOwner()) {
                 return Refusal.GROUP_DEPLOYED;
@@ -156,8 +158,8 @@ public final class CompanionAdmission {
 
     /**
      * The provider domain limit that refuses the change, or null. An owned claim counts on every
-     * record of the owner that counts as owned, a deployable claim on the deployed (LIVE) ones and
-     * the coop residents;
+     * record of the owner that counts as owned, a deployable claim on the ones that
+     * {@link CompanionRecord#holdsDeployedSlot() hold a deployed slot};
      * the claims already stored on the owner's other records are summed by weight. {@code before}
      * is read with the claims stored on it: a bucket is checked only when the record's weight in
      * it grows, so a move that adds nothing passes. A claim whose domain has no limit is refused.
@@ -177,12 +179,12 @@ public final class CompanionAdmission {
                 return new DomainRefusal(claim.domainId(),
                         claim.owned() ? OWNED_LIMIT_MESSAGE_KEY : DEPLOYED_LIMIT_MESSAGE_KEY);
             }
-            if (claim.owned() && claim.weight() > claimWeight(prior, claim.domainId(), false, false)
+            if (claim.owned() && claim.weight() > claimWeight(prior, claim.domainId(), false)
                     && claim.weight() + claimed(ownerRecords, after, claim.domainId(), false) > limit) {
                 return new DomainRefusal(claim.domainId(), OWNED_LIMIT_MESSAGE_KEY);
             }
-            if (claim.deployable() && after.isDeployed()
-                    && claim.weight() > claimWeight(prior, claim.domainId(), true, false)
+            if (claim.deployable() && after.holdsDeployedSlot()
+                    && claim.weight() > claimWeight(prior, claim.domainId(), true)
                     && claim.weight() + claimed(ownerRecords, after, claim.domainId(), true) > limit) {
                 return new DomainRefusal(claim.domainId(), DEPLOYED_LIMIT_MESSAGE_KEY);
             }
@@ -192,9 +194,9 @@ public final class CompanionAdmission {
 
     /**
      * True when the change makes {@code after}'s owner count one more companion: a record new to
-     * that owner, or one put out (LIVE) that held no deployed slot before (it was not out and not
-     * in a coop). A move between worlds, a coop release and a never-seen import's first sighting
-     * add nothing.
+     * that owner, or one that takes a {@link CompanionRecord#holdsDeployedSlot() deployed slot} it did
+     * not hold (put out, or put from an item into a coop). A move between worlds, a coop release and
+     * a never-seen import's first sighting add nothing.
      */
     public static boolean addsToOwner(@Nullable CompanionRecord before, @Nonnull CompanionRecord after) {
         UUID owner = after.ownerUuid();
@@ -204,7 +206,7 @@ public final class CompanionAdmission {
         if (before == null || !owner.equals(before.ownerUuid()) || !before.countsAsOwned()) {
             return true;
         }
-        return after.isDeployed() && !before.isDeployed() && before.location().kind() != LocationKind.COOP;
+        return after.holdsDeployedSlot() && !before.holdsDeployedSlot();
     }
 
     /** The world a record counts in: where it is (LIVE, COOP), else where it was tamed. Never null. */
@@ -243,24 +245,15 @@ public final class CompanionAdmission {
         long sum = 0;
         for (CompanionRecord record : records) {
             if (!record.profileId().equals(self.profileId())) {
-                sum += claimWeight(record, domainId, deployed, true);
+                sum += claimWeight(record, domainId, deployed);
             }
         }
         return sum;
     }
 
-    /**
-     * What {@code record} holds in a domain's owned or deployed bucket; 0 when it is not counted there.
-     * {@code coopCounts}: a coop resident holds its deployed weight. True for the owner's other
-     * records; false for the record being changed, so its release from a coop is checked.
-     */
-    private static long claimWeight(@Nullable CompanionRecord record, String domainId, boolean deployed,
-                                    boolean coopCounts) {
-        if (record == null || !record.countsAsOwned()) {
-            return 0;
-        }
-        if (deployed && !record.isDeployed()
-                && !(coopCounts && record.location().kind() == LocationKind.COOP)) {
+    /** What {@code record} holds in a domain's owned or deployed bucket; 0 when it is not counted there. */
+    private static long claimWeight(@Nullable CompanionRecord record, String domainId, boolean deployed) {
+        if (record == null || !record.countsAsOwned() || (deployed && !record.holdsDeployedSlot())) {
             return 0;
         }
         long sum = 0;

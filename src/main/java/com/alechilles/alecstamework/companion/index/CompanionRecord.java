@@ -74,6 +74,14 @@ public record CompanionRecord(
     }
 
     /**
+     * True when this record holds one of its owner's deployed slots: out in the world (LIVE) or
+     * resting in a coop. A move between the two adds nothing to the owner's deployed limits.
+     */
+    public boolean holdsDeployedSlot() {
+        return isDeployed() || location.kind() == LocationKind.COOP;
+    }
+
+    /**
      * True for a record imported LIVE whose body 5.0 has not seen yet: still at generation 0 and at
      * exactly 0,0,0, where the importer puts a body it has no position for. The first sighting of
      * the body writes its real position.
@@ -87,11 +95,11 @@ public record CompanionRecord(
      * True when this record counts toward its owner's deployed limits: out in the world and seen,
      * or resting in a coop. A coop resident comes out again each morning, so it keeps its slot
      * overnight; otherwise the slot it frees at night could be filled, here or on another server,
-     * before the morning release is checked. A {@link #neverSighted() never-seen import} may have
+     * and the resident would then come out past the limit. A {@link #neverSighted() never-seen import} may have
      * no body at all, so it is left out until its body is matched. It still counts as owned.
      */
     public boolean countsAsDeployed() {
-        return isDeployed() ? !neverSighted() : location.kind() == LocationKind.COOP;
+        return holdsDeployedSlot() && !neverSighted();
     }
 
     @Nonnull

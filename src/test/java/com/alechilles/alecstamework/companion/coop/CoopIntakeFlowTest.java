@@ -1,10 +1,13 @@
 package com.alechilles.alecstamework.companion.coop;
 
+import com.alechilles.alecstamework.companion.admission.CompanionAdmission;
+import com.alechilles.alecstamework.companion.admission.CompanionAdmissionGate;
 import com.alechilles.alecstamework.companion.flow.CompanionTransitions;
 import com.alechilles.alecstamework.companion.index.CompanionIndex;
 import com.alechilles.alecstamework.companion.index.CompanionLocation;
 import com.alechilles.alecstamework.companion.index.CompanionRecord;
 import com.alechilles.alecstamework.companion.index.CompanionSummary;
+import com.alechilles.alecstamework.companion.index.DomainClaim;
 import com.alechilles.alecstamework.companion.index.LocationKind;
 import com.alechilles.alecstamework.companion.live.LoadedBodies;
 import com.alechilles.alecstamework.companion.store.SnapshotEnvelope;
@@ -23,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CoopIntakeFlowTest {
     private static final BsonDocument DATA = new BsonDocument("Entity", new BsonString("chicken"));
+    private static final List<DomainClaim> CLAIMS = List.of(new DomainClaim("pasture", 1, false, true));
     private static final CoopIntakeFlow.Site SITE = new CoopIntakeFlow.Site("default", 4, 64, 9, 1, "coop");
 
     private final List<String> indexChanges = new ArrayList<>();
@@ -34,6 +38,7 @@ class CoopIntakeFlowTest {
     private final List<TameworkCoopSlotsComponent.Slot> written = new ArrayList<>();
     private final UUID owner = UUID.randomUUID();
     private boolean slotWritable = true;
+    private CompanionAdmissionGate.Denial limit;
     private CompanionRecord recordAtSlotWrite;
 
     private final CoopIntakeFlow.Coop<String> coop = new CoopIntakeFlow.Coop<>() {
@@ -66,7 +71,9 @@ class CoopIntakeFlowTest {
 
     private CoopIntakeFlow<String> flow(CompletableFuture<Void> flush) {
         return new CoopIntakeFlow<>(index, loaded, (id, envelope) -> { events.add("snapshot"); snapshots.add(envelope); },
-                who -> { events.add("flush"); return flush; }, coop);
+                who -> { events.add("flush"); return flush; },
+                (before, after) -> new CompanionAdmissionGate.Admission(limit,
+                        after.toBuilder().domainClaims(CLAIMS).build()), coop);
     }
 
     private CompanionRecord insertLive(long generation) {
@@ -176,9 +183,9 @@ class CoopIntakeFlowTest {
         CoopIntakeFlow<String> flow = flow(CompletableFuture.completedFuture(null));
 
         CoopIntakeFlow.Result stale = flow.intakeItem(new CoopIntakeFlow.ItemIntake(item.profileId(),
-                item.generation() - 1, SITE, () -> events.add("consume"))).join();
+                item.generation() - 1, SITE, () -> events.add("consume"), events::add)).join();
         CoopIntakeFlow.Result taken = flow.intakeItem(new CoopIntakeFlow.ItemIntake(item.profileId(),
-                item.generation(), SITE, () -> events.add("consume"))).join();
+                item.generation(), SITE, () -> events.add("consume"), events::add)).join();
 
         assertEquals(CoopIntakeFlow.Result.NOT_ELIGIBLE, stale);
         assertEquals(CoopIntakeFlow.Result.TAKEN_IN, taken);
@@ -186,5 +193,23 @@ class CoopIntakeFlowTest {
         CompanionRecord after = index.get(item.profileId());
         assertEquals(LocationKind.COOP, after.location().kind());
         assertEquals(item.generation() + 1, after.generation());
+        assertEquals(CLAIMS, after.domainClaims(), "the claims it was admitted with are stored");
+    }
+
+    /** The resident leaves the coop without a check, so the way in is where the limit holds. */
+    @Test
+    void anItemIntakeOverTheOwnersLimitKeepsTheItemAndTheRecordAndReportsTheLimit() {
+        CompanionRecord live = insertLive(0);
+        CompanionRecord item = index.update(live.profileId(), live.revision(),
+                CompanionTransitions.capturedToItem(live, CompanionSummary.EMPTY, owner, "Alec")).after();
+        limit = CompanionAdmissionGate.Denial.of(CompanionAdmission.Refusal.DEPLOYED);
+
+        CoopIntakeFlow.Result result = flow(CompletableFuture.completedFuture(null)).intakeItem(
+                new CoopIntakeFlow.ItemIntake(item.profileId(), item.generation(), SITE,
+                        () -> events.add("consume"), events::add)).join();
+
+        assertEquals(CoopIntakeFlow.Result.REFUSED, result);
+        assertEquals(List.of(CompanionAdmission.DEPLOYED_LIMIT_MESSAGE_KEY), events);
+        assertEquals(item, index.get(item.profileId()));
     }
 }

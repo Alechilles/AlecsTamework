@@ -141,8 +141,9 @@ public final class ProviderAdmission {
     }
 
     /**
-     * True when the change gives {@code after} an owner it did not count for, or deploys it (LIVE)
-     * when it was not deployed. Only such changes are put to a provider.
+     * True when the change gives {@code after} an owner it did not count for, or a
+     * {@link CompanionRecord#holdsDeployedSlot() deployed slot} it did not hold. Only such changes
+     * are put to a provider; a companion leaving a coop keeps the claims stored on it.
      */
     public static boolean needsAdmission(@Nullable CompanionRecord before, @Nonnull CompanionRecord after) {
         UUID owner = after.ownerUuid();
@@ -150,7 +151,7 @@ public final class ProviderAdmission {
             return false;
         }
         boolean counted = before != null && owner.equals(before.ownerUuid()) && before.countsAsOwned();
-        return !counted || (after.isDeployed() && !before.isDeployed());
+        return !counted || (after.holdsDeployedSlot() && !before.holdsDeployedSlot());
     }
 
     /**

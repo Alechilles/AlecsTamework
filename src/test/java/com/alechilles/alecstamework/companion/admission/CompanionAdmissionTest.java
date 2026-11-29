@@ -295,10 +295,34 @@ class CompanionAdmissionTest {
         assertNull(CompanionAdmission.check(mine, asleep, movedTo(asleep, LIVE), limits(0, 2, false), NONE));
         // Walking into the coop at night is never refused.
         assertNull(CompanionAdmission.check(mine, out, movedTo(out, COOP), limits(0, 1, false), NONE));
-        // An owner over the limit keeps the resident in the coop.
-        List<CompanionRecord> over = List.of(out, rec("Sheep", LIVE), asleep);
+    }
+
+    /** An owner over the limit with everything asleep could otherwise never get one animal out. */
+    @Test
+    void anOwnerOverTheLimitStillGetsEveryCoopResidentOut() {
+        CompanionRecord asleep = claiming(COOP, deployable(1));
+        List<CompanionRecord> mine = List.of(claiming(COOP, deployable(1)), claiming(COOP, deployable(1)), asleep);
+
+        assertNull(CompanionAdmission.check(mine, asleep, movedTo(asleep, LIVE), limits(0, 1, false), NONE));
+        assertNull(CompanionAdmission.check(mine, asleep, movedTo(asleep, LIVE), rules(0, false),
+                provided(deployable(1), 1)));
+        // Another world is another bucket of a per-world limit, so that move is checked.
+        List<CompanionRecord> elsewhere = List.of(rec("Cow", CompanionLocation.live("w2", 1, 64, 1)), asleep);
+        assertEquals(CompanionAdmission.Refusal.DEPLOYED, CompanionAdmission.check(elsewhere, asleep,
+                movedTo(asleep, CompanionLocation.live("w2", 4, 64, 4)), limits(0, 1, true), NONE));
+    }
+
+    /** Crating animals, taming more and dropping the crates into coops must not pass the limit. */
+    @Test
+    void aCaptureItemGoingIntoACoopTakesADeployedSlot() {
+        CompanionRecord crated = rec("Chicken", CompanionLocation.item());
+        List<CompanionRecord> mine = List.of(claiming(LIVE, deployable(1)), crated);
+
         assertEquals(CompanionAdmission.Refusal.DEPLOYED,
-                CompanionAdmission.check(over, asleep, movedTo(asleep, LIVE), limits(0, 2, false), NONE));
+                CompanionAdmission.check(mine, crated, movedTo(crated, COOP), limits(0, 1, false), NONE));
+        assertEquals(CompanionAdmission.Refusal.PROVIDER_DENIED, CompanionAdmission.check(mine, crated,
+                movedTo(crated, COOP), rules(0, false), provided(deployable(1), 1)));
+        assertNull(CompanionAdmission.check(mine, crated, movedTo(crated, COOP), limits(0, 2, false), NONE));
     }
 
     @Test
@@ -310,8 +334,5 @@ class CompanionAdmissionTest {
         assertEquals(CompanionAdmission.Refusal.PROVIDER_DENIED,
                 CompanionAdmission.check(mine, null, rec("Cow", LIVE), rules(0, false), two));
         assertNull(CompanionAdmission.check(mine, asleep, movedTo(asleep, LIVE), rules(0, false), two));
-        assertEquals(CompanionAdmission.Refusal.PROVIDER_DENIED, CompanionAdmission.check(
-                List.of(claiming(LIVE, deployable(1)), claiming(LIVE, deployable(1)), asleep),
-                asleep, movedTo(asleep, LIVE), rules(0, false), two));
     }
 }

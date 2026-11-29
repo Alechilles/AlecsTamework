@@ -2000,7 +2000,7 @@ public class Tamework extends JavaPlugin {
                 new com.alechilles.alecstamework.companion.coop.HytaleCoopIntake(module.index(), module.loaded(),
                         (profileId, snapshot) -> module.writer().queueSnapshot(snapshot), module.writer()::flushNow,
                         CompanionSnapshots.production(), new CompanionSummaries(new HytaleSummarySources()),
-                        lifecycle::isLegacyBody);
+                        lifecycle::isLegacyBody, admissionGate::admit);
         // Same gate as the coop systems below: without them no intake may commit coop moves.
         if (runtimeStartupPlan.isActive(TameworkRuntimeModule.GENERIC_PERSISTENCE)) {
             com.alechilles.alecstamework.companion.coop.HytaleCoopIntake.install(coopIntake);

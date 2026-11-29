@@ -272,6 +272,9 @@ class CompanionAdmissionGateTest {
         assertTrue(limited.ownerAway(owner, "Sheep"));
         assertNull(limited.refuse(asleep, asleep.toBuilder().location(CompanionLocation.live("w", 4, 64, 5)).build()),
                 "a coop's morning release adds nothing");
+        CompanionRecord crated = asleep.toBuilder().location(CompanionLocation.item()).build();
+        assertEquals(CompanionAdmission.Refusal.OWNER_AWAY, limited.refuse(crated, asleep),
+                "a capture item put into a coop takes a deployed slot");
         assertNull(limited.refuse(out, out.toBuilder().location(CompanionLocation.live("w", 9, 64, 9)).build()));
 
         limited.useOwnerHere(o -> true);

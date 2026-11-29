@@ -5,6 +5,7 @@ import com.alechilles.alecstamework.avatarflight.AvatarFlightComponent;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightRiderVisualComponent;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightSourceComponent;
 import com.alechilles.alecstamework.compat.HytaleChunkAccess;
+import com.alechilles.alecstamework.companion.admission.CompanionAdmissionGate;
 import com.alechilles.alecstamework.companion.flow.CompanionBodies;
 import com.alechilles.alecstamework.companion.flow.CompanionWorldTime;
 import com.alechilles.alecstamework.companion.index.CompanionIndex;
@@ -50,6 +51,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -88,18 +91,21 @@ public final class HytaleCoopIntake implements CoopIntakeFlow.Coop<Ref<EntitySto
 
     /**
      * {@code legacyBody} is true for the NPC UUID of a body an imported 3.x/4.x record still claims
-     * ({@code CompanionBodyLifecycle#isLegacyBody}); a pure in-memory lookup.
+     * ({@code CompanionBodyLifecycle#isLegacyBody}); a pure in-memory lookup. {@code admission} is
+     * the limits check of a capture item's intake ({@code CompanionAdmissionGate#admit}).
      */
     public HytaleCoopIntake(@Nonnull CompanionIndex index, @Nonnull LoadedBodies<Ref<EntityStore>> loaded,
                             @Nonnull BiConsumer<UUID, SnapshotEnvelope> queueSnapshot,
                             @Nonnull Function<UUID, CompletableFuture<Void>> flushOwner,
                             @Nonnull CompanionSnapshots snapshots, @Nonnull CompanionSummaries summaries,
-                            @Nonnull Predicate<UUID> legacyBody) {
+                            @Nonnull Predicate<UUID> legacyBody,
+                            @Nonnull BiFunction<CompanionRecord, CompanionRecord,
+                                    CompanionAdmissionGate.Admission> admission) {
         this.legacyBody = Objects.requireNonNull(legacyBody, "legacyBody");
         this.index = Objects.requireNonNull(index, "index");
         this.snapshots = Objects.requireNonNull(snapshots, "snapshots");
         this.summaries = Objects.requireNonNull(summaries, "summaries");
-        this.flow = new CoopIntakeFlow<>(index, loaded, queueSnapshot, flushOwner, this);
+        this.flow = new CoopIntakeFlow<>(index, loaded, queueSnapshot, flushOwner, admission, this);
     }
 
     /** Makes {@code intake} the one interactions use. */
@@ -172,19 +178,22 @@ public final class HytaleCoopIntake implements CoopIntakeFlow.Coop<Ref<EntitySto
 
     /**
      * Starts the intake of a capture item into the first free slot of the coop. Call on the coop's
-     * world thread. Returns null when the coop has no free slot.
+     * world thread. Returns null when the coop has no free slot. {@code refused} gets the
+     * translation key of a limit that refuses it.
      */
     @Nullable
     public CompletableFuture<CoopIntakeFlow.Result> offerItem(@Nonnull World world, @Nullable String coopId,
                                                             int x, int y, int z, int maxResidents,
                                                             @Nonnull CaptureItemKeys.Ref item,
-                                                            @Nonnull Runnable consumeItem) {
+                                                            @Nonnull Runnable consumeItem,
+                                                            @Nonnull Consumer<String> refused) {
         int slot = firstFree(world, x, y, z, maxResidents);
         if (slot < 0) {
             return null;
         }
         CoopIntakeFlow.Site site = new CoopIntakeFlow.Site(world.getName(), x, y, z, slot, coopId);
-        return flow.intakeItem(new CoopIntakeFlow.ItemIntake(item.profileId(), item.generation(), site, consumeItem));
+        return flow.intakeItem(new CoopIntakeFlow.ItemIntake(item.profileId(), item.generation(), site, consumeItem,
+                refused));
     }
 
     private CompletableFuture<CoopIntakeFlow.Result> takeInOnWorldThread(World world, CoopIntakeFlow.Site site,

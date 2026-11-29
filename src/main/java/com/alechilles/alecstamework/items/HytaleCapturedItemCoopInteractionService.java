@@ -188,14 +188,16 @@ public final class HytaleCapturedItemCoopInteractionService {
             CompletableFuture<CoopIntakeFlow.Result> started = intake.offerItem(world, target.coopId(),
                     target.x(), target.y(), target.z(), target.maxResidents(), item,
                     () -> consumeLater(actor, source.inventoryPosition(), source.sourceArtifact(),
-                            emptyItemIdOverride));
+                            emptyItemIdOverride),
+                    limitKey -> warnKeyLater(actor, limitKey));
             if (started == null) {
                 warnLater(actor, "coopRejected");
                 return Result.FAILED_CLOSED;
             }
             started.thenAccept(result -> {
                 String key = switch (result) {
-                    case TAKEN_IN -> null;
+                    // A refusal was already reported with the limit's own message.
+                    case TAKEN_IN, REFUSED -> null;
                     case NOT_ELIGIBLE, CONFLICT -> "releaseProfileConflict";
                     case BUSY -> "coopRejected";
                     case COMMIT_FAILED, SLOT_FAILED -> "compensated";
@@ -263,8 +265,12 @@ public final class HytaleCapturedItemCoopInteractionService {
     }
 
     private void warnLater(UUID actor, String key) {
+        warnKeyLater(actor, "tamework.ui.notifications.spawner." + key);
+    }
+
+    private void warnKeyLater(UUID actor, String key) {
         HytaleCaptureDelivery.onPlayerWorld(actor, (world, store, ref, player) -> messages.showKey(player,
-                NotificationStyle.Warning, "tamework.ui.notifications.spawner." + key), null);
+                NotificationStyle.Warning, key), null);
     }
 
     @Nullable

@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.companion.coop;
 
+import com.alechilles.alecstamework.companion.admission.CompanionAdmissionGate;
 import com.alechilles.alecstamework.companion.flow.CompanionTransitions;
 import com.alechilles.alecstamework.companion.index.CompanionIndex;
 import com.alechilles.alecstamework.companion.index.CompanionRecord;
@@ -15,8 +16,11 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 import java.util.logging.Level;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -46,6 +50,8 @@ public final class CoopIntakeFlow<R> {
         TAKEN_IN,
         /** The record is not LIVE at the body's stamp, not ITEM at the item's generation, or another body holds it. */
         NOT_ELIGIBLE,
+        /** The owner's limits refuse the deployed slot the companion would take. Nothing changed. */
+        REFUSED,
         /** Another intake holds the slot. Nothing changed. */
         BUSY,
         /** A newer change won. The record keeps it; a stale body is removed. */
@@ -103,13 +109,18 @@ public final class CoopIntakeFlow<R> {
         }
     }
 
-    /** A capture item; {@code consumeItem} removes the exact stack once the slot is written. */
+    /**
+     * A capture item; {@code consumeItem} removes the exact stack once the slot is written.
+     * {@code refused} gets the translation key of a limit that refused the intake, before
+     * {@link Result#REFUSED} is returned.
+     */
     public record ItemIntake(@Nonnull UUID profileId, long itemGeneration, @Nonnull Site site,
-                             @Nonnull Runnable consumeItem) {
+                             @Nonnull Runnable consumeItem, @Nonnull Consumer<String> refused) {
         public ItemIntake {
             Objects.requireNonNull(profileId, "profileId");
             Objects.requireNonNull(site, "site");
             Objects.requireNonNull(consumeItem, "consumeItem");
+            Objects.requireNonNull(refused, "refused");
         }
     }
 
@@ -117,20 +128,27 @@ public final class CoopIntakeFlow<R> {
     private final LoadedBodies<R> loaded;
     private final BiConsumer<UUID, SnapshotEnvelope> queueSnapshot;
     private final Function<UUID, CompletableFuture<Void>> flushOwner;
+    private final BiFunction<CompanionRecord, CompanionRecord, CompanionAdmissionGate.Admission> admission;
     private final Coop<R> coop;
     private final Set<SlotKey> reservedSlots = ConcurrentHashMap.newKeySet();
 
     /**
      * @param queueSnapshot queues a snapshot write for a profile
      * @param flushOwner    writes the given owner's file now (null for unowned); fails on error or timeout
+     * @param admission     the owner's limits for a capture item going into a coop: it takes a deployed
+     *                      slot there, and leaves the coop without another check. Called under the
+     *                      index lock. A live body already holds its slot and is not checked.
      */
     public CoopIntakeFlow(@Nonnull CompanionIndex index, @Nonnull LoadedBodies<R> loaded,
                           @Nonnull BiConsumer<UUID, SnapshotEnvelope> queueSnapshot,
-                          @Nonnull Function<UUID, CompletableFuture<Void>> flushOwner, @Nonnull Coop<R> coop) {
+                          @Nonnull Function<UUID, CompletableFuture<Void>> flushOwner,
+                          @Nonnull BiFunction<CompanionRecord, CompanionRecord, CompanionAdmissionGate.Admission> admission,
+                          @Nonnull Coop<R> coop) {
         this.index = Objects.requireNonNull(index, "index");
         this.loaded = Objects.requireNonNull(loaded, "loaded");
         this.queueSnapshot = Objects.requireNonNull(queueSnapshot, "queueSnapshot");
         this.flushOwner = Objects.requireNonNull(flushOwner, "flushOwner");
+        this.admission = Objects.requireNonNull(admission, "admission");
         this.coop = Objects.requireNonNull(coop, "coop");
     }
 
@@ -145,7 +163,7 @@ public final class CoopIntakeFlow<R> {
         return reserved(intake.site(), () -> live(intake));
     }
 
-    /** Takes in a capture item whose generation must equal its ITEM record's. */
+    /** Takes in a capture item whose generation must equal its ITEM record's, within the owner's limits. */
     @Nonnull
     public CompletableFuture<Result> intakeItem(@Nonnull ItemIntake intake) {
         return reserved(intake.site(), () -> item(intake));
@@ -230,17 +248,29 @@ public final class CoopIntakeFlow<R> {
     private CompletableFuture<Result> item(ItemIntake intake) {
         UUID profileId = intake.profileId();
         Site site = intake.site();
+        String[] refusedKey = new String[1];
         Commit<R> commit = index.atomically(() -> {
             CompanionRecord before = index.get(profileId);
             if (before == null || before.location().kind() != LocationKind.ITEM
                     || before.generation() != intake.itemGeneration()) {
                 return Commit.refused(Result.NOT_ELIGIBLE);
             }
-            CompanionIndex.Mutation m = index.update(profileId, before.revision(), CompanionTransitions.coopIntake(
-                    before, site.world(), site.x(), site.y(), site.z(), site.slot(), null));
+            UnaryOperator<CompanionRecord.Builder> change = CompanionTransitions.coopIntake(
+                    before, site.world(), site.x(), site.y(), site.z(), site.slot(), null);
+            CompanionAdmissionGate.Admission admitted =
+                    admission.apply(before, change.apply(before.toBuilder()).build());
+            if (admitted.denial() != null) {
+                refusedKey[0] = admitted.denial().messageKey();
+                return Commit.refused(Result.REFUSED);
+            }
+            CompanionIndex.Mutation m = index.update(profileId, before.revision(),
+                    b -> change.apply(b).domainClaims(admitted.record().domainClaims()));
             return m.applied() ? new Commit<R>(null, before, m.after(), null, null, false)
                     : Commit.<R>refused(Result.CONFLICT);
         });
+        if (refusedKey[0] != null) {
+            intake.refused().accept(refusedKey[0]);
+        }
         if (commit.refusal() != null) {
             return CompletableFuture.completedFuture(commit.refusal());
         }
