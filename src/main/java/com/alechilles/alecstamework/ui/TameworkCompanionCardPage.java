@@ -386,7 +386,7 @@ public final class TameworkCompanionCardPage extends InteractiveCustomUIPage<Tam
     /** Release changes who owns the companion, so it stays with the owner. */
     private boolean canRelease() {
         LinkedNpcEntry entry = view.entry();
-        return may(AccessAction.OWNER_ONLY) && !entry.captured() && !entry.inCoop();
+        return may(AccessAction.OWNER_ONLY) && !entry.captured();
     }
 
     private boolean canCull() {

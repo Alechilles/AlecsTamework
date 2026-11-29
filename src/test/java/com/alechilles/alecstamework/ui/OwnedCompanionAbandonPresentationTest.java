@@ -21,7 +21,12 @@ class OwnedCompanionAbandonPresentationTest {
         assertValue(render(entry(true).withOwnedActions(), false), "LocateButton.Visible", "true");
         var cooped = render(entry(false, false, false, 0L, true).withOwnedActions(), false);
         assertValue(cooped, "LocateButton.Visible", "true");
-        assertValue(cooped, "RecallButton.Visible", "false");
+        // Its coop may be gone, so it is recalled and released like a companion that is nowhere.
+        assertValue(cooped, "RecallButton.Visible", "true");
+        var coopedMenu = render(entry(false, false, false, 0L, true).withOwnedActions(), true);
+        assertValue(coopedMenu, "ReleaseButton.Visible", "true");
+        assertValue(coopedMenu, "ReleaseButton.Text", "Release");
+        assertValue(coopedMenu, "CullButton.Visible", "false");
     }
 
     @Test void ownedRevivalAndRecoveryRespectCooldownAndManagedAuthority() {

@@ -31,8 +31,13 @@ public final class ReleaseFlow {
     public record Outcome(@Nonnull Result result, @Nullable Ref<EntityStore> body) {
     }
 
-    /** The old panel allowed release of active, unloaded, dead and lost companions. */
-    private static final Set<LocationKind> RELEASABLE = EnumSet.of(LocationKind.LIVE, LocationKind.DEAD, LocationKind.LOST);
+    /**
+     * Active, unloaded, dead and lost companions, and coop residents: the coop may be gone, and the
+     * slot entry of a released resident is stale, so the slot is free again. A captured companion is
+     * forgotten instead, which also empties its item.
+     */
+    private static final Set<LocationKind> RELEASABLE =
+            EnumSet.of(LocationKind.LIVE, LocationKind.DEAD, LocationKind.LOST, LocationKind.COOP);
 
     private final CompanionIndex index;
     private final LoadedBodies<Ref<EntityStore>> loaded;

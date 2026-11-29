@@ -1038,9 +1038,10 @@ public final class TameworkCommandSelectionPage
         }
         if (commandId.startsWith(RECALL_COMMAND_PREFIX)) {
             UUID npcUuid = CommandUiIdParser.parseNpcUuid(commandId, RECALL_COMMAND_PREFIX);
-            // A captured companion is recalled by restoring it next to the player, the Recover path
-            // (spec 8.14); this raises its generation, so a surviving capture item turns empty.
-            Consumer<UUID> recall = capturedEntry(npcUuid) ? respawnCallback : recallCallback;
+            // A captured or cooped companion is recalled by restoring it next to the player, the Recover
+            // path (spec 8.14); this raises its generation, so a surviving capture item turns empty and
+            // a coop slot entry is stale.
+            Consumer<UUID> recall = storedEntry(npcUuid) ? respawnCallback : recallCallback;
             if (recall == null) {
                 return;
             }
@@ -1287,7 +1288,7 @@ public final class TameworkCommandSelectionPage
 
     private boolean genericReleaseAvailable(@Nullable UUID npcUuid) {
         LinkedNpcEntry entry = genericRemovalEntry(npcUuid);
-        return entry != null && !entry.captured() && !entry.inCoop()
+        return entry != null && !entry.captured()
                 && entry.viewerMay(AccessAction.OWNER_ONLY);
     }
 
@@ -1297,9 +1298,10 @@ public final class TameworkCommandSelectionPage
                 && entry.viewerMay(AccessAction.OWNER_ONLY);
     }
 
-    private boolean capturedEntry(@Nullable UUID npcUuid) {
+    /** In a capture item or a coop: its Recall is a restore from its snapshot. */
+    private boolean storedEntry(@Nullable UUID npcUuid) {
         LinkedNpcEntry entry = npcUuid == null ? null : resolveLinkedNpcEntry(npcUuid);
-        return entry != null && entry.captured();
+        return entry != null && (entry.captured() || entry.inCoop());
     }
 
     private boolean genericCullAvailable(@Nullable UUID npcUuid) {

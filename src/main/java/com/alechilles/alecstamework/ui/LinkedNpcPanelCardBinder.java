@@ -236,13 +236,14 @@ final class LinkedNpcPanelCardBinder {
                 && !pendingUnlink;
         boolean showLocate = !showInlineLocation && genericLinkedOrOwned && mayCommand
                 && !entry.dead() && !entry.lost() && !pendingUnlink;
-        // A captured companion's Recall restores it from its snapshot (spec 8.14), so it does not
-        // depend on the recall-teleport setting. That restore is the owner's, like Recover.
+        // A captured or cooped companion's Recall restores it from its snapshot (spec 8.14): its item
+        // or coop may be gone. It does not depend on the recall-teleport setting, and it is the
+        // owner's, like Recover.
         boolean showRecall = genericLinkedOrOwned
                 && !pendingUnlink
-                && (entry.captured() ? ownerOnly : mayCommand && config.recallActionEnabled()
+                && (entry.captured() || entry.inCoop() ? ownerOnly
+                        : mayCommand && config.recallActionEnabled()
                         && !entry.dead()
-                        && !entry.inCoop()
                         && !entry.lost());
         boolean showSetHome = genericLinkedOrOwned
                 && mayCommand
@@ -262,7 +263,7 @@ final class LinkedNpcPanelCardBinder {
                         && entry.hasHome()
                         && !pendingUnlink;
         boolean removalMenuAvailable = !managedRoster && removalMenuOffered(entry);
-        boolean canRelease = removalMenuAvailable && ownerOnly && !entry.captured() && !entry.inCoop();
+        boolean canRelease = removalMenuAvailable && ownerOnly && !entry.captured();
         boolean canCull = removalMenuAvailable && cullable(entry) && entry.viewerMay(AccessAction.CULL);
         // The release slot becomes Forget for a companion in a capture item; the page picks the action.
         boolean canForget = removalMenuAvailable && ownerOnly && genericLinkedOrOwned && entry.captured();
