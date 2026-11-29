@@ -930,7 +930,7 @@ final class CommandSelectionPageService {
         if (linked && !entry.ownedActions()) addGenericRow(catalog, rowId, "UNLINK", actionLabel(context, "unlink"),
                 npcId, null, npc.unlink(), context.genericAuthority(),
                 false);
-        if (!managed && ownerOnly && !entry.captured()) {
+        if (!managed && ownerOnly && !entry.captured() && !entry.inCoop()) {
             addGenericRow(catalog, rowId, "RELEASE", actionLabel(context, "release"), npcId, null,
                     npc.release(), context.genericAuthority(), true);
         }
