@@ -67,9 +67,9 @@ Servers can set two limits per player, each with its own message:
   or per-world scope: out in the world, stored, in capture items, in coops,
   dead and `LOST`. To free a slot, release a companion, or use `Forget` on a
   captured companion whose item is gone.
-- **Companions out in the world** counts only companions that have an animal
-  in a world, loaded or not. To free a slot, store or capture one, or put one
-  in a coop. Moving away from an animal does not free a slot.
+- **Companions out in the world** counts companions that have an animal in a
+  world, loaded or not, and companions in coops. To free a slot, store, capture
+  or release one. Moving away from an animal does not free a slot.
 
 Ask the administrator to review the limits in `/tw settings` if they seem
 wrong.

@@ -45,10 +45,11 @@ There are two per-player limits. Both use `perPlayerLimitScope` (`PerWorld` or
 | Max companions owned per player | `population.limitPerPlayerOwnedTotal` | Every owned companion: out, stored, in items, in coops, dead and lost. |
 
 - The deployed limit is checked when a change puts a companion out in the world:
-  a tame, a summon, a release from a capture item, a revive, a recover, a coop
-  release, a birth, or a tamed spawn. Storing or capturing a companion frees a
-  place. A coop resident keeps its place overnight, so its morning release
-  takes back its own place and a coop's night never frees one.
+  a tame, a summon, a release from a capture item, a revive, a recover, a
+  birth, or a tamed spawn. It is also checked when a filled capture item is put
+  into a coop. Storing or capturing a companion frees a place. A coop resident
+  keeps its place, so a coop's night never frees one and leaving the coop is
+  never refused.
 - The owned limit is checked when a player gets one more companion: a tame, a
   capture, a provision or a claim. Summoning a companion the player already owns
   is not an owned-limit change.

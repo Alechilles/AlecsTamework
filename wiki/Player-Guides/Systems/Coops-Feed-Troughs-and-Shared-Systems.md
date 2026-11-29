@@ -26,15 +26,17 @@ support.
   interactions can also move an eligible filled capture item directly into an
   available slot; the item is used up.
 - A companion in a coop still counts toward its owner's "companions owned"
-  limit. It does not count as out in the world.
+  limit and toward "companions out in the world". Coming out of the coop is
+  never refused by a limit. A filled capture item cannot be put in while the
+  owner is at the "out in the world" limit; the companion stays in the item.
 
 ### Breaking a coop
 
 Breaking a configured coop releases every resident beside the block, the same
 way a vanilla coop does. Your companions come out alive with their saved state,
 still owned by you. Produce already in the coop drops as usual. If a
-companion cannot be released, it keeps showing as housed in the coop; ask a
-server admin, who can restore it for you.
+companion cannot be released, it keeps showing as housed in the coop. Use
+`Recall` on its card to get it back next to you, or `Release` to give it up.
 
 ### When coops produce
 

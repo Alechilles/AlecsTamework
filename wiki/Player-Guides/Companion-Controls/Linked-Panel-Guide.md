@@ -220,7 +220,7 @@ scans. It keeps a bounded cache, so older sightings can expire from the cache.
   cooldown allow it. It can show a confirmation with exact item costs.
 - `Recover` brings back a `LOST` companion from its saved state. It is free.
 - The red X opens `Release` in the generic companion tabs. `Cull` also appears for loaded, living animals. Use the selection toggle to leave an animal out of commands without releasing it.
-- `Release` replaces Abandon and permanently frees the ownership slot, including when the animal is off-screen. Loaded animals are removed immediately. Coop occupants must leave the coop first. For a captured companion the red X offers `Forget` instead.
+- `Release` replaces Abandon and permanently frees the ownership slot, including when the animal is off-screen. Loaded animals are removed immediately. Coop occupants can be released too. For a captured companion the red X offers `Forget` instead.
 - Action buttons share normal and hovered frames. Flight, shoulder, and breeding icons show the current mode.
 
 ## Special statuses
@@ -228,7 +228,9 @@ scans. It keeps a bounded cache, so older sightings can expire from the cache.
 - `Captured` means the companion is in its filled capture item. Release that
   item normally or use a supported managed-coop item intake.
 - `In Coop` means the companion is housed in a configured coop. It comes out
-  when the coop lets its residents roam, or when the coop block is broken.
+  when the coop lets its residents roam, or when the coop block is broken. If
+  the coop is gone, `Recall` restores the companion next to you from its saved
+  state.
 - `Attempting recall` means Tamework is loading the area where an unloaded
   companion was last seen so it can move it to you. The timer shows the time
   left. If the animal does not turn up in that time, the companion reappears
@@ -306,7 +308,8 @@ narrower screen the HUD stops at the edge instead of going off screen.
   trying again.
 - If a row says `Captured`, release the filled item. If the item is gone, use
   `Recall` or `Forget` on the card. If a row says `In Coop`, wait for the coop
-  to let the companion out, or break the coop block.
+  to let the companion out, or break the coop block. If the coop is gone, use
+  `Recall` or `Release` on the card.
 - If the row stays unselected, check whether you intentionally toggled it off for bulk commands.
 - If nearby actions appear only sometimes, move closer and confirm the creature is loaded and owned by you.
 

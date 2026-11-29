@@ -98,7 +98,8 @@ carry and trade lanterns there. Without a store, only world names match.
   Until that read finishes, the counts from the owner's last visit apply.
 - Only the server the owner is on adds to their limits. Where an owner is not
   connected, a change that would give them one more companion that a limit
-  counts (a tame, a birth, a tamed spawn) is refused, and breeding pairs of
+  counts (a tame, a birth, a tamed spawn, a capture item put into a coop) is
+  refused, and breeding pairs of
   theirs wait until they are back. Coop releases, moves and changes to
   companions they already have still happen. Companions no limit counts are not
   affected.

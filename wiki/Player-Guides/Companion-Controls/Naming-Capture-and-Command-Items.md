@@ -88,7 +88,8 @@ command item and acquisition method.
   captured, use **Recall** or **Forget** on its card; see the
   [Linked Panel Guide](/mod/alecs-tamework/linked-panel-guide).
 - A companion shown as housed in a configured coop is not missing. Release it
-  through that coop instead of trying to create a replacement.
+  through that coop instead of trying to create a replacement. If the coop is
+  gone, use **Recall** or **Release** on its card.
 - A supported managed-coop interaction can place an eligible filled capture
   item directly into an available coop slot. Other filled items still use their
   normal release interaction.

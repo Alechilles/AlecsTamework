@@ -479,7 +479,7 @@ Linked panel supports:
   found after the update show "Being located after the update". Saved health, needs, traits, progression, and applicable
   breeding/harvest indicators remain visible with muted last-known values.
   Missing saved timing is marked unknown; live-only actions remain unavailable.
-- Per-row actions: `Locate`, `Recall`, `Set Home`, `Return Home`, `Revive` for dead and `Recover` for Lost companions (when enabled/ready), and `Forget` for captured companions. In the generic companion tabs, the red X opens `Release`, plus `Cull` for a loaded, living animal. The selection toggle leaves an animal out of commands without releasing it. Release replaces Abandon and permanently clears ownership; captured and cooped animals must leave storage first.
+- Per-row actions: `Locate`, `Recall`, `Set Home`, `Return Home`, `Revive` for dead and `Recover` for Lost companions (when enabled/ready), and `Forget` for captured companions. In the generic companion tabs, the red X opens `Release`, plus `Cull` for a loaded, living animal. The selection toggle leaves an animal out of commands without releasing it. Release replaces Abandon and permanently clears ownership; coop residents can be released too, and captured animals offer `Forget` instead. `Recall` on a captured or cooped animal restores it from its saved state.
 - Action icons reuse two normal/hover frame textures and sixteen separate glyphs. Flight, shoulder, and breeding toggles show their current state. Larger cards keep passive traits separate and display needs plus applicable cooldowns as horizontal meters.
 - Loaded normal linked rows whose role enables `FlightToggle` show the same
   ground/flight icon button as bonded roster cards. The action is available

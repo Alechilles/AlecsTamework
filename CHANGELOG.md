@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- A player over a deployed limit, including Husbandry's, can get animals out of coops again: in the morning, or by
+  breaking the coop. Since 5.15.2 the limit refused every one, and animals from a broken coop stayed stuck.
+- Putting a filled capture item into a coop is refused while the owner is at the deployed limit. The animal stays in
+  the item. Before, this could take a player past the limit.
+
+### Changed
+
+- The companion panel offers Recall and Release for animals in a coop, for example when the coop is gone.
+
 ## 5.15.4 - Spawn Command Fixes - 2026-11-28
 
 ### Fixed

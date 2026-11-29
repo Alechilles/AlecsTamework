@@ -34,16 +34,18 @@ resident from its saved snapshot with a new entity UUID.
   the slot itself and comes back exactly as it went in.
 - Supported managed-coop interactions can move an eligible filled capture item
   directly into an available slot; the item is consumed once the companion is
-  saved in the coop.
+  saved in the coop. The intake is refused while the owner is at a deployed limit.
 - Release recreates the resident in the world. Residents leave one at a time
   during the coop's roam hours.
 - **Breaking the coop block releases every resident beside the block**, as a
   vanilla coop does. A companion that cannot be released stays recorded in the
-  coop; an admin can restore it with `/tw companions restore`.
+  coop. Its owner can use `Recall` or `Release` on its card, and an admin can
+  restore it with `/tw companions restore`.
 - Bodies in use are never taken in: ridden or riding NPCs, shoulder riders,
   avatar-flight bodies and timed summons are skipped.
-- A companion in a coop counts toward its owner's owned limit, not the deployed
-  limit.
+- A companion in a coop counts toward its owner's owned and deployed limits. It
+  keeps its deployed slot when it leaves, so its release is never refused by a
+  deployed limit, even for an owner over it.
 - Coops without an enabled matching config retain their ordinary behavior.
 
 ### Production timing
