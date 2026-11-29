@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 5.15.5 - Coop Limit Fixes - 2026-11-28
 
 ### Fixed
 
@@ -8,6 +8,7 @@
   breaking the coop. Since 5.15.2 the limit refused every one, and animals from a broken coop stayed stuck.
 - Putting a filled capture item into a coop is refused while the owner is at the deployed limit. The animal stays in
   the item. Before, this could take a player past the limit.
+- Releasing or forgetting an unnamed companion names its species in the message instead of "Mob".
 
 ### Changed
 
