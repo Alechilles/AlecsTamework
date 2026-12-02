@@ -11,6 +11,7 @@ import com.alechilles.alecstamework.api.HusbandryRewardTable;
 import com.alechilles.alecstamework.api.HusbandryRewardTableApi;
 import com.alechilles.alecstamework.api.HusbandryToolContext;
 import com.alechilles.alecstamework.config.managed.ManagedActivityConfigRegistry;
+import com.alechilles.alecstamework.npc.progression.AnimalAgingPolicy;
 import com.alechilles.alecstamework.npc.progression.AnimalProgressionService;
 import com.alechilles.alecstamework.npc.progression.CompanionHappinessService;
 import com.hypixel.hytale.component.Ref;
@@ -173,6 +174,7 @@ public final class HusbandryOutcomeRuntime {
         Set<String> groupIds = managed == null || managed.family() == null
                 ? Set.of()
                 : Set.of(managed.family().groupId());
+        boolean animalState = carriesAnimalState(kind);
         return new HusbandryOutcomeContext(
                 kind,
                 ActivityRuntime.resolveOwnerId(npcRef, store),
@@ -183,14 +185,26 @@ public final class HusbandryOutcomeRuntime {
                 groupIds,
                 productId,
                 tool != null && tool.present() ? tool : null,
-                resolveHappiness(npcRef, store),
-                resolveAgeStage(npcRef, store, roleId)
+                animalState ? resolveHappiness(npcRef, store) : null,
+                animalState ? resolveAgeStage(npcRef, store, roleId) : null
         );
     }
 
     /**
-     * The animal's current stored happiness, read from the store this world-thread action already reads.
-     * It never recomputes care modifiers, so a {@code HAPPINESS_CARE} resolution cannot recurse.
+     * Whether a kind's context carries the animal's happiness and age. Only the player and breeding actions do:
+     * the needs and happiness kinds resolve on every update of every loaded animal, where these reads would
+     * add a settled-age copy per animal per update for state no provider of those kinds needs.
+     */
+    private static boolean carriesAnimalState(@Nonnull HusbandryOutcomeKind kind) {
+        return switch (kind) {
+            case HARVEST_YIELD, CULL_YIELD, BREEDING_COOLDOWN, BREEDING_GENETICS -> true;
+            case NEEDS_DECAY, HAPPINESS_DISPOSITION, HAPPINESS_CARE -> false;
+        };
+    }
+
+    /**
+     * The happiness the inspector shows, read without recomputing care modifiers, so it cannot recurse into a
+     * {@code HAPPINESS_CARE} resolution. Null without a live animal or with happiness off for the role.
      */
     @Nullable
     static Double resolveHappiness(@Nullable Ref<EntityStore> npcRef, @Nullable Store<EntityStore> store) {
@@ -198,14 +212,18 @@ public final class HusbandryOutcomeRuntime {
             return null;
         }
         try {
-            double value = CompanionHappinessService.resolveCurrentValue(npcRef, store, Double.NaN);
+            double value = CompanionHappinessService.resolveDisplayedValue(npcRef, store);
             return Double.isFinite(value) ? value : null;
         } catch (Throwable ignored) {
             return null;
         }
     }
 
-    /** The animal's age as cull rewards read it, or null without a live animal or with aging disabled. */
+    /**
+     * The animal's age as cull rewards read it, except that an animal past its old-age death is
+     * {@link AnimalAgeStage#SENIOR} (the cull rule calls it not grown, which reads {@code JUVENILE}).
+     * Null without a live animal, or for a grown animal whose role has aging off.
+     */
     @Nullable
     static AnimalAgeStage resolveAgeStage(
             @Nullable Ref<EntityStore> npcRef,
@@ -216,7 +234,14 @@ public final class HusbandryOutcomeRuntime {
             return null;
         }
         try {
-            return AnimalProgressionService.ageStage(npcRef, store, roleId);
+            AnimalAgeStage stage = AnimalProgressionService.ageStage(npcRef, store, roleId);
+            if (stage == AnimalAgeStage.JUVENILE) {
+                AnimalAgingPolicy.Progress aging = AnimalProgressionService.aging(npcRef, store, roleId);
+                if (aging != null && aging.dead()) {
+                    return AnimalAgeStage.SENIOR;
+                }
+            }
+            return stage;
         } catch (Throwable ignored) {
             return null;
         }

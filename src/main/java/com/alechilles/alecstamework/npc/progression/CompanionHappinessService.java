@@ -241,6 +241,27 @@ public final class CompanionHappinessService {
         return applyImpulse(npcRef, store, delta);
     }
 
+    /**
+     * The current value {@link #resolveSnapshot} reports, without resolving modifiers: the stored value, or the
+     * role's default before the first update, clamped to the role's range. NaN when happiness is off.
+     */
+    public static double resolveDisplayedValue(@Nullable Ref<EntityStore> npcRef,
+                                               @Nullable Store<EntityStore> store) {
+        if (npcRef == null || store == null || !npcRef.isValid()) {
+            return Double.NaN;
+        }
+        ComponentType<EntityStore, TameworkHappinessComponent> happinessType = TameworkHappinessComponent.getComponentType();
+        ComponentType<EntityStore, TameworkBreedingComponent> breedingType = TameworkBreedingComponent.getComponentType();
+        TameworkHappinessComponent happiness = happinessType != null ? store.getComponent(npcRef, happinessType) : null;
+        TameworkBreedingComponent breeding = breedingType != null ? store.getComponent(npcRef, breedingType) : null;
+        TwHappinessConfig happinessConfig = HappinessConfigResolver.resolveConfig(npcRef, store, happiness);
+        if (!HappinessConfigResolver.isRuntimeEnabled(happinessConfig)) {
+            return Double.NaN;
+        }
+        HappinessRules rules = resolveRules(happinessConfig);
+        return clamp(resolveCurrent(happiness, breeding, rules.defaultValue), rules.min, rules.max);
+    }
+
     @Nullable
     public static HappinessSnapshot resolveSnapshot(@Nullable Ref<EntityStore> npcRef,
                                                     @Nullable Store<EntityStore> store) {
