@@ -44,7 +44,7 @@ class HusbandryOutcomeAnimalStateTest {
             assertNotNull(context);
             assertEquals(HusbandryOutcomeKind.HARVEST_YIELD, context.kind());
             assertEquals(82, context.happiness(), 0.000001);
-            // No aging is configured for the role, so a grown animal's age stage is unknown.
+            // The fixture loads no breeding config, so the grown animal's role does not age.
             assertNull(context.ageStage());
         }
     }
@@ -181,9 +181,9 @@ class HusbandryOutcomeAnimalStateTest {
 
         @Override
         public void close() throws Exception {
-            HusbandryOutcomeRuntime.clear(registry);
-            registry.close();
             try {
+                HusbandryOutcomeRuntime.clear(registry);
+                registry.close();
                 if (store != null) {
                     store.close();
                 }
