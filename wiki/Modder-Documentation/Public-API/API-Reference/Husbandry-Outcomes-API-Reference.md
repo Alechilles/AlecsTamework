@@ -58,6 +58,29 @@ The provider receives an immutable `HusbandryOutcomeContext` with:
   It supplies the original item ID, quantity, durability, maximum durability,
   and copied BSON metadata. Providers can decode their own metadata without
   receiving a mutable live `ItemStack`.
+- `happiness` and `ageStage`, the animal's state at the moment of the outcome
+  (development addition, capability `HUSBANDRY_OUTCOME_ANIMAL_STATE`). Only
+  `HARVEST_YIELD`, `CULL_YIELD`, `BREEDING_COOLDOWN` and `BREEDING_GENETICS`
+  fill them. `NEEDS_DECAY`, `HAPPINESS_CARE` and `HAPPINESS_DISPOSITION`
+  resolve on every update of every loaded animal, so they leave both `null`.
+  For `BREEDING_GENETICS` they describe the parent that supplies the child's
+  owner.
+  - `happiness` is the value the happiness inspector shows: the stored value,
+    or the role's default before its first happiness update. It is on the
+    role's own scale, `Values.Min` to `Values.Max` in its `TwHappinessConfig`
+    (0 to 100 by default), so compare against a fraction of that range rather
+    than a fixed number when roles may differ. It is `null` when the action
+    has no live animal or happiness is off for the role.
+  - `ageStage` is `JUVENILE` for an animal that is not grown, whether or not
+    the role ages. A grown animal reports its stage under the server's aging
+    mode: `FREEZE_AT_PRIME` (the default) stops at `PRIME`, only `FULL`
+    reaches `SENIOR`, and `OFF` reports `ADULT` for every grown animal. An
+    animal past its old-age death reports `SENIOR`. It is `null` when the
+    action has no live animal, when the role has no enabled aging config, or
+    when a grown animal has no life-stage state.
+
+  Contexts built with the older constructors leave both `null`. Coop egg
+  production does not resolve husbandry outcomes, so it never sees this state.
 
 The provider returns `HusbandryOutcomeModifiers`:
 

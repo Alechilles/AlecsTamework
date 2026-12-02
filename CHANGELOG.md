@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- API: for harvest, cull and breeding outcomes, `HusbandryOutcomeContext` carries the animal's `happiness()` and
+  `ageStage()` at the moment of the outcome, with capability `HUSBANDRY_OUTCOME_ANIMAL_STATE`. `happiness()` is the
+  value the happiness inspector shows, on the role's happiness scale (0 to 100 by default), or null when there is no
+  live animal or happiness is off for the role. `ageStage()` is `JUVENILE` for an animal that is not grown, else
+  its stage under the server's aging mode (`SENIOR` only in `FULL` mode, always `ADULT` with aging off), or null
+  when there is no live animal or a grown animal's role does not age. Needs and happiness outcomes, and contexts
+  built with the older constructors, leave both null.
+
+### Fixed
+
+- API: culling an animal that has passed its old-age death, before it dies, reports `ageStage` `SENIOR` in
+  `tamework:cull_success` instead of `JUVENILE`. Mods that pay only for raised animals no longer treat it as a baby.
+
 ## 5.15.5 - Coop Limit Fixes - 2026-11-28
 
 ### Fixed

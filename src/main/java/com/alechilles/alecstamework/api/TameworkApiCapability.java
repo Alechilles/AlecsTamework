@@ -77,6 +77,8 @@ public enum TameworkApiCapability {
     /** A server network can install a shared store for settings that every server inherits. */
     NETWORK_SETTINGS_STORE,
     /** Owners can share companions with players and registered groups at an access level. */
-    SHARED_ACCESS
+    SHARED_ACCESS,
+    /** Harvest, cull and breeding outcome contexts include the animal's happiness and age stage. */
+    HUSBANDRY_OUTCOME_ANIMAL_STATE
 }
 

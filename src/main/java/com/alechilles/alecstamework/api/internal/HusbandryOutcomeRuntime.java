@@ -2,6 +2,7 @@ package com.alechilles.alecstamework.api.internal;
 
 import com.alechilles.alecstamework.Tamework;
 import com.alechilles.alecstamework.activity.ActivityRuntime;
+import com.alechilles.alecstamework.api.AnimalAgeStage;
 import com.alechilles.alecstamework.api.HusbandryOutcomeApi;
 import com.alechilles.alecstamework.api.HusbandryOutcomeContext;
 import com.alechilles.alecstamework.api.HusbandryOutcomeKind;
@@ -9,20 +10,28 @@ import com.alechilles.alecstamework.api.HusbandryOutcomeModifiers;
 import com.alechilles.alecstamework.api.HusbandryRewardTable;
 import com.alechilles.alecstamework.api.HusbandryRewardTableApi;
 import com.alechilles.alecstamework.api.HusbandryToolContext;
+import com.alechilles.alecstamework.companion.runtime.ThrottledWarnings;
 import com.alechilles.alecstamework.config.managed.ManagedActivityConfigRegistry;
+import com.alechilles.alecstamework.npc.progression.AnimalProgressionService;
+import com.alechilles.alecstamework.npc.progression.CompanionHappinessService;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.entities.NPCEntity;
 import com.hypixel.hytale.server.npc.role.Role;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.logging.Level;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 /** Resolves the live husbandry provider and builds authoritative action context. */
 public final class HusbandryOutcomeRuntime {
+    private static final HytaleLogger LOGGER = HytaleLogger.forEnclosingClass();
+    private static final ThrottledWarnings STATE_READ_WARNINGS =
+            new ThrottledWarnings(System::currentTimeMillis, 60_000L);
     private static final HusbandryOutcomeApi UNAVAILABLE = HusbandryOutcomeApi.unavailable();
     private static final AtomicReference<HusbandryOutcomeApi> CURRENT =
             new AtomicReference<>(UNAVAILABLE);
@@ -170,6 +179,7 @@ public final class HusbandryOutcomeRuntime {
         Set<String> groupIds = managed == null || managed.family() == null
                 ? Set.of()
                 : Set.of(managed.family().groupId());
+        boolean animalState = carriesAnimalState(kind);
         return new HusbandryOutcomeContext(
                 kind,
                 ActivityRuntime.resolveOwnerId(npcRef, store),
@@ -179,8 +189,73 @@ public final class HusbandryOutcomeRuntime {
                 profileId,
                 groupIds,
                 productId,
-                tool != null && tool.present() ? tool : null
+                tool != null && tool.present() ? tool : null,
+                animalState ? resolveHappiness(npcRef, store, roleId) : null,
+                animalState ? resolveAgeStage(npcRef, store, roleId) : null
         );
+    }
+
+    /**
+     * Whether a kind's context carries the animal's happiness and age. Only the player and breeding actions do:
+     * the needs and happiness kinds resolve on every update of every loaded animal, where these reads would
+     * add a settled-age copy per animal per update for state no provider of those kinds needs.
+     */
+    private static boolean carriesAnimalState(@Nonnull HusbandryOutcomeKind kind) {
+        return switch (kind) {
+            case HARVEST_YIELD, CULL_YIELD, BREEDING_COOLDOWN, BREEDING_GENETICS -> true;
+            case NEEDS_DECAY, HAPPINESS_DISPOSITION, HAPPINESS_CARE -> false;
+        };
+    }
+
+    /**
+     * The happiness the inspector shows, read without recomputing care modifiers, so it cannot recurse into a
+     * {@code HAPPINESS_CARE} resolution. Null without a live animal or with happiness off for the role.
+     */
+    @Nullable
+    static Double resolveHappiness(@Nullable Ref<EntityStore> npcRef,
+                                   @Nullable Store<EntityStore> store,
+                                   @Nullable String roleId) {
+        if (npcRef == null || !npcRef.isValid() || store == null) {
+            return null;
+        }
+        try {
+            double value = CompanionHappinessService.resolveDisplayedValue(npcRef, store);
+            return Double.isFinite(value) ? value : null;
+        } catch (Throwable failure) {
+            warnStateReadFailed("happiness", roleId, failure);
+            return null;
+        }
+    }
+
+    /** The animal's age as cull rewards read it, or null without a live animal or with no aging for the role. */
+    @Nullable
+    static AnimalAgeStage resolveAgeStage(
+            @Nullable Ref<EntityStore> npcRef,
+            @Nullable Store<EntityStore> store,
+            @Nullable String roleId
+    ) {
+        if (npcRef == null || !npcRef.isValid() || store == null) {
+            return null;
+        }
+        try {
+            return AnimalProgressionService.ageStage(npcRef, store, roleId);
+        } catch (Throwable failure) {
+            warnStateReadFailed("age stage", roleId, failure);
+            return null;
+        }
+    }
+
+    /**
+     * A failed read is reported to providers as unknown state, so the action itself goes ahead. The WARN is
+     * throttled per state because harvests and culls can repeat the same failure many times a minute.
+     */
+    private static void warnStateReadFailed(@Nonnull String state, @Nullable String roleId,
+                                            @Nonnull Throwable failure) {
+        if (STATE_READ_WARNINGS.shouldLog(state)) {
+            LOGGER.at(Level.WARNING).withCause(failure).log(
+                    "Could not read the animal's %s for a husbandry outcome (role %s); providers see it as unknown",
+                    state, roleId);
+        }
     }
 
     @Nullable
