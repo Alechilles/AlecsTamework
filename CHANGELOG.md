@@ -4,10 +4,12 @@
 
 ### Added
 
-- API: `HusbandryOutcomeContext` carries the animal's current `happiness()` (the value the happiness inspector
-  shows) and `ageStage()` (`JUVENILE`, `ADULT`, `PRIME` or `SENIOR`) at the moment of the outcome, with capability
-  `HUSBANDRY_OUTCOME_ANIMAL_STATE`. Either is null when the action has no live animal, happiness is disabled for the
-  role, or the role has aging disabled. Existing constructors keep working and leave both unknown.
+- API: for harvest, cull and breeding outcomes, `HusbandryOutcomeContext` carries the animal's `happiness()` and
+  `ageStage()` at the moment of the outcome, with capability `HUSBANDRY_OUTCOME_ANIMAL_STATE`. `happiness()` is the
+  value the happiness inspector shows, on the role's happiness scale (0 to 100 by default), or null when there is no
+  live animal or happiness is off for the role. `ageStage()` is `JUVENILE` for an animal that is not grown, else
+  `ADULT`, `PRIME` or `SENIOR`, or null when there is no live animal or a grown animal's role has aging off. Needs
+  and happiness outcomes, and contexts built with the older constructors, leave both null.
 
 ## 5.15.5 - Coop Limit Fixes - 2026-11-28
 

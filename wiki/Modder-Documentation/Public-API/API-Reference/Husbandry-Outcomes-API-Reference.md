@@ -59,15 +59,25 @@ The provider receives an immutable `HusbandryOutcomeContext` with:
   and copied BSON metadata. Providers can decode their own metadata without
   receiving a mutable live `ItemStack`.
 - `happiness` and `ageStage`, the animal's state at the moment of the outcome
-  (development addition, capability `HUSBANDRY_OUTCOME_ANIMAL_STATE`).
-  `happiness` is the animal's current stored happiness, the value the
-  happiness inspector shows. `ageStage` is the age cull rewards read:
-  `JUVENILE` before the animal is grown, else `ADULT`, `PRIME` or `SENIOR`.
+  (development addition, capability `HUSBANDRY_OUTCOME_ANIMAL_STATE`). Only
+  `HARVEST_YIELD`, `CULL_YIELD`, `BREEDING_COOLDOWN` and `BREEDING_GENETICS`
+  fill them. `NEEDS_DECAY`, `HAPPINESS_CARE` and `HAPPINESS_DISPOSITION`
+  resolve on every update of every loaded animal, so they leave both `null`.
   For `BREEDING_GENETICS` they describe the parent that supplies the child's
-  owner. Each is `null` when the action has no live animal, when happiness is
-  disabled for the role, or when the role has aging disabled. Contexts built
-  with the older constructors leave both `null`. Coop egg production does not
-  resolve husbandry outcomes, so it never sees this state.
+  owner.
+  - `happiness` is the value the happiness inspector shows: the stored value,
+    or the role's default before its first happiness update. It is on the
+    role's own scale, `Values.Min` to `Values.Max` in its `TwHappinessConfig`
+    (0 to 100 by default), so compare against a fraction of that range rather
+    than a fixed number when roles may differ. It is `null` when the action
+    has no live animal or happiness is off for the role.
+  - `ageStage` is `JUVENILE` for an animal that is not grown, whether or not
+    the role ages. A grown animal reports `ADULT`, `PRIME` or `SENIOR`, and an
+    animal past its old-age death reports `SENIOR`. It is `null` when the
+    action has no live animal, or for a grown animal whose role has aging off.
+
+  Contexts built with the older constructors leave both `null`. Coop egg
+  production does not resolve husbandry outcomes, so it never sees this state.
 
 The provider returns `HusbandryOutcomeModifiers`:
 

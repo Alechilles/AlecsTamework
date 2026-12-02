@@ -78,7 +78,7 @@ public enum TameworkApiCapability {
     NETWORK_SETTINGS_STORE,
     /** Owners can share companions with players and registered groups at an access level. */
     SHARED_ACCESS,
-    /** Husbandry outcome contexts include the animal's current happiness and age stage. */
+    /** Harvest, cull and breeding outcome contexts include the animal's happiness and age stage. */
     HUSBANDRY_OUTCOME_ANIMAL_STATE
 }
 

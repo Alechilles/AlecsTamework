@@ -8,11 +8,20 @@ import javax.annotation.Nullable;
  * Immutable action context supplied to a husbandry outcome provider.
  *
  * <p>{@code happiness} and {@code ageStage} describe the animal at the moment of the outcome
- * (capability {@link TameworkApiCapability#HUSBANDRY_OUTCOME_ANIMAL_STATE}). {@code happiness} is the
- * animal's current happiness, the value the happiness inspector shows, or null when the action has no
- * live animal or happiness is disabled for its role. {@code ageStage} is the age that cull rewards read:
- * {@link AnimalAgeStage#JUVENILE} before the animal is grown, else its aging stage, or null when the
- * action has no live animal or the role has aging disabled.</p>
+ * (capability {@link TameworkApiCapability#HUSBANDRY_OUTCOME_ANIMAL_STATE}). Only
+ * {@link HusbandryOutcomeKind#HARVEST_YIELD}, {@link HusbandryOutcomeKind#CULL_YIELD},
+ * {@link HusbandryOutcomeKind#BREEDING_COOLDOWN} and {@link HusbandryOutcomeKind#BREEDING_GENETICS} fill
+ * them; the needs and happiness kinds leave both null.</p>
+ *
+ * <p>{@code happiness} is the value the happiness inspector shows: the stored value, or the role's default
+ * before its first happiness update. It is on the role's own scale, {@code Values.Min} to {@code Values.Max}
+ * in its happiness config (0 to 100 by default). It is null when the action has no live animal or happiness
+ * is off for the role.</p>
+ *
+ * <p>{@code ageStage} is {@link AnimalAgeStage#JUVENILE} for an animal that is not grown, whether or not the
+ * role ages. A grown animal reports its aging stage, with an animal past its old-age death reported as
+ * {@link AnimalAgeStage#SENIOR}. It is null when the action has no live animal, or for a grown animal whose
+ * role has aging off.</p>
  */
 public record HusbandryOutcomeContext(
         HusbandryOutcomeKind kind,
