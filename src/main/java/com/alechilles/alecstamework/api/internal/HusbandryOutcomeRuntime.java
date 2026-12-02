@@ -10,23 +10,28 @@ import com.alechilles.alecstamework.api.HusbandryOutcomeModifiers;
 import com.alechilles.alecstamework.api.HusbandryRewardTable;
 import com.alechilles.alecstamework.api.HusbandryRewardTableApi;
 import com.alechilles.alecstamework.api.HusbandryToolContext;
+import com.alechilles.alecstamework.companion.runtime.ThrottledWarnings;
 import com.alechilles.alecstamework.config.managed.ManagedActivityConfigRegistry;
-import com.alechilles.alecstamework.npc.progression.AnimalAgingPolicy;
 import com.alechilles.alecstamework.npc.progression.AnimalProgressionService;
 import com.alechilles.alecstamework.npc.progression.CompanionHappinessService;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.entities.NPCEntity;
 import com.hypixel.hytale.server.npc.role.Role;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.logging.Level;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 /** Resolves the live husbandry provider and builds authoritative action context. */
 public final class HusbandryOutcomeRuntime {
+    private static final HytaleLogger LOGGER = HytaleLogger.forEnclosingClass();
+    private static final ThrottledWarnings STATE_READ_WARNINGS =
+            new ThrottledWarnings(System::currentTimeMillis, 60_000L);
     private static final HusbandryOutcomeApi UNAVAILABLE = HusbandryOutcomeApi.unavailable();
     private static final AtomicReference<HusbandryOutcomeApi> CURRENT =
             new AtomicReference<>(UNAVAILABLE);
@@ -185,7 +190,7 @@ public final class HusbandryOutcomeRuntime {
                 groupIds,
                 productId,
                 tool != null && tool.present() ? tool : null,
-                animalState ? resolveHappiness(npcRef, store) : null,
+                animalState ? resolveHappiness(npcRef, store, roleId) : null,
                 animalState ? resolveAgeStage(npcRef, store, roleId) : null
         );
     }
@@ -207,23 +212,22 @@ public final class HusbandryOutcomeRuntime {
      * {@code HAPPINESS_CARE} resolution. Null without a live animal or with happiness off for the role.
      */
     @Nullable
-    static Double resolveHappiness(@Nullable Ref<EntityStore> npcRef, @Nullable Store<EntityStore> store) {
+    static Double resolveHappiness(@Nullable Ref<EntityStore> npcRef,
+                                   @Nullable Store<EntityStore> store,
+                                   @Nullable String roleId) {
         if (npcRef == null || !npcRef.isValid() || store == null) {
             return null;
         }
         try {
             double value = CompanionHappinessService.resolveDisplayedValue(npcRef, store);
             return Double.isFinite(value) ? value : null;
-        } catch (Throwable ignored) {
+        } catch (Throwable failure) {
+            warnStateReadFailed("happiness", roleId, failure);
             return null;
         }
     }
 
-    /**
-     * The animal's age as cull rewards read it, except that an animal past its old-age death is
-     * {@link AnimalAgeStage#SENIOR} (the cull rule calls it not grown, which reads {@code JUVENILE}).
-     * Null without a live animal, or for a grown animal whose role has aging off.
-     */
+    /** The animal's age as cull rewards read it, or null without a live animal or with no aging for the role. */
     @Nullable
     static AnimalAgeStage resolveAgeStage(
             @Nullable Ref<EntityStore> npcRef,
@@ -234,16 +238,23 @@ public final class HusbandryOutcomeRuntime {
             return null;
         }
         try {
-            AnimalAgeStage stage = AnimalProgressionService.ageStage(npcRef, store, roleId);
-            if (stage == AnimalAgeStage.JUVENILE) {
-                AnimalAgingPolicy.Progress aging = AnimalProgressionService.aging(npcRef, store, roleId);
-                if (aging != null && aging.dead()) {
-                    return AnimalAgeStage.SENIOR;
-                }
-            }
-            return stage;
-        } catch (Throwable ignored) {
+            return AnimalProgressionService.ageStage(npcRef, store, roleId);
+        } catch (Throwable failure) {
+            warnStateReadFailed("age stage", roleId, failure);
             return null;
+        }
+    }
+
+    /**
+     * A failed read is reported to providers as unknown state, so the action itself goes ahead. The WARN is
+     * throttled per state because harvests and culls can repeat the same failure many times a minute.
+     */
+    private static void warnStateReadFailed(@Nonnull String state, @Nullable String roleId,
+                                            @Nonnull Throwable failure) {
+        if (STATE_READ_WARNINGS.shouldLog(state)) {
+            LOGGER.at(Level.WARNING).withCause(failure).log(
+                    "Could not read the animal's %s for a husbandry outcome (role %s); providers see it as unknown",
+                    state, roleId);
         }
     }
 

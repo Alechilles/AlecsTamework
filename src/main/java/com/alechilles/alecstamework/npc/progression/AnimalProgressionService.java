@@ -167,11 +167,16 @@ public final class AnimalProgressionService {
 
     /**
      * The animal's age as the slaughter rule reads it: {@code JUVENILE} before it is grown, else its aging
-     * stage, or null when the role's aging is disabled (it then yields in full at any adult age).
+     * stage, or null when the role's aging is disabled (it then yields in full at any adult age). An animal
+     * past its old-age death is {@code SENIOR}: the slaughter rule calls it not grown so it yields nothing,
+     * but it is not a juvenile.
      */
     @Nullable
     public static AnimalAgeStage ageStage(Ref<EntityStore> ref, Store<EntityStore> store, String role) {
-        if (!CompanionLifeStageService.isAdult(ref, store, role)) return AnimalAgeStage.JUVENILE;
+        if (!CompanionLifeStageService.isAdult(ref, store, role)) {
+            AnimalAgingPolicy.Progress aging = aging(ref, store, role);
+            return aging != null && aging.dead() ? AnimalAgeStage.SENIOR : AnimalAgeStage.JUVENILE;
+        }
         AnimalAgingPolicy.Progress value = settledAging(ref, store, role);
         if (value == null) return null;
         return switch (value.stage()) {

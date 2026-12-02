@@ -12,6 +12,11 @@
   when there is no live animal or a grown animal's role does not age. Needs and happiness outcomes, and contexts
   built with the older constructors, leave both null.
 
+### Fixed
+
+- API: culling an animal that has passed its old-age death, before it dies, reports `ageStage` `SENIOR` in
+  `tamework:cull_success` instead of `JUVENILE`. Mods that pay only for raised animals no longer treat it as a baby.
+
 ## 5.15.5 - Coop Limit Fixes - 2026-11-28
 
 ### Fixed
