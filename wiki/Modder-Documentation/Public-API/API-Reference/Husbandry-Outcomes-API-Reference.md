@@ -72,9 +72,12 @@ The provider receives an immutable `HusbandryOutcomeContext` with:
     than a fixed number when roles may differ. It is `null` when the action
     has no live animal or happiness is off for the role.
   - `ageStage` is `JUVENILE` for an animal that is not grown, whether or not
-    the role ages. A grown animal reports `ADULT`, `PRIME` or `SENIOR`, and an
+    the role ages. A grown animal reports its stage under the server's aging
+    mode: `FREEZE_AT_PRIME` (the default) stops at `PRIME`, only `FULL`
+    reaches `SENIOR`, and `OFF` reports `ADULT` for every grown animal. An
     animal past its old-age death reports `SENIOR`. It is `null` when the
-    action has no live animal, or for a grown animal whose role has aging off.
+    action has no live animal, when the role has no enabled aging config, or
+    when a grown animal has no life-stage state.
 
   Contexts built with the older constructors leave both `null`. Coop egg
   production does not resolve husbandry outcomes, so it never sees this state.

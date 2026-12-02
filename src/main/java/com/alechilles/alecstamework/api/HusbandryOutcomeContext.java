@@ -19,9 +19,11 @@ import javax.annotation.Nullable;
  * is off for the role.</p>
  *
  * <p>{@code ageStage} is {@link AnimalAgeStage#JUVENILE} for an animal that is not grown, whether or not the
- * role ages. A grown animal reports its aging stage, with an animal past its old-age death reported as
- * {@link AnimalAgeStage#SENIOR}. It is null when the action has no live animal, or for a grown animal whose
- * role has aging off.</p>
+ * role ages. A grown animal reports its stage under the server's aging mode: {@code FREEZE_AT_PRIME} (the
+ * default) stops at {@link AnimalAgeStage#PRIME}, only {@code FULL} reaches {@link AnimalAgeStage#SENIOR}, and
+ * {@code OFF} reports {@link AnimalAgeStage#ADULT} for every grown animal. An animal past its old-age death
+ * reports {@code SENIOR}. It is null when the action has no live animal, when the role has no enabled aging
+ * config, or when a grown animal has no life-stage state.</p>
  */
 public record HusbandryOutcomeContext(
         HusbandryOutcomeKind kind,
