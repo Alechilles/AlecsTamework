@@ -25,7 +25,7 @@ import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -79,7 +79,7 @@ public final class CompanionMovementSpeedSyncSystem extends TickingSystem<Entity
         if (!hasRegisteredTamedType()) {
             return;
         }
-        ComponentType<EntityStore, NPCEntity> npcType = NPCEntity.getComponentType();
+        ComponentType<EntityStore, NPCComponent> npcType = NPCComponent.getComponentType();
         if (npcType == null) {
             return;
         }
@@ -92,7 +92,7 @@ public final class CompanionMovementSpeedSyncSystem extends TickingSystem<Entity
                 (ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> buffer) -> {
             for (int index = 0; index < chunk.size(); index++) {
                 Ref<EntityStore> npcRef = chunk.getReferenceTo(index);
-                NPCEntity npc = chunk.getComponent(index, npcType);
+                NPCComponent npc = chunk.getComponent(index, npcType);
                 if (npcRef == null || !npcRef.isValid() || npc == null || npc.getUuid() == null) {
                     continue;
                 }
@@ -122,7 +122,7 @@ public final class CompanionMovementSpeedSyncSystem extends TickingSystem<Entity
 
     private boolean refreshCompanion(@Nonnull Ref<EntityStore> npcRef, @Nonnull Store<EntityStore> store) {
         if (!hasRegisteredTamedType() || !npcRef.isValid()
-                || store.getComponent(npcRef, NPCEntity.getComponentType()) == null) {
+                || store.getComponent(npcRef, NPCComponent.getComponentType()) == null) {
             return false;
         }
         if (shouldSkipManagedMovement(
@@ -188,7 +188,7 @@ public final class CompanionMovementSpeedSyncSystem extends TickingSystem<Entity
                                                        @Nonnull Store<EntityStore> store,
                                                        boolean levelingEnabled,
                                                        boolean talentsEnabled) {
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         if (npc == null || npc.getUuid() == null) {
             return null;
         }

@@ -11,7 +11,7 @@ import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.commands.NPCMultiSelectCommandBase;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Locale;
 import java.util.UUID;
 import javax.annotation.Nonnull;
@@ -27,7 +27,7 @@ public final class TameworkGetNeedsCommand extends NPCMultiSelectCommandBase {
 
     @Override
     protected void execute(@Nonnull CommandContext commandContext,
-                           @Nonnull NPCEntity npc,
+                           @Nonnull NPCComponent npc,
                            @Nonnull World world,
                            @Nonnull Store<EntityStore> store,
                            @Nonnull Ref<EntityStore> ref) {

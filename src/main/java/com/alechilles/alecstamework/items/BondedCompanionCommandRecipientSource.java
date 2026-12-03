@@ -12,7 +12,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -199,7 +199,7 @@ final class BondedCompanionCommandRecipientSource {
         ComponentType<EntityStore, TameworkCompanionComponent> stampType =
                 TameworkCompanionComponent.getComponentType();
         if (stampType == null) return null;
-        NPCEntity npc = context.store.getComponent(ref, NPCEntity.getComponentType());
+        NPCComponent npc = context.store.getComponent(ref, NPCComponent.getComponentType());
         TameworkCompanionComponent stamp = context.store.getComponent(ref, stampType);
         if (npc == null || stamp == null) return null;
         TransformComponent transform = context.store.getComponent(
@@ -262,7 +262,7 @@ final class BondedCompanionCommandRecipientSource {
     /** A loaded body with the profile id and generation of its companion stamp. */
     record LoadedProjection(
             @Nonnull Ref<EntityStore> ref,
-            @Nonnull NPCEntity npc,
+            @Nonnull NPCComponent npc,
             @Nullable UUID stampProfileId,
             long stampGeneration,
             @Nullable Vector3d position,

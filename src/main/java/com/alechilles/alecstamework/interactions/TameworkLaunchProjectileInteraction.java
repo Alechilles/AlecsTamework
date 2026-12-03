@@ -37,7 +37,7 @@ import com.hypixel.hytale.server.core.modules.time.TimeResource;
 import com.hypixel.hytale.server.core.universe.world.ParticleUtil;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.util.TargetUtil;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -390,7 +390,7 @@ public class TameworkLaunchProjectileInteraction extends SimpleInstantInteractio
                                               @Nonnull Ref<EntityStore> sourceRef,
                                               @Nonnull CommandBuffer<EntityStore> commandBuffer) {
         if (this.targetSlot != null) {
-            if (EntityUtils.getEntity(sourceRef, commandBuffer) instanceof NPCEntity npcEntity
+            if (EntityUtils.getEntity(sourceRef, commandBuffer) instanceof NPCComponent npcEntity
                     && npcEntity.getRole() != null) {
                 MarkedEntitySupport markedEntity = NpcSupportAccess.markedEntity(
                         npcEntity.getRole(), sourceRef, commandBuffer);

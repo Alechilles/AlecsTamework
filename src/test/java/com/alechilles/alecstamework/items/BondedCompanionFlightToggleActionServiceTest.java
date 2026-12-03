@@ -17,7 +17,7 @@ import com.hypixel.hytale.component.TestEntityComponentStore;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.util.Map;
@@ -176,7 +176,7 @@ class BondedCompanionFlightToggleActionServiceTest {
         private final Ref<EntityStore> invalid;
         private final Ref<EntityStore> foreign;
         private final Player player;
-        private final NPCEntity npc;
+        private final NPCComponent npc;
         private BondedCompanionProfileView current;
 
         private Fixture() throws Exception {
@@ -187,7 +187,7 @@ class BondedCompanionFlightToggleActionServiceTest {
             invalid = (Ref<EntityStore>) unsafe().allocateInstance(Ref.class);
             foreign = new TestEntityComponentStore(entities).createReference();
             player = (Player) unsafe().allocateInstance(Player.class);
-            npc = (NPCEntity) unsafe().allocateInstance(NPCEntity.class);
+            npc = (NPCComponent) unsafe().allocateInstance(NPCComponent.class);
             current = profile(BondedCompanionStateView.ACTIVE, LIVE);
         }
 
@@ -199,7 +199,7 @@ class BondedCompanionFlightToggleActionServiceTest {
             return new BondedCompanionFlightToggleActionService(
                     new BondedCompanionFlightToggleActionService.LiveResolver() {
                         @Override public Ref<EntityStore> reference(Player ignored, UUID id) { return ref; }
-                        @Override public NPCEntity npc(Ref<EntityStore> ignored, Store<EntityStore> current) { return npc; }
+                        @Override public NPCComponent npc(Ref<EntityStore> ignored, Store<EntityStore> current) { return npc; }
                         @Override public String roleId(Ref<EntityStore> ignored, Store<EntityStore> current) { return role; }
                         @Override public TwCompanionFlightToggleSettings settings(String ignored) { return settings; }
                     }, dispatch, (ignored, current) -> mode,

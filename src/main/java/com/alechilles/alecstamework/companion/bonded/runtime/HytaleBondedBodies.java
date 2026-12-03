@@ -30,7 +30,7 @@ import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -202,7 +202,7 @@ public final class HytaleBondedBodies implements BondedSummonEffects.Bodies, Bon
             return body;
         }
         AvatarFlightMountSessionComponent session = store.getComponent(ownerRef, sessionType);
-        NPCEntity npc = store.getComponent(body, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(body, NPCComponent.getComponentType());
         return session != null && npc != null && npc.getUuid() != null
                 && session.getPhase() == AvatarFlightMountPhase.ACTIVE
                 && npc.getUuid().toString().equals(session.getSourceNpcUuid()) ? ownerRef : body;

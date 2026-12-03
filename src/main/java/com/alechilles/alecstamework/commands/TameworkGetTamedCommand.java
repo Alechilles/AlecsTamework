@@ -7,7 +7,7 @@ import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import javax.annotation.Nonnull;
 
 /**
@@ -23,7 +23,7 @@ public final class TameworkGetTamedCommand extends AbstractTameworkNpcTargetComm
 
     @Override
     protected void execute(@Nonnull CommandContext commandContext,
-                           @Nonnull NPCEntity npc,
+                           @Nonnull NPCComponent npc,
                            @Nonnull World world,
                            @Nonnull Store<EntityStore> store,
                            @Nonnull Ref<EntityStore> npcRef) {

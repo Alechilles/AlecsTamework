@@ -30,7 +30,7 @@ import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
@@ -119,7 +119,7 @@ final class CommandStepExecutionService {
     }
 
     boolean applyState(Ref<EntityStore> npcRef,
-                       NPCEntity npc,
+                       NPCComponent npc,
                        Store<EntityStore> store,
                        String state,
                        String subState) {

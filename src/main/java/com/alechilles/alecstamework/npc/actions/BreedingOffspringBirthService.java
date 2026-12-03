@@ -18,7 +18,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.TransformComponen
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import it.unimi.dsi.fastutil.Pair;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -337,7 +337,7 @@ final class BreedingOffspringBirthService {
                 continue;
             }
             Vector3d attempt = offsetPosition(setup.position(), index);
-            Pair<Ref<EntityStore>, NPCEntity> child = spawnService.spawnWithFallback(
+            Pair<Ref<EntityStore>, NPCComponent> child = spawnService.spawnWithFallback(
                     setup.npcPlugin(), store, role.roleIndex(), attempt, setup.rotation()
             );
             if (child == null || child.first() == null || child.second() == null) {
@@ -357,9 +357,9 @@ final class BreedingOffspringBirthService {
             @Nonnull BreedingPairContext context,
             @Nullable TwBreedingConfig config,
             @Nonnull BreedingResolvedSpawnRole role,
-            @Nonnull Pair<Ref<EntityStore>, NPCEntity> child
+            @Nonnull Pair<Ref<EntityStore>, NPCComponent> child
     ) {
-        NPCEntity childNpc = child.second();
+        NPCComponent childNpc = child.second();
         if (childNpc.getUuid() == null) {
             childNpc.setToDespawn();
             return false;
@@ -445,7 +445,7 @@ final class BreedingOffspringBirthService {
     ) {
         return ref != null
                 && ref.isValid()
-                && store.getComponent(ref, NPCEntity.getComponentType()) != null;
+                && store.getComponent(ref, NPCComponent.getComponentType()) != null;
     }
 
     @Nullable
@@ -458,7 +458,7 @@ final class BreedingOffspringBirthService {
             @Nonnull Ref<EntityStore> ref,
             @Nonnull Store<EntityStore> store
     ) {
-        NPCEntity npc = store.getComponent(ref, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(ref, NPCComponent.getComponentType());
         if (npc == null) {
             return null;
         }
@@ -575,7 +575,7 @@ final class BreedingOffspringBirthService {
 
     private static void logSpawnSuccess(
             BreedingPairContext context,
-            NPCEntity child,
+            NPCComponent child,
             BreedingResolvedSpawnRole role,
             String physics
     ) {
@@ -586,7 +586,7 @@ final class BreedingOffspringBirthService {
     }
 
     private static void logChildCooldown(
-            NPCEntity child,
+            NPCComponent child,
             BreedingCooldownService.Resolution cooldown
     ) {
         logInfo(String.format(

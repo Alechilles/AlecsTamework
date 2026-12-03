@@ -27,7 +27,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
 import java.util.List;
 import java.util.Map;
@@ -125,7 +125,7 @@ public final class CompanionCardPageService implements CompanionCards.Sink {
         }
         String groupKey = groupKey(player, npcUuid);
         // Food and appearance rarely change, so they are worked out once per open and carried in the view.
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         String roleId = npc == null ? null : names.resolveNpcRoleId(npc);
         List<CommandTargetHudViewModel.FoodRow> foods = npc == null ? List.of() : foodResolver.resolveFoodEntries(
                 player, foodDisplay.resolveFoodDisplayItemIds(roleId, npc.getRole(), npcRef, store, true).entries());
@@ -186,7 +186,7 @@ public final class CompanionCardPageService implements CompanionCards.Sink {
                                                      String groupKey,
                                                      List<CommandTargetHudViewModel.FoodRow> foods,
                                                      List<CommandTargetHudViewModel.AttachmentRow> appearance) {
-        NPCEntity npc = npcRef.isValid() ? store.getComponent(npcRef, NPCEntity.getComponentType()) : null;
+        NPCComponent npc = npcRef.isValid() ? store.getComponent(npcRef, NPCComponent.getComponentType()) : null;
         if (npc == null || dying(npcRef, store)) {
             return null;
         }
@@ -373,7 +373,7 @@ public final class CompanionCardPageService implements CompanionCards.Sink {
                 if (current == null) {
                     return null;
                 }
-                NPCEntity npc = store.getComponent(current.npcRef(), NPCEntity.getComponentType());
+                NPCComponent npc = store.getComponent(current.npcRef(), NPCComponent.getComponentType());
                 String displayName = npc == null ? null : names.resolveNpcDisplayName(current.npcRef(), store, npc);
                 return new CommandTalentPageService.TalentTarget(current.npcRef(), store,
                         displayName == null ? "" : displayName,
@@ -467,7 +467,7 @@ public final class CompanionCardPageService implements CompanionCards.Sink {
             if (live == null) {
                 return false;
             }
-            NPCEntity npc = store.getComponent(live.npcRef(), NPCEntity.getComponentType());
+            NPCComponent npc = store.getComponent(live.npcRef(), NPCComponent.getComponentType());
             StateSupport state = npc == null ? null : NpcSupportAccess.state(npc.getRole(), live.npcRef(), store);
             if (state == null) {
                 return false;
@@ -640,7 +640,7 @@ public final class CompanionCardPageService implements CompanionCards.Sink {
 
     @Nullable
     private static UUID npcUuid(Ref<EntityStore> npcRef, Store<EntityStore> store) {
-        NPCEntity npc = npcRef.isValid() ? store.getComponent(npcRef, NPCEntity.getComponentType()) : null;
+        NPCComponent npc = npcRef.isValid() ? store.getComponent(npcRef, NPCComponent.getComponentType()) : null;
         return npc == null ? null : npc.getUuid();
     }
 

@@ -10,7 +10,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 
 import java.util.Locale;
 import java.util.UUID;
@@ -582,7 +582,7 @@ public final class NeedsResourceTargetCacheAdapter {
         if (npcRef == null || store == null || !npcRef.isValid()) {
             return;
         }
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         UUID npcUuid = npc == null ? null : npc.getUuid();
         releaseTarget(npcUuid, resolveWorldName(store), resourceKind, target);
     }
@@ -603,7 +603,7 @@ public final class NeedsResourceTargetCacheAdapter {
         if (npcRef == null || store == null || !npcRef.isValid()) {
             return false;
         }
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         if (npc == null || npc.getUuid() == null) {
             return false;
         }

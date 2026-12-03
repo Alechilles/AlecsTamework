@@ -4,7 +4,7 @@ import com.alechilles.alecstamework.Tamework;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
@@ -75,7 +75,7 @@ public final class NeedsResourceMovementDiagnostics {
         if (npcRef == null || !npcRef.isValid() || store == null) {
             return "<invalid>";
         }
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         if (npc != null && npc.getUuid() != null) {
             return npc.getUuid().toString();
         }

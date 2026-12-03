@@ -5,7 +5,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
@@ -17,7 +17,7 @@ final class CommandRelocationPostMoveEffects {
     private static final String MASTER_TARGET_SLOT = "MasterTarget";
 
     void apply(World world,
-               NPCEntity npc,
+               NPCComponent npc,
                Ref<EntityStore> npcRef,
                Store<EntityStore> store,
                PendingRelocation pending,

@@ -7,7 +7,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -73,7 +73,7 @@ public final class CommandLinkedNpcStateSnapshotService {
         if (reason == RemoveReason.REMOVE || reason == RemoveReason.UNLOAD) {
             refreshFromEntityStage(reference, store);
         }
-        NPCEntity npc = store.getComponent(reference, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(reference, NPCComponent.getComponentType());
         UUID componentUuid = resolveComponentUuid(reference, store);
         UUID legacyNpcUuid = npc != null ? npc.getUuid() : null;
         LoadedNpcIdentityIndex.Location location = LoadedNpcLocationResolver.resolve(store);
@@ -110,7 +110,7 @@ public final class CommandLinkedNpcStateSnapshotService {
 
     private void indexNpcAdded(@Nonnull Ref<EntityStore> reference,
                                @Nonnull Store<EntityStore> store) {
-        NPCEntity npc = store.getComponent(reference, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(reference, NPCComponent.getComponentType());
         if (npc == null) {
             return;
         }
@@ -165,7 +165,7 @@ public final class CommandLinkedNpcStateSnapshotService {
         if (reference == null || !reference.isValid() || store == null) {
             return CompletableFuture.completedFuture(null);
         }
-        NPCEntity npc = store.getComponent(reference, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(reference, NPCComponent.getComponentType());
         UUID npcUuid = npc != null ? npc.getUuid() : null;
         if (npcUuid == null) {
             return CompletableFuture.completedFuture(null);

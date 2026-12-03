@@ -33,7 +33,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
 import com.hypixel.hytale.server.npc.asset.builder.StateMappingHelper;
@@ -419,14 +419,14 @@ final class InteractionStateEffects implements InteractionRoleChangeEffects {
             String roleId
     ) {
         Tamework plugin = Tamework.getInstance();
-        ComponentType<EntityStore, NPCEntity> npcType =
-                NPCEntity.getComponentType();
+        ComponentType<EntityStore, NPCComponent> npcType =
+                NPCComponent.getComponentType();
         ComponentType<EntityStore, TameworkOwnerComponent> ownerType =
                 TameworkOwnerComponent.getComponentType();
         if (plugin == null || npcType == null || ownerType == null) {
             return;
         }
-        NPCEntity npc = store.getComponent(npcRef, npcType);
+        NPCComponent npc = store.getComponent(npcRef, npcType);
         TameworkOwnerComponent owner = store.getComponent(npcRef, ownerType);
         World world = store.getExternalData() == null
                 ? null
@@ -444,11 +444,11 @@ final class InteractionStateEffects implements InteractionRoleChangeEffects {
         if (npcRef == null || !npcRef.isValid() || store == null) {
             return false;
         }
-        ComponentType<EntityStore, NPCEntity> npcType = NPCEntity.getComponentType();
+        ComponentType<EntityStore, NPCComponent> npcType = NPCComponent.getComponentType();
         if (npcType == null) {
             return false;
         }
-        NPCEntity npc = store.getComponent(npcRef, npcType);
+        NPCComponent npc = store.getComponent(npcRef, npcType);
         if (npc == null || npc.getSpawnConfiguration() == DISABLE_DESPAWN_SPAWN_CONFIGURATION) {
             return false;
         }
@@ -464,11 +464,11 @@ final class InteractionStateEffects implements InteractionRoleChangeEffects {
         if (plugin == null || !plugin.isDebugDespawnEnabled() || plugin.getLogger() == null) {
             return;
         }
-        ComponentType<EntityStore, NPCEntity> npcType = NPCEntity.getComponentType();
+        ComponentType<EntityStore, NPCComponent> npcType = NPCComponent.getComponentType();
         if (npcType == null || npcRef == null || !npcRef.isValid() || store == null) {
             return;
         }
-        NPCEntity npc = store.getComponent(npcRef, npcType);
+        NPCComponent npc = store.getComponent(npcRef, npcType);
         if (npc == null) {
             return;
         }

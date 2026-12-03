@@ -10,7 +10,7 @@ import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -45,7 +45,7 @@ public final class CompanionPopulationSpatialIndex {
     private final StoreScopedState<StoreState> states = new StoreScopedState<>(StoreState::new);
     private final LongSupplier clock;
     @Nullable
-    private final ComponentType<EntityStore, NPCEntity> npcTypeOverride;
+    private final ComponentType<EntityStore, NPCComponent> npcTypeOverride;
     @Nullable
     private final ComponentType<EntityStore, TransformComponent> transformTypeOverride;
     @Nonnull
@@ -62,7 +62,7 @@ public final class CompanionPopulationSpatialIndex {
 
     CompanionPopulationSpatialIndex(
             @Nonnull LongSupplier clock,
-            @Nullable ComponentType<EntityStore, NPCEntity> npcType,
+            @Nullable ComponentType<EntityStore, NPCComponent> npcType,
             @Nullable ComponentType<EntityStore, TransformComponent> transformType
     ) {
         this(clock, npcType, transformType, CompanionPopulationSpatialIndex::resolvePopulationTypeKey);
@@ -70,7 +70,7 @@ public final class CompanionPopulationSpatialIndex {
 
     CompanionPopulationSpatialIndex(
             @Nonnull LongSupplier clock,
-            @Nullable ComponentType<EntityStore, NPCEntity> npcType,
+            @Nullable ComponentType<EntityStore, NPCComponent> npcType,
             @Nullable ComponentType<EntityStore, TransformComponent> transformType,
             @Nonnull PopulationTypeResolver populationTypeResolver
     ) {
@@ -105,8 +105,8 @@ public final class CompanionPopulationSpatialIndex {
         if (normalizedSourceType == null) {
             return 0;
         }
-        ComponentType<EntityStore, NPCEntity> npcType = npcTypeOverride != null
-                ? npcTypeOverride : NPCEntity.getComponentType();
+        ComponentType<EntityStore, NPCComponent> npcType = npcTypeOverride != null
+                ? npcTypeOverride : NPCComponent.getComponentType();
         ComponentType<EntityStore, TransformComponent> transformType = transformTypeOverride != null
                 ? transformTypeOverride : TransformComponent.getComponentType();
         Snapshot snapshot = states.get(store).snapshotFor(
@@ -224,7 +224,7 @@ public final class CompanionPopulationSpatialIndex {
                 && Double.isFinite(position.z);
     }
 
-    private static String resolveRoleId(@Nullable NPCEntity npc) {
+    private static String resolveRoleId(@Nullable NPCComponent npc) {
         if (npc == null) {
             return null;
         }
@@ -285,7 +285,7 @@ public final class CompanionPopulationSpatialIndex {
 
         private synchronized Snapshot snapshotFor(@Nonnull Store<EntityStore> store,
                                                   @Nonnull LongSupplier clock,
-                                                  @Nullable ComponentType<EntityStore, NPCEntity> npcType,
+                                                  @Nullable ComponentType<EntityStore, NPCComponent> npcType,
                                                   @Nullable ComponentType<EntityStore, TransformComponent> transformType) {
             while (true) {
                 long generation = GLOBAL_INVALIDATION_GENERATION.get();
@@ -313,7 +313,7 @@ public final class CompanionPopulationSpatialIndex {
         private static Snapshot build(@Nonnull Store<EntityStore> store,
                                        long expiresAtMs,
                                        long generation,
-                                       @Nullable ComponentType<EntityStore, NPCEntity> npcType,
+                                       @Nullable ComponentType<EntityStore, NPCComponent> npcType,
                                        @Nullable ComponentType<EntityStore, TransformComponent> transformType) {
             if (npcType == null || transformType == null) {
                 return new Snapshot(Map.of(), expiresAtMs, generation);
@@ -337,12 +337,12 @@ public final class CompanionPopulationSpatialIndex {
         }
 
         private static void collectChunk(@Nonnull ArchetypeChunk<EntityStore> chunk,
-                                         @Nonnull ComponentType<EntityStore, NPCEntity> npcType,
+                                         @Nonnull ComponentType<EntityStore, NPCComponent> npcType,
                                          @Nonnull ComponentType<EntityStore, TransformComponent> transformType,
                                          @Nonnull Map<CellKey, List<Entry>> buckets) {
             int size = chunk.size();
             for (int i = 0; i < size; i++) {
-                NPCEntity npc = chunk.getComponent(i, npcType);
+                NPCComponent npc = chunk.getComponent(i, npcType);
                 TransformComponent transform = chunk.getComponent(i, transformType);
                 if (npc == null || transform == null || npc.getUuid() == null) {
                     continue;

@@ -20,7 +20,7 @@ import com.hypixel.hytale.server.core.inventory.transaction.ItemStackSlotTransac
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -234,8 +234,8 @@ final class CommandMenuMoveService {
                 return;
             }
             Ref<EntityStore> npcRef = world.getEntityRef(npcUuid);
-            NPCEntity npc = (npcRef != null && npcRef.isValid())
-                    ? store.getComponent(npcRef, NPCEntity.getComponentType())
+            NPCComponent npc = (npcRef != null && npcRef.isValid())
+                    ? store.getComponent(npcRef, NPCComponent.getComponentType())
                     : null;
             if (ownedRecord != null && npc != null
                     && (!CommandGenericTargetAuthority.allowsGenericTargetMutation(npcRef, store)
@@ -415,7 +415,7 @@ final class CommandMenuMoveService {
      * @param sourceId stands in for the command item ID in the move hook
      */
     void returnHomeLoaded(Player player, Ref<EntityStore> playerRef, Store<EntityStore> store,
-                          Ref<EntityStore> npcRef, NPCEntity npc, String sourceId) {
+                          Ref<EntityStore> npcRef, NPCComponent npc, String sourceId) {
         TameworkCommandLinksComponent links =
                 store.getComponent(npcRef, TameworkCommandLinksComponent.getComponentType());
         if (links == null || !links.hasHome()) {

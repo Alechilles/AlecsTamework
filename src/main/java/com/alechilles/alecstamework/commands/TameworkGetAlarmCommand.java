@@ -12,7 +12,7 @@ import com.hypixel.hytale.server.core.command.system.basecommands.AbstractWorldC
 import com.hypixel.hytale.server.core.modules.time.WorldTimeResource;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.util.Alarm;
 import java.lang.reflect.Field;
 import java.time.Instant;
@@ -43,7 +43,7 @@ public final class TameworkGetAlarmCommand extends AbstractWorldCommand {
             return;
         }
 
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         if (npc == null) {
             commandContext.sender().sendMessage(Message.translation("server.tamework.commands.getAlarm.target.is.not.an.npc"));
             return;

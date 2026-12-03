@@ -13,7 +13,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.util.expression.StdScope;
 import com.alechilles.alecstamework.npc.params.StdScopeLookupCache;
 import java.util.UUID;
@@ -110,7 +110,7 @@ public final class NativeMountMovementSettingsService {
             String originalRoleId = new NativeMountedRoleLookup(NPCPlugin.get()).resolve(mount);
             return resolveManagedRoleId(true, originalRoleId, null);
         }
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         return resolveManagedRoleId(false, null, npc == null ? null : npc.getRoleName());
     }
 

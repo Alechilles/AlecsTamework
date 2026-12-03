@@ -17,7 +17,7 @@ import com.hypixel.hytale.server.core.universe.world.chunk.WorldChunk;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import it.unimi.dsi.fastutil.Pair;
 import java.util.HashMap;
 import java.util.Map;
@@ -146,7 +146,7 @@ final class BreedingOffspringSpawnService {
     }
 
     @Nullable
-    Pair<Ref<EntityStore>, NPCEntity> spawnWithFallback(@Nullable NPCPlugin npcPlugin,
+    Pair<Ref<EntityStore>, NPCComponent> spawnWithFallback(@Nullable NPCPlugin npcPlugin,
                                                          @Nullable Store<EntityStore> store,
                                                          int roleIndex,
                                                          @Nullable Vector3d spawnPosition,
@@ -162,7 +162,7 @@ final class BreedingOffspringSpawnService {
     }
 
     @Nullable
-    Pair<Ref<EntityStore>, NPCEntity> spawnWithFallback(
+    Pair<Ref<EntityStore>, NPCComponent> spawnWithFallback(
             @Nullable NPCPlugin npcPlugin,
             @Nullable Store<EntityStore> store,
             int roleIndex,
@@ -184,7 +184,7 @@ final class BreedingOffspringSpawnService {
                 if (safeCandidate == null) {
                     continue;
                 }
-                Pair<Ref<EntityStore>, NPCEntity> spawned = trySpawnAtPosition(
+                Pair<Ref<EntityStore>, NPCComponent> spawned = trySpawnAtPosition(
                         npcPlugin,
                         store,
                         roleIndex,
@@ -240,7 +240,7 @@ final class BreedingOffspringSpawnService {
     }
 
     @Nullable
-    private Pair<Ref<EntityStore>, NPCEntity> trySpawnAtPosition(@Nullable NPCPlugin npcPlugin,
+    private Pair<Ref<EntityStore>, NPCComponent> trySpawnAtPosition(@Nullable NPCPlugin npcPlugin,
                                                                   @Nullable Store<EntityStore> store,
                                                                   int roleIndex,
                                                                   @Nullable Vector3d candidate,
@@ -249,7 +249,7 @@ final class BreedingOffspringSpawnService {
         if (npcPlugin == null || store == null || roleIndex < 0 || candidate == null || spawnRotation == null) {
             return null;
         }
-        Pair<Ref<EntityStore>, NPCEntity> spawned;
+        Pair<Ref<EntityStore>, NPCComponent> spawned;
         try {
             spawned = plannedUuid == null
                     ? npcPlugin.spawnEntity(
@@ -286,7 +286,7 @@ final class BreedingOffspringSpawnService {
     }
 
     private static void installPlannedUuid(
-            NPCEntity npc,
+            NPCComponent npc,
             Holder<EntityStore> holder,
             UUID plannedUuid
     ) {
@@ -303,7 +303,7 @@ final class BreedingOffspringSpawnService {
 
     private static boolean matchesPlannedUuid(
             Store<EntityStore> store,
-            Pair<Ref<EntityStore>, NPCEntity> spawned,
+            Pair<Ref<EntityStore>, NPCComponent> spawned,
             UUID plannedUuid
     ) {
         ComponentType<EntityStore, UUIDComponent> type =

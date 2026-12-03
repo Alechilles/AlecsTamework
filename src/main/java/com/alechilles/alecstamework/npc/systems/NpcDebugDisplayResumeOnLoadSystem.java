@@ -9,7 +9,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.RefSystem;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.RoleDebugFlags;
 import java.util.EnumSet;
 import javax.annotation.Nonnull;
@@ -22,9 +22,9 @@ import javax.annotation.Nonnull;
  * the role debug support to reactivate, preserving existing debug selections while restoring live updates.
  */
 public final class NpcDebugDisplayResumeOnLoadSystem extends RefSystem<EntityStore> {
-    private final ComponentType<EntityStore, NPCEntity> npcType;
+    private final ComponentType<EntityStore, NPCComponent> npcType;
 
-    public NpcDebugDisplayResumeOnLoadSystem(ComponentType<EntityStore, NPCEntity> npcType) {
+    public NpcDebugDisplayResumeOnLoadSystem(ComponentType<EntityStore, NPCComponent> npcType) {
         this.npcType = npcType;
     }
 
@@ -36,7 +36,7 @@ public final class NpcDebugDisplayResumeOnLoadSystem extends RefSystem<EntitySto
         if (npcType == null) {
             return;
         }
-        NPCEntity npc = store.getComponent(reference, npcType);
+        NPCComponent npc = store.getComponent(reference, npcType);
         if (npc == null || npc.getRole() == null) {
             return;
         }

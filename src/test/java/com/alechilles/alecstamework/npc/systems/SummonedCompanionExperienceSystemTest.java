@@ -13,7 +13,7 @@ import com.hypixel.hytale.component.TestEntityComponentStore;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.util.UUID;
@@ -63,7 +63,7 @@ class SummonedCompanionExperienceSystemTest {
                              AtomicReference<CompanionXpSource> source,
                              AtomicReference<Double> amount,
                              AtomicInteger awards) throws Exception {
-        ComponentType<EntityStore, NPCEntity> npcType = new ComponentType<>();
+        ComponentType<EntityStore, NPCComponent> npcType = new ComponentType<>();
         ComponentType<EntityStore, TameworkCompanionComponent> stampType = new ComponentType<>();
         ComponentType<EntityStore, TameworkLevelingComponent> levelingType = new ComponentType<>();
         ComponentType<EntityStore, DeathComponent> deathType = new ComponentType<>();

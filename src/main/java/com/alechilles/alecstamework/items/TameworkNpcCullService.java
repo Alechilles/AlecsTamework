@@ -29,7 +29,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.universe.world.World;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CompletionStage;
@@ -104,7 +104,7 @@ public final class TameworkNpcCullService {
         if (player == null || target == null || !target.isValid()
                 || components == null
                 || components.getComponent(
-                target, NPCEntity.getComponentType()) == null) {
+                target, NPCComponent.getComponentType()) == null) {
             return false;
         }
         if (!new TameworkCullEligibility(new CommandLinkPolicyService())
@@ -149,8 +149,8 @@ public final class TameworkNpcCullService {
             @Nullable HusbandryToolContext tool,
             byte capturedHotbarSlot
     ) {
-        NPCEntity npc = store == null || target == null || !target.isValid()
-                ? null : store.getComponent(target, NPCEntity.getComponentType());
+        NPCComponent npc = store == null || target == null || !target.isValid()
+                ? null : store.getComponent(target, NPCComponent.getComponentType());
         if (npc == null || !HusbandryYieldResolver.resolveCull(
                 target, store, npc.getRoleName(), null, tool,
                 player == null ? null : player.getUuid()).toolAuthorized()) {
@@ -236,7 +236,7 @@ public final class TameworkNpcCullService {
         if (player == null || target == null || !target.isValid() || store == null) {
             return Outcome.UNAVAILABLE;
         }
-        NPCEntity npc = store.getComponent(target, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(target, NPCComponent.getComponentType());
         if (npc == null) {
             return Outcome.UNAVAILABLE;
         }
@@ -311,8 +311,8 @@ public final class TameworkNpcCullService {
         }
         Store<EntityStore> store = world.getEntityStore().getStore();
         Ref<EntityStore> target = world.getEntityRef(targetUuid);
-        NPCEntity npc = store == null || target == null || !target.isValid()
-                ? null : store.getComponent(target, NPCEntity.getComponentType());
+        NPCComponent npc = store == null || target == null || !target.isValid()
+                ? null : store.getComponent(target, NPCComponent.getComponentType());
         if (npc == null || !targetUuid.equals(npc.getUuid())
                 || !CommandGenericTargetAuthority.allowsGenericTargetMutation(
                 target, store)) {
@@ -360,7 +360,7 @@ public final class TameworkNpcCullService {
         if (cause == null) {
             return Outcome.UNAVAILABLE;
         }
-        NPCEntity npc = store.getComponent(target, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(target, NPCComponent.getComponentType());
         String roleId = managedRewards
                 ? CompanionRoleIdResolver.resolveRoleId(target, store) : null;
         CapturedItemUse itemUse = consumeItemUse(actorUuid, target, store);
@@ -496,7 +496,7 @@ public final class TameworkNpcCullService {
             if (playerId == null || target == null || components == null || !target.isValid()) {
                 return null;
             }
-            NPCEntity npc = components.getComponent(target, NPCEntity.getComponentType());
+            NPCComponent npc = components.getComponent(target, NPCComponent.getComponentType());
             return npc == null || npc.getUuid() == null ? null : new CullUseKey(playerId, npc.getUuid());
         }
     }

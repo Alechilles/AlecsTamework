@@ -5,7 +5,7 @@ import com.alechilles.alecstamework.npc.actions.HusbandryHarvestUseContext.Captu
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.TestEntityComponentStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -32,9 +32,9 @@ class HusbandryHarvestUseContextTest {
         try (HytaleModuleScope ignored = HytaleModuleScope.install();
              TestEntityComponentStore store = new TestEntityComponentStore(new EntityStore(null))) {
             Ref<EntityStore> npcRef = store.createReference();
-            NPCEntity npc = new NPCEntity();
+            NPCComponent npc = new NPCComponent();
             npc.setLegacyUUID(COMPANION);
-            store.put(npcRef, NPCEntity.getComponentType(), npc);
+            store.put(npcRef, NPCComponent.getComponentType(), npc);
 
             HusbandryHarvestUseContext.begin(npcRef, store, CapturedUse.empty().withActor(HARVESTER));
             HusbandryHarvestUseContext.finish(npcRef, store);

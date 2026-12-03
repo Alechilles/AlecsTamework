@@ -9,7 +9,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.util.TargetUtil;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.UUID;
 import javax.annotation.Nullable;
 
@@ -54,7 +54,7 @@ public final class CommandTargetInspector {
         if (targetRef == null || !targetRef.isValid() || targetRef.equals(playerRef)) {
             return null;
         }
-        NPCEntity npc = store.getComponent(targetRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(targetRef, NPCComponent.getComponentType());
         return npc != null ? npc.getUuid() : null;
     }
 
@@ -68,7 +68,7 @@ public final class CommandTargetInspector {
         if (targetRef == null || !targetRef.isValid()) {
             return null;
         }
-        NPCEntity npc = store.getComponent(targetRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(targetRef, NPCComponent.getComponentType());
         return npc == null || npc.getUuid() == null ? null : new Target(targetRef, npc);
     }
 
@@ -106,6 +106,6 @@ public final class CommandTargetInspector {
                 ownerUuid, playerUuid, target.reference(), store, AccessAction.COMMAND));
     }
 
-    record Target(Ref<EntityStore> reference, NPCEntity npc) {
+    record Target(Ref<EntityStore> reference, NPCComponent npc) {
     }
 }

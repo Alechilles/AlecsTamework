@@ -21,7 +21,7 @@ import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionController;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.systems.SteeringSystem;
@@ -150,7 +150,7 @@ public final class MountedRideRiderFollowSystem extends EntityTickingSystem<Enti
     private double resolveClientSpeedModifier(@Nonnull Ref<EntityStore> mountRef,
                                               @Nonnull TameworkRideMountComponent mount,
                                               @Nonnull Store<EntityStore> store) {
-        NPCEntity npc = store.getComponent(mountRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(mountRef, NPCComponent.getComponentType());
         Role role = npc == null ? null : npc.getRole();
         MotionController active = role == null ? null : role.getActiveMotionController();
         if (active instanceof MotionControllerTameworkFly fly) {

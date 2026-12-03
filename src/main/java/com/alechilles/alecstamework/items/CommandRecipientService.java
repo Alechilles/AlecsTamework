@@ -15,7 +15,7 @@ import org.joml.Vector3d;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -113,7 +113,7 @@ final class CommandRecipientService {
 
         context.store.forEachChunk(Query.any(), (ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> commandBuffer) -> {
             for (int i = 0; i < chunk.size(); i++) {
-                NPCEntity npc = chunk.getComponent(i, NPCEntity.getComponentType());
+                NPCComponent npc = chunk.getComponent(i, NPCComponent.getComponentType());
                 if (npc == null) {
                     continue;
                 }
@@ -254,7 +254,7 @@ final class CommandRecipientService {
             }
             Ref<EntityStore> ref = world.getEntityRef(record.npcUuid);
             if (ref != null && ref.isValid()) {
-                NPCEntity npc = context.store.getComponent(ref, NPCEntity.getComponentType());
+                NPCComponent npc = context.store.getComponent(ref, NPCComponent.getComponentType());
                 if (npc != null) {
                     continue;
                 }

@@ -28,7 +28,7 @@ import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
 import java.util.ArrayList;
 import java.util.List;
@@ -214,7 +214,7 @@ public final class NpcSpawnCommandService {
             Store<EntityStore> store,
             World world,
             Ref<EntityStore> npcRef,
-            NPCEntity npc,
+            NPCComponent npc,
             @Nullable Map<String, String> attachmentOverrides
     ) {
         var ownerType = TameworkOwnerComponent.getComponentType();
@@ -287,7 +287,7 @@ public final class NpcSpawnCommandService {
                                  World world,
                                  @Nullable Ref<EntityStore> masterRef,
                                  Ref<EntityStore> npcRef,
-                                 NPCEntity npc,
+                                 NPCComponent npc,
                                  @Nullable AttachmentResolution attachmentResolution) {
         if (TameworkTamedComponent.getComponentType() != null) {
             store.putComponent(npcRef, TameworkTamedComponent.getComponentType(), new TameworkTamedComponent(true));
@@ -359,7 +359,7 @@ public final class NpcSpawnCommandService {
                                Player player,
                                Store<EntityStore> store,
                                Ref<EntityStore> npcRef,
-                               NPCEntity npc) {
+                               NPCComponent npc) {
         if (context == null || npcRef == null || !npcRef.isValid() || npc == null) {
             return false;
         }
@@ -441,7 +441,7 @@ public final class NpcSpawnCommandService {
     }
 
     @Nullable
-    private String resolveCachedCommandState(NPCEntity npc,
+    private String resolveCachedCommandState(NPCComponent npc,
                                              Ref<EntityStore> npcRef,
                                              Store<EntityStore> store) {
         if (npc == null || npc.getRole() == null || npcRef == null || store == null) {

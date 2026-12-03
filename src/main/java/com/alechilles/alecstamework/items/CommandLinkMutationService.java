@@ -21,7 +21,7 @@ import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
 import java.util.ArrayList;
 import java.util.List;
@@ -90,7 +90,7 @@ final class CommandLinkMutationService {
                 targetRef, store)) {
             return LinkToggleResult.notToggled();
         }
-        NPCEntity npc = store.getComponent(targetRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(targetRef, NPCComponent.getComponentType());
         if (npc == null) {
             return LinkToggleResult.notToggled();
         }
@@ -320,7 +320,7 @@ final class CommandLinkMutationService {
         return world.getName();
     }
 
-    private String resolveCachedRoleId(NPCEntity npc) {
+    private String resolveCachedRoleId(NPCComponent npc) {
         String roleId = linkPolicyService.resolveRoleId(npc);
         if (roleId != null && !roleId.isBlank()) {
             return roleId;
@@ -329,7 +329,7 @@ final class CommandLinkMutationService {
     }
 
     private String resolveCachedCommandState(Ref<EntityStore> npcRef,
-                                             NPCEntity npc,
+                                             NPCComponent npc,
                                              Store<EntityStore> store) {
         if (npc == null || npc.getRole() == null) {
             return null;

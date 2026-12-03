@@ -13,7 +13,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.UUID;
@@ -31,7 +31,7 @@ final class CommandLiveNpcSnapshotFactory {
     CommandLinkedNpcStateSnapshotService.LiveLinkedNpcSnapshot capture(
             Ref<EntityStore> npcRef,
             Store<EntityStore> store,
-            NPCEntity npc,
+            NPCComponent npc,
             @Nullable CommandLinkedNpcStateSnapshotService.LiveLinkedNpcSnapshot previous
     ) {
         if (npcRef == null || !npcRef.isValid() || store == null
@@ -137,7 +137,7 @@ final class CommandLiveNpcSnapshotFactory {
     }
 
     @Nullable
-    private String resolveRoleId(NPCEntity npc) {
+    private String resolveRoleId(NPCComponent npc) {
         String roleName = npc.getRoleName();
         if (roleName != null && !roleName.isBlank()) {
             return roleName;
@@ -161,7 +161,7 @@ final class CommandLiveNpcSnapshotFactory {
     private String resolveDisplayName(
             Ref<EntityStore> reference,
             Store<EntityStore> store,
-            NPCEntity npc,
+            NPCComponent npc,
             @Nullable String roleId,
             @Nullable String customName
     ) {

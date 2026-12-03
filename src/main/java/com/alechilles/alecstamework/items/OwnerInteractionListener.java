@@ -27,7 +27,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.event.events.player.PlayerInteractEvent;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.concurrent.TimeUnit;
 import java.util.UUID;
 import java.util.logging.Level;
@@ -67,7 +67,7 @@ public final class OwnerInteractionListener {
                 return;
             }
             target = event.getTargetEntity();
-            if (!(target instanceof NPCEntity)) {
+            if (!(target instanceof NPCComponent)) {
                 return;
             }
             player = event.getPlayer();
@@ -81,7 +81,7 @@ public final class OwnerInteractionListener {
             World world = player.getWorld();
             if (world != null) {
                 store = world.getEntityStore().getStore();
-                ref = ((NPCEntity) target).getReference();
+                ref = ((NPCComponent) target).getReference();
                 if (ref != null && ref.isValid()) {
                     TameworkOwnerComponent component = store.getComponent(ref, TameworkOwnerComponent.getComponentType());
                     if (component != null) {
@@ -104,7 +104,7 @@ public final class OwnerInteractionListener {
                 return;
             }
 
-            NPCEntity npc = (NPCEntity) target;
+            NPCComponent npc = (NPCComponent) target;
             // Resolve NPC display name with a best-effort fallback chain.
             String npcName = null;
             String displayName = npc.getLegacyDisplayName();

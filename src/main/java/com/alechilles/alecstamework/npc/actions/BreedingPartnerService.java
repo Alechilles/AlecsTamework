@@ -20,7 +20,7 @@ import org.joml.Vector3d;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
 import java.util.Locale;
@@ -55,7 +55,7 @@ final class BreedingPartnerService {
         if (requireBreedingEnabled && !sourceBreeding.isEnabled()) {
             return null;
         }
-        NPCEntity sourceNpc = store.getComponent(sourceRef, NPCEntity.getComponentType());
+        NPCComponent sourceNpc = store.getComponent(sourceRef, NPCComponent.getComponentType());
         TransformComponent sourceTransform = store.getComponent(sourceRef, TransformComponent.getComponentType());
         if (sourceNpc == null || sourceTransform == null) {
             return null;
@@ -99,7 +99,7 @@ final class BreedingPartnerService {
         store.forEachChunk(Query.any(), (ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> commandBuffer) -> {
             int size = chunk.size();
             for (int i = 0; i < size; i++) {
-                NPCEntity candidateNpc = chunk.getComponent(i, NPCEntity.getComponentType());
+                NPCComponent candidateNpc = chunk.getComponent(i, NPCComponent.getComponentType());
                 if (candidateNpc == null || sourceNpc.getUuid().equals(candidateNpc.getUuid())) {
                     continue;
                 }
@@ -258,7 +258,7 @@ final class BreedingPartnerService {
     }
 
     @Nullable
-    private static String resolveRoleId(@Nullable NPCEntity npc) {
+    private static String resolveRoleId(@Nullable NPCComponent npc) {
         if (npc == null) {
             return null;
         }
@@ -296,14 +296,14 @@ final class BreedingPartnerService {
 
     static final class PartnerCandidate {
         final Ref<EntityStore> ref;
-        final NPCEntity npc;
+        final NPCComponent npc;
         final TameworkBreedingComponent breeding;
         final String roleId;
         final UUID ownerId;
         final double distanceSq;
 
         PartnerCandidate(Ref<EntityStore> ref,
-                         NPCEntity npc,
+                         NPCComponent npc,
                          TameworkBreedingComponent breeding,
                          @Nullable String roleId,
                          @Nullable UUID ownerId,
@@ -319,7 +319,7 @@ final class BreedingPartnerService {
 
     private static final class BestPartner {
         private Ref<EntityStore> ref;
-        private NPCEntity npc;
+        private NPCComponent npc;
         private TameworkBreedingComponent breeding;
         private String roleId;
         private UUID ownerId;

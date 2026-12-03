@@ -34,7 +34,7 @@ import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.modules.entity.EntityModule;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -149,10 +149,10 @@ class InteractionActivityPublicationTest {
             ))));
             try {
                 Ref<EntityStore> npcRef = store.createReference();
-                NPCEntity npc = new NPCEntity();
+                NPCComponent npc = new NPCComponent();
                 npc.setLegacyUUID(COMPANION);
                 npc.setRoleName("RoleA");
-                store.put(npcRef, NPCEntity.getComponentType(), npc);
+                store.put(npcRef, NPCComponent.getComponentType(), npc);
                 store.put(npcRef, TameworkOwnerComponent.getComponentType(),
                         new TameworkOwnerComponent(OWNER, "Owner"));
                 Role role = NpcSupportTestFixture.bindRoleWithSensorScope(
@@ -251,8 +251,8 @@ class InteractionActivityPublicationTest {
             try (TestEntityComponentStore store = new TestEntityComponentStore(
                     new EntityStore(null))) {
                 Ref<EntityStore> npcRef = store.createReference();
-                NPCEntity npc = new NPCEntity();
-                store.put(npcRef, NPCEntity.getComponentType(), npc);
+                NPCComponent npc = new NPCComponent();
+                store.put(npcRef, NPCComponent.getComponentType(), npc);
                 store.put(npcRef, uuidType, new UUIDComponent(COMPANION));
                 Player player = (Player) unsafe().allocateInstance(Player.class);
                 player.setLegacyUUID(OWNER);

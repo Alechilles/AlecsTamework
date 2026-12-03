@@ -21,7 +21,7 @@ import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.systems.RoleChangeSystem;
 import java.util.logging.Level;
@@ -54,7 +54,7 @@ final class NativeMountMovementApplication {
         if (store.getComponent(npcRef, mountType) != null) {
             return fail(role, "npc_already_has_mount_component");
         }
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         Player rider = store.getComponent(riderRef, Player.getComponentType());
         PlayerRef riderPlayerRef = store.getComponent(riderRef, PlayerRef.getComponentType());
         if (npc == null) {

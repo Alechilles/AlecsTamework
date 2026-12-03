@@ -6,7 +6,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -66,9 +66,9 @@ final class InteractionOwnerContinuationEffects {
     Role resolveLiveRole(@Nonnull Ref<EntityStore> npcRef,
                          @Nonnull Store<EntityStore> store,
                          @Nullable Role fallback) {
-        NPCEntity npc = NPCEntity.getComponentType() == null
+        NPCComponent npc = NPCComponent.getComponentType() == null
                 ? null
-                : store.getComponent(npcRef, NPCEntity.getComponentType());
+                : store.getComponent(npcRef, NPCComponent.getComponentType());
         return npc != null && npc.getRole() != null ? npc.getRole() : fallback;
     }
 

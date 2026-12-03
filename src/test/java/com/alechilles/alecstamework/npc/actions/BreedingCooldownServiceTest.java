@@ -20,7 +20,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatsModule;
 import com.hypixel.hytale.server.core.modules.time.TimeModule;
 import com.hypixel.hytale.server.core.modules.time.WorldTimeResource;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.time.Instant;
@@ -78,18 +78,18 @@ class BreedingCooldownServiceTest {
             UUID childUuid = UUID.fromString("30000000-0000-0000-0000-000000000003");
             UUID parentOwnerUuid = UUID.fromString("40000000-0000-0000-0000-000000000001");
             UUID otherParentOwnerUuid = UUID.fromString("40000000-0000-0000-0000-000000000002");
-            NPCEntity parentNpc = new NPCEntity();
+            NPCComponent parentNpc = new NPCComponent();
             parentNpc.setLegacyUUID(parentUuid);
             parentNpc.setRoleName("RoleA");
-            store.put(parentRef, NPCEntity.getComponentType(), parentNpc);
-            NPCEntity otherParentNpc = new NPCEntity();
+            store.put(parentRef, NPCComponent.getComponentType(), parentNpc);
+            NPCComponent otherParentNpc = new NPCComponent();
             otherParentNpc.setLegacyUUID(partnerUuid);
             otherParentNpc.setRoleName("RoleB");
-            store.put(otherParentRef, NPCEntity.getComponentType(), otherParentNpc);
-            NPCEntity childNpc = new NPCEntity();
+            store.put(otherParentRef, NPCComponent.getComponentType(), otherParentNpc);
+            NPCComponent childNpc = new NPCComponent();
             childNpc.setLegacyUUID(childUuid);
             childNpc.setRoleName("Baby_Role");
-            store.put(childRef, NPCEntity.getComponentType(), childNpc);
+            store.put(childRef, NPCComponent.getComponentType(), childNpc);
             TameworkBreedingComponent parent = new TameworkBreedingComponent(
                     "breeding-test", 80.0, 10L, true, true, 0L, null);
             TameworkBreedingComponent otherParent = new TameworkBreedingComponent(

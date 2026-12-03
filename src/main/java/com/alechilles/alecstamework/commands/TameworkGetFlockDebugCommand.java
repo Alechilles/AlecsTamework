@@ -19,7 +19,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.flock.FlockMembership;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.EntitySupport;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
@@ -58,7 +58,7 @@ public final class TameworkGetFlockDebugCommand extends AbstractPlayerCommand {
             return;
         }
 
-        NPCEntity npc = store.getComponent(candidate.ref, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(candidate.ref, NPCComponent.getComponentType());
         if (npc == null) {
             commandContext.sender().sendMessage(Message.translation("server.tamework.commands.getFlockDebug.target.is.not.an.npc"));
             return;
@@ -187,7 +187,7 @@ public final class TameworkGetFlockDebugCommand extends AbstractPlayerCommand {
 
     @Nonnull
     private static LeashDebugSnapshot resolveLeashSnapshot(@Nonnull Ref<EntityStore> npcRef,
-                                                           @Nonnull NPCEntity npc,
+                                                           @Nonnull NPCComponent npc,
                                                            @Nonnull Store<EntityStore> store,
                                                            @Nonnull StageGateSnapshot stageGate,
                                                            @Nonnull String currentState) {
@@ -309,7 +309,7 @@ public final class TameworkGetFlockDebugCommand extends AbstractPlayerCommand {
 
     @Nonnull
     private static String resolveStateName(@Nonnull Ref<EntityStore> npcRef,
-                                           @Nonnull NPCEntity npc,
+                                           @Nonnull NPCComponent npc,
                                            @Nonnull Store<EntityStore> store) {
         Role role = npc.getRole();
         StateSupport stateSupport = role != null ? NpcSupportAccess.state(role, npcRef, store) : null;
@@ -322,7 +322,7 @@ public final class TameworkGetFlockDebugCommand extends AbstractPlayerCommand {
 
     @Nullable
     private static Boolean readDirectFollowFlag(@Nonnull Ref<EntityStore> npcRef,
-                                                @Nonnull NPCEntity npc,
+                                                @Nonnull NPCComponent npc,
                                                 @Nonnull Store<EntityStore> store) {
         Role role = npc.getRole();
         EntitySupport entitySupport = role != null ? NpcSupportAccess.entity(role, npcRef, store) : null;

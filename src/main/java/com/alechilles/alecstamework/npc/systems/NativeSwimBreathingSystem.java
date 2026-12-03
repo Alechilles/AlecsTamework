@@ -36,7 +36,7 @@ public final class NativeSwimBreathingSystem extends EntityEventSystem<EntitySto
 
     @Override @Nonnull
     public Query<EntityStore> getQuery() {
-        // NPCMountComponent only occurs on NPCs, while NPCEntity's type can still be unavailable here at startup.
+        // NPCMountComponent only occurs on NPCs, while NPCComponent's type can still be unavailable here at startup.
         return Query.and(NPCMountComponent.getComponentType(), UUIDComponent.getComponentType());
     }
 

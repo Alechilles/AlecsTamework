@@ -7,7 +7,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.concurrent.ThreadLocalRandom;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -20,7 +20,7 @@ final class BreedingParentCooldownResolver {
     ResolvedCooldown resolve(@Nullable TwBreedingConfig config,
                              @Nonnull Ref<EntityStore> ref,
                              @Nonnull Store<EntityStore> store) {
-        String roleId = roleId(store.getComponent(ref, NPCEntity.getComponentType()));
+        String roleId = roleId(store.getComponent(ref, NPCComponent.getComponentType()));
         TwBreedingConfig.CooldownSettings settings = config != null ? config.resolveCooldowns(roleId) : null;
         int base = settings != null ? Math.max(0, settings.getBaseCooldownSeconds()) : 600;
         int min = settings != null ? Math.max(0, settings.getMinDelaySeconds()) : 15;
@@ -46,7 +46,7 @@ final class BreedingParentCooldownResolver {
     }
 
     @Nullable
-    private String roleId(@Nullable NPCEntity npc) {
+    private String roleId(@Nullable NPCComponent npc) {
         if (npc == null) {
             return null;
         }

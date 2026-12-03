@@ -12,7 +12,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageEventSystem;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageModule;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.logging.Logger;
@@ -107,7 +107,7 @@ public final class RespawnFallDamageGraceSystem extends DamageEventSystem {
 
     @Nullable
     private UUID resolveNpcUuid(@Nonnull Ref<EntityStore> targetRef, @Nonnull Store<EntityStore> store) {
-        NPCEntity npc = store.getComponent(targetRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(targetRef, NPCComponent.getComponentType());
         return npc != null ? npc.getUuid() : null;
     }
 }

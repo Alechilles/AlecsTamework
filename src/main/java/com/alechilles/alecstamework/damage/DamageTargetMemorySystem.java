@@ -18,7 +18,7 @@ import com.hypixel.hytale.server.core.modules.time.WorldTimeResource;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Locale;
 import java.util.UUID;
 import javax.annotation.Nonnull;
@@ -135,7 +135,7 @@ public final class DamageTargetMemorySystem extends DamageEventSystem {
 
     @Nullable
     private UUID resolveNpcUuid(@Nonnull Ref<EntityStore> victimRef, @Nonnull Store<EntityStore> store) {
-        NPCEntity victimNpc = store.getComponent(victimRef, NPCEntity.getComponentType());
+        NPCComponent victimNpc = store.getComponent(victimRef, NPCComponent.getComponentType());
         return victimNpc != null ? victimNpc.getUuid() : null;
     }
 
@@ -154,7 +154,7 @@ public final class DamageTargetMemorySystem extends DamageEventSystem {
                     nowMs
             );
         }
-        NPCEntity attackerNpc = store.getComponent(attackerRef, NPCEntity.getComponentType());
+        NPCComponent attackerNpc = store.getComponent(attackerRef, NPCComponent.getComponentType());
         if (attackerNpc != null && attackerNpc.getUuid() != null) {
             return new DamageTargetMemoryService.RecentAttackerSnapshot(
                     attackerNpc.getUuid(),
@@ -169,7 +169,7 @@ public final class DamageTargetMemorySystem extends DamageEventSystem {
     @Nonnull
     private String resolveNpcDisplayName(@Nonnull Ref<EntityStore> npcRef,
                                          @Nonnull Store<EntityStore> store,
-                                         @Nonnull NPCEntity npc) {
+                                         @Nonnull NPCComponent npc) {
         String componentName = NpcDisplayNameComponentService.resolvePersistentOrRuntimeName(npcRef, store);
         if (!isBlank(componentName)) {
             return componentName;

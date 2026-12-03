@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.hypixel.hytale.protocol.ChangeVelocityType;
 import com.hypixel.hytale.server.core.modules.physics.component.Velocity;
 import com.hypixel.hytale.server.core.modules.splitvelocity.VelocityConfig;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import org.joml.Vector3d;
 import org.junit.jupiter.api.Test;
 
@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 class CommandCompanionSpawnPhysicsResetServiceTest {
     @Test
     void clearsFallDistanceVelocityAndPendingInstructions() {
-        NPCEntity npc = new NPCEntity();
+        NPCComponent npc = new NPCComponent();
         npc.setCurrentFallDistance(4_381_562.0D);
         Velocity velocity = new Velocity(
                 new Vector3d(8.0D, -64.0D, 3.0D));

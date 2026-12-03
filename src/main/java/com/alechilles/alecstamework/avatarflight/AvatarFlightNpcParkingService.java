@@ -14,7 +14,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.Invulnerable;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.entity.tracker.EntityTrackerSystems;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionController;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
@@ -32,7 +32,7 @@ public final class AvatarFlightNpcParkingService {
                                                @Nonnull Role role,
                                                @Nonnull String riderUuid,
                                                int originalRoleIndex) {
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         TransformComponent transform = store.getComponent(npcRef, TransformComponent.getComponentType());
         if (npc == null || transform == null || transform.getPosition() == null || transform.getRotation() == null) {
             return null;
@@ -97,7 +97,7 @@ public final class AvatarFlightNpcParkingService {
         }
         removeIfPresent(store, npcRef, MountedComponent.getComponentType());
         moveNpc(store, npcRef, x, y, z, yaw, 0.0f, 0.0f);
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         if (npc != null && npc.getRole() != null && source.getOriginalRoleIndex() >= 0) {
             npc.playAnimation(npcRef, AnimationSlot.Movement, null, store);
             RoleChangeSystem.requestRoleChange(

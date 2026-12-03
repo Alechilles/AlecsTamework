@@ -22,7 +22,7 @@ import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
 import com.hypixel.hytale.server.core.inventory.transaction.ItemStackSlotTransaction;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
 import java.util.HashSet;
 import java.util.List;
@@ -250,7 +250,7 @@ final class CommandWorldChangeTravelCoordinator {
             sourceWorld.execute(() -> {
                 Ref<EntityStore> live = queries.loadedBody(profileId);
                 if (live == null || live.getStore() != sourceStore) return;
-                NPCEntity npc = sourceStore.getComponent(live, NPCEntity.getComponentType());
+                NPCComponent npc = sourceStore.getComponent(live, NPCComponent.getComponentType());
                 if (npc == null || !settings.isWorldChangeStateAllowed(
                         currentStateName(live, npc, sourceStore))) return;
                 flow.restore(profileId, RestoreRules.Reason.RECALL, destination)
@@ -294,7 +294,7 @@ final class CommandWorldChangeTravelCoordinator {
     }
 
     @Nullable
-    private static String currentStateName(Ref<EntityStore> ref, NPCEntity npc,
+    private static String currentStateName(Ref<EntityStore> ref, NPCComponent npc,
                                            Store<EntityStore> store) {
         if (npc.getRole() == null) return null;
         StateSupport stateSupport = NpcSupportAccess.state(npc.getRole(), ref, store);

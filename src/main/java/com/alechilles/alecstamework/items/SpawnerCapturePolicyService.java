@@ -22,7 +22,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.UUID;
 import java.util.logging.Level;
 
@@ -91,7 +91,7 @@ public final class SpawnerCapturePolicyService {
             return false;
         }
         Store<EntityStore> store = world.getEntityStore().getStore();
-        NPCEntity npc = store.getComponent(targetRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(targetRef, NPCComponent.getComponentType());
         if (npc == null) {
             logCaptureDebug("denied reason=target-not-npc player=" + player.getUuid());
             return false;

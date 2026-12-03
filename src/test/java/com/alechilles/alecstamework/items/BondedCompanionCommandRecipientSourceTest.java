@@ -16,7 +16,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.TestEntityComponentStore;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -215,7 +215,7 @@ class BondedCompanionCommandRecipientSourceTest {
             BondedCompanionProfileView profile, Vector3d position,
             String roleId, UUID stampProfileId, long stampGeneration) {
         Ref<EntityStore> ref = store.createReference();
-        NPCEntity npc = new NPCEntity();
+        NPCComponent npc = new NPCComponent();
         npc.setLegacyUUID(profile.activeLease().liveNpcUuid());
         return new BondedCompanionCommandRecipientSource.LoadedProjection(
                 ref, npc, stampProfileId, stampGeneration, position, roleId);

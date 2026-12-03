@@ -20,7 +20,7 @@ import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.Interactable;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.systems.RoleChangeSystem;
 import com.hypixel.hytale.server.npc.systems.RoleSystems;
@@ -37,7 +37,7 @@ public final class MountedGlideCleanupSystem extends EntityTickingSystem<EntityS
     private final ComponentType<EntityStore, TameworkMountedGlideRiderComponent> riderComponentType;
     private final ComponentType<EntityStore, TameworkMountedGlideComponent> mountComponentType;
     private final ComponentType<EntityStore, UUIDComponent> uuidComponentType;
-    private final ComponentType<EntityStore, NPCEntity> npcComponentType;
+    private final ComponentType<EntityStore, NPCComponent> npcComponentType;
     private final ComponentType<EntityStore, DeathComponent> deathComponentType;
     private final ComponentType<EntityStore, Player> playerComponentType;
     private final Query<EntityStore> query;
@@ -50,7 +50,7 @@ public final class MountedGlideCleanupSystem extends EntityTickingSystem<EntityS
             @Nonnull ComponentType<EntityStore, TameworkMountedGlideRiderComponent> riderComponentType,
             @Nonnull ComponentType<EntityStore, TameworkMountedGlideComponent> mountComponentType,
             @Nonnull ComponentType<EntityStore, UUIDComponent> uuidComponentType,
-            @Nonnull ComponentType<EntityStore, NPCEntity> npcComponentType,
+            @Nonnull ComponentType<EntityStore, NPCComponent> npcComponentType,
             @Nonnull ComponentType<EntityStore, DeathComponent> deathComponentType,
             @Nonnull ComponentType<EntityStore, Player> playerComponentType) {
         this.nativeMountComponentType = nativeMountComponentType;
@@ -71,7 +71,7 @@ public final class MountedGlideCleanupSystem extends EntityTickingSystem<EntityS
                      @Nonnull CommandBuffer<EntityStore> commandBuffer) {
         Ref<EntityStore> mountRef = archetypeChunk.getReferenceTo(index);
         TameworkMountedGlideComponent mount = archetypeChunk.getComponent(index, mountComponentType);
-        NPCEntity npc = archetypeChunk.getComponent(index, npcComponentType);
+        NPCComponent npc = archetypeChunk.getComponent(index, npcComponentType);
         if (mountRef == null || mount == null || npc == null) {
             return;
         }
@@ -131,7 +131,7 @@ public final class MountedGlideCleanupSystem extends EntityTickingSystem<EntityS
 
     private void cleanupGlide(@Nonnull Ref<EntityStore> mountRef,
                               @Nullable Ref<EntityStore> riderRef,
-                              @Nonnull NPCEntity npc,
+                              @Nonnull NPCComponent npc,
                               @Nonnull TameworkMountedGlideComponent mount,
                               @Nullable NPCMountComponent nativeMount,
                               @Nonnull CommandBuffer<EntityStore> commandBuffer) {
@@ -165,7 +165,7 @@ public final class MountedGlideCleanupSystem extends EntityTickingSystem<EntityS
     }
 
     private void restoreNpcRole(@Nonnull Ref<EntityStore> mountRef,
-                                @Nonnull NPCEntity npc,
+                                @Nonnull NPCComponent npc,
                                 @Nonnull TameworkMountedGlideComponent mount,
                                 @Nullable NPCMountComponent nativeMount,
                                 @Nonnull Store<EntityStore> store) {
@@ -192,7 +192,7 @@ public final class MountedGlideCleanupSystem extends EntityTickingSystem<EntityS
     }
 
     private void restoreNpcState(@Nonnull Ref<EntityStore> mountRef,
-                                 @Nonnull NPCEntity npc,
+                                 @Nonnull NPCComponent npc,
                                  @Nonnull TameworkMountedGlideComponent mount,
                                  @Nonnull Store<EntityStore> store) {
         MountedNpcStateRestorer.restore(

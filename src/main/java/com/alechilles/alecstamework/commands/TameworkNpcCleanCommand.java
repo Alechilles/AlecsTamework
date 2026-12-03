@@ -12,7 +12,7 @@ import com.hypixel.hytale.server.core.command.system.basecommands.AbstractWorldC
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -61,8 +61,8 @@ public final class TameworkNpcCleanCommand extends AbstractWorldCommand {
 
         AtomicInteger removedCount = new AtomicInteger(0);
         AtomicInteger protectedCount = new AtomicInteger(0);
-        store.forEachEntityParallel(NPCEntity.getComponentType(), (index, archetypeChunk, commandBuffer) -> {
-            NPCEntity npc = archetypeChunk.getComponent(index, NPCEntity.getComponentType());
+        store.forEachEntityParallel(NPCComponent.getComponentType(), (index, archetypeChunk, commandBuffer) -> {
+            NPCComponent npc = archetypeChunk.getComponent(index, NPCComponent.getComponentType());
             if (npc == null) {
                 return;
             }

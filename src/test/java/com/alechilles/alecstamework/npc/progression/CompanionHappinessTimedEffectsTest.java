@@ -20,7 +20,7 @@ import com.hypixel.hytale.event.IEventBus;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.util.Map;
@@ -241,9 +241,9 @@ class CompanionHappinessTimedEffectsTest {
             field(TwFoodConfig.class, "ASSET_STORE").set(null,
                     new FoodAssets(new DefaultAssetMap<>(Map.of("test-food", foodConfig))));
             TwFoodConfig.clearRoleCache();
-            NPCEntity npc = new NPCEntity();
+            NPCComponent npc = new NPCComponent();
             npc.setRoleName("Test_Food_Role");
-            store.put(ref, NPCEntity.getComponentType(), npc);
+            store.put(ref, NPCComponent.getComponentType(), npc);
         }
         int foodEffectCount() {
             return (int) Arrays.stream(state().getActiveImpulses())

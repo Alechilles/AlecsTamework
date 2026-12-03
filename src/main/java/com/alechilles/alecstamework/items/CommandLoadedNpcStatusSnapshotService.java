@@ -44,7 +44,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.builtin.mounts.MountedComponent;
 import java.util.ArrayList;
 import java.util.List;
@@ -94,7 +94,7 @@ public final class CommandLoadedNpcStatusSnapshotService {
         if (npcRef == null || !npcRef.isValid() || store == null) {
             return null;
         }
-        NPCEntity npc = safeGetComponent(store, npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = safeGetComponent(store, npcRef, NPCComponent.getComponentType());
         if (npc == null) {
             return null;
         }
@@ -916,7 +916,7 @@ public final class CommandLoadedNpcStatusSnapshotService {
     private MountedNpcSnapshotRoleResolver.Resolution resolveSpeciesRole(
             Ref<EntityStore> npcRef,
             Store<EntityStore> store,
-            NPCEntity npc,
+            NPCComponent npc,
             @Nullable String fallbackRoleId
     ) {
         String liveRoleId = firstNonBlank(

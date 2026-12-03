@@ -38,7 +38,7 @@ public final class CompanionFollowFlockMembershipSystems {
 
     public static final class EntityRef extends RefSystem<EntityStore> {
         @Override public Query<EntityStore> getQuery() {
-            // FlockMembership only occurs on NPCs, while NPCEntity's type can still be unavailable here at startup.
+            // FlockMembership only occurs on NPCs, while NPCComponent's type can still be unavailable here at startup.
             return Query.and(UUIDComponent.getComponentType(), FlockMembership.getComponentType(),
                     TameworkTamedComponent.getComponentType(),
                     TameworkOwnerComponent.getComponentType());

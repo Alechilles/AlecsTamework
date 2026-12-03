@@ -16,7 +16,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -188,7 +188,7 @@ public final class RespawnTraceLogSupport {
                 .append("refValid=true")
                 .append(" deathComponent=").append(hasDeathComponent(npcRef, store))
                 .append(" health=").append(readHealth(npcRef, store))
-                .append(" npc=").append(hasComponent(npcRef, store, NPCEntity.getComponentType()))
+                .append(" npc=").append(hasComponent(npcRef, store, NPCComponent.getComponentType()))
                 .append(" links=").append(hasComponent(npcRef, store, TameworkCommandLinksComponent.getComponentType()))
                 .append(" owner=").append(hasComponent(npcRef, store, TameworkOwnerComponent.getComponentType()))
                 .append(" tamed=").append(hasComponent(npcRef, store, TameworkTamedComponent.getComponentType()))

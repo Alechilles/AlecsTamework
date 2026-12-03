@@ -21,7 +21,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.modules.physics.component.Velocity;
 import com.hypixel.hytale.server.core.modules.entity.player.PlayerSystems;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.systems.ComputeVelocitySystem;
 import java.util.Set;
 import javax.annotation.Nonnull;
@@ -57,7 +57,7 @@ public final class ShoulderRideNpcFollowSystem
         this.deathType = deathType;
         this.movementStatesType = movementStatesType;
         this.query = Query.and(markerType, transformType,
-                NPCEntity.getComponentType());
+                NPCComponent.getComponentType());
     }
 
     @Override

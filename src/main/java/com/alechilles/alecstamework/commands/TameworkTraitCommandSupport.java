@@ -7,7 +7,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -104,7 +104,7 @@ final class TameworkTraitCommandSupport {
             return existing.getRollSeed();
         }
         if (npcRef != null && npcRef.isValid() && store != null) {
-            NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+            NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
             if (npc != null && npc.getUuid() != null) {
                 UUID uuid = npc.getUuid();
                 long seed = uuid.getMostSignificantBits() ^ uuid.getLeastSignificantBits();

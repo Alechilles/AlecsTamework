@@ -10,7 +10,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -37,7 +37,7 @@ public final class CommandNpcNameResolver {
         this.translationRegistry = translationRegistry;
     }
 
-    String resolveNpcDisplayName(Ref<EntityStore> npcRef, Store<EntityStore> store, NPCEntity npc) {
+    String resolveNpcDisplayName(Ref<EntityStore> npcRef, Store<EntityStore> store, NPCComponent npc) {
         if (npc == null) {
             return "NPC";
         }
@@ -195,7 +195,7 @@ public final class CommandNpcNameResolver {
         return NpcDisplayNameComponentService.resolvePersistentOrRuntimeName(npcRef, store);
     }
 
-    String resolveNpcNameKey(NPCEntity npc) {
+    String resolveNpcNameKey(NPCComponent npc) {
         return npcNameKey(npc);
     }
 
@@ -205,7 +205,7 @@ public final class CommandNpcNameResolver {
      * derived from the role id. Shared with the companion summary.
      */
     @Nullable
-    public static String npcNameKey(@Nullable NPCEntity npc) {
+    public static String npcNameKey(@Nullable NPCComponent npc) {
         if (npc == null) {
             return null;
         }
@@ -223,11 +223,11 @@ public final class CommandNpcNameResolver {
         return RoleNameResolver.defaultRoleNameKey(roleId);
     }
 
-    String resolveNpcRoleId(NPCEntity npc) {
+    String resolveNpcRoleId(NPCComponent npc) {
         return npcRoleId(npc);
     }
 
-    private static String npcRoleId(NPCEntity npc) {
+    private static String npcRoleId(NPCComponent npc) {
         if (npc == null) {
             return null;
         }

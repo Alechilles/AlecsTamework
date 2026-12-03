@@ -18,7 +18,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import java.util.Set;
 import java.util.UUID;
@@ -277,8 +277,8 @@ public final class HusbandryOutcomeRuntime {
             @Nullable String fallbackRoleId
     ) {
         if (npcRef != null && npcRef.isValid() && store != null) {
-            var npcType = NPCEntity.getComponentType();
-            NPCEntity npc = npcType == null ? null : store.getComponent(npcRef, npcType);
+            var npcType = NPCComponent.getComponentType();
+            NPCComponent npc = npcType == null ? null : store.getComponent(npcRef, npcType);
             if (npc != null && npc.getRoleName() != null && !npc.getRoleName().isBlank()) {
                 return npc.getRoleName();
             }

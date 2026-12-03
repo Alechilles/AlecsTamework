@@ -14,7 +14,7 @@ import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffec
 import com.hypixel.hytale.server.core.entity.effect.ActiveEntityEffect;
 import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import javax.annotation.Nonnull;
 
@@ -26,13 +26,13 @@ public final class CompanionTranquilizerPeakSystem extends TickingSystem<EntityS
     private static final int UNRESOLVED_EFFECT_INDEX = Integer.MIN_VALUE;
     private static final long SWEEP_INTERVAL_MS = 1_000L;
 
-    private final ComponentType<EntityStore, NPCEntity> npcType;
+    private final ComponentType<EntityStore, NPCComponent> npcType;
     private final ComponentType<EntityStore, EffectControllerComponent> effectControllerType;
     private final ComponentType<EntityStore, TameworkTranquilizerPeakComponent> peakType;
     private final StoreScopedState<TickState> statesByStore = new StoreScopedState<>(TickState::new);
     private volatile int tranquilizerEffectIndex = UNRESOLVED_EFFECT_INDEX;
 
-    public CompanionTranquilizerPeakSystem(ComponentType<EntityStore, NPCEntity> npcType,
+    public CompanionTranquilizerPeakSystem(ComponentType<EntityStore, NPCComponent> npcType,
                                            ComponentType<EntityStore, EffectControllerComponent> effectControllerType,
                                            ComponentType<EntityStore, TameworkTranquilizerPeakComponent> peakType) {
         this.npcType = npcType;

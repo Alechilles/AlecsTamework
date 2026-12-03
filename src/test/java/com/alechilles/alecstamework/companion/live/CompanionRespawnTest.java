@@ -9,7 +9,7 @@ import com.hypixel.hytale.server.core.entity.reference.PersistentRefCount;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.components.SpawnMarkerReference;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.List;
 import java.util.UUID;
 import org.bson.BsonDocument;
@@ -28,7 +28,7 @@ class CompanionRespawnTest {
     void preparedHolderHasAFreshIdentityTheNewStampAndTheDestination() {
         ComponentRegistry<EntityStore> registry = new ComponentRegistry<>();
         ComponentType<EntityStore, UUIDComponent> uuidType = registry.registerComponent(UUIDComponent.class, () -> new UUIDComponent(OLD));
-        ComponentType<EntityStore, NPCEntity> npcType = registry.registerComponent(NPCEntity.class, NPCEntity::new);
+        ComponentType<EntityStore, NPCComponent> npcType = registry.registerComponent(NPCComponent.class, NPCComponent::new);
         ComponentType<EntityStore, TransformComponent> transformType = registry.registerComponent(TransformComponent.class, TransformComponent::new);
         ComponentType<EntityStore, PersistentRefCount> refCountType = registry.registerComponent(PersistentRefCount.class, PersistentRefCount::new);
         ComponentType<EntityStore, SpawnMarkerReference> markerType = registry.registerComponent(SpawnMarkerReference.class, SpawnMarkerReference::new);
@@ -36,7 +36,7 @@ class CompanionRespawnTest {
 
         Holder<EntityStore> holder = registry.newHolder();
         holder.addComponent(uuidType, new UUIDComponent(OLD));
-        NPCEntity npc = new NPCEntity();
+        NPCComponent npc = new NPCComponent();
         npc.setLegacyUUID(OLD);
         npc.setDespawning(true);
         holder.addComponent(npcType, npc);

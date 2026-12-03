@@ -5,7 +5,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import javax.annotation.Nullable;
 import org.joml.Vector3d;
 
@@ -13,8 +13,8 @@ import org.joml.Vector3d;
 record BreedingPairCandidate(
         Ref<EntityStore> sourceRef,
         Ref<EntityStore> partnerRef,
-        NPCEntity sourceNpc,
-        NPCEntity partnerNpc,
+        NPCComponent sourceNpc,
+        NPCComponent partnerNpc,
         TameworkBreedingComponent sourceBreeding,
         TameworkBreedingComponent partnerBreeding,
         Store<EntityStore> store,

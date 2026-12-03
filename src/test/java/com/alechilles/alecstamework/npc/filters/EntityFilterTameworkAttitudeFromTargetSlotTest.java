@@ -8,7 +8,7 @@ import com.hypixel.hytale.server.core.asset.type.attitude.Attitude;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderSupport;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport;
 import com.hypixel.hytale.server.npc.role.support.WorldSupport;
@@ -40,9 +40,9 @@ class EntityFilterTameworkAttitudeFromTargetSlotTest {
             candidateAttitude.source = candidateRef;
             candidateAttitude.target = ownerRef;
             Role candidateRole = allocate(Role.class);
-            NPCEntity candidateNpc = new NPCEntity();
-            setObject(candidateNpc, NPCEntity.class, "role", candidateRole);
-            store.put(candidateRef, NPCEntity.getComponentType(), candidateNpc);
+            NPCComponent candidateNpc = new NPCComponent();
+            setObject(candidateNpc, NPCComponent.class, "role", candidateRole);
+            store.put(candidateRef, NPCComponent.getComponentType(), candidateNpc);
             store.put(companionRef, npcPlugin.worldSupportType, candidateAttitude);
             store.put(candidateRef, npcPlugin.worldSupportType, candidateAttitude);
 

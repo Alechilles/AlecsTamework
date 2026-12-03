@@ -11,7 +11,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
@@ -59,7 +59,7 @@ final class BreedingPairEffectsService {
         moveParent(context.partnerNpc(), context.partnerRef(), targets.partner(), context);
     }
 
-    private void setLookTarget(NPCEntity npc,
+    private void setLookTarget(NPCComponent npc,
                                Ref<EntityStore> npcRef,
                                Ref<EntityStore> target,
                                Store<EntityStore> store) {
@@ -70,7 +70,7 @@ final class BreedingPairEffectsService {
         }
     }
 
-    private void moveParent(NPCEntity npc,
+    private void moveParent(NPCComponent npc,
                             Ref<EntityStore> ref,
                             Vector3d target,
                             EffectContext context) {
@@ -79,7 +79,7 @@ final class BreedingPairEffectsService {
         }
     }
 
-    private boolean applyPairHook(NPCEntity npc,
+    private boolean applyPairHook(NPCComponent npc,
                                   Ref<EntityStore> ref,
                                   Vector3d target,
                                   EffectContext context) {
@@ -138,7 +138,7 @@ final class BreedingPairEffectsService {
         }
     }
 
-    private void logCooldown(NPCEntity npc,
+    private void logCooldown(NPCComponent npc,
                              BreedingOffspringProgressionService.OwnerSnapshot owner,
                              BreedingParentCooldownResolver.ResolvedCooldown cooldown) {
         Tamework plugin = Tamework.getInstance();
@@ -154,10 +154,10 @@ final class BreedingPairEffectsService {
 
     record EffectContext(
             Ref<EntityStore> sourceRef,
-            NPCEntity sourceNpc,
+            NPCComponent sourceNpc,
             TameworkBreedingComponent sourceBreeding,
             Ref<EntityStore> partnerRef,
-            NPCEntity partnerNpc,
+            NPCComponent partnerNpc,
             TameworkBreedingComponent partnerBreeding,
             BreedingParentCooldownResolver.ResolvedCooldown sourceCooldown,
             BreedingParentCooldownResolver.ResolvedCooldown partnerCooldown,

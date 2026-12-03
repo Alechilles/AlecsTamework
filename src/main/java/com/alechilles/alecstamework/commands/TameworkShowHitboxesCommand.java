@@ -22,7 +22,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.TransformComponen
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.lang.reflect.Field;
 import java.util.Locale;
 import java.util.Map;
@@ -74,7 +74,7 @@ public final class TameworkShowHitboxesCommand extends AbstractPlayerCommand {
 
         BoundingBox boundingBoxComponent = store.getComponent(candidate.ref, BoundingBox.getComponentType());
         TransformComponent transformComponent = store.getComponent(candidate.ref, TransformComponent.getComponentType());
-        NPCEntity npc = store.getComponent(candidate.ref, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(candidate.ref, NPCComponent.getComponentType());
         if (boundingBoxComponent == null || transformComponent == null || npc == null) {
             commandContext.sender().sendMessage(Message.translation("server.tamework.commands.showHitboxes.target.npc.is.missing.required.components"));
             return;

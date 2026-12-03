@@ -28,7 +28,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.RefSystem;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -38,10 +38,10 @@ import javax.annotation.Nullable;
  * <p>One role and config decision now serves untamed traits, tamed progression, and attachment repair.
  */
 public final class CompanionProgressionBootstrapOnLoadSystem extends RefSystem<EntityStore> {
-    private final ComponentType<EntityStore, NPCEntity> npcType;
+    private final ComponentType<EntityStore, NPCComponent> npcType;
     private final ComponentType<EntityStore, TameworkTamedComponent> tamedType;
 
-    public CompanionProgressionBootstrapOnLoadSystem(ComponentType<EntityStore, NPCEntity> npcType,
+    public CompanionProgressionBootstrapOnLoadSystem(ComponentType<EntityStore, NPCComponent> npcType,
                                                      ComponentType<EntityStore, TameworkTamedComponent> tamedType) {
         this.npcType = npcType;
         this.tamedType = tamedType;

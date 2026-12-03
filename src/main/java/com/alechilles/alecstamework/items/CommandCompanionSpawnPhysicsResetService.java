@@ -5,7 +5,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.modules.physics.component.Velocity;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.List;
 import java.util.Locale;
 import javax.annotation.Nonnull;
@@ -21,7 +21,7 @@ public final class CommandCompanionSpawnPhysicsResetService {
 
     @Nonnull
     public static String resetSpawnedCompanionPhysics(@Nullable Ref<EntityStore> npcRef,
-                                                      @Nullable NPCEntity npc,
+                                                      @Nullable NPCComponent npc,
                                                       @Nullable Store<EntityStore> store) {
         return resetSpawnedCompanionPhysics(
                 npc, resolveVelocity(npcRef, store));
@@ -29,7 +29,7 @@ public final class CommandCompanionSpawnPhysicsResetService {
 
     @Nonnull
     static String resetSpawnedCompanionPhysics(
-            @Nullable NPCEntity npc,
+            @Nullable NPCComponent npc,
             @Nullable Velocity velocity
     ) {
         double beforeFallDistance = npc != null ? npc.getCurrentFallDistance() : 0.0;

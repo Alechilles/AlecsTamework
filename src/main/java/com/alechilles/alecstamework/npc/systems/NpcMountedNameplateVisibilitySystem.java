@@ -17,7 +17,7 @@ import com.hypixel.hytale.server.core.entity.nameplate.Nameplate;
 import com.hypixel.hytale.server.core.modules.entity.component.DisplayNameComponent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -27,14 +27,14 @@ import javax.annotation.Nullable;
 public final class NpcMountedNameplateVisibilitySystem extends TickingSystem<EntityStore> {
     private static final long SWEEP_INTERVAL_MS = 100L;
 
-    private final ComponentType<EntityStore, NPCEntity> npcType;
+    private final ComponentType<EntityStore, NPCComponent> npcType;
     private final ComponentType<EntityStore, NPCMountComponent> mountType;
     private final ComponentType<EntityStore, TameworkMountedNameplateComponent> mountedNameplateType;
     private final ComponentType<EntityStore, TameworkNpcNameComponent> customNameType;
     private final MountedNameplateTextService textService;
     private final StoreSweepCadence sweepCadence;
 
-    public NpcMountedNameplateVisibilitySystem(ComponentType<EntityStore, NPCEntity> npcType,
+    public NpcMountedNameplateVisibilitySystem(ComponentType<EntityStore, NPCComponent> npcType,
                                                ComponentType<EntityStore, NPCMountComponent> mountType,
                                                ComponentType<EntityStore, TameworkMountedNameplateComponent> mountedNameplateType,
                                                ComponentType<EntityStore, TameworkNpcNameComponent> customNameType) {

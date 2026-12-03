@@ -7,7 +7,7 @@ import com.hypixel.hytale.component.TestEntityComponentStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderManager;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderSupport;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.RoleStats;
 import com.hypixel.hytale.server.npc.util.expression.ExecutionContext;
@@ -26,9 +26,9 @@ class ActionTameworkSetFlyingCompanionModeTest {
         try (HytaleModuleScope ignored = HytaleModuleScope.install();
              TestEntityComponentStore store = new TestEntityComponentStore(
                      (EntityStore) unsafe().allocateInstance(EntityStore.class))) {
-            NPCEntity npc = new NPCEntity();
+            NPCComponent npc = new NPCComponent();
             Ref<EntityStore> npcRef = store.createReference();
-            store.put(npcRef, NPCEntity.getComponentType(), npc);
+            store.put(npcRef, NPCComponent.getComponentType(), npc);
 
             BuilderActionTameworkSetFlyingCompanionMode builder =
                     new BuilderActionTameworkSetFlyingCompanionMode().readConfig(

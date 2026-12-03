@@ -28,7 +28,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -59,7 +59,7 @@ public final class OwnedNpcTransformationInteractionService {
         Player player = context.player();
         Store<EntityStore> store = context.store();
         Ref<EntityStore> target = context.npcRef();
-        NPCEntity npc = target.isValid() ? store.getComponent(target, NPCEntity.getComponentType()) : null;
+        NPCComponent npc = target.isValid() ? store.getComponent(target, NPCComponent.getComponentType()) : null;
         UUID actorId = player == null ? null : player.getUuid();
         World world = store.getExternalData() == null ? null : store.getExternalData().getWorld();
         if (configuration == null || actorId == null || npc == null || npc.getUuid() == null
@@ -174,7 +174,7 @@ public final class OwnedNpcTransformationInteractionService {
     private static boolean matchesOriginal(@Nullable Ref<EntityStore> target, Store<EntityStore> store,
                                            Request request) {
         if (target == null || !target.isValid()) return false;
-        NPCEntity npc = store.getComponent(target, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(target, NPCComponent.getComponentType());
         return npc != null && request.targetId().equals(npc.getUuid())
                 && Objects.equals(request.originalRole(), npc.getRoleName())
                 && ownsLiveTamedNpc(target, store, request.actorId());
@@ -227,7 +227,7 @@ public final class OwnedNpcTransformationInteractionService {
         try {
             Store<EntityStore> store = world.getEntityStore().getStore();
             Ref<EntityStore> ref = world.getEntityRef(bossId);
-            NPCEntity npc = ref == null || !ref.isValid() ? null : store.getComponent(ref, NPCEntity.getComponentType());
+            NPCComponent npc = ref == null || !ref.isValid() ? null : store.getComponent(ref, NPCComponent.getComponentType());
             if (npc != null && bossId.equals(npc.getUuid()) && roleId.equals(npc.getRoleName())) {
                 store.removeEntity(ref, RemoveReason.REMOVE);
             }

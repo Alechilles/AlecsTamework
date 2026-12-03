@@ -8,7 +8,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.flock.FlockMembership;
 import com.hypixel.hytale.server.flock.FlockMembershipSystems;
 import com.hypixel.hytale.server.flock.FlockPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport;
 import java.util.concurrent.ThreadLocalRandom;
@@ -92,7 +92,7 @@ final class BreedingFamilyFlockService {
 
     @Nullable
     private Ref<EntityStore> createFlockForLeader(Ref<EntityStore> leaderRef, Store<EntityStore> store) {
-        NPCEntity leaderNpc = store.getComponent(leaderRef, NPCEntity.getComponentType());
+        NPCComponent leaderNpc = store.getComponent(leaderRef, NPCComponent.getComponentType());
         Role leaderRole = leaderNpc != null ? leaderNpc.getRole() : null;
         if (leaderRole == null) {
             return null;
@@ -154,7 +154,7 @@ final class BreedingFamilyFlockService {
         if (followerRef == null || !followerRef.isValid() || followerRef.equals(leaderRef)) {
             return true;
         }
-        NPCEntity followerNpc = store.getComponent(followerRef, NPCEntity.getComponentType());
+        NPCComponent followerNpc = store.getComponent(followerRef, NPCComponent.getComponentType());
         if (followerNpc == null) {
             return true;
         }

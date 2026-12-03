@@ -34,7 +34,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.util.Alarm;
 import java.time.Instant;
 import java.util.Map;
@@ -59,7 +59,7 @@ final class BreedingOffspringProgressionService {
     }
 
     void applyOffspringState(Ref<EntityStore> childRef,
-                             NPCEntity childNpc,
+                             NPCComponent childNpc,
                              @Nullable Ref<EntityStore> parentARef,
                              @Nullable Ref<EntityStore> parentBRef,
                              String childRoleId,
@@ -134,7 +134,7 @@ final class BreedingOffspringProgressionService {
     }
 
     private void applyOffspringAttachments(@Nullable Ref<EntityStore> childRef,
-                                           @Nullable NPCEntity childNpc,
+                                           @Nullable NPCComponent childNpc,
                                            @Nullable Ref<EntityStore> parentARef,
                                            @Nullable Ref<EntityStore> parentBRef,
                                            @Nullable TwBreedingConfig breedingConfig,
@@ -316,7 +316,7 @@ final class BreedingOffspringProgressionService {
                                       OwnerSnapshot parentAOwner,
                                       OwnerSnapshot parentBOwner,
                                       String childRoleId,
-                                      @Nullable NPCEntity childNpc,
+                                      @Nullable NPCComponent childNpc,
                                       @Nullable String breedingConfigId,
                                       Store<EntityStore> store) {
         ComponentType<EntityStore, TameworkTraitsComponent> traitsType = TameworkTraitsComponent.getComponentType();
@@ -421,7 +421,7 @@ final class BreedingOffspringProgressionService {
     }
 
     private void applyOffspringBreedingLock(Ref<EntityStore> childRef,
-                                            @Nullable NPCEntity childNpc,
+                                            @Nullable NPCComponent childNpc,
                                             @Nullable String childRoleId,
                                             long childCooldownMs,
                                             Store<EntityStore> store) {
@@ -457,7 +457,7 @@ final class BreedingOffspringProgressionService {
     }
 
     private void applyCooldownAlarm(@Nullable Ref<EntityStore> npcRef,
-                                    @Nullable NPCEntity npc,
+                                    @Nullable NPCComponent npc,
                                     long cooldownUntilMs,
                                     @Nullable Store<EntityStore> store) {
         if (npcRef == null || !npcRef.isValid() || npc == null || store == null || cooldownUntilMs == 0L) {
@@ -478,7 +478,7 @@ final class BreedingOffspringProgressionService {
         return TwBreedingConfig.resolveById(configId);
     }
 
-    private long resolveOffspringSeed(@Nullable NPCEntity childNpc,
+    private long resolveOffspringSeed(@Nullable NPCComponent childNpc,
                                       @Nullable Ref<EntityStore> parentARef,
                                       @Nullable Ref<EntityStore> parentBRef,
                                       Store<EntityStore> store) {
@@ -499,7 +499,7 @@ final class BreedingOffspringProgressionService {
         if (npcRef == null || !npcRef.isValid() || store == null) {
             return 0L;
         }
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         if (npc == null || npc.getUuid() == null) {
             return 0L;
         }

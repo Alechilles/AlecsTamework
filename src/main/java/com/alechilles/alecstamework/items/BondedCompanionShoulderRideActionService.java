@@ -26,7 +26,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.Invulnerable;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.UUID;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -232,8 +232,8 @@ final class BondedCompanionShoulderRideActionService {
                 }
                 return;
             }
-            NPCEntity npc = liveStore.getComponent(liveNpc,
-                    NPCEntity.getComponentType());
+            NPCComponent npc = liveStore.getComponent(liveNpc,
+                    NPCComponent.getComponentType());
             if (npc == null || npc.getRole() == null
                     || liveStore.getComponent(liveNpc,
                     DeathComponent.getComponentType()) != null) return;

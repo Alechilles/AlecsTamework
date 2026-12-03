@@ -15,7 +15,7 @@ import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -137,7 +137,7 @@ public final class HeldItemAttachmentInteractionService {
         }
         boolean modelApplied = false;
         try {
-            NPCEntity npc = context.store().getComponent(context.npcRef(), NPCEntity.getComponentType());
+            NPCComponent npc = context.store().getComponent(context.npcRef(), NPCComponent.getComponentType());
             modelApplied = CompanionModelAttachmentService.applyAttachments(
                     context.npcRef(),
                     npc,
@@ -195,7 +195,7 @@ public final class HeldItemAttachmentInteractionService {
         );
         boolean modelApplied = false;
         try {
-            NPCEntity npc = context.store().getComponent(context.npcRef(), NPCEntity.getComponentType());
+            NPCComponent npc = context.store().getComponent(context.npcRef(), NPCComponent.getComponentType());
             modelApplied = CompanionModelAttachmentService.applyAttachments(
                     context.npcRef(),
                     npc,
@@ -354,7 +354,7 @@ public final class HeldItemAttachmentInteractionService {
                           @Nullable TameworkAttachmentsComponent previousStored,
                           @Nonnull Map<String, String> previousLive) {
         try {
-            NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+            NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
             CompanionModelAttachmentService.applyAttachments(npcRef, npc, store, previousLive);
             if (previousStored == null) {
                 store.tryRemoveComponent(npcRef, attachmentsType);

@@ -36,7 +36,7 @@ import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.DisplayNameSupport;
 import java.util.Locale;
 import java.util.Objects;
@@ -405,7 +405,7 @@ public final class HytaleCompanionSpawner implements RestoreFlow.Spawner {
                     work.healthPercent());
         }
         if (work.hasAttachmentWork()) {
-            CompanionModelAttachmentService.applyAttachments(ref, store.getComponent(ref, NPCEntity.getComponentType()),
+            CompanionModelAttachmentService.applyAttachments(ref, store.getComponent(ref, NPCComponent.getComponentType()),
                     store, work.attachments().getAttachmentIds());
         }
     }

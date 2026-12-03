@@ -44,7 +44,7 @@ import com.hypixel.hytale.server.core.modules.entity.EntityModule;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.protocol.ToClientPacket;
 import com.hypixel.hytale.protocol.ToServerPacket;
 import com.hypixel.hytale.protocol.io.ChannelConnection;
@@ -1199,7 +1199,7 @@ class CommandGenericTargetAuthorityTest {
         private final List<Ref<EntityStore>> removedEntities = new java.util.ArrayList<>();
         private final Object oldTamework;
         private final Object oldEntityModule;
-        private final ComponentType<EntityStore, NPCEntity> npcType =
+        private final ComponentType<EntityStore, NPCComponent> npcType =
                 new ComponentType<>();
         private static final UUID BONDED_PROFILE =
                 UUID.fromString("73000000-0000-0000-0000-0000000000b0");
@@ -1257,7 +1257,7 @@ class CommandGenericTargetAuthorityTest {
             EntityModule module = (EntityModule) unsafe().allocateInstance(
                     EntityModule.class);
             Map<Class<?>, ComponentType<EntityStore, ?>> types = new HashMap<>();
-            types.put(NPCEntity.class, scope.npcType);
+            types.put(NPCComponent.class, scope.npcType);
             types.put(TransformComponent.class, scope.transformType);
             setField(module, EntityModule.class, "classToComponentType", types);
             entityModule.set(null, module);
@@ -1322,7 +1322,7 @@ class CommandGenericTargetAuthorityTest {
                 throws Exception {
             UUID owner = UUID.fromString("73000000-0000-0000-0000-000000000001");
             Ref<EntityStore> reference = store.createReference();
-            NPCEntity npc = new NPCEntity();
+            NPCComponent npc = new NPCComponent();
             npc.setLegacyUUID(uuid);
             store.put(reference, npcType, npc);
             store.put(reference, stampType, new TameworkCompanionComponent(
@@ -1404,7 +1404,7 @@ class CommandGenericTargetAuthorityTest {
     }
 
     private record LiveTarget(Player player, Ref<EntityStore> reference,
-                              UUID owner, UUID uuid, NPCEntity npc) {
+                              UUID owner, UUID uuid, NPCComponent npc) {
     }
 
     private static PlayerRef playerRef(UUID owner) throws Exception {

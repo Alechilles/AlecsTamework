@@ -16,7 +16,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.Interactable;
 import com.hypixel.hytale.server.core.modules.entity.teleport.Teleport;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -24,13 +24,13 @@ import javax.annotation.Nullable;
  * Ensures mounted NPC teleports do not carry stale mount ownership across stores/worlds.
  */
 public final class MountedNpcTeleportSafetySystem extends RefSystem<EntityStore> {
-    private final ComponentType<EntityStore, NPCEntity> npcType;
+    private final ComponentType<EntityStore, NPCComponent> npcType;
     private final ComponentType<EntityStore, NPCMountComponent> mountType;
     private final ComponentType<EntityStore, Teleport> teleportType;
     private final ComponentType<EntityStore, Player> playerType;
     private final ComponentType<EntityStore, Interactable> interactableType;
 
-    public MountedNpcTeleportSafetySystem(ComponentType<EntityStore, NPCEntity> npcType,
+    public MountedNpcTeleportSafetySystem(ComponentType<EntityStore, NPCComponent> npcType,
                                           ComponentType<EntityStore, NPCMountComponent> mountType,
                                           ComponentType<EntityStore, Teleport> teleportType,
                                           ComponentType<EntityStore, Player> playerType,

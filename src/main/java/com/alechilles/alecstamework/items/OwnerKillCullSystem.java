@@ -24,7 +24,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathSystems;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.systems.NPCDamageSystems;
 import java.util.Set;
 import java.util.UUID;
@@ -53,7 +53,7 @@ public final class OwnerKillCullSystem extends DeathSystems.OnDeathSystem {
     @Nonnull
     @Override
     public Query<EntityStore> getQuery() {
-        ComponentType<EntityStore, NPCEntity> npcType = NPCEntity.getComponentType();
+        ComponentType<EntityStore, NPCComponent> npcType = NPCComponent.getComponentType();
         ComponentType<EntityStore, TameworkOwnerComponent> ownerType =
                 TameworkOwnerComponent.getComponentType();
         if (npcType != null && ownerType != null) {
@@ -98,7 +98,7 @@ public final class OwnerKillCullSystem extends DeathSystems.OnDeathSystem {
         }
         component.setItemsLossMode(DeathConfig.ItemsLossMode.NONE);
         CullRewardService.Outcome rewards = CullRewardService.apply(prepared, ref, commandBuffer);
-        NPCEntity npc = store.getComponent(ref, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(ref, NPCComponent.getComponentType());
         ActivityRuntime.publishCull(
                 UUID.randomUUID(),
                 roleId,

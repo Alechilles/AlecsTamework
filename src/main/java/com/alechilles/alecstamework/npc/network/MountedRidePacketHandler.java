@@ -37,7 +37,7 @@ import com.hypixel.hytale.server.core.modules.entity.player.PlayerInput;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
 import com.hypixel.hytale.server.npc.systems.RoleChangeSystem;
@@ -612,7 +612,7 @@ public final class MountedRidePacketHandler implements SubPacketHandler {
     private void restoreNpcState(@Nonnull Ref<EntityStore> mountRef,
                                  @Nonnull TameworkRideMountComponent mount,
                                  @Nonnull Store<EntityStore> store) {
-        NPCEntity npc = store.getComponent(mountRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(mountRef, NPCComponent.getComponentType());
         if (npc == null || npc.getRole() == null) {
             return;
         }
@@ -628,7 +628,7 @@ public final class MountedRidePacketHandler implements SubPacketHandler {
                                 @Nonnull TameworkMountedGlideComponent mount,
                                 @Nullable NPCMountComponent nativeMount,
                                 @Nonnull Store<EntityStore> store) {
-        NPCEntity npc = store.getComponent(mountRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(mountRef, NPCComponent.getComponentType());
         if (npc == null || npc.getRole() == null) {
             return;
         }
@@ -653,7 +653,7 @@ public final class MountedRidePacketHandler implements SubPacketHandler {
     private void restoreNpcState(@Nonnull Ref<EntityStore> mountRef,
                                  @Nonnull TameworkMountedGlideComponent mount,
                                  @Nonnull Store<EntityStore> store) {
-        NPCEntity npc = store.getComponent(mountRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(mountRef, NPCComponent.getComponentType());
         if (npc == null || npc.getRole() == null) {
             return;
         }

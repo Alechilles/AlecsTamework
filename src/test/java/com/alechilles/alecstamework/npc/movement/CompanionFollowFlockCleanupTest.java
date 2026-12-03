@@ -21,7 +21,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.flock.FlockMembership;
 import com.hypixel.hytale.server.flock.FlockPlugin;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
 import java.lang.reflect.Field;
@@ -137,9 +137,9 @@ class CompanionFollowFlockCleanupTest {
             store.put(playerRef, Player.getComponentType(), player);
             store.put(playerRef, UUIDComponent.getComponentType(), new UUIDComponent(UUID.randomUUID()));
 
-            NPCEntity companion = new NPCEntity();
+            NPCComponent companion = new NPCComponent();
             companion.setRole(allocate(Role.class));
-            store.put(companionRef, NPCEntity.getComponentType(), companion);
+            store.put(companionRef, NPCComponent.getComponentType(), companion);
             store.put(companionRef, TameworkOwnerComponent.getComponentType(),
                     new TameworkOwnerComponent(store.getComponent(playerRef,
                             UUIDComponent.getComponentType()).getUuid(), "Owner"));

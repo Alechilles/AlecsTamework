@@ -28,7 +28,7 @@ import com.hypixel.hytale.server.core.modules.entity.tracker.NetworkId;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionController;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
@@ -151,7 +151,7 @@ final class InteractionMountEffects {
         UUIDComponent riderUuid = store.getComponent(playerRef, UUIDComponent.getComponentType());
         PlayerRef playerRefComponent = store.getComponent(playerRef, PlayerRef.getComponentType());
         Player playerComponent = store.getComponent(playerRef, Player.getComponentType());
-        NPCEntity npcComponent = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npcComponent = store.getComponent(npcRef, NPCComponent.getComponentType());
         NetworkId npcNetworkId = store.getComponent(npcRef, NetworkId.getComponentType());
         TransformComponent npcTransform = store.getComponent(npcRef, TransformComponent.getComponentType());
         boolean npcTransformReady = npcTransform != null
@@ -363,7 +363,7 @@ final class InteractionMountEffects {
                 || store.getComponent(playerRef, rideRiderType) != null) {
             return false;
         }
-        NPCEntity npcComponent = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npcComponent = store.getComponent(npcRef, NPCComponent.getComponentType());
         Player playerComponent = store.getComponent(playerRef, Player.getComponentType());
         if (npcComponent == null || playerComponent == null) {
             return false;
@@ -549,7 +549,7 @@ final class InteractionMountEffects {
                         && !rideRiderMatchesMount(rider, existingMountRef, store)
         );
         if (existingMountRef != null && existingMountRef.isValid() && existingMount != null) {
-            NPCEntity npc = store.getComponent(existingMountRef, NPCEntity.getComponentType());
+            NPCComponent npc = store.getComponent(existingMountRef, NPCComponent.getComponentType());
             if (npc != null) {
                 restoreTameworkRideNpc(existingMountRef, npc, existingMount, store);
             }
@@ -594,7 +594,7 @@ final class InteractionMountEffects {
     }
 
     private void restoreTameworkRideNpc(@Nonnull Ref<EntityStore> mountRef,
-                                        @Nonnull NPCEntity npc,
+                                        @Nonnull NPCComponent npc,
                                         @Nonnull TameworkRideMountComponent mount,
                                         @Nonnull Store<EntityStore> store) {
         clearStatusAnimation(mountRef, npc, store);
@@ -693,7 +693,7 @@ final class InteractionMountEffects {
     }
 
     private void clearStatusAnimation(Ref<EntityStore> npcRef,
-                                      NPCEntity npcComponent,
+                                      NPCComponent npcComponent,
                                       Store<EntityStore> store) {
         if (npcRef == null || npcComponent == null || store == null) {
             return;

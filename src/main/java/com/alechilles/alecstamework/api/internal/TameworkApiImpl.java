@@ -106,7 +106,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.TransformComponen
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -1408,8 +1408,8 @@ public final class TameworkApiImpl
         }
 
         if (ready) {
-            NPCEntity npc = target.store().getComponent(
-                    target.reference(), NPCEntity.getComponentType()
+            NPCComponent npc = target.store().getComponent(
+                    target.reference(), NPCComponent.getComponentType()
             );
             if (!breedingCooldownResetService.forceReady(
                     target.reference(), npc, breeding, target.store()
@@ -1514,7 +1514,7 @@ public final class TameworkApiImpl
     private ProgressionMutationResult refreshLifeStageInternal(@Nonnull ResolvedProgressionTarget target) {
         String roleId = target.resolvedRoleId();
         CompanionLifeStageService.ensureLifeStageComponent(target.reference(), target.store(), roleId);
-        NPCEntity npc = target.store().getComponent(target.reference(), NPCEntity.getComponentType());
+        NPCComponent npc = target.store().getComponent(target.reference(), NPCComponent.getComponentType());
         CompanionLifeStageService.refreshLifeStage(target.reference(), npc, target.store());
         CompanionLifeStageService.ensureGrowthTickScheduled(target.reference(), npc, target.store());
         if (buildLifeStageView(target.reference(), target.store(), roleId) == null) {
@@ -1552,7 +1552,7 @@ public final class TameworkApiImpl
             return invalidMutation("One or more attachment selections do not exist on the current NPC model.");
         }
 
-        NPCEntity npc = target.store().getComponent(target.reference(), NPCEntity.getComponentType());
+        NPCComponent npc = target.store().getComponent(target.reference(), NPCComponent.getComponentType());
         if (!CompanionModelAttachmentService.applyAttachments(target.reference(), npc, target.store(), filteredSelections)) {
             return unsupportedMutation("Current NPC model does not support attachment mutations.");
         }

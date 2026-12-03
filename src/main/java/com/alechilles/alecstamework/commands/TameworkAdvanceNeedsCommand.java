@@ -9,7 +9,7 @@ import com.hypixel.hytale.server.core.command.system.arguments.system.RequiredAr
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.commands.NPCMultiSelectCommandBase;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Locale;
 import javax.annotation.Nonnull;
 
@@ -31,7 +31,7 @@ public final class TameworkAdvanceNeedsCommand extends NPCMultiSelectCommandBase
     }
 
     @Override
-    protected void execute(@Nonnull CommandContext context, @Nonnull NPCEntity npc, @Nonnull World world,
+    protected void execute(@Nonnull CommandContext context, @Nonnull NPCComponent npc, @Nonnull World world,
                            @Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> npcRef) {
         double seconds = secondsArg.get(context);
         if (!Double.isFinite(seconds) || seconds <= 0.0 || seconds > MAX_SECONDS) {
