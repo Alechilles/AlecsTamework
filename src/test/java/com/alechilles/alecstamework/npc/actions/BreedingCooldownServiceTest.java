@@ -16,6 +16,7 @@ import com.hypixel.hytale.component.Resource;
 import com.hypixel.hytale.component.ResourceType;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.TestEntityComponentStore;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatsModule;
 import com.hypixel.hytale.server.core.modules.time.TimeModule;
 import com.hypixel.hytale.server.core.modules.time.WorldTimeResource;
@@ -79,17 +80,17 @@ class BreedingCooldownServiceTest {
             UUID parentOwnerUuid = UUID.fromString("40000000-0000-0000-0000-000000000001");
             UUID otherParentOwnerUuid = UUID.fromString("40000000-0000-0000-0000-000000000002");
             NPCComponent parentNpc = new NPCComponent();
-            parentNpc.setLegacyUUID(parentUuid);
             parentNpc.setRoleName("RoleA");
             store.put(parentRef, NPCComponent.getComponentType(), parentNpc);
+            store.put(parentRef, UUIDComponent.getComponentType(), new UUIDComponent(parentUuid));
             NPCComponent otherParentNpc = new NPCComponent();
-            otherParentNpc.setLegacyUUID(partnerUuid);
             otherParentNpc.setRoleName("RoleB");
             store.put(otherParentRef, NPCComponent.getComponentType(), otherParentNpc);
+            store.put(otherParentRef, UUIDComponent.getComponentType(), new UUIDComponent(partnerUuid));
             NPCComponent childNpc = new NPCComponent();
-            childNpc.setLegacyUUID(childUuid);
             childNpc.setRoleName("Baby_Role");
             store.put(childRef, NPCComponent.getComponentType(), childNpc);
+            store.put(childRef, UUIDComponent.getComponentType(), new UUIDComponent(childUuid));
             TameworkBreedingComponent parent = new TameworkBreedingComponent(
                     "breeding-test", 80.0, 10L, true, true, 0L, null);
             TameworkBreedingComponent otherParent = new TameworkBreedingComponent(

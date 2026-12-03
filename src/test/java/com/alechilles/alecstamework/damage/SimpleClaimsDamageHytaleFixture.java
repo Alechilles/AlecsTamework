@@ -13,6 +13,7 @@ import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.TestEntityComponentStore;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.modules.entity.EntityModule;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
@@ -22,6 +23,8 @@ import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.WorldConfig;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.npc.NPCPlugin;
+import com.hypixel.hytale.server.npc.asset.builder.BuilderManager;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -51,25 +54,30 @@ public final class SimpleClaimsDamageHytaleFixture {
     public static final class HytaleModuleScope implements AutoCloseable {
         private final Object oldEntityModule;
         private final Object oldTamework;
+        private final Object oldNpcPlugin;
         private final ComponentType<EntityStore, NPCComponent> npcType = new ComponentType<>();
         private final ComponentType<EntityStore, Player> playerType = new ComponentType<>();
+        private final ComponentType<EntityStore, UUIDComponent> uuidType = new ComponentType<>();
         private final ComponentType<EntityStore, TransformComponent> transformType = new ComponentType<>();
         private final ComponentType<EntityStore, TameworkOwnerComponent> ownerType = new ComponentType<>();
         private final ComponentType<EntityStore, TameworkCommandLinksComponent> linksType = new ComponentType<>();
         private final ComponentType<EntityStore, TameworkNpcNameComponent> nameType = new ComponentType<>();
 
-        private HytaleModuleScope(Object oldEntityModule, Object oldTamework) {
+        private HytaleModuleScope(Object oldEntityModule, Object oldTamework, Object oldNpcPlugin) {
             this.oldEntityModule = oldEntityModule;
             this.oldTamework = oldTamework;
+            this.oldNpcPlugin = oldNpcPlugin;
         }
 
         @Nonnull
         public static HytaleModuleScope install() throws Exception {
             Field instanceField = staticField(EntityModule.class, "instance");
             Field tameworkInstanceField = staticField(Tamework.class, "instance");
+            Field npcPluginInstanceField = staticField(NPCPlugin.class, "instance");
             HytaleModuleScope scope = new HytaleModuleScope(
                     instanceField.get(null),
-                    tameworkInstanceField.get(null)
+                    tameworkInstanceField.get(null),
+                    npcPluginInstanceField.get(null)
             );
             EntityModule module = (EntityModule) unsafe().allocateInstance(EntityModule.class);
             Map<Class<?>, ComponentType<EntityStore, ?>> types = new HashMap<>();
@@ -77,7 +85,16 @@ public final class SimpleClaimsDamageHytaleFixture {
             setObjectField(module, EntityModule.class, "classToComponentType", types);
             setObjectField(module, EntityModule.class, "playerComponentType", scope.playerType);
             setObjectField(module, EntityModule.class, "transformComponentType", scope.transformType);
+            // Hytale 0.8 keeps an NPC's identity only in UUIDComponent.
+            setObjectField(module, EntityModule.class, "uuidComponentType", scope.uuidType);
             instanceField.set(null, module);
+
+            // Hytale 0.8 resolves NPCComponent's type through NPCPlugin instead of EntityModule.
+            NPCPlugin npcPlugin = (NPCPlugin) unsafe().allocateInstance(NPCPlugin.class);
+            setObjectField(npcPlugin, NPCPlugin.class, "npcComponentType", scope.npcType);
+            // An empty builder registry: role lookups report "not found" instead of failing.
+            setObjectField(npcPlugin, NPCPlugin.class, "builderManager", new BuilderManager());
+            npcPluginInstanceField.set(null, npcPlugin);
 
             Tamework tamework = (Tamework) unsafe().allocateInstance(Tamework.class);
             setObjectField(tamework, Tamework.class, "ownerComponentType", scope.ownerType);
@@ -91,6 +108,7 @@ public final class SimpleClaimsDamageHytaleFixture {
         public void close() throws Exception {
             staticField(EntityModule.class, "instance").set(null, oldEntityModule);
             staticField(Tamework.class, "instance").set(null, oldTamework);
+            staticField(NPCPlugin.class, "instance").set(null, oldNpcPlugin);
         }
     }
 
@@ -125,13 +143,13 @@ public final class SimpleClaimsDamageHytaleFixture {
             world.initialize(WORLD_NAME, targetUuid, targetRef, entityStore);
 
             NPCComponent npc = new NPCComponent();
-            npc.setLegacyUUID(targetUuid);
             npc.setRoleName(scenario.targetTamed() ? "Tamed_DamageAdapter" : "Wild_DamageAdapter");
             targetTransform = new TransformComponent();
             targetTransform.setPosition(TARGET_POSITION);
             Player attacker = (Player) unsafe().allocateInstance(Player.class);
             attacker.setLegacyUUID(ATTACKER);
             store.put(targetRef, NPCComponent.getComponentType(), npc);
+            store.put(targetRef, UUIDComponent.getComponentType(), new UUIDComponent(targetUuid));
             store.put(targetRef, TransformComponent.getComponentType(), targetTransform);
             store.put(attackerRef, Player.getComponentType(), attacker);
             TameworkOwnerComponent owner = ownerComponent();

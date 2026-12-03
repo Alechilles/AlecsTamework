@@ -56,9 +56,7 @@ class CommandUiPageCoordinatorTest {
         CommandUiPageCoordinator coordinator = new CommandUiPageCoordinator(
                 registry, new CommandSelectionPageService(
                         null, null, null, null, null));
-        PlayerRef playerRef = new PlayerRef(
-                null, UUID.randomUUID(), "CoordinatorTester", "en-US", null,
-                null);
+        PlayerRef playerRef = testPlayerRef(UUID.randomUUID(), "CoordinatorTester", "en-US", null);
         CommandUiOpenContext context = new CommandUiOpenContext(
                 playerRef.getUuid(), "en-US", "tool-1", "config-1",
                 CommandUiRendererId.of("runeteria:ui"), "generic");
@@ -117,8 +115,7 @@ class CommandUiPageCoordinatorTest {
         CommandUiPageCoordinator coordinator = new CommandUiPageCoordinator(
                 registry, new CommandSelectionPageService(
                         null, null, null, null, null));
-        PlayerRef playerRef = new PlayerRef(
-                null, UUID.randomUUID(), "CoordinatorTester", "en-US", null, null);
+        PlayerRef playerRef = testPlayerRef(UUID.randomUUID(), "CoordinatorTester", "en-US", null);
         CommandUiOpenContext context = new CommandUiOpenContext(
                 playerRef.getUuid(), "en-US", "tool-1", "config-1",
                 CommandUiRendererId.of("runeteria:ui"), "generic");
@@ -177,8 +174,7 @@ class CommandUiPageCoordinatorTest {
         CommandUiPageCoordinator coordinator = new CommandUiPageCoordinator(
                 registry, new CommandSelectionPageService(
                         null, null, null, null, null));
-        PlayerRef playerRef = new PlayerRef(
-                null, UUID.randomUUID(), "CoordinatorTester", "en-US", null, null);
+        PlayerRef playerRef = testPlayerRef(UUID.randomUUID(), "CoordinatorTester", "en-US", null);
         CommandUiOpenContext context = new CommandUiOpenContext(
                 playerRef.getUuid(), "en-US", "tool-1", "config-1",
                 CommandUiRendererId.of("runeteria:ui"), "generic");
@@ -238,8 +234,7 @@ class CommandUiPageCoordinatorTest {
         CommandUiPageCoordinator coordinator = new CommandUiPageCoordinator(
                 registry, new CommandSelectionPageService(
                         null, null, null, null, null));
-        PlayerRef playerRef = new PlayerRef(
-                null, UUID.randomUUID(), "CoordinatorTester", "en-US", null, null);
+        PlayerRef playerRef = testPlayerRef(UUID.randomUUID(), "CoordinatorTester", "en-US", null);
         CommandUiOpenContext context = new CommandUiOpenContext(
                 playerRef.getUuid(), "en-US", "tool-1", "config-1",
                 CommandUiRendererId.of("runeteria:ui"), "generic");
@@ -293,8 +288,7 @@ class CommandUiPageCoordinatorTest {
         CommandUiPageCoordinator coordinator = new CommandUiPageCoordinator(
                 registry, new CommandSelectionPageService(
                         null, null, null, null, null));
-        PlayerRef playerRef = new PlayerRef(
-                null, UUID.randomUUID(), "CoordinatorTester", "en-US", null, null);
+        PlayerRef playerRef = testPlayerRef(UUID.randomUUID(), "CoordinatorTester", "en-US", null);
         CommandUiOpenContext context = new CommandUiOpenContext(
                 playerRef.getUuid(), "en-US", "tool-1", "config-1",
                 CommandUiRendererId.of("runeteria:ui"), "generic");
@@ -335,8 +329,7 @@ class CommandUiPageCoordinatorTest {
         CommandUiPageCoordinator coordinator = new CommandUiPageCoordinator(
                 registry, new CommandSelectionPageService(
                         null, null, null, null, null));
-        PlayerRef playerRef = new PlayerRef(
-                null, UUID.randomUUID(), "CoordinatorTester", "en-US", null, null);
+        PlayerRef playerRef = testPlayerRef(UUID.randomUUID(), "CoordinatorTester", "en-US", null);
         CommandUiOpenContext context = new CommandUiOpenContext(
                 playerRef.getUuid(), "en-US", "tool-1", "config-1",
                 CommandUiRendererId.of("runeteria:ui"), "generic");
@@ -372,8 +365,7 @@ class CommandUiPageCoordinatorTest {
                 new CommandSelectionPageService(null, null, null, null, null);
         CommandUiPageCoordinator coordinator = new CommandUiPageCoordinator(
                 registry, actionService);
-        PlayerRef playerRef = new PlayerRef(
-                null, UUID.randomUUID(), "CoordinatorTester", "en-US", null, null);
+        PlayerRef playerRef = testPlayerRef(UUID.randomUUID(), "CoordinatorTester", "en-US", null);
         CommandUiSnapshot base = snapshot();
         CommandUiOpenContext context = new CommandUiOpenContext(
                 playerRef.getUuid(), "en-US", "tool-1", "config-1",
@@ -424,8 +416,7 @@ class CommandUiPageCoordinatorTest {
         CommandUiPageCoordinator coordinator = new CommandUiPageCoordinator(
                 registry, new CommandSelectionPageService(
                         null, null, null, null, null));
-        PlayerRef playerRef = new PlayerRef(
-                null, UUID.randomUUID(), "CoordinatorTester", "en-US", null, null);
+        PlayerRef playerRef = testPlayerRef(UUID.randomUUID(), "CoordinatorTester", "en-US", null);
         CommandUiOpenContext context = new CommandUiOpenContext(
                 playerRef.getUuid(), "en-US", "tool-1", "config-1",
                 CommandUiRendererId.of("runeteria:ui"), "generic");
@@ -467,8 +458,7 @@ class CommandUiPageCoordinatorTest {
         CommandUiPageCoordinator coordinator = new CommandUiPageCoordinator(
                 registry, new CommandSelectionPageService(
                         null, null, null, null, null));
-        PlayerRef playerRef = new PlayerRef(
-                null, UUID.randomUUID(), "CoordinatorTester", "en-US", null, null);
+        PlayerRef playerRef = testPlayerRef(UUID.randomUUID(), "CoordinatorTester", "en-US", null);
         CommandUiOpenContext context = new CommandUiOpenContext(
                 playerRef.getUuid(), "en-US", "tool-1", "config-1",
                 (CommandUiRendererId) null, "generic");
@@ -506,8 +496,7 @@ class CommandUiPageCoordinatorTest {
         CommandUiPageCoordinator coordinator = new CommandUiPageCoordinator(
                 registry, new CommandSelectionPageService(
                         null, null, null, null, null));
-        PlayerRef playerRef = new PlayerRef(
-                null, UUID.randomUUID(), "CoordinatorTester", "en-US", null, null);
+        PlayerRef playerRef = testPlayerRef(UUID.randomUUID(), "CoordinatorTester", "en-US", null);
         CommandUiOpenContext context = new CommandUiOpenContext(
                 playerRef.getUuid(), "en-US", "tool-1", "config-1",
                 CommandUiRendererId.of("runeteria:husbandry"), "generic");
@@ -530,8 +519,7 @@ class CommandUiPageCoordinatorTest {
         CommandUiPageCoordinator coordinator = new CommandUiPageCoordinator(
                 registry, new CommandSelectionPageService(
                         null, null, null, null, null));
-        PlayerRef playerRef = new PlayerRef(
-                null, UUID.randomUUID(), "CoordinatorTester", "en-US", null, null);
+        PlayerRef playerRef = testPlayerRef(UUID.randomUUID(), "CoordinatorTester", "en-US", null);
         CommandUiOpenContext context = new CommandUiOpenContext(
                 playerRef.getUuid(), "en-US", "tool-1", "config-1",
                 CommandUiRendererId.of("runeteria:husbandry"), "generic");
@@ -558,8 +546,7 @@ class CommandUiPageCoordinatorTest {
         CommandUiPageCoordinator coordinator = new CommandUiPageCoordinator(
                 registry, new CommandSelectionPageService(
                         null, null, null, null, null));
-        PlayerRef playerRef = new PlayerRef(
-                null, UUID.randomUUID(), "CoordinatorTester", "en-US", null, null);
+        PlayerRef playerRef = testPlayerRef(UUID.randomUUID(), "CoordinatorTester", "en-US", null);
         CommandUiOpenContext context = new CommandUiOpenContext(
                 playerRef.getUuid(), "en-US", "tool-1", "config-1",
                 CommandUiRendererId.of("runeteria:ui"), "generic");
@@ -589,8 +576,7 @@ class CommandUiPageCoordinatorTest {
         CommandUiPageCoordinator coordinator = new CommandUiPageCoordinator(
                 registry, new CommandSelectionPageService(
                         null, null, null, null, null));
-        PlayerRef playerRef = new PlayerRef(
-                null, UUID.randomUUID(), "CoordinatorTester", "en-US", null, null);
+        PlayerRef playerRef = testPlayerRef(UUID.randomUUID(), "CoordinatorTester", "en-US", null);
         CommandUiOpenContext context = new CommandUiOpenContext(
                 playerRef.getUuid(), "en-US", "tool-1", "config-1",
                 CommandUiRendererId.of("runeteria:ui"), "generic");
@@ -678,5 +664,28 @@ class CommandUiPageCoordinatorTest {
     private static final class TestEvent {
         private static final BuilderCodec<TestEvent> CODEC =
                 BuilderCodec.builder(TestEvent.class, TestEvent::new).build();
+    }
+
+    /**
+     * Builds a PlayerRef without its constructor: in Hytale 0.8 the constructor creates a
+     * WorldMapTracker that needs a running server. These tests use only identity, language and packets.
+     */
+    private static PlayerRef testPlayerRef(java.util.UUID uuid, String username, String language,
+                                           com.hypixel.hytale.server.core.io.PacketHandler packetHandler) {
+        try {
+            java.lang.reflect.Field unsafeField = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+            unsafeField.setAccessible(true);
+            sun.misc.Unsafe unsafe = (sun.misc.Unsafe) unsafeField.get(null);
+            PlayerRef ref = (PlayerRef) unsafe.allocateInstance(PlayerRef.class);
+            Object[][] values = {
+                    {"uuid", uuid}, {"username", username}, {"language", language}, {"packetHandler", packetHandler}};
+            for (Object[] value : values) {
+                java.lang.reflect.Field field = PlayerRef.class.getDeclaredField((String) value[0]);
+                unsafe.putObject(ref, unsafe.objectFieldOffset(field), value[1]);
+            }
+            return ref;
+        } catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException(failure);
+        }
     }
 }

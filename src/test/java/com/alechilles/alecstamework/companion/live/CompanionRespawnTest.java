@@ -37,7 +37,6 @@ class CompanionRespawnTest {
         Holder<EntityStore> holder = registry.newHolder();
         holder.addComponent(uuidType, new UUIDComponent(OLD));
         NPCComponent npc = new NPCComponent();
-        npc.setLegacyUUID(OLD);
         npc.setDespawning(true);
         holder.addComponent(npcType, npc);
         holder.addComponent(transformType, new TransformComponent(new Vector3d(1, 2, 3), new Rotation3f(0, 0, 0)));

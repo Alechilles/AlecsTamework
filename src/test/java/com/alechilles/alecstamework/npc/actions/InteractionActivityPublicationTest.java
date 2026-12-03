@@ -150,9 +150,9 @@ class InteractionActivityPublicationTest {
             try {
                 Ref<EntityStore> npcRef = store.createReference();
                 NPCComponent npc = new NPCComponent();
-                npc.setLegacyUUID(COMPANION);
                 npc.setRoleName("RoleA");
                 store.put(npcRef, NPCComponent.getComponentType(), npc);
+                store.put(npcRef, UUIDComponent.getComponentType(), new UUIDComponent(COMPANION));
                 store.put(npcRef, TameworkOwnerComponent.getComponentType(),
                         new TameworkOwnerComponent(OWNER, "Owner"));
                 Role role = NpcSupportTestFixture.bindRoleWithSensorScope(

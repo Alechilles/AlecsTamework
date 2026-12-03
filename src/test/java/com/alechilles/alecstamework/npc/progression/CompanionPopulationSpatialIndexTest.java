@@ -5,6 +5,7 @@ import com.alechilles.alecstamework.config.assets.TwBreedingConfig;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.TestEntityComponentStore;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
@@ -197,9 +198,9 @@ class CompanionPopulationSpatialIndexTest {
                                             double z) {
         Ref<EntityStore> reference = store.createReference();
         NPCComponent npc = new NPCComponent();
-        npc.setLegacyUUID(uuid);
         npc.setRoleName(roleId);
         store.put(reference, NPC_TYPE, npc);
+        store.put(reference, UUIDComponent.getComponentType(), new UUIDComponent(uuid));
         store.put(reference, TRANSFORM_TYPE,
                 new TransformComponent(new Vector3d(x, y, z), new Rotation3f()));
         return reference;

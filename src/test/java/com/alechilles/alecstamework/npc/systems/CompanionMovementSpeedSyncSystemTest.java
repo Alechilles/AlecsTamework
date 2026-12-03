@@ -11,6 +11,7 @@ import com.hypixel.hytale.component.Component;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.TestEntityComponentStore;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.lang.reflect.Field;
@@ -35,9 +36,9 @@ class CompanionMovementSpeedSyncSystemTest {
             field.set(Tamework.getInstance(), tamedType);
             Ref<EntityStore> ref = store.createReference();
             NPCComponent npc = new NPCComponent();
-            npc.setLegacyUUID(UUID.randomUUID());
             npc.setRoleName("Wild_MovementTest");
             store.put(ref, NPCComponent.getComponentType(), npc);
+            store.put(ref, UUIDComponent.getComponentType(), new UUIDComponent(UUID.randomUUID()));
             store.put(ref, tamedType, new TameworkTamedComponent(false));
 
             new CompanionMovementSpeedSyncSystem().tick(0.05f, 0, store);

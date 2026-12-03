@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.npc.systems;
 
+import com.alechilles.alecstamework.damage.SimpleClaimsDamageHytaleFixture.HytaleModuleScope;
 import com.alechilles.alecstamework.npc.components.TameworkTamedComponent;
 import com.alechilles.alecstamework.npc.progression.CompanionNeedsRuntimeRegistry;
 import com.hypixel.hytale.component.AddReason;
@@ -7,6 +8,7 @@ import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.RemoveReason;
 import com.hypixel.hytale.component.TestEntityComponentStore;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.UUID;
@@ -18,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Verifies needs membership and due-work cleanup through real ECS callbacks. */
 class CompanionNeedsLifecycleSystemTest {
     @Test
-    void entityRemovalCallbackClearsMembershipAndDueWork() {
+    void entityRemovalCallbackClearsMembershipAndDueWork() throws Exception {
         ComponentType<EntityStore, NPCComponent> npcType = new ComponentType<>();
         ComponentType<EntityStore, TameworkTamedComponent> tamedType = new ComponentType<>();
         CompanionNeedsRuntimeRegistry registry = new CompanionNeedsRuntimeRegistry();
@@ -29,11 +31,12 @@ class CompanionNeedsLifecycleSystemTest {
         );
         UUID npcId = UUID.randomUUID();
 
-        try (TestEntityComponentStore store = new TestEntityComponentStore(new EntityStore(null))) {
+        try (HytaleModuleScope ignored = HytaleModuleScope.install();
+             TestEntityComponentStore store = new TestEntityComponentStore(new EntityStore(null))) {
             Ref<EntityStore> reference = store.createReference();
             NPCComponent npc = new NPCComponent();
-            npc.setLegacyUUID(npcId);
             store.put(reference, npcType, npc);
+            store.put(reference, UUIDComponent.getComponentType(), new UUIDComponent(npcId));
             store.put(reference, tamedType, new TameworkTamedComponent(true));
 
             system.onEntityAdded(reference, AddReason.SPAWN, store, null);
@@ -50,7 +53,7 @@ class CompanionNeedsLifecycleSystemTest {
     }
 
     @Test
-    void tamedComponentRemovalCallbackClearsMembershipAndDueWork() {
+    void tamedComponentRemovalCallbackClearsMembershipAndDueWork() throws Exception {
         ComponentType<EntityStore, NPCComponent> npcType = new ComponentType<>();
         ComponentType<EntityStore, TameworkTamedComponent> tamedType = new ComponentType<>();
         CompanionNeedsRuntimeRegistry registry = new CompanionNeedsRuntimeRegistry();
@@ -61,11 +64,12 @@ class CompanionNeedsLifecycleSystemTest {
         );
         UUID npcId = UUID.randomUUID();
 
-        try (TestEntityComponentStore store = new TestEntityComponentStore(new EntityStore(null))) {
+        try (HytaleModuleScope ignored = HytaleModuleScope.install();
+             TestEntityComponentStore store = new TestEntityComponentStore(new EntityStore(null))) {
             Ref<EntityStore> reference = store.createReference();
             NPCComponent npc = new NPCComponent();
-            npc.setLegacyUUID(npcId);
             store.put(reference, npcType, npc);
+            store.put(reference, UUIDComponent.getComponentType(), new UUIDComponent(npcId));
             store.put(reference, tamedType, new TameworkTamedComponent(true));
 
             system.onComponentAdded(reference, new TameworkTamedComponent(true), store, null);

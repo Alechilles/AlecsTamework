@@ -14,6 +14,7 @@ import com.alechilles.alecstamework.settings.TameworkRuntimeSettings;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.TestEntityComponentStore;
 import com.hypixel.hytale.math.vector.Rotation3f;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
@@ -116,9 +117,9 @@ class CompanionHappinessModifierServiceTest {
              TestEntityComponentStore store = new TestEntityComponentStore(new EntityStore(null))) {
             Ref<EntityStore> npcRef = store.createReference();
             NPCComponent npc = new NPCComponent();
-            npc.setLegacyUUID(UUID.fromString("50000000-0000-0000-0000-000000000001"));
             npc.setRoleName("RoleWithoutHappinessConfig");
             store.put(npcRef, NPCComponent.getComponentType(), npc);
+            store.put(npcRef, UUIDComponent.getComponentType(), new UUIDComponent(UUID.fromString("50000000-0000-0000-0000-000000000001")));
 
             HusbandryOutcomeRegistry registry = new HusbandryOutcomeRegistry();
             registry.register(context -> {
@@ -213,9 +214,9 @@ class CompanionHappinessModifierServiceTest {
                                             double z) {
         Ref<EntityStore> reference = store.createReference();
         NPCComponent npc = new NPCComponent();
-        npc.setLegacyUUID(uuid);
         npc.setRoleName(roleId);
         store.put(reference, NPCComponent.getComponentType(), npc);
+        store.put(reference, UUIDComponent.getComponentType(), new UUIDComponent(uuid));
         store.put(reference, TransformComponent.getComponentType(),
                 new TransformComponent(new Vector3d(x, y, z), new Rotation3f()));
         return reference;
@@ -242,9 +243,9 @@ class CompanionHappinessModifierServiceTest {
              HusbandryOutcomeRegistry registry = new HusbandryOutcomeRegistry()) {
             Ref<EntityStore> npcRef = store.createReference();
             NPCComponent npc = new NPCComponent();
-            npc.setLegacyUUID(UUID.randomUUID());
             npc.setRoleName("RoleWithoutHappinessConfig");
             store.put(npcRef, NPCComponent.getComponentType(), npc);
+            store.put(npcRef, UUIDComponent.getComponentType(), new UUIDComponent(UUID.randomUUID()));
             registry.register(context -> context.kind() == HusbandryOutcomeKind.HAPPINESS_CARE
                     ? new HusbandryOutcomeModifiers(1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 15)
                     : new HusbandryOutcomeModifiers(1, 1.3, 0, 0, 1));

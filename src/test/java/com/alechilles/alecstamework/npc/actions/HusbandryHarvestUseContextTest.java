@@ -4,6 +4,7 @@ import com.alechilles.alecstamework.damage.SimpleClaimsDamageHytaleFixture.Hytal
 import com.alechilles.alecstamework.npc.actions.HusbandryHarvestUseContext.CapturedUse;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.TestEntityComponentStore;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.UUID;
@@ -33,8 +34,8 @@ class HusbandryHarvestUseContextTest {
              TestEntityComponentStore store = new TestEntityComponentStore(new EntityStore(null))) {
             Ref<EntityStore> npcRef = store.createReference();
             NPCComponent npc = new NPCComponent();
-            npc.setLegacyUUID(COMPANION);
             store.put(npcRef, NPCComponent.getComponentType(), npc);
+            store.put(npcRef, UUIDComponent.getComponentType(), new UUIDComponent(COMPANION));
 
             HusbandryHarvestUseContext.begin(npcRef, store, CapturedUse.empty().withActor(HARVESTER));
             HusbandryHarvestUseContext.finish(npcRef, store);

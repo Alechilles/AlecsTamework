@@ -16,11 +16,13 @@ import com.hypixel.hytale.builtin.mounts.NPCMountComponent;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.TestEntityComponentStore;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.modules.entity.EntityModule;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.WorldConfig;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -44,15 +46,14 @@ class CommandUnlinkedOwnedSnapshotTest {
     void capturesOwnedTameWithoutCommandLinksButSkipsWildUnlinkedNpc() throws Exception {
         try (SnapshotScope scope = SnapshotScope.install()) {
             Ref<EntityStore> ownedRef = scope.store.createReference();
-            NPCComponent ownedNpc = npc(OWNED_NPC, "Tamed_Pig");
-            scope.store.put(ownedRef, scope.npcType, ownedNpc);
+            NPCComponent ownedNpc = npc(scope, ownedRef, OWNED_NPC, "Tamed_Pig");
             scope.store.put(ownedRef, scope.ownerType,
                     new TameworkOwnerComponent(OWNER, "Owner"));
             scope.store.put(ownedRef, scope.tamedType, new TameworkTamedComponent(true));
             scope.store.put(ownedRef, scope.transformType, new TransformComponent());
 
             Ref<EntityStore> wildRef = scope.store.createReference();
-            scope.store.put(wildRef, scope.npcType, npc(WILD_NPC, "Boar"));
+            npc(scope, wildRef, WILD_NPC, "Boar");
             scope.store.put(wildRef, scope.tamedType, new TameworkTamedComponent(false));
             scope.store.put(wildRef, scope.transformType, new TransformComponent());
 
@@ -74,10 +75,13 @@ class CommandUnlinkedOwnedSnapshotTest {
         }
     }
 
-    private static NPCComponent npc(UUID uuid, String roleId) {
+    /** Puts an NPC with the given identity on the entity. Hytale 0.8 keeps the UUID in UUIDComponent. */
+    private static NPCComponent npc(SnapshotScope scope, Ref<EntityStore> reference,
+                                    UUID uuid, String roleId) {
         NPCComponent npc = new NPCComponent();
-        npc.setLegacyUUID(uuid);
         npc.setRoleName(roleId);
+        scope.store.put(reference, scope.npcType, npc);
+        scope.store.put(reference, scope.uuidType, new UUIDComponent(uuid));
         return npc;
     }
 
@@ -85,8 +89,7 @@ class CommandUnlinkedOwnedSnapshotTest {
     void retiredProjectionMarkerDoesNotHideAnOwnedTame() throws Exception {
         try (SnapshotScope scope = SnapshotScope.install()) {
             Ref<EntityStore> reference = scope.store.createReference();
-            NPCComponent npc = npc(OWNED_NPC, "Tamed_Pig");
-            scope.store.put(reference, scope.npcType, npc);
+            NPCComponent npc = npc(scope, reference, OWNED_NPC, "Tamed_Pig");
             scope.store.put(reference, scope.ownerType,
                     new TameworkOwnerComponent(OWNER, "Owner"));
             scope.store.put(reference, scope.tamedType, new TameworkTamedComponent(true));
@@ -110,7 +113,9 @@ class CommandUnlinkedOwnedSnapshotTest {
         private final Object oldTamework;
         private final Object oldEntityModule;
         private final Object oldMountPlugin;
+        private final Object oldNpcPlugin;
         private final ComponentType<EntityStore, NPCComponent> npcType = new ComponentType<>();
+        private final ComponentType<EntityStore, UUIDComponent> uuidType = new ComponentType<>();
         private final ComponentType<EntityStore, TameworkOwnerComponent> ownerType;
         private final ComponentType<EntityStore, TameworkCommandLinksComponent> linksType;
         private final ComponentType<EntityStore, TameworkTamedComponent> tamedType;
@@ -125,6 +130,7 @@ class CommandUnlinkedOwnedSnapshotTest {
             this.oldTamework = oldTamework;
             this.oldEntityModule = oldEntityModule;
             this.oldMountPlugin = oldMountPlugin;
+            this.oldNpcPlugin = staticField(NPCPlugin.class, "instance").get(null);
             this.ownerType = EntityStore.REGISTRY.registerComponent(
                     TameworkOwnerComponent.class, "TestUnlinkedSnapshotOwner",
                     TameworkOwnerComponent.CODEC);
@@ -150,7 +156,12 @@ class CommandUnlinkedOwnedSnapshotTest {
             types.put(NPCComponent.class, npcType);
             setField(entityModule, EntityModule.class, "classToComponentType", types);
             setField(entityModule, EntityModule.class, "transformComponentType", transformType);
+            setField(entityModule, EntityModule.class, "uuidComponentType", uuidType);
             staticField(EntityModule.class, "instance").set(null, entityModule);
+
+            NPCPlugin npcPlugin = (NPCPlugin) unsafe().allocateInstance(NPCPlugin.class);
+            setField(npcPlugin, NPCPlugin.class, "npcComponentType", npcType);
+            staticField(NPCPlugin.class, "instance").set(null, npcPlugin);
 
             Tamework tamework = (Tamework) unsafe().allocateInstance(Tamework.class);
             setField(tamework, Tamework.class, "ownerComponentType", ownerType);
@@ -184,6 +195,7 @@ class CommandUnlinkedOwnedSnapshotTest {
             staticField(Tamework.class, "instance").set(null, oldTamework);
             staticField(EntityModule.class, "instance").set(null, oldEntityModule);
             staticField(MountPlugin.class, "instance").set(null, oldMountPlugin);
+            staticField(NPCPlugin.class, "instance").set(null, oldNpcPlugin);
         }
     }
 

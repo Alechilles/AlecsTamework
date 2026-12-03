@@ -2,6 +2,7 @@ package com.alechilles.alecstamework.npc.compat;
 
 import com.hypixel.hytale.server.npc.instructions.ExecutionSupport;
 import com.hypixel.hytale.server.npc.role.Role;
+import com.hypixel.hytale.server.npc.role.support.EntityScope;
 import com.hypixel.hytale.server.npc.role.support.EntitySupport;
 import com.hypixel.hytale.server.npc.util.expression.StdScope;
 import java.lang.reflect.Field;
@@ -15,11 +16,24 @@ public final class NpcSupportTestFixture {
     public static Role bindRoleWithSensorScope(StdScope scope) throws ReflectiveOperationException {
         Role role = (Role) unsafe().allocateInstance(Role.class);
         EntitySupport entitySupport = new EntitySupport();
-        setField(EntitySupport.class, entitySupport, "sensorScope", scope);
+        setField(EntitySupport.class, entitySupport, "sensorScope", entityScope(scope));
         ExecutionSupport support = new ExecutionSupport();
         setField(ExecutionSupport.class, support, "entitySupport", entitySupport);
         NpcSupportAccess.pushBound(role, support);
         return role;
+    }
+
+    /**
+     * Hytale 0.8 types the sensor scope as {@link EntityScope}. A plain test scope becomes the parent
+     * of an empty entity scope, so every lookup still reaches the test's own symbols and overrides.
+     */
+    private static EntityScope entityScope(StdScope scope) throws ReflectiveOperationException {
+        if (scope instanceof EntityScope entityScope) {
+            return entityScope;
+        }
+        EntityScope entityScope = new EntityScope();
+        setField(StdScope.class, entityScope, "parent", scope);
+        return entityScope;
     }
 
     public static void clear() {

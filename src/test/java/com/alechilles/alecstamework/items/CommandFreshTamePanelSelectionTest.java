@@ -23,6 +23,7 @@ import com.hypixel.hytale.codec.ExtraInfo;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.TestEntityComponentStore;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.entity.EntityModule;
@@ -71,8 +72,8 @@ class CommandFreshTamePanelSelectionTest {
 
             Ref<EntityStore> npcRef = scope.store.createReference();
             NPCComponent npc = new NPCComponent();
-            npc.setLegacyUUID(NPC);
             scope.store.put(npcRef, scope.npcType, npc);
+            scope.store.put(npcRef, scope.uuidType, new UUIDComponent(NPC));
             scope.store.put(npcRef, scope.ownerType, new TameworkOwnerComponent(OWNER, "Owner"));
             scope.store.put(npcRef, scope.tamedType, new TameworkTamedComponent(true));
             scope.world.references.put(NPC, npcRef);
@@ -114,8 +115,8 @@ class CommandFreshTamePanelSelectionTest {
 
             Ref<EntityStore> npcRef = scope.store.createReference();
             NPCComponent npc = new NPCComponent();
-            npc.setLegacyUUID(NPC);
             scope.store.put(npcRef, scope.npcType, npc);
+            scope.store.put(npcRef, scope.uuidType, new UUIDComponent(NPC));
             scope.store.put(npcRef, scope.entitySupportType,
                     (com.hypixel.hytale.server.npc.role.support.EntitySupport) unsafe().allocateInstance(
                             com.hypixel.hytale.server.npc.role.support.EntitySupport.class));
@@ -187,8 +188,8 @@ class CommandFreshTamePanelSelectionTest {
 
             Ref<EntityStore> npcRef = scope.store.createReference();
             NPCComponent npc = new NPCComponent();
-            npc.setLegacyUUID(NPC);
             scope.store.put(npcRef, scope.npcType, npc);
+            scope.store.put(npcRef, scope.uuidType, new UUIDComponent(NPC));
             scope.store.put(npcRef, scope.entitySupportType,
                     (com.hypixel.hytale.server.npc.role.support.EntitySupport) unsafe().allocateInstance(
                             com.hypixel.hytale.server.npc.role.support.EntitySupport.class));
@@ -292,6 +293,7 @@ class CommandFreshTamePanelSelectionTest {
         private final Object oldNpcPlugin;
         private final ComponentType<EntityStore, com.hypixel.hytale.server.npc.role.support.EntitySupport> entitySupportType = new ComponentType<>();
         private final ComponentType<EntityStore, NPCComponent> npcType = new ComponentType<>();
+        private final ComponentType<EntityStore, UUIDComponent> uuidType = new ComponentType<>();
         private final ComponentType<EntityStore, TransformComponent> transformType = new ComponentType<>();
         private final ComponentType<EntityStore, NPCMountComponent> mountType = new ComponentType<>();
         private final ComponentType<EntityStore, TameworkOwnerComponent> ownerType;
@@ -316,6 +318,8 @@ class CommandFreshTamePanelSelectionTest {
                     unsafe().allocateInstance(com.hypixel.hytale.server.npc.NPCPlugin.class));
             setField(com.hypixel.hytale.server.npc.NPCPlugin.get(), com.hypixel.hytale.server.npc.NPCPlugin.class,
                     "entitySupportComponentType", entitySupportType);
+            setField(com.hypixel.hytale.server.npc.NPCPlugin.get(), com.hypixel.hytale.server.npc.NPCPlugin.class,
+                    "npcComponentType", npcType);
             this.ownerType = EntityStore.REGISTRY.registerComponent(
                     TameworkOwnerComponent.class, "TestFreshTameOwner",
                     TameworkOwnerComponent.CODEC);
@@ -341,6 +345,7 @@ class CommandFreshTamePanelSelectionTest {
             types.put(NPCComponent.class, npcType);
             setField(entityModule, EntityModule.class, "classToComponentType", types);
             setField(entityModule, EntityModule.class, "transformComponentType", transformType);
+            setField(entityModule, EntityModule.class, "uuidComponentType", uuidType);
             staticField(EntityModule.class, "instance").set(null, entityModule);
 
             Tamework tamework = (Tamework) unsafe().allocateInstance(Tamework.class);

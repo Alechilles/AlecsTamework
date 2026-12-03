@@ -64,22 +64,32 @@ class NativeMountMovementSettingsServiceTest {
 
     @Test
     void mountedRoleLookupPassesTheMountOriginalIndexToNpcPlugin() throws Exception {
+        // Hytale 0.8 persists the mount's original role by name and maps it to an index through
+        // the global NPCPlugin.
         NPCMountComponent mount = new NPCMountComponent();
-        mount.setOriginalRoleIndex(42);
+        mount.setOriginalRoleName("Horse_Original");
         RecordingNpcPlugin plugin = allocate(RecordingNpcPlugin.class);
+        plugin.originalRoleName = "Horse_Original";
+        plugin.originalRoleIndex = 42;
         plugin.roleName = "Horse_Default";
 
-        assertEquals("Horse_Default", new NativeMountedRoleLookup(plugin).resolve(mount));
+        try (GlobalNpcPlugin ignored = GlobalNpcPlugin.install(plugin)) {
+            assertEquals("Horse_Default", new NativeMountedRoleLookup(plugin).resolve(mount));
+        }
         assertEquals(42, plugin.requestedIndex);
     }
 
     @Test
     void mountedRoleLookupReturnsNullWhenNpcPluginCannotMapOriginalIndex() throws Exception {
         NPCMountComponent mount = new NPCMountComponent();
-        mount.setOriginalRoleIndex(99);
+        mount.setOriginalRoleName("Horse_Original");
         RecordingNpcPlugin plugin = allocate(RecordingNpcPlugin.class);
+        plugin.originalRoleName = "Horse_Original";
+        plugin.originalRoleIndex = 99;
 
-        assertNull(new NativeMountedRoleLookup(plugin).resolve(mount));
+        try (GlobalNpcPlugin ignored = GlobalNpcPlugin.install(plugin)) {
+            assertNull(new NativeMountedRoleLookup(plugin).resolve(mount));
+        }
         assertEquals(99, plugin.requestedIndex);
     }
 
@@ -130,12 +140,43 @@ class NativeMountMovementSettingsServiceTest {
         }
     }
 
+    /** Makes a plugin the global NPCPlugin for the scope and restores the previous one. */
+    private static final class GlobalNpcPlugin implements AutoCloseable {
+        private final Field instance;
+        private final Object previous;
+
+        private GlobalNpcPlugin(Field instance, Object previous) {
+            this.instance = instance;
+            this.previous = previous;
+        }
+
+        static GlobalNpcPlugin install(NPCPlugin plugin) throws Exception {
+            Field instance = NPCPlugin.class.getDeclaredField("instance");
+            instance.setAccessible(true);
+            GlobalNpcPlugin scope = new GlobalNpcPlugin(instance, instance.get(null));
+            instance.set(null, plugin);
+            return scope;
+        }
+
+        @Override
+        public void close() throws Exception {
+            instance.set(null, previous);
+        }
+    }
+
     private static final class RecordingNpcPlugin extends NPCPlugin {
         private String roleName;
+        private String originalRoleName;
+        private int originalRoleIndex = Integer.MIN_VALUE;
         private int requestedIndex = Integer.MIN_VALUE;
 
         private RecordingNpcPlugin() {
             super(null);
+        }
+
+        @Override
+        public int getIndex(String name) {
+            return name != null && name.equals(originalRoleName) ? originalRoleIndex : Integer.MIN_VALUE;
         }
 
         @Override

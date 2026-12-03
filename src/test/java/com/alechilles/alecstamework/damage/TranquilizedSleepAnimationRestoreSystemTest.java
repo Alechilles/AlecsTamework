@@ -98,6 +98,8 @@ class TranquilizedSleepAnimationRestoreSystemTest {
                             "Tw_Status_Tranquilized",
                             TRANQUILIZER_EFFECT_INDEX,
                             true,
+                            false,
+                            null,
                             false
                     )
             );
