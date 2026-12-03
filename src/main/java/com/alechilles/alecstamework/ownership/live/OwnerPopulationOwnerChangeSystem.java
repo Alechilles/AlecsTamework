@@ -8,10 +8,12 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.RefChangeSystem;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Objects;
+import java.util.UUID;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -63,20 +65,28 @@ public final class OwnerPopulationOwnerChangeSystem
                                    @Nonnull TameworkOwnerComponent component,
                                    @Nonnull Store<EntityStore> store,
                                    @Nonnull CommandBuffer<EntityStore> commandBuffer) {
-        NPCComponent npc = store.getComponent(ref, npcType);
-        index.remove(npc == null ? null : npc.getUuid());
+        index.remove(npcUuid(ref, store));
     }
 
     private void observe(Ref<EntityStore> ref,
                          TameworkOwnerComponent owner,
                          Store<EntityStore> store) {
-        NPCComponent npc = store.getComponent(ref, npcType);
         index.observe(
-                npc == null ? null : npc.getUuid(),
+                npcUuid(ref, store),
                 owner == null ? null : owner.getOwnerId(),
                 worldName(store),
                 CompanionRoleIdResolver.resolveRoleId(ref, store)
         );
+    }
+
+    /** The NPC's UUID, or null when the entity has no NPC component or no UUID component. */
+    @Nullable
+    private UUID npcUuid(Ref<EntityStore> ref, Store<EntityStore> store) {
+        if (store.getComponent(ref, npcType) == null) {
+            return null;
+        }
+        UUIDComponent uuid = store.getComponent(ref, UUIDComponent.getComponentType());
+        return uuid == null ? null : uuid.getUuid();
     }
 
     @Nullable

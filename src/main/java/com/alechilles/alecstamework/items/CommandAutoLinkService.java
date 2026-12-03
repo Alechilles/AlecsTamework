@@ -8,6 +8,7 @@ import com.alechilles.alecstamework.npc.components.TameworkCommandLinksComponent
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.inventory.Inventory;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
@@ -173,7 +174,8 @@ public final class CommandAutoLinkService {
         }
         ItemStack stack = candidate.container().getItemStack(candidate.slot());
         NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
-        if (stack == null || stack.isEmpty() || npc == null || npc.getUuid() == null) {
+        UUIDComponent npcUuid = store.getComponent(npcRef, UUIDComponent.getComponentType());
+        if (stack == null || stack.isEmpty() || npc == null || npcUuid == null || npcUuid.getUuid() == null) {
             return false;
         }
         TransformComponent transform = store.getComponent(npcRef, TransformComponent.getComponentType());
@@ -184,7 +186,7 @@ public final class CommandAutoLinkService {
         String roleId = policyService.resolveRoleId(npc);
         ItemStack updated = linkMutationService.upsertLinkedNpcRecord(
                 stack,
-                npc.getUuid(),
+                npcUuid.getUuid(),
                 lastKnown,
                 linkMutationService.resolveWorldName(store, player.getWorld()),
                 homePosition,

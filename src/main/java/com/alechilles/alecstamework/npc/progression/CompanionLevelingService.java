@@ -11,6 +11,7 @@ import com.hypixel.hytale.component.Component;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import java.util.LinkedHashSet;
@@ -450,7 +451,11 @@ public final class CompanionLevelingService {
     @Nullable
     private static UUID resolveNpcUuid(@Nonnull Ref<EntityStore> npcRef, @Nonnull Store<EntityStore> store) {
         NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
-        return npc != null ? npc.getUuid() : null;
+        if (npc == null) {
+            return null;
+        }
+        UUIDComponent uuidComponent = store.getComponent(npcRef, UUIDComponent.getComponentType());
+        return uuidComponent != null ? uuidComponent.getUuid() : null;
     }
 
     @Nonnull

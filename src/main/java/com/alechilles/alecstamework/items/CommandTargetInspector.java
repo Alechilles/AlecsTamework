@@ -6,6 +6,7 @@ import com.alechilles.alecstamework.config.assets.TwCommandItemConfig;
 import com.alechilles.alecstamework.npc.TamedStateResolver;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.util.TargetUtil;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
@@ -55,7 +56,13 @@ public final class CommandTargetInspector {
             return null;
         }
         NPCComponent npc = store.getComponent(targetRef, NPCComponent.getComponentType());
-        return npc != null ? npc.getUuid() : null;
+        return npc != null ? npcUuid(targetRef, store) : null;
+    }
+
+    @Nullable
+    private static UUID npcUuid(Ref<EntityStore> ref, Store<EntityStore> store) {
+        UUIDComponent uuid = store.getComponent(ref, UUIDComponent.getComponentType());
+        return uuid == null ? null : uuid.getUuid();
     }
 
     @Nullable
@@ -69,7 +76,8 @@ public final class CommandTargetInspector {
             return null;
         }
         NPCComponent npc = store.getComponent(targetRef, NPCComponent.getComponentType());
-        return npc == null || npc.getUuid() == null ? null : new Target(targetRef, npc);
+        UUID npcUuid = npc == null ? null : npcUuid(targetRef, store);
+        return npcUuid == null ? null : new Target(targetRef, npc, npcUuid);
     }
 
     boolean isLinkable(@Nullable Player player,
@@ -106,6 +114,7 @@ public final class CommandTargetInspector {
                 ownerUuid, playerUuid, target.reference(), store, AccessAction.COMMAND));
     }
 
-    record Target(Ref<EntityStore> reference, NPCComponent npc) {
+    /** A targeted NPC; {@code uuid} is the entity's {@link UUIDComponent} value, never null. */
+    record Target(Ref<EntityStore> reference, NPCComponent npc, UUID uuid) {
     }
 }

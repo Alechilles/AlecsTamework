@@ -5,6 +5,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderSupport;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.sensorinfo.IPositionProvider;
@@ -49,7 +50,10 @@ public final class ActionTameworkNeedsResourceRejectTarget extends TameworkActio
             return false;
         }
         NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
-        UUID npcUuid = npc != null ? npc.getUuid() : null;
+        UUIDComponent uuidComponent = npc != null
+                ? store.getComponent(npcRef, UUIDComponent.getComponentType())
+                : null;
+        UUID npcUuid = uuidComponent != null ? uuidComponent.getUuid() : null;
         boolean rejected = SensorTameworkNeedsResourceTarget.rejectTarget(
                 npcUuid,
                 resolveWorldName(store),

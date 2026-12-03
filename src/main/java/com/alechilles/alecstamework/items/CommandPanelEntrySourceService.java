@@ -13,6 +13,7 @@ import com.alechilles.alecstamework.ui.CommandPanelFeaturePresentation;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import org.joml.Vector3d;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
@@ -331,11 +332,12 @@ final class CommandPanelEntrySourceService {
         for (LinkedNpcRecord record : records) if (record != null && record.npcUuid != null) known.add(record.npcUuid);
         for (Ref<EntityStore> ref : liveCandidates(player, store, true, new Vector3d(), 0.0)) {
             NPCComponent npc = ref == null || !ref.isValid() ? null : store.getComponent(ref, NPCComponent.getComponentType());
-            if (npc == null || npc.getUuid() == null || !known.add(npc.getUuid())
+            UUID npcUuid = npc == null ? null : npcUuid(ref, store);
+            if (npcUuid == null || !known.add(npcUuid)
                     || !CommandGenericTargetAuthority.allowsNearbyPresentation(ref, store)
                     || !player.getUuid().equals(linkPolicyService.resolveOwnerId(ref, store))) continue;
-            LinkedNpcRecord selection = linkedRecordStore.find(selectionRecords, npc.getUuid());
-            records.add(new LinkedNpcRecord(npc.getUuid(), null, null, null, null,
+            LinkedNpcRecord selection = linkedRecordStore.find(selectionRecords, npcUuid);
+            records.add(new LinkedNpcRecord(npcUuid, null, null, null, null,
                     npcNameResolver.resolveNpcDisplayName(ref, store, npc),
                     npcNameResolver.resolveNpcNameKey(npc), linkPolicyService.resolveRoleId(npc), null,
                     selection != null && selection.active,
@@ -472,7 +474,8 @@ final class CommandPanelEntrySourceService {
         for (Ref<EntityStore> npcRef : liveCandidates(player, store, ownedMode, playerPos, radius)) {
             if (npcRef == null || !npcRef.isValid()) continue;
             NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
-            if (npc == null || npc.getUuid() == null || seen.contains(npc.getUuid())) {
+            UUID npcUuid = npc == null ? null : npcUuid(npcRef, store);
+            if (npcUuid == null || seen.contains(npcUuid)) {
                 continue;
             }
             if (!CommandGenericTargetAuthority.allowsNearbyPresentation(
@@ -510,7 +513,7 @@ final class CommandPanelEntrySourceService {
             }
             String roleId = normalize(linkPolicyService.resolveRoleId(npc));
             // Newly tamed companions may not have an owned profile projection yet.
-            LinkedNpcRecord selection = linkedRecordStore.find(selectionRecords, npc.getUuid());
+            LinkedNpcRecord selection = linkedRecordStore.find(selectionRecords, npcUuid);
             boolean linkedToTool = ownedMode ? selection != null : linkPolicyService.isLinkedToTool(
                     npcRef,
                     playerUuid,
@@ -522,7 +525,7 @@ final class CommandPanelEntrySourceService {
                     npcRef,
                     store,
                     new CommandLoadedNpcStatusSnapshotService.NpcStatusContext(
-                            npc.getUuid(),
+                            npcUuid,
                             npcNameResolver.resolveNpcDisplayName(npcRef, store, npc),
                             linkedToTool,
                             !ownedMode || selection != null && selection.active,
@@ -537,10 +540,16 @@ final class CommandPanelEntrySourceService {
             );
             if (loadedEntry != null) {
                 out.add(ownedMode ? loadedEntry.withOwnedActions() : loadedEntry);
-                seen.add(npc.getUuid());
+                seen.add(npcUuid);
             }
         }
         return applyFiltersAndSort(decorate(player, store, stack, config, out, inputs), stack);
+    }
+
+    @Nullable
+    private static UUID npcUuid(Ref<EntityStore> ref, Store<EntityStore> store) {
+        UUIDComponent uuid = store.getComponent(ref, UUIDComponent.getComponentType());
+        return uuid == null ? null : uuid.getUuid();
     }
 
     /** Candidates are resolved and consumed entirely on the viewer's world thread. */

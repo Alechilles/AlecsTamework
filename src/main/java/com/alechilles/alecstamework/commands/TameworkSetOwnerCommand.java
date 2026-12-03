@@ -69,11 +69,11 @@ public final class TameworkSetOwnerCommand extends AbstractTameworkNpcTargetComm
         store.putComponent(npcRef, type, new TameworkOwnerComponent(newOwner, ownerName));
         String ownerText = newOwner == null ? "null" : newOwner.toString();
         if (console) {
-            commandContext.sendMessage(Message.raw("ok entity=" + npc.getUuid()
+            commandContext.sendMessage(Message.raw("ok entity=" + TameworkCommandTargeting.npcUuid(store, npcRef)
                     + " owner=" + (newOwner == null ? "none" : newOwner.toString())));
             return;
         }
-        commandContext.sender().sendMessage(Message.translation("server.tamework.commands.setOwner.set.owner.for.npc.to").param("0", String.valueOf(npc.getUuid())).param("1", String.valueOf(ownerText)));
+        commandContext.sender().sendMessage(Message.translation("server.tamework.commands.setOwner.set.owner.for.npc.to").param("0", String.valueOf(TameworkCommandTargeting.npcUuid(store, npcRef))).param("1", String.valueOf(ownerText)));
     }
 
     static String getFirstArg(String input) {

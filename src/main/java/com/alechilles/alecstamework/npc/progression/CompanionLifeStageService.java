@@ -9,6 +9,7 @@ import com.hypixel.hytale.builtin.mounts.NPCMountComponent;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
@@ -734,11 +735,8 @@ public final class CompanionLifeStageService {
         if (stage == null || (!stage.isGrowthScalingEnabled() && !isAgingEnabled(npcRef, store))) {
             return;
         }
-        UUID npcUuid = npc != null ? npc.getUuid() : null;
-        if (npcUuid == null) {
-            NPCComponent resolvedNpc = store.getComponent(npcRef, NPCComponent.getComponentType());
-            npcUuid = resolvedNpc != null ? resolvedNpc.getUuid() : null;
-        }
+        NPCComponent resolvedNpc = npc != null ? npc : store.getComponent(npcRef, NPCComponent.getComponentType());
+        UUID npcUuid = resolvedNpc != null ? resolveUuid(npcRef, store) : null;
         World world = store.getExternalData() != null ? store.getExternalData().getWorld() : null;
         if (npcUuid == null || world == null) {
             return;
@@ -749,6 +747,15 @@ public final class CompanionLifeStageService {
             return;
         }
         scheduleGrowthTick(ticker, npcUuid);
+    }
+
+    @Nullable
+    private static UUID resolveUuid(@Nullable Ref<EntityStore> npcRef, @Nonnull Store<EntityStore> store) {
+        if (npcRef == null || !npcRef.isValid()) {
+            return null;
+        }
+        UUIDComponent component = store.getComponent(npcRef, UUIDComponent.getComponentType());
+        return component != null ? component.getUuid() : null;
     }
 
     public static boolean isAdult(@Nullable Ref<EntityStore> npcRef,
@@ -1362,7 +1369,7 @@ public final class CompanionLifeStageService {
                                                   @Nullable String expectedRoleId,
                                                   int settleRetriesRemaining) {
         World world = store.getExternalData() != null ? store.getExternalData().getWorld() : null;
-        UUID npcUuid = npc != null ? npc.getUuid() : null;
+        UUID npcUuid = npc != null ? resolveUuid(npcRef, store) : null;
         if (world == null || npcUuid == null || remainingRetries <= 0) {
             return;
         }

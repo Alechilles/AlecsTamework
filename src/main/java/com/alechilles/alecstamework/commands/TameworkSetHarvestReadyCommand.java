@@ -52,19 +52,19 @@ public final class TameworkSetHarvestReadyCommand extends NPCMultiSelectCommandB
         switch (result.status()) {
             case APPLIED -> context.sendMessage(Message.translation(
                             "server.tamework.commands.setHarvestReady.result")
-                    .param("0", String.valueOf(npc.getUuid()))
+                    .param("0", String.valueOf(TameworkCommandTargeting.npcUuid(store, npcRef)))
                     .param("1", String.valueOf(result.before().ready))
                     .param("2", String.valueOf(result.after().ready))
                     .param("3", result.after().name));
             case ALARM_UNAVAILABLE -> context.sendMessage(Message.translation(
                             "server.tamework.commands.setHarvestReady.alarm.unavailable")
-                    .param("0", String.valueOf(npc.getUuid())));
+                    .param("0", String.valueOf(TameworkCommandTargeting.npcUuid(store, npcRef))));
             case TIMEOUT_UNAVAILABLE -> context.sendMessage(Message.translation(
                             "server.tamework.commands.setHarvestReady.timeout.unavailable")
-                    .param("0", String.valueOf(npc.getUuid())));
+                    .param("0", String.valueOf(TameworkCommandTargeting.npcUuid(store, npcRef))));
             case MUTATION_FAILED -> context.sendMessage(Message.translation(
                             "server.tamework.commands.setHarvestReady.mutation.failed")
-                    .param("0", String.valueOf(npc.getUuid()))
+                    .param("0", String.valueOf(TameworkCommandTargeting.npcUuid(store, npcRef)))
                     .param("1", result.before().name));
         }
     }

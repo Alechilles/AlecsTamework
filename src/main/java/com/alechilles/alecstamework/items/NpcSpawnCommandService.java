@@ -24,6 +24,7 @@ import org.joml.Vector3d;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
@@ -204,8 +205,17 @@ public final class NpcSpawnCommandService {
             tracker.stop("Spawn failed while applying owned companion state.");
             return false;
         }
-        tracker.applied(applied.linked(), applied.attachments(), spawned.second().getUuid());
+        tracker.applied(applied.linked(), applied.attachments(), npcUuid(spawned.first(), store));
         return true;
+    }
+
+    @Nullable
+    private static UUID npcUuid(Ref<EntityStore> npcRef, Store<EntityStore> store) {
+        if (npcRef == null || !npcRef.isValid()) {
+            return null;
+        }
+        UUIDComponent uuid = store.getComponent(npcRef, UUIDComponent.getComponentType());
+        return uuid == null ? null : uuid.getUuid();
     }
 
     @Nullable
@@ -387,7 +397,7 @@ public final class NpcSpawnCommandService {
         updated.setOwnerId(ownerUuid);
         store.putComponent(npcRef, TameworkCommandLinksComponent.getComponentType(), updated);
 
-        UUID npcUuid = npc.getUuid();
+        UUID npcUuid = npcUuid(npcRef, store);
         if (npcUuid == null) {
             return false;
         }

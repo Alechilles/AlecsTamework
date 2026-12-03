@@ -17,6 +17,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import org.joml.Vector3d;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
@@ -60,6 +61,11 @@ final class BreedingPartnerService {
         if (sourceNpc == null || sourceTransform == null) {
             return null;
         }
+        UUIDComponent sourceUuidComponent = store.getComponent(sourceRef, UUIDComponent.getComponentType());
+        UUID sourceUuid = sourceUuidComponent != null ? sourceUuidComponent.getUuid() : null;
+        if (sourceUuid == null) {
+            return null;
+        }
         String sourceRoleId = resolveRoleId(sourceNpc);
         UUID sourceOwnerId = resolveOwnerId(sourceRef, store);
         long now = readinessPolicy != null ? readinessPolicy.nowMs() : BreedingTimeService.resolveCurrentTimeMs(store);
@@ -100,7 +106,11 @@ final class BreedingPartnerService {
             int size = chunk.size();
             for (int i = 0; i < size; i++) {
                 NPCComponent candidateNpc = chunk.getComponent(i, NPCComponent.getComponentType());
-                if (candidateNpc == null || sourceNpc.getUuid().equals(candidateNpc.getUuid())) {
+                if (candidateNpc == null) {
+                    continue;
+                }
+                UUIDComponent candidateUuid = chunk.getComponent(i, UUIDComponent.getComponentType());
+                if (sourceUuid.equals(candidateUuid != null ? candidateUuid.getUuid() : null)) {
                     continue;
                 }
                 TransformComponent candidateTransform = chunk.getComponent(i, TransformComponent.getComponentType());

@@ -52,7 +52,7 @@ public final class TameworkGetCompanionCommand extends AbstractTameworkNpcTarget
                            @Nonnull Store<EntityStore> store,
                            @Nonnull Ref<EntityStore> npcRef) {
         String roleId = CompanionRoleIdResolver.resolveRoleId(npcRef, store);
-        StringBuilder line = new StringBuilder("ok entity=").append(npc.getUuid())
+        StringBuilder line = new StringBuilder("ok entity=").append(TameworkCommandTargeting.npcUuid(store, npcRef))
                 .append(" role=").append(roleId == null || roleId.isBlank() ? npc.getRoleName() : roleId)
                 .append(" tamed=").append(TamedStateResolver.isTamed(npcRef, store));
 

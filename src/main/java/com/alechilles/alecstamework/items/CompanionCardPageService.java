@@ -22,6 +22,7 @@ import com.alechilles.alecstamework.ui.TameworkCompanionTalentsPage;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
@@ -190,8 +191,9 @@ public final class CompanionCardPageService implements CompanionCards.Sink {
         if (npc == null || dying(npcRef, store)) {
             return null;
         }
+        UUID npcUuid = npcUuid(npcRef, store);
         LinkedNpcEntry entry = snapshots.buildLoadedEntry(player, npcRef, store,
-                CommandLoadedNpcStatusSnapshotService.NpcStatusContext.empty(npc.getUuid()),
+                CommandLoadedNpcStatusSnapshotService.NpcStatusContext.empty(npcUuid),
                 CommandLoadedNpcStatusSnapshotService.SnapshotOptions.linkedPanel());
         if (entry == null) {
             return null;
@@ -211,7 +213,7 @@ public final class CompanionCardPageService implements CompanionCards.Sink {
                         .toList();
             }
             List<String> memberships = groupOptions.isEmpty() ? List.of()
-                    : CommandCompanionGroups.groups(player, groupKey, npc.getUuid());
+                    : CommandCompanionGroups.groups(player, groupKey, npcUuid);
             entry = entry.withCompanionGroups(groupKey, groupOptions.stream()
                     .filter(group -> memberships.contains(group.id())).toList(), true);
         }
@@ -641,7 +643,8 @@ public final class CompanionCardPageService implements CompanionCards.Sink {
     @Nullable
     private static UUID npcUuid(Ref<EntityStore> npcRef, Store<EntityStore> store) {
         NPCComponent npc = npcRef.isValid() ? store.getComponent(npcRef, NPCComponent.getComponentType()) : null;
-        return npc == null ? null : npc.getUuid();
+        UUIDComponent uuid = npc == null ? null : store.getComponent(npcRef, UUIDComponent.getComponentType());
+        return uuid == null ? null : uuid.getUuid();
     }
 
     @Nullable

@@ -45,11 +45,11 @@ public final class TameworkAdvanceNeedsCommand extends NPCMultiSelectCommandBase
                         npcRef, store, needsContext.roleId(), Math.round(seconds * 1000.0));
         if (result == null) {
             context.sendMessage(Message.translation("server.tamework.commands.setHunger.no.enabled.needs.config.resolved.for.npc")
-                    .param("0", String.valueOf(npc.getUuid())));
+                    .param("0", String.valueOf(TameworkCommandTargeting.npcUuid(store, npcRef))));
             return;
         }
         context.sendMessage(Message.translation("server.tamework.commands.advanceNeeds.advanced.needs.for.npc")
-                .param("0", String.valueOf(npc.getUuid()))
+                .param("0", String.valueOf(TameworkCommandTargeting.npcUuid(store, npcRef)))
                 .param("1", format(result.requestedMs() / 1000.0))
                 .param("2", format(result.countedMs() / 1000.0))
                 .param("3", format(result.hungerBefore()))

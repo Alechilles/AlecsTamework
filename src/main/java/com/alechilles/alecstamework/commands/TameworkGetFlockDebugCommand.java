@@ -78,7 +78,7 @@ public final class TameworkGetFlockDebugCommand extends AbstractPlayerCommand {
 
         StringBuilder message = new StringBuilder();
         message.append(com.alechilles.alecstamework.localization.LocalizedText.resolve(playerRef, "tamework.commands.getFlockDebug.heading")).append(" ")
-                .append(npc.getUuid())
+                .append(TameworkCommandTargeting.npcUuid(store, candidate.ref))
                 .append(": role=")
                 .append(roleId != null ? roleId : "<unknown>")
                 .append(", stage=")

@@ -207,10 +207,6 @@ public abstract class TameworkActionBase extends ActionBase {
         if (npc == null) {
             return null;
         }
-        String displayName = npc.getLegacyDisplayName();
-        if (displayName != null && !displayName.isBlank()) {
-            return displayName;
-        }
         NPCPlugin npcPlugin = NPCPlugin.get();
         Tamework instance = Tamework.getInstance();
         String roleNameKey = RoleNameResolver.resolveRoleNameKey(npc.getRole());

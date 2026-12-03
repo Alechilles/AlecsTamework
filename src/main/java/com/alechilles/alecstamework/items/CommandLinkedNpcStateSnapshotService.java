@@ -75,7 +75,8 @@ public final class CommandLinkedNpcStateSnapshotService {
         }
         NPCComponent npc = store.getComponent(reference, NPCComponent.getComponentType());
         UUID componentUuid = resolveComponentUuid(reference, store);
-        UUID legacyNpcUuid = npc != null ? npc.getUuid() : null;
+        // Hytale 0.8 keeps an NPC's only UUID in UUIDComponent; the NPC UUID is that value.
+        UUID legacyNpcUuid = npc != null ? componentUuid : null;
         LoadedNpcIdentityIndex.Location location = LoadedNpcLocationResolver.resolve(store);
         LoadedNpcIdentityIndex.LoadedNpcObservation observation = observation(
                 reference, store, componentUuid, legacyNpcUuid, location
@@ -84,7 +85,7 @@ public final class CommandLinkedNpcStateSnapshotService {
             loadedNpcIdentityIndex.recordRemoved(observation);
         }
         UUID indexedUuid = componentUuid != null ? componentUuid : legacyNpcUuid;
-        return npc != null && npc.getUuid() != null ? npc.getUuid() : indexedUuid;
+        return npc != null && legacyNpcUuid != null ? legacyNpcUuid : indexedUuid;
     }
 
     /** Clears destructive-removal state only after death/lost observers have consumed the boundary snapshot. */
@@ -115,7 +116,7 @@ public final class CommandLinkedNpcStateSnapshotService {
             return;
         }
         UUID componentUuid = resolveComponentUuid(reference, store);
-        UUID legacyNpcUuid = npc.getUuid();
+        UUID legacyNpcUuid = componentUuid;
         LoadedNpcIdentityIndex.Location location = LoadedNpcLocationResolver.resolve(store);
         LoadedNpcIdentityIndex.LoadedNpcObservation observation = observation(
                 reference, store, componentUuid, legacyNpcUuid, location
@@ -166,7 +167,7 @@ public final class CommandLinkedNpcStateSnapshotService {
             return CompletableFuture.completedFuture(null);
         }
         NPCComponent npc = store.getComponent(reference, NPCComponent.getComponentType());
-        UUID npcUuid = npc != null ? npc.getUuid() : null;
+        UUID npcUuid = npc != null ? resolveComponentUuid(reference, store) : null;
         if (npcUuid == null) {
             return CompletableFuture.completedFuture(null);
         }

@@ -12,6 +12,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import org.joml.Vector3d;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.inventory.Inventory;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
@@ -336,16 +337,20 @@ final class CommandMenuMoveService {
             int affected = 0;
             Map<UUID, String> appliedCommandStates = new HashMap<>();
             for (Candidate candidate : loadedRecipients) {
+                // Read the UUID before the command runs: a command may remove or replace the body.
+                UUIDComponent candidateUuid = candidate.npc != null && candidate.ref.isValid()
+                        ? store.getComponent(candidate.ref, UUIDComponent.getComponentType())
+                        : null;
                 StepResult stepResult = executeCommand(context, candidate);
                 if (stepResult.applied) {
                     affected++;
                 }
                 if (stepResult.appliedState != null
-                        && candidate.npc != null
-                        && candidate.npc.getUuid() != null) {
+                        && candidateUuid != null
+                        && candidateUuid.getUuid() != null) {
                     String cachedState = stepResult.appliedState.cachedValue();
                     if (cachedState != null) {
-                        appliedCommandStates.put(candidate.npc.getUuid(), cachedState);
+                        appliedCommandStates.put(candidateUuid.getUuid(), cachedState);
                     }
                 }
                 if (stepResult.abortAll) {

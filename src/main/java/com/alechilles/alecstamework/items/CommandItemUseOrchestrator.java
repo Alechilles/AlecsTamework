@@ -10,6 +10,7 @@ import com.alechilles.alecstamework.settings.TameworkRuntimeSettings;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.universe.world.World;
@@ -18,6 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import java.util.function.BiFunction;
 import org.joml.Vector3d;
 
@@ -343,12 +345,14 @@ final class CommandItemUseOrchestrator {
         int affected = 0;
         Map<UUID, String> appliedStates = new HashMap<>();
         for (Candidate candidate : recipients) {
+            // Read the UUID before the command runs: a command may remove or replace the body.
+            UUID npcUuid = candidateUuid(context, candidate);
             relocationDispatchService.maybeRelocateLoadedRecallCandidate(context, candidate);
             StepResult result = stepExecutionService.executeCommand(context, candidate);
             if (result.applied) {
                 affected++;
             }
-            recordAppliedState(appliedStates, candidate, result);
+            recordAppliedState(appliedStates, npcUuid, result);
             if (result.abortAll) {
                 break;
             }
@@ -356,16 +360,25 @@ final class CommandItemUseOrchestrator {
         return new LoadedDispatch(affected, appliedStates);
     }
 
+    @Nullable
+    private static UUID candidateUuid(Context context, @Nullable Candidate candidate) {
+        if (candidate == null || candidate.npc == null || candidate.ref == null
+                || !candidate.ref.isValid() || context.store == null) {
+            return null;
+        }
+        UUIDComponent uuid = context.store.getComponent(candidate.ref, UUIDComponent.getComponentType());
+        return uuid == null ? null : uuid.getUuid();
+    }
+
     private void recordAppliedState(Map<UUID, String> appliedStates,
-                                    Candidate candidate,
+                                    @Nullable UUID npcUuid,
                                     StepResult result) {
-        if (result.appliedState == null || candidate == null || candidate.npc == null
-                || candidate.npc.getUuid() == null) {
+        if (result.appliedState == null || npcUuid == null) {
             return;
         }
         String cachedState = result.appliedState.cachedValue();
         if (cachedState != null) {
-            appliedStates.put(candidate.npc.getUuid(), cachedState);
+            appliedStates.put(npcUuid, cachedState);
         }
     }
 

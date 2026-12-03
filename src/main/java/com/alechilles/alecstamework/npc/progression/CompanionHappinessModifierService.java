@@ -14,9 +14,11 @@ import org.joml.Vector3d;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -177,9 +179,10 @@ public final class CompanionHappinessModifierService {
         if (sourceTypeKey == null || sourceTypeKey.isBlank()) {
             return BandResolution.none();
         }
+        UUIDComponent sourceUuidComponent = store.getComponent(npcRef, UUIDComponent.getComponentType());
         int nearbyCount = resolveNearbyPopulationCount(
                 store,
-                sourceNpc,
+                sourceUuidComponent != null ? sourceUuidComponent.getUuid() : null,
                 sourceTransform.getPosition(),
                 radius,
                 sourceTypeKey,
@@ -211,14 +214,14 @@ public final class CompanionHappinessModifierService {
     }
 
     private static int resolveNearbyPopulationCount(@Nonnull Store<EntityStore> store,
-                                                    @Nonnull NPCComponent sourceNpc,
+                                                    @Nullable UUID sourceUuid,
                                                     @Nonnull Vector3d sourcePosition,
                                                     double radius,
                                                     @Nonnull String sourceTypeKey,
                                                     @Nullable TwBreedingConfig breedingConfig) {
         return CompanionPopulationSpatialIndex.shared().countNearby(
                 store,
-                sourceNpc.getUuid(),
+                sourceUuid,
                 sourcePosition,
                 radius,
                 sourceTypeKey,

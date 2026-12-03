@@ -15,7 +15,6 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.entity.UUIDComponent;
-import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -104,8 +103,8 @@ public final class ActivityRuntime {
                 return uuid.getUuid();
             }
         }
-        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
-        return npc == null ? null : npc.getUuid();
+        // In 0.8 UUIDComponent is the only source of an NPC's UUID.
+        return null;
     }
 
     /** Returns whether the shared per-companion care credit can be consumed. */

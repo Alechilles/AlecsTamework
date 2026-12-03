@@ -10,6 +10,7 @@ import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -170,7 +171,11 @@ public final class HusbandryHarvestUseContext {
             return null;
         }
         NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
-        return npc == null ? null : npc.getUuid();
+        if (npc == null) {
+            return null;
+        }
+        UUIDComponent uuidComponent = store.getComponent(npcRef, UUIDComponent.getComponentType());
+        return uuidComponent != null ? uuidComponent.getUuid() : null;
     }
 
     private static String fingerprint(ItemStack tool) {

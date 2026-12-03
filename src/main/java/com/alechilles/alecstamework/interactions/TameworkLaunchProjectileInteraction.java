@@ -20,7 +20,6 @@ import com.hypixel.hytale.protocol.InteractionState;
 import com.hypixel.hytale.protocol.InteractionType;
 import com.hypixel.hytale.protocol.WaitForDataFrom;
 import com.hypixel.hytale.server.core.asset.type.projectile.config.Projectile;
-import com.hypixel.hytale.server.core.entity.EntityUtils;
 import com.hypixel.hytale.server.core.entity.InteractionContext;
 import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.ProjectileComponent;
@@ -390,7 +389,7 @@ public class TameworkLaunchProjectileInteraction extends SimpleInstantInteractio
                                               @Nonnull Ref<EntityStore> sourceRef,
                                               @Nonnull CommandBuffer<EntityStore> commandBuffer) {
         if (this.targetSlot != null) {
-            if (EntityUtils.getEntity(sourceRef, commandBuffer) instanceof NPCComponent npcEntity
+            if (commandBuffer.getComponent(sourceRef, NPCComponent.getComponentType()) instanceof NPCComponent npcEntity
                     && npcEntity.getRole() != null) {
                 MarkedEntitySupport markedEntity = NpcSupportAccess.markedEntity(
                         npcEntity.getRole(), sourceRef, commandBuffer);

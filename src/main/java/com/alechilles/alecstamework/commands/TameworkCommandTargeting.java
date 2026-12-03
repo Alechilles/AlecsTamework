@@ -8,6 +8,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.math.vector.Rotation3f;
 import org.joml.Vector3d;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.HeadRotation;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
@@ -72,7 +73,8 @@ final class TameworkCommandTargeting {
                 if (score > best.score) {
                     best.score = score;
                     best.ref = chunk.getReferenceTo(i);
-                    best.npcUuid = npc.getUuid();
+                    UUIDComponent uuid = chunk.getComponent(i, UUIDComponent.getComponentType());
+                    best.npcUuid = uuid == null ? null : uuid.getUuid();
                 }
             }
         });
@@ -105,8 +107,12 @@ final class TameworkCommandTargeting {
         store.forEachChunk(Query.any(), (ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> commandBuffer) -> {
             int size = chunk.size();
             for (int i = 0; i < size; i++) {
-                NPCComponent npc = chunk.getComponent(i, NPCComponent.getComponentType());
-                if (npc == null || npc.getUuid() == null) {
+                if (chunk.getComponent(i, NPCComponent.getComponentType()) == null) {
+                    continue;
+                }
+                UUIDComponent uuid = chunk.getComponent(i, UUIDComponent.getComponentType());
+                UUID npcUuid = uuid == null ? null : uuid.getUuid();
+                if (npcUuid == null) {
                     continue;
                 }
                 TransformComponent npcTransform = chunk.getComponent(i, TransformComponent.getComponentType());
@@ -125,10 +131,19 @@ final class TameworkCommandTargeting {
                 if (npcRef == null || !npcRef.isValid()) {
                     continue;
                 }
-                results.add(new Candidate(npcRef, npc.getUuid()));
+                results.add(new Candidate(npcRef, npcUuid));
             }
         });
         return results;
+    }
+
+    /**
+     * The entity's UUID from its UUIDComponent, or null when it has none. In 0.8 an NPC's UUID
+     * lives only there. Call on the world thread that owns {@code store}.
+     */
+    static UUID npcUuid(Store<EntityStore> store, Ref<EntityStore> ref) {
+        UUIDComponent uuid = store.getComponent(ref, UUIDComponent.getComponentType());
+        return uuid == null ? null : uuid.getUuid();
     }
 
     static final class Candidate {

@@ -8,6 +8,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.SystemGroup;
 import com.hypixel.hytale.component.query.Query;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageEventSystem;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageModule;
@@ -107,7 +108,10 @@ public final class RespawnFallDamageGraceSystem extends DamageEventSystem {
 
     @Nullable
     private UUID resolveNpcUuid(@Nonnull Ref<EntityStore> targetRef, @Nonnull Store<EntityStore> store) {
-        NPCComponent npc = store.getComponent(targetRef, NPCComponent.getComponentType());
-        return npc != null ? npc.getUuid() : null;
+        if (store.getComponent(targetRef, NPCComponent.getComponentType()) == null) {
+            return null;
+        }
+        UUIDComponent uuid = store.getComponent(targetRef, UUIDComponent.getComponentType());
+        return uuid != null ? uuid.getUuid() : null;
     }
 }

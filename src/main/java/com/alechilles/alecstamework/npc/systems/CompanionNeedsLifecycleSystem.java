@@ -11,6 +11,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.RefSystem;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Objects;
 import java.util.UUID;
@@ -43,7 +44,7 @@ public final class CompanionNeedsLifecycleSystem extends RefSystem<EntityStore> 
         if (npc == null || tamed == null || !tamed.isTamed()) {
             return;
         }
-        UUID npcId = npc.getUuid();
+        UUID npcId = resolveNpcId(reference, store);
         if (npcId != null) {
             registry.register(store, npcId, System.currentTimeMillis());
         }
@@ -55,10 +56,15 @@ public final class CompanionNeedsLifecycleSystem extends RefSystem<EntityStore> 
                                @Nonnull Store<EntityStore> store,
                                @Nonnull CommandBuffer<EntityStore> commandBuffer) {
         NPCComponent npc = store.getComponent(reference, npcType);
-        UUID npcId = npc == null ? null : npc.getUuid();
+        UUID npcId = npc == null ? null : resolveNpcId(reference, store);
         if (npcId != null) {
             registry.remove(store, npcId);
         }
+    }
+
+    private static UUID resolveNpcId(@Nonnull Ref<EntityStore> reference, @Nonnull Store<EntityStore> store) {
+        UUIDComponent uuidComponent = store.getComponent(reference, UUIDComponent.getComponentType());
+        return uuidComponent == null ? null : uuidComponent.getUuid();
     }
 
     @Override

@@ -35,6 +35,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 
 /**
@@ -1237,10 +1238,13 @@ public final class CompanionNeedsService {
             return;
         }
         NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
-        if (npc == null || npc.getUuid() == null) {
+        UUIDComponent uuidComponent = npc != null
+                ? store.getComponent(npcRef, UUIDComponent.getComponentType())
+                : null;
+        if (uuidComponent == null || uuidComponent.getUuid() == null) {
             return;
         }
-        RecentNeedsDeathCauseService.getInstance().record(npc.getUuid(), causeKind, System.currentTimeMillis());
+        RecentNeedsDeathCauseService.getInstance().record(uuidComponent.getUuid(), causeKind, System.currentTimeMillis());
     }
 
     private static double sanitizeNeedsDamageAmount(double value) {
@@ -1640,8 +1644,11 @@ public final class CompanionNeedsService {
             return "<invalid>";
         }
         NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
-        if (npc != null && npc.getUuid() != null) {
-            return npc.getUuid().toString();
+        UUIDComponent uuidComponent = npc != null
+                ? store.getComponent(npcRef, UUIDComponent.getComponentType())
+                : null;
+        if (uuidComponent != null && uuidComponent.getUuid() != null) {
+            return uuidComponent.getUuid().toString();
         }
         return npcRef.toString();
     }
@@ -1793,7 +1800,10 @@ public final class CompanionNeedsService {
             return "<none>";
         }
         NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
-        UUID npcUuid = npc != null ? npc.getUuid() : null;
+        UUIDComponent uuidComponent = npc != null
+                ? store.getComponent(npcRef, UUIDComponent.getComponentType())
+                : null;
+        UUID npcUuid = uuidComponent != null ? uuidComponent.getUuid() : null;
         DamageTargetMemoryService.RecentAttackerSnapshot snapshot = DamageTargetMemoryService.getInstance()
                 .getRecentAttacker(npcUuid, 60_000L, System.currentTimeMillis());
         if (snapshot == null) {

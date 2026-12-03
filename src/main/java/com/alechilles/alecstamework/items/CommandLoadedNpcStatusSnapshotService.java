@@ -39,6 +39,7 @@ import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
@@ -100,8 +101,10 @@ public final class CommandLoadedNpcStatusSnapshotService {
         }
         SnapshotOptions resolvedOptions = options != null ? options : SnapshotOptions.linkedPanel();
         String language = player != null && player.getPlayerRef() != null ? player.getPlayerRef().getLanguage() : null;
-        NpcStatusContext resolvedContext = context != null ? context : NpcStatusContext.empty(npc.getUuid());
-        UUID npcUuid = resolvedContext.npcUuid() != null ? resolvedContext.npcUuid() : npc.getUuid();
+        UUIDComponent uuidComponent = safeGetComponent(store, npcRef, UUIDComponent.getComponentType());
+        UUID componentUuid = uuidComponent != null ? uuidComponent.getUuid() : null;
+        NpcStatusContext resolvedContext = context != null ? context : NpcStatusContext.empty(componentUuid);
+        UUID npcUuid = resolvedContext.npcUuid() != null ? resolvedContext.npcUuid() : componentUuid;
         MountedNpcSnapshotRoleResolver.Resolution roleResolution =
                 resolveSpeciesRole(npcRef, store, npc, resolvedContext.cachedRoleId());
         String resolvedRoleId = normalize(roleResolution.roleId());

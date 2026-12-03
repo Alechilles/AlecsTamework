@@ -55,14 +55,6 @@ public final class CommandNpcNameResolver {
             }
             return componentDisplayName;
         }
-        String displayName = npc.getLegacyDisplayName();
-        if (displayName != null && !displayName.isBlank()) {
-            String translated = translateSnapshotName(displayName, nameKey, roleId);
-            if (translated != null && !translated.isBlank()) {
-                return translated;
-            }
-            return displayName;
-        }
         if (nameKey != null && !nameKey.isBlank()) {
             String translated = translateNpcNameKey(nameKey);
             if (translated != null && !translated.isBlank()) {

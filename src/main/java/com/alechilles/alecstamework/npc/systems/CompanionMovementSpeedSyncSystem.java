@@ -21,6 +21,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.tick.TickingSystem;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
@@ -93,13 +94,15 @@ public final class CompanionMovementSpeedSyncSystem extends TickingSystem<Entity
             for (int index = 0; index < chunk.size(); index++) {
                 Ref<EntityStore> npcRef = chunk.getReferenceTo(index);
                 NPCComponent npc = chunk.getComponent(index, npcType);
-                if (npcRef == null || !npcRef.isValid() || npc == null || npc.getUuid() == null) {
+                UUIDComponent uuidComponent = chunk.getComponent(index, UUIDComponent.getComponentType());
+                if (npcRef == null || !npcRef.isValid() || npc == null
+                        || uuidComponent == null || uuidComponent.getUuid() == null) {
                     continue;
                 }
                 if (!TamedStateResolver.isTamed(npcRef, store)) {
                     continue;
                 }
-                UUID npcId = npc.getUuid();
+                UUID npcId = uuidComponent.getUuid();
                 activeIds.add(npcId);
                 if (!hasInputChanged(
                         state.lastFingerprintByNpc.get(npcId), npcRef, npcId, npc.getRoleIndex(), store,
@@ -189,14 +192,17 @@ public final class CompanionMovementSpeedSyncSystem extends TickingSystem<Entity
                                                        boolean levelingEnabled,
                                                        boolean talentsEnabled) {
         NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
-        if (npc == null || npc.getUuid() == null) {
+        UUIDComponent uuidComponent = npc == null
+                ? null
+                : store.getComponent(npcRef, UUIDComponent.getComponentType());
+        if (uuidComponent == null || uuidComponent.getUuid() == null) {
             return null;
         }
         NPCMountComponent mount = store.getComponent(npcRef, NPCMountComponent.getComponentType());
         PlayerRef owner = mount == null ? null : mount.getOwnerPlayerRef();
         String sourceRoleId = NativeMountMovementSettingsService.resolveManagedRoleId(npcRef, store);
         return new MovementSpeedFingerprint(
-                npc.getUuid(),
+                uuidComponent.getUuid(),
                 sourceRoleId,
                 inputFingerprint.resolve(
                         npcRef, store, npc.getRoleIndex(), levelingEnabled, talentsEnabled),

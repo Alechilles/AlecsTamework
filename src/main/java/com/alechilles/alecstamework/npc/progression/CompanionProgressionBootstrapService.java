@@ -11,6 +11,7 @@ import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -362,8 +363,11 @@ public final class CompanionProgressionBootstrapService {
 
     private static long resolveRollSeed(Ref<EntityStore> npcRef, Store<EntityStore> store) {
         NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
-        if (npc != null && npc.getUuid() != null) {
-            UUID uuid = npc.getUuid();
+        UUIDComponent uuidComponent = npc != null
+                ? store.getComponent(npcRef, UUIDComponent.getComponentType())
+                : null;
+        if (uuidComponent != null && uuidComponent.getUuid() != null) {
+            UUID uuid = uuidComponent.getUuid();
             long seed = uuid.getMostSignificantBits() ^ uuid.getLeastSignificantBits();
             if (seed != 0L) {
                 return seed;

@@ -32,7 +32,7 @@ public final class TameworkSetThirstCommand extends NPCMultiSelectCommandBase {
         TameworkNeedsCommandSupport.NeedsContext needsContext =
                 needsType == null ? null : TameworkNeedsCommandSupport.resolveContext(npcRef, store);
         if (needsContext == null) {
-            context.sendMessage(Message.translation("server.tamework.commands.setThirst.no.enabled.needs.config.resolved.for.npc").param("0", String.valueOf(npc.getUuid())));
+            context.sendMessage(Message.translation("server.tamework.commands.setThirst.no.enabled.needs.config.resolved.for.npc").param("0", String.valueOf(TameworkCommandTargeting.npcUuid(store, npcRef))));
             return;
         }
         TwNeedsConfig.ValueSettings values = needsContext.config() != null ? needsContext.config().getValues() : null;
@@ -48,6 +48,6 @@ public final class TameworkSetThirstCommand extends NPCMultiSelectCommandBase {
         needs.setLastPassiveSweepMs(now);
         store.putComponent(npcRef, needsType, needs);
         CompanionNeedsService.tickNeeds(npcRef, store, needsContext.roleId());
-        context.sendMessage(Message.translation("server.tamework.commands.setThirst.set.thirst.for.npc").param("0", String.valueOf(npc.getUuid())).param("1", String.valueOf(TameworkNeedsCommandSupport.format(thirst))));
+        context.sendMessage(Message.translation("server.tamework.commands.setThirst.set.thirst.for.npc").param("0", String.valueOf(TameworkCommandTargeting.npcUuid(store, npcRef))).param("1", String.valueOf(TameworkNeedsCommandSupport.format(thirst))));
     }
 }

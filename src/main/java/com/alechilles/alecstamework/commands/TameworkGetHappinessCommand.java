@@ -46,12 +46,12 @@ public final class TameworkGetHappinessCommand extends AbstractTameworkNpcTarget
                            @Nonnull Ref<EntityStore> npcRef) {
         HappinessSnapshot snapshot = resolveHappinessSnapshot(npcRef, store);
         if (snapshot == null) {
-            commandContext.sender().sendMessage(Message.translation("server.tamework.commands.getHappiness.npc.has.no.tracked.happiness.state").param("0", String.valueOf(npc.getUuid())));
+            commandContext.sender().sendMessage(Message.translation("server.tamework.commands.getHappiness.npc.has.no.tracked.happiness.state").param("0", String.valueOf(TameworkCommandTargeting.npcUuid(store, npcRef))));
             return;
         }
 
         BreedingSnapshot breeding = resolveBreedingSnapshot(npcRef, store, snapshot.value());
-        commandContext.sender().sendMessage(buildLocalizedMessage(npc.getUuid(), snapshot, breeding));
+        commandContext.sender().sendMessage(buildLocalizedMessage(TameworkCommandTargeting.npcUuid(store, npcRef), snapshot, breeding));
     }
 
     /** The NPC's happiness from its components, else the computed equilibrium; null when it has none. */

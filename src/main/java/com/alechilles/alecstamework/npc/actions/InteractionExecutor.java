@@ -580,7 +580,12 @@ final class InteractionExecutor {
                                          CommandBuffer<EntityStore> ignored) -> {
             for (int index = 0; index < chunk.size(); index++) {
                 NPCComponent candidateNpc = chunk.getComponent(index, NPCComponent.getComponentType());
-                if (candidateNpc == null || candidateNpc.getUuid() == null) {
+                if (candidateNpc == null) {
+                    continue;
+                }
+                com.hypixel.hytale.server.core.entity.UUIDComponent candidateUuid = chunk.getComponent(
+                        index, com.hypixel.hytale.server.core.entity.UUIDComponent.getComponentType());
+                if (candidateUuid == null || candidateUuid.getUuid() == null) {
                     continue;
                 }
                 Ref<EntityStore> candidate = chunk.getReferenceTo(index);
@@ -681,12 +686,7 @@ final class InteractionExecutor {
                 return uuid.getUuid();
             }
         }
-        var npc = store.getComponent(
-                npcRef,
-                com.hypixel.hytale.server.npc.components.NPCComponent
-                        .getComponentType()
-        );
-        return npc == null ? null : npc.getUuid();
+        return null;
     }
 
     private String resolveHarvestContext(

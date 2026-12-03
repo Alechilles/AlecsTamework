@@ -13,6 +13,7 @@ import com.hypixel.hytale.component.system.tick.TickingSystem;
 import com.hypixel.hytale.server.core.asset.type.model.config.Model;
 import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -63,8 +64,11 @@ public final class CompanionAttachmentSyncSystem extends TickingSystem<EntitySto
                         if (ref == null || !ref.isValid() || attachments == null || attachments.getAttachmentIds().isEmpty()) {
                             continue;
                         }
-                        if (npc != null && npc.getUuid() != null) {
-                            activeNpcIds.add(npc.getUuid());
+                        UUIDComponent uuidComponent = npc != null
+                                ? chunk.getComponent(i, UUIDComponent.getComponentType())
+                                : null;
+                        if (uuidComponent != null && uuidComponent.getUuid() != null) {
+                            activeNpcIds.add(uuidComponent.getUuid());
                         }
                         candidates.add(ref);
                     }
@@ -102,7 +106,10 @@ public final class CompanionAttachmentSyncSystem extends TickingSystem<EntitySto
                                                              @Nonnull Store<EntityStore> store,
                                                              @Nullable NPCComponent npc,
                                                              @Nullable TameworkAttachmentsComponent attachments) {
-        UUID npcUuid = npc != null ? npc.getUuid() : null;
+        UUIDComponent uuidComponent = npc != null
+                ? store.getComponent(ref, UUIDComponent.getComponentType())
+                : null;
+        UUID npcUuid = uuidComponent != null ? uuidComponent.getUuid() : null;
         if (npcUuid == null || attachments == null || attachments.getAttachmentIds().isEmpty()) {
             return null;
         }

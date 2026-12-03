@@ -26,6 +26,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.OverlapBehavior;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.universe.world.World;
@@ -203,9 +204,10 @@ public final class HytaleBondedBodies implements BondedSummonEffects.Bodies, Bon
         }
         AvatarFlightMountSessionComponent session = store.getComponent(ownerRef, sessionType);
         NPCComponent npc = store.getComponent(body, NPCComponent.getComponentType());
-        return session != null && npc != null && npc.getUuid() != null
+        UUIDComponent npcUuid = npc == null ? null : store.getComponent(body, UUIDComponent.getComponentType());
+        return session != null && npcUuid != null && npcUuid.getUuid() != null
                 && session.getPhase() == AvatarFlightMountPhase.ACTIVE
-                && npc.getUuid().toString().equals(session.getSourceNpcUuid()) ? ownerRef : body;
+                && npcUuid.getUuid().toString().equals(session.getSourceNpcUuid()) ? ownerRef : body;
     }
 
     /** The player riding the body through any of the three mount kinds, or null. */

@@ -38,15 +38,15 @@ public final class TameworkGetNeedsCommand extends NPCMultiSelectCommandBase {
         }
         TameworkNeedsComponent needs = store.getComponent(ref, needsType);
         if (needs == null) {
-            commandContext.sender().sendMessage(Message.translation("server.tamework.commands.getNeeds.npc.has.no.tracked.needs.state").param("0", String.valueOf(npc.getUuid())));
+            commandContext.sender().sendMessage(Message.translation("server.tamework.commands.getNeeds.npc.has.no.tracked.needs.state").param("0", String.valueOf(TameworkCommandTargeting.npcUuid(store, ref))));
             return;
         }
         TwNeedsConfig config = NeedsConfigResolver.resolveConfig(ref, store, needs);
         if (!NeedsConfigResolver.isRuntimeEnabled(config)) {
-            commandContext.sender().sendMessage(Message.translation("server.tamework.commands.getNeeds.npc.has.no.tracked.needs.state").param("0", String.valueOf(npc.getUuid())));
+            commandContext.sender().sendMessage(Message.translation("server.tamework.commands.getNeeds.npc.has.no.tracked.needs.state").param("0", String.valueOf(TameworkCommandTargeting.npcUuid(store, ref))));
             return;
         }
-        commandContext.sender().sendMessage(buildLocalizedMessage(npc.getUuid(), needs, config));
+        commandContext.sender().sendMessage(buildLocalizedMessage(TameworkCommandTargeting.npcUuid(store, ref), needs, config));
     }
 
     @Nonnull

@@ -11,6 +11,7 @@ import com.alechilles.alecstamework.npc.progression.CompanionProgressionModifier
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.EntitySupport;
@@ -214,6 +215,10 @@ final class CompanionHarvestBonusService {
             return null;
         }
         NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
-        return npc != null ? npc.getUuid() : null;
+        if (npc == null) {
+            return null;
+        }
+        UUIDComponent uuidComponent = store.getComponent(npcRef, UUIDComponent.getComponentType());
+        return uuidComponent != null ? uuidComponent.getUuid() : null;
     }
 }

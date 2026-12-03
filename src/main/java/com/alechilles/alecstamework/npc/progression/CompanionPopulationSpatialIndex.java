@@ -10,6 +10,7 @@ import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -344,7 +345,9 @@ public final class CompanionPopulationSpatialIndex {
             for (int i = 0; i < size; i++) {
                 NPCComponent npc = chunk.getComponent(i, npcType);
                 TransformComponent transform = chunk.getComponent(i, transformType);
-                if (npc == null || transform == null || npc.getUuid() == null) {
+                UUIDComponent uuidComponent = chunk.getComponent(i, UUIDComponent.getComponentType());
+                UUID npcUuid = uuidComponent != null ? uuidComponent.getUuid() : null;
+                if (npc == null || transform == null || npcUuid == null) {
                     continue;
                 }
                 String roleId = resolveRoleId(npc);
@@ -352,7 +355,7 @@ public final class CompanionPopulationSpatialIndex {
                 if (roleId == null || roleId.isBlank() || position == null || !isFinite(position)) {
                     continue;
                 }
-                Entry entry = new Entry(npc.getUuid(), roleId, position.x, position.y, position.z);
+                Entry entry = new Entry(npcUuid, roleId, position.x, position.y, position.z);
                 buckets.computeIfAbsent(
                         new CellKey(cellCoordinate(position.x), cellCoordinate(position.y), cellCoordinate(position.z)),
                         ignored -> new ArrayList<>()

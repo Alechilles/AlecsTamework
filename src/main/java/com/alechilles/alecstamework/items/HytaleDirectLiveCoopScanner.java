@@ -314,8 +314,8 @@ public final class HytaleDirectLiveCoopScanner {
                                 != null)) {
                             continue;
                         }
-                        UUID alias = npc.getUuid();
-                        if (alias == null && uuidType != null) {
+                        UUID alias = null;
+                        if (uuidType != null) {
                             UUIDComponent uuid =
                                     chunk.getComponent(index, uuidType);
                             alias = uuid == null ? null : uuid.getUuid();

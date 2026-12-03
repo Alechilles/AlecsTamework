@@ -43,12 +43,12 @@ public final class TameworkGetTraitsCommand extends AbstractTameworkNpcTargetCom
 
         TameworkTraitsComponent traits = store.getComponent(npcRef, type);
         if (traits == null) {
-            commandContext.sender().sendMessage(Message.translation("server.tamework.commands.getTraits.npc.has.no.tracked.trait.state").param("0", String.valueOf(npc.getUuid())));
+            commandContext.sender().sendMessage(Message.translation("server.tamework.commands.getTraits.npc.has.no.tracked.trait.state").param("0", String.valueOf(TameworkCommandTargeting.npcUuid(store, npcRef))));
             return;
         }
 
         TwTraitConfig config = resolveTraitConfig(npcRef, store, traits);
-        commandContext.sender().sendMessage(buildLocalizedMessage(npc.getUuid(), traits, config));
+        commandContext.sender().sendMessage(buildLocalizedMessage(TameworkCommandTargeting.npcUuid(store, npcRef), traits, config));
     }
 
     @Nullable

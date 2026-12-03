@@ -8,6 +8,7 @@ import com.alechilles.alecstamework.companion.runtime.CompanionQueries;
 import com.alechilles.alecstamework.config.assets.TwCompanionConfig;
 import com.alechilles.alecstamework.npc.progression.CompanionRoleIdResolver;
 import org.joml.Vector3d;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import java.util.List;
@@ -276,9 +277,10 @@ final class CommandRelocationDispatchService {
         }
         World world = context.player == null ? null : context.player.getWorld();
         UUID ownerUuid = context.player == null ? null : context.player.getUuid();
-        if (world != null && ownerUuid != null && candidate.npc.getUuid() != null) {
+        UUIDComponent npcUuid = context.store.getComponent(candidate.ref, UUIDComponent.getComponentType());
+        if (world != null && ownerUuid != null && npcUuid != null && npcUuid.getUuid() != null) {
             relocationService.queueRelocation(
-                    world, candidate.npc.getUuid(), safePosition, ownerUuid,
+                    world, npcUuid.getUuid(), safePosition, ownerUuid,
                     true, true, null, null, 0L, new Vector3d(npcPos), null
             );
         }

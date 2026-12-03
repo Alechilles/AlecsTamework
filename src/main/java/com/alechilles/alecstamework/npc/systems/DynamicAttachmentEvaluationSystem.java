@@ -27,6 +27,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.tick.TickingSystem;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -131,10 +132,12 @@ public final class DynamicAttachmentEvaluationSystem extends TickingSystem<Entit
                              @Nonnull HashSet<UUID> activeNpcIds) {
         Ref<EntityStore> ref = chunk.getReferenceTo(indexInChunk);
         NPCComponent npc = chunk.getComponent(indexInChunk, npcComponentType);
-        if (ref == null || !ref.isValid() || npc == null || npc.getUuid() == null) {
+        UUIDComponent uuidComponent = chunk.getComponent(indexInChunk, UUIDComponent.getComponentType());
+        if (ref == null || !ref.isValid() || npc == null
+                || uuidComponent == null || uuidComponent.getUuid() == null) {
             return;
         }
-        UUID npcUuid = npc.getUuid();
+        UUID npcUuid = uuidComponent.getUuid();
         activeNpcIds.add(npcUuid);
 
         String roleId = CompanionRoleIdResolver.resolveRoleId(ref, store);

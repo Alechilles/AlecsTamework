@@ -9,6 +9,7 @@ import com.alechilles.alecstamework.companion.live.TameworkCompanionComponent;
 import com.alechilles.alecstamework.config.assets.TwCommandItemConfig;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
@@ -96,7 +97,8 @@ final class BondedCompanionCommandRecipientSource {
             Authority authority = entry.getValue();
             LoadedProjection projection = readSafely(
                     projectionReader, entry.getKey());
-            if (!matches(authority, projection)
+            UUID npcUuid = projection == null ? null : npcUuid(projection);
+            if (!matches(authority, projection, npcUuid)
                     || !rolePolicy.isRoleAllowed(projection.roleId(), request.config())) {
                 continue;
             }
@@ -109,11 +111,11 @@ final class BondedCompanionCommandRecipientSource {
                     && distanceSq > request.radiusSq()) {
                 continue;
             }
-            selected.add(new Selected(authority.profileId(), projection, distanceSq));
+            selected.add(new Selected(authority.profileId(), projection, distanceSq, npcUuid));
         }
         selected.sort(Comparator.comparingDouble(Selected::distanceSq)
                 .thenComparing(Selected::profileId)
-                .thenComparing(value -> value.projection().npc().getUuid()));
+                .thenComparing(Selected::npcUuid));
         int count = Math.min(request.maxTargets(), selected.size());
         ArrayList<Candidate> recipients = new ArrayList<>(count);
         for (int index = 0; index < count; index++) {
@@ -172,11 +174,24 @@ final class BondedCompanionCommandRecipientSource {
                 profile.profileId(), lease.leaseToken(), lease.liveNpcUuid());
     }
 
+    /**
+     * Reads the body's UUID from its own store. The projection was read on the world thread that
+     * owns that store, and {@link #select} runs in the same call.
+     */
+    @Nullable
+    private static UUID npcUuid(LoadedProjection projection) {
+        Ref<EntityStore> ref = projection.ref();
+        if (!ref.isValid()) return null;
+        UUIDComponent uuid = ref.getStore().getComponent(ref, UUIDComponent.getComponentType());
+        return uuid == null ? null : uuid.getUuid();
+    }
+
     private boolean matches(
-            Authority authority, @Nullable LoadedProjection projection) {
+            Authority authority, @Nullable LoadedProjection projection,
+            @Nullable UUID npcUuid) {
         return projection != null
                 && projection.ref().isValid()
-                && authority.liveNpcUuid().equals(projection.npc().getUuid())
+                && authority.liveNpcUuid().equals(npcUuid)
                 && projection.stampProfileId() != null
                 && authority.profileId().equals(projection.stampProfileId().toString())
                 && authority.leaseToken().equals(Long.toString(projection.stampGeneration()));
@@ -278,7 +293,7 @@ final class BondedCompanionCommandRecipientSource {
                              UUID liveNpcUuid) { }
 
     private record Selected(String profileId, LoadedProjection projection,
-                            double distanceSq) { }
+                            double distanceSq, UUID npcUuid) { }
 
     private static String required(String value, String field) {
         String normalized = Objects.requireNonNull(value, field).trim();

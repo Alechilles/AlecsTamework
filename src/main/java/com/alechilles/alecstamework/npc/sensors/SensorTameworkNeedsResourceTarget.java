@@ -20,6 +20,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderSupport;
 import com.hypixel.hytale.server.npc.role.Role;
@@ -549,14 +550,18 @@ public final class SensorTameworkNeedsResourceTarget extends TameworkSensorBase 
 
     @Nonnull
     private static String resolveNpcId(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
-        NPCComponent npc = store.getComponent(ref, NPCComponent.getComponentType());
-        return npc != null && npc.getUuid() != null ? npc.getUuid().toString() : ref.toString();
+        UUID npcUuid = resolveNpcUuid(ref, store);
+        return npcUuid != null ? npcUuid.toString() : ref.toString();
     }
 
     @Nullable
     private static UUID resolveNpcUuid(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
         NPCComponent npc = store.getComponent(ref, NPCComponent.getComponentType());
-        return npc == null ? null : npc.getUuid();
+        if (npc == null) {
+            return null;
+        }
+        UUIDComponent uuidComponent = store.getComponent(ref, UUIDComponent.getComponentType());
+        return uuidComponent != null ? uuidComponent.getUuid() : null;
     }
 
     @Nullable

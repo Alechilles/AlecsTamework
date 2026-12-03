@@ -13,6 +13,7 @@ import com.alechilles.alecstamework.ownership.OwnerPopulationCapService;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.math.vector.Rotation3f;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
@@ -345,7 +346,7 @@ final class BreedingOffspringBirthService {
                 continue;
             }
             if (finishChild(store, parents, context, setup.config(), role, child)) {
-                spawned.add(child.second().getUuid());
+                spawned.add(childUuid(store, child.first()));
             }
         }
         return spawned;
@@ -360,7 +361,8 @@ final class BreedingOffspringBirthService {
             @Nonnull Pair<Ref<EntityStore>, NPCComponent> child
     ) {
         NPCComponent childNpc = child.second();
-        if (childNpc.getUuid() == null) {
+        UUID childUuid = childUuid(store, child.first());
+        if (childUuid == null) {
             childNpc.setToDespawn();
             return false;
         }
@@ -373,7 +375,7 @@ final class BreedingOffspringBirthService {
                         store,
                         config,
                         role.roleId(),
-                        childNpc.getUuid(),
+                        childUuid,
                         context.breedingConfigId(),
                         context.parentAOwner(),
                         context.parentBOwner(),
@@ -383,8 +385,8 @@ final class BreedingOffspringBirthService {
                         role.gender(),
                         role.lifecycleFamily(),
                         CompanionLifeStageService.LifecycleFamilyResolution.PLANNED_SELECTION_ONLY,
-                        cooldown -> logChildCooldown(childNpc, cooldown),
-                        physics -> logSpawnSuccess(context, childNpc, role, physics)
+                        cooldown -> logChildCooldown(childUuid, cooldown),
+                        physics -> logSpawnSuccess(context, childUuid, role, physics)
                 )),
                 failure -> logWarn("Breeding offspring initialization failed.", failure)
         );
@@ -575,24 +577,30 @@ final class BreedingOffspringBirthService {
 
     private static void logSpawnSuccess(
             BreedingPairContext context,
-            NPCComponent child,
+            UUID child,
             BreedingResolvedSpawnRole role,
             String physics
     ) {
         logInfo(String.format(
                 "Breeding spawn success: child=%s role=%s parentA=%s parentB=%s spawnPhysicsReset={%s}.",
-                child.getUuid(), role.roleId(), context.parentAUuid(), context.parentBUuid(), physics
+                child, role.roleId(), context.parentAUuid(), context.parentBUuid(), physics
         ));
     }
 
     private static void logChildCooldown(
-            NPCComponent child,
+            UUID child,
             BreedingCooldownService.Resolution cooldown
     ) {
         logInfo(String.format(
                 "Breeding child cooldown applied: npc=%s basis=%s gameMs=%d.",
-                child.getUuid(), cooldown.basis(), cooldown.durationMs()
+                child, cooldown.basis(), cooldown.durationMs()
         ));
+    }
+
+    @Nullable
+    private static UUID childUuid(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> childRef) {
+        UUIDComponent component = store.getComponent(childRef, UUIDComponent.getComponentType());
+        return component == null ? null : component.getUuid();
     }
 
     private static void logInfo(String message) {

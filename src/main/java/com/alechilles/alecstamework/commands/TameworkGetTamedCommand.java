@@ -29,6 +29,6 @@ public final class TameworkGetTamedCommand extends AbstractTameworkNpcTargetComm
                            @Nonnull Ref<EntityStore> npcRef) {
         boolean tamed = TamedStateResolver.isTamed(npcRef, store);
 
-        commandContext.sender().sendMessage(Message.translation("server.tamework.commands.getTamed.tamed.for.npc.is").param("0", String.valueOf(npc.getUuid())).param("1", String.valueOf(tamed)));
+        commandContext.sender().sendMessage(Message.translation("server.tamework.commands.getTamed.tamed.for.npc.is").param("0", String.valueOf(TameworkCommandTargeting.npcUuid(store, npcRef))).param("1", String.valueOf(tamed)));
     }
 }

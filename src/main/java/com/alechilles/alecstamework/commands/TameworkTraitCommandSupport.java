@@ -105,8 +105,8 @@ final class TameworkTraitCommandSupport {
         }
         if (npcRef != null && npcRef.isValid() && store != null) {
             NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
-            if (npc != null && npc.getUuid() != null) {
-                UUID uuid = npc.getUuid();
+            UUID uuid = npc == null ? null : TameworkCommandTargeting.npcUuid(store, npcRef);
+            if (uuid != null) {
                 long seed = uuid.getMostSignificantBits() ^ uuid.getLeastSignificantBits();
                 if (seed != 0L) {
                     return seed;

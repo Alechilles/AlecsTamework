@@ -21,6 +21,7 @@ import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.asset.type.gameplay.DeathConfig;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
@@ -244,7 +245,7 @@ public final class TameworkNpcCullService {
                 target, store)) {
             return Outcome.DENIED;
         }
-        UUID targetUuid = npc.getUuid();
+        UUID targetUuid = npcUuid(target, store);
         if (targetUuid == null) {
             return Outcome.UNAVAILABLE;
         }
@@ -313,7 +314,7 @@ public final class TameworkNpcCullService {
         Ref<EntityStore> target = world.getEntityRef(targetUuid);
         NPCComponent npc = store == null || target == null || !target.isValid()
                 ? null : store.getComponent(target, NPCComponent.getComponentType());
-        if (npc == null || !targetUuid.equals(npc.getUuid())
+        if (npc == null || !targetUuid.equals(npcUuid(target, store))
                 || !CommandGenericTargetAuthority.allowsGenericTargetMutation(
                 target, store)) {
             return;
@@ -361,6 +362,7 @@ public final class TameworkNpcCullService {
             return Outcome.UNAVAILABLE;
         }
         NPCComponent npc = store.getComponent(target, NPCComponent.getComponentType());
+        UUID targetNpcUuid = npc == null ? null : npcUuid(target, store);
         String roleId = managedRewards
                 ? CompanionRoleIdResolver.resolveRoleId(target, store) : null;
         CapturedItemUse itemUse = consumeItemUse(actorUuid, target, store);
@@ -368,7 +370,7 @@ public final class TameworkNpcCullService {
                 ? CullRewardService.apply(itemUse.preparedRewards(), target, store)
                 : CullRewardService.Outcome.unavailable();
         unlinkCommandTarget(target, store);
-        removeCommandToolRecords(player, npc == null ? null : npc.getUuid());
+        removeCommandToolRecords(player, targetNpcUuid);
         if (companionReleased) {
             removeCompanionStamp(target, store);
         }
@@ -390,7 +392,7 @@ public final class TameworkNpcCullService {
                     UUID.randomUUID(),
                     roleId,
                     ownerUuid,
-                    npc == null ? null : npc.getUuid(),
+                    targetNpcUuid,
                     rewards.itemQuantities(),
                     itemUse.tool().present() ? itemUse.tool() : null,
                     itemUse.tool().present() ? itemUse.actorId() : actorUuid,
@@ -497,8 +499,15 @@ public final class TameworkNpcCullService {
                 return null;
             }
             NPCComponent npc = components.getComponent(target, NPCComponent.getComponentType());
-            return npc == null || npc.getUuid() == null ? null : new CullUseKey(playerId, npc.getUuid());
+            UUID targetId = npc == null ? null : npcUuid(target, components);
+            return targetId == null ? null : new CullUseKey(playerId, targetId);
         }
+    }
+
+    @Nullable
+    private static UUID npcUuid(Ref<EntityStore> target, ComponentAccessor<EntityStore> components) {
+        UUIDComponent uuid = components.getComponent(target, UUIDComponent.getComponentType());
+        return uuid == null ? null : uuid.getUuid();
     }
 
     private record CapturedItemUse(UUID actorId, HusbandryToolContext tool, byte hotbarSlot,

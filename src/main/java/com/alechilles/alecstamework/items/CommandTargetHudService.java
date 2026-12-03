@@ -216,7 +216,8 @@ public final class CommandTargetHudService extends TickingSystem<EntityStore> {
             hideHudAndRememberNoTarget(store, playerUuid, player, activeCommand.itemId(), nowMs);
             return;
         }
-        CommandTargetHudViewModel model = buildModel(player, playerRef, candidate.npcRef(), candidate.npc(), store, nowMs);
+        CommandTargetHudViewModel model = buildModel(player, playerRef, candidate.npcRef(), candidate.npc(),
+                candidate.npcUuid(), store, nowMs);
         if (model == null) {
             debug(playerUuid, nowMs, "model-null:" + targetKey,
                     "model build returned null; target=" + targetKey + ", item=" + activeCommand.itemId());
@@ -253,10 +254,11 @@ public final class CommandTargetHudService extends TickingSystem<EntityStore> {
         }
         Ref<EntityStore> npcRef = target.reference();
         NPCComponent npc = target.npc();
-        if (npc == null || npc.getUuid() == null || !isSupportedTarget(npcRef, npc, player, config, store)) {
+        UUID npcUuid = target.uuid();
+        if (npc == null || npcUuid == null || !isSupportedTarget(npcRef, npc, player, config, store)) {
             return null;
         }
-        return new TargetCandidate(buildTargetKey(npc.getUuid(), activeCommand.itemId()), npcRef, npc);
+        return new TargetCandidate(buildTargetKey(npcUuid, activeCommand.itemId()), npcRef, npc, npcUuid);
     }
 
     @Nullable
@@ -300,6 +302,7 @@ public final class CommandTargetHudService extends TickingSystem<EntityStore> {
                                                  @Nullable Ref<EntityStore> playerRef,
                                                  @Nonnull Ref<EntityStore> npcRef,
                                                  @Nonnull NPCComponent npc,
+                                                 @Nonnull UUID npcUuid,
                                                  @Nonnull Store<EntityStore> store,
                                                  long nowMs) {
         String roleId = linkPolicyService.resolveRoleId(npc);
@@ -308,7 +311,7 @@ public final class CommandTargetHudService extends TickingSystem<EntityStore> {
                 npcRef,
                 store,
                 new CommandLoadedNpcStatusSnapshotService.NpcStatusContext(
-                        npc.getUuid(),
+                        npcUuid,
                         null,
                         false,
                         true,
@@ -326,7 +329,8 @@ public final class CommandTargetHudService extends TickingSystem<EntityStore> {
             return null;
         }
         boolean tamed = TamedStateResolver.isTamed(npcRef, store);
-        StaticTargetDisplay staticDisplay = resolveStaticTargetDisplay(player, npcRef, npc, roleId, tamed, store, nowMs);
+        StaticTargetDisplay staticDisplay = resolveStaticTargetDisplay(
+                player, npcRef, npc, npcUuid, roleId, tamed, store, nowMs);
         return new CommandTargetHudViewModel(
                 status,
                 staticDisplay.favoriteFood(),
@@ -342,12 +346,13 @@ public final class CommandTargetHudService extends TickingSystem<EntityStore> {
     private StaticTargetDisplay resolveStaticTargetDisplay(@Nonnull Player player,
                                                            @Nonnull Ref<EntityStore> npcRef,
                                                            @Nonnull NPCComponent npc,
+                                                           @Nonnull UUID npcUuid,
                                                            @Nullable String roleId,
                                                            boolean tamed,
                                                            @Nonnull Store<EntityStore> store,
                                                            long nowMs) {
         StaticTargetCacheKey key = new StaticTargetCacheKey(
-                npc.getUuid(),
+                npcUuid,
                 resolveLanguage(player),
                 roleId,
                 tamed
@@ -790,6 +795,7 @@ public final class CommandTargetHudService extends TickingSystem<EntityStore> {
 
     private record TargetCandidate(@Nonnull String key,
                                    @Nonnull Ref<EntityStore> npcRef,
-                                   @Nonnull NPCComponent npc) {
+                                   @Nonnull NPCComponent npc,
+                                   @Nonnull UUID npcUuid) {
     }
 }

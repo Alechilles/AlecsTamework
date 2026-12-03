@@ -60,16 +60,17 @@ public final class OwnedNpcTransformationInteractionService {
         Store<EntityStore> store = context.store();
         Ref<EntityStore> target = context.npcRef();
         NPCComponent npc = target.isValid() ? store.getComponent(target, NPCComponent.getComponentType()) : null;
+        UUID npcUuid = npc == null ? null : npcUuid(target, store);
         UUID actorId = player == null ? null : player.getUuid();
         World world = store.getExternalData() == null ? null : store.getExternalData().getWorld();
-        if (configuration == null || actorId == null || npc == null || npc.getUuid() == null
+        if (configuration == null || actorId == null || npc == null || npcUuid == null
                 || world == null || !world.isAlive()
                 || !isAuthorized(player, target, store, actorId, configuration.itemId())
                 || !isSpawnable(configuration.roleId())) {
             if (player != null) showFailure(player);
             return false;
         }
-        Request request = new Request(actorId, npc.getUuid(), npc.getRoleName(), configuration);
+        Request request = new Request(actorId, npcUuid, npc.getRoleName(), configuration);
         synchronized (pendingTargets) {
             if (pendingTargets.size() >= MAX_PENDING_TRANSFORMATIONS || !pendingTargets.add(request.targetId())) {
                 return false;
@@ -175,9 +176,15 @@ public final class OwnedNpcTransformationInteractionService {
                                            Request request) {
         if (target == null || !target.isValid()) return false;
         NPCComponent npc = store.getComponent(target, NPCComponent.getComponentType());
-        return npc != null && request.targetId().equals(npc.getUuid())
+        return npc != null && request.targetId().equals(npcUuid(target, store))
                 && Objects.equals(request.originalRole(), npc.getRoleName())
                 && ownsLiveTamedNpc(target, store, request.actorId());
+    }
+
+    @Nullable
+    private static UUID npcUuid(Ref<EntityStore> target, Store<EntityStore> store) {
+        UUIDComponent uuid = store.getComponent(target, UUIDComponent.getComponentType());
+        return uuid == null ? null : uuid.getUuid();
     }
 
     private static boolean isAuthorized(@Nullable Player player, Ref<EntityStore> target,
@@ -228,7 +235,7 @@ public final class OwnedNpcTransformationInteractionService {
             Store<EntityStore> store = world.getEntityStore().getStore();
             Ref<EntityStore> ref = world.getEntityRef(bossId);
             NPCComponent npc = ref == null || !ref.isValid() ? null : store.getComponent(ref, NPCComponent.getComponentType());
-            if (npc != null && bossId.equals(npc.getUuid()) && roleId.equals(npc.getRoleName())) {
+            if (npc != null && bossId.equals(npcUuid(ref, store)) && roleId.equals(npc.getRoleName())) {
                 store.removeEntity(ref, RemoveReason.REMOVE);
             }
         } catch (RuntimeException | LinkageError failure) {

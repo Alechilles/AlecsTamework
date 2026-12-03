@@ -52,10 +52,6 @@ public final class SpawnerNpcIdentityService {
         if (npc == null) {
             return null;
         }
-        String displayName = npc.getLegacyDisplayName();
-        if (displayName != null && !displayName.isBlank()) {
-            return displayName;
-        }
         TranslationRegistry registry = resolveTranslationRegistry();
         int roleIndex = npc.getRoleIndex();
         String roleNameKey = RoleNameResolver.resolveRoleNameKey(npc.getRole());

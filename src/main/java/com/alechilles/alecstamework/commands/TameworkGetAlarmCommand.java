@@ -52,7 +52,7 @@ public final class TameworkGetAlarmCommand extends AbstractWorldCommand {
         String alarmName = args.alarmName != null && !args.alarmName.isBlank()
                 ? args.alarmName
                 : CommandLinkedPanelCooldownSnapshotService.resolveHarvestAlarmName();
-        String prefix = "ok entity=" + npc.getUuid() + " alarm=" + alarmName;
+        String prefix = "ok entity=" + TameworkCommandTargeting.npcUuid(store, npcRef) + " alarm=" + alarmName;
         TameworkAlarmService.Snapshot tamework = TameworkAlarmService.snapshot(npcRef, store, alarmName);
         Alarm alarm = NpcAlarmAccess.resolveAlarm(npcRef, store, alarmName);
         // Harvest readiness is Tamework's alarm alone; other names use Tamework's when it has one.

@@ -267,7 +267,7 @@ final class BreedingOffspringSpawnService {
                             spawnRotation,
                             null,
                             (npc, holder, callbackStore) -> installPlannedUuid(
-                                    npc, holder, plannedUuid
+                                    holder, plannedUuid
                             ),
                             null
                     );
@@ -286,7 +286,6 @@ final class BreedingOffspringSpawnService {
     }
 
     private static void installPlannedUuid(
-            NPCComponent npc,
             Holder<EntityStore> holder,
             UUID plannedUuid
     ) {
@@ -297,8 +296,9 @@ final class BreedingOffspringSpawnService {
                     "UUIDComponent type is not registered"
             );
         }
+        // NPCPlugin#spawnEntity adds a random UUIDComponent before this pre-add hook runs;
+        // replacing it here makes the entity enter the store under the planned UUID.
         holder.putComponent(type, new UUIDComponent(plannedUuid));
-        npc.setLegacyUUID(plannedUuid);
     }
 
     private static boolean matchesPlannedUuid(
@@ -311,8 +311,7 @@ final class BreedingOffspringSpawnService {
         UUIDComponent component = type == null
                 ? null : store.getComponent(spawned.first(), type);
         return component != null
-                && plannedUuid.equals(component.getUuid())
-                && plannedUuid.equals(spawned.second().getUuid());
+                && plannedUuid.equals(component.getUuid());
     }
 
     @Nullable

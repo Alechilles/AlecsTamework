@@ -19,6 +19,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.math.vector.Rotation3f;
 import org.joml.Vector3d;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.inventory.Inventory;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
@@ -422,8 +423,8 @@ public final class ApiSelfTestFixtureManager {
         }
 
         Ref<EntityStore> npcRef = spawned.first();
-        NPCComponent npc = spawned.second();
-        UUID npcUuid = npc.getUuid();
+        UUIDComponent npcUuidComponent = store.getComponent(npcRef, UUIDComponent.getComponentType());
+        UUID npcUuid = npcUuidComponent == null ? null : npcUuidComponent.getUuid();
         if (npcUuid == null) {
             throw new IllegalStateException("Spawned fixture NPC did not have a UUID");
         }
@@ -601,8 +602,9 @@ public final class ApiSelfTestFixtureManager {
             int size = chunk.size();
             for (int i = 0; i < size; i++) {
                 NPCComponent npc = chunk.getComponent(i, NPCComponent.getComponentType());
+                UUIDComponent npcUuid = npc == null ? null : chunk.getComponent(i, UUIDComponent.getComponentType());
                 ApiSelfTestFixtureMarkerComponent marker = chunk.getComponent(i, markerType);
-                if (npc == null || npc.getUuid() == null || marker == null || marker.getOwnerPlayerUuid() == null) {
+                if (npcUuid == null || npcUuid.getUuid() == null || marker == null || marker.getOwnerPlayerUuid() == null) {
                     continue;
                 }
                 if (!ownerPlayerUuid.equals(marker.getOwnerPlayerUuid())) {
@@ -625,7 +627,7 @@ public final class ApiSelfTestFixtureManager {
                         defaultIfBlank(marker.getFixtureSetId(), fixtureSetIdFilter != null ? fixtureSetIdFilter : ""),
                         defaultIfBlank(marker.getFixtureKey(), "fixture-" + i),
                         marker.getToolId(),
-                        npc.getUuid(),
+                        npcUuid.getUuid(),
                         owner != null ? owner.getOwnerId() : null,
                         owner != null ? owner.getOwnerName() : null,
                         links != null ? links.getHomePosition() : null,

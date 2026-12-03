@@ -91,7 +91,7 @@ public final class TameworkGetWanderCommand extends AbstractWorldCommand {
         double dz = pos.z() - leash.z();
         return String.format(Locale.ROOT,
                 "%s role=%s state=%s pos=%.1f,%.1f,%.1f leash=%.1f,%.1f,%.1f distToLeash=%.1f inWater=%s",
-                npc.getUuid(),
+                TameworkCommandTargeting.npcUuid(store, ref),
                 npc.getRoleName(),
                 state != null && !state.isBlank() ? state : "<unknown>",
                 pos.x(), pos.y(), pos.z(),

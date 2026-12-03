@@ -90,7 +90,7 @@ public final class CompanionDespawnDiagnosticsSystem extends RefSystem<EntitySto
         UUID beaconEntityUuid = resolveReferencedEntityUuid(beaconReference == null ? null : beaconReference.getReference(), store);
         TrackedNpcSnapshot snapshot = new TrackedNpcSnapshot(
                 System.currentTimeMillis(),
-                npc.getUuid(),
+                resolveEntityUuid(reference, store),
                 roleName,
                 npc.getSpawnConfiguration(),
                 isTamed,
@@ -170,7 +170,7 @@ public final class CompanionDespawnDiagnosticsSystem extends RefSystem<EntitySto
                 String.format(
                         "Despawn diagnostics: companion removed ref=%s uuid=%s role=%s tamed=%s spawnConfig=%s removeReason=%s aliveMs=%s addReason=%s trackedRole=%s trackedSpawnConfig=%s ownerId=%s ownerName=%s markerRef=%s markerEntityUuid=%s beaconRef=%s beaconEntityUuid=%s",
                         refKey,
-                        uuidText(npc != null ? npc.getUuid() : tracked != null ? tracked.uuid : null),
+                        uuidText(npc != null ? resolveEntityUuid(reference, store) : tracked != null ? tracked.uuid : null),
                         safe(roleName),
                         isTamed,
                         spawnConfiguration == Integer.MAX_VALUE ? "<unknown>" : Integer.toString(spawnConfiguration),
@@ -219,6 +219,15 @@ public final class CompanionDespawnDiagnosticsSystem extends RefSystem<EntitySto
 
     private static String uuidText(@Nullable UUID uuid) {
         return uuid == null ? "<none>" : uuid.toString();
+    }
+
+    @Nullable
+    private UUID resolveEntityUuid(@Nonnull Ref<EntityStore> reference, @Nonnull Store<EntityStore> store) {
+        if (uuidType == null) {
+            return null;
+        }
+        UUIDComponent uuidComponent = store.getComponent(reference, uuidType);
+        return uuidComponent == null ? null : uuidComponent.getUuid();
     }
 
     @Nullable

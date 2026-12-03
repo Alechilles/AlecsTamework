@@ -332,8 +332,9 @@ public final class HytaleCompanionSpawner implements RestoreFlow.Spawner {
             Vector3d position = new Vector3d(destination.x(), destination.y(), destination.z());
             Rotation3f rotation = new Rotation3f(destination.pitch(), destination.yaw(), 0.0f);
             var spawned = plugin.spawnEntity(store, roleIndex, position, rotation, null, (npc, holder, into) -> {
+                // The engine's spawnEntity already ensured a random UUIDComponent; replacing it before
+                // the add is what gives the body its planned UUID (UUIDComponent is authoritative in 0.8).
                 holder.putComponent(UUIDComponent.getComponentType(), new UUIDComponent(npcUuid));
-                npc.setLegacyUUID(npcUuid);
                 if (state != null) {
                     importedWork[0] = IMPORTED_STATE_RESTORER.restoreToHolder(holder, state, null);
                 }

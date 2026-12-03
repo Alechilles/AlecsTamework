@@ -25,6 +25,7 @@ import com.alechilles.alecstamework.settings.TameworkRuntimeSettings;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import org.joml.Vector3d;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
@@ -371,7 +372,7 @@ final class CommandStepExecutionService {
                 RelocationState postRelocationState = resolveRelocationState(context.command, true, false);
                 World world = context.player != null ? context.player.getWorld() : null;
                 UUID ownerUuid = context.player != null ? context.player.getUuid() : null;
-                UUID npcUuid = candidate.npc != null ? candidate.npc.getUuid() : null;
+                UUID npcUuid = candidate.npc != null ? npcUuid(context, candidate) : null;
                 if (world != null && npcUuid != null && relocationService != null) {
                     relocationService.queueRelocation(
                             world,
@@ -391,6 +392,15 @@ final class CommandStepExecutionService {
             }
         }
         return applyHook("Tamework.Command.MoveToPosition." + source.name(), context, candidate.ref, targetPosition);
+    }
+
+    @Nullable
+    private static UUID npcUuid(Context context, Candidate candidate) {
+        if (candidate.ref == null || !candidate.ref.isValid() || context.store == null) {
+            return null;
+        }
+        UUIDComponent uuid = context.store.getComponent(candidate.ref, UUIDComponent.getComponentType());
+        return uuid == null ? null : uuid.getUuid();
     }
 
     private Vector3d readStoredHomePosition(Ref<EntityStore> npcRef, Store<EntityStore> store) {
@@ -443,14 +453,15 @@ final class CommandStepExecutionService {
         links.setHomePosition(home);
         context.store.putComponent(candidate.ref, TameworkCommandLinksComponent.getComponentType(), links);
 
+        UUID npcUuid = npcUuid(context, candidate);
         if (!context.config.usesBondedCompanionRoster()
                 && context.workingItem != null && !context.workingItem.isEmpty()
-                && candidate.npc.getUuid() != null) {
+                && npcUuid != null) {
             TransformComponent transform = context.store.getComponent(candidate.ref, TransformComponent.getComponentType());
             Vector3d currentPosition = transform != null ? new Vector3d(transform.getPosition()) : null;
             ItemStack updated = linkedNpcRecordStore.upsert(
                     context.workingItem,
-                    candidate.npc.getUuid(),
+                    npcUuid,
                     currentPosition,
                     resolveWorldName(context),
                     home,

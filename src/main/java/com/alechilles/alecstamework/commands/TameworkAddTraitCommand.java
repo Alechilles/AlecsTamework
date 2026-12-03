@@ -39,7 +39,7 @@ public final class TameworkAddTraitCommand extends AbstractTameworkNpcTargetComm
             commandContext.sender().sendMessage(TameworkTraitCommandSupport.parseErrorMessage(parseResult.errorMessage()));
             return;
         }
-        TameworkCommandTargeting.Candidate candidate = new TameworkCommandTargeting.Candidate(npcRef, npc.getUuid());
+        TameworkCommandTargeting.Candidate candidate = new TameworkCommandTargeting.Candidate(npcRef, TameworkCommandTargeting.npcUuid(store, npcRef));
 
         ComponentType<EntityStore, TameworkTraitsComponent> traitsType = TameworkTraitsComponent.getComponentType();
         if (traitsType == null) {

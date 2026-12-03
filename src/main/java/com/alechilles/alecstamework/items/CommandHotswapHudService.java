@@ -263,7 +263,7 @@ public final class CommandHotswapHudService extends TickingSystem<EntityStore> {
                 CommandTargetInspector.Target target = targetInspector.resolveTarget(
                         player.getUuid(), player.getReference(), store, nowMs);
                 LinkedNpcRecord record = target == null ? null : linkedNpcRecordStore.find(
-                        linkedNpcRecordStore.read(stack), target.npc().getUuid());
+                        linkedNpcRecordStore.read(stack), target.uuid());
                 boolean selected = record != null && record.active;
                 return selected ? DESELECT_SLOT : SELECT_SLOT;
             }

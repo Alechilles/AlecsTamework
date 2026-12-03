@@ -46,10 +46,10 @@ public final class TameworkAdvanceGrowthCommand extends NPCMultiSelectCommandBas
         CompanionLifeStageService.GrowthAdvanceResult result = CompanionLifeStageService.advanceGrowthForDebug(
                 npcRef, npc, store, ms);
         if (result == null) {
-            context.sendMessage(Message.raw("refused reason=no-life-stage entity=" + npc.getUuid()));
+            context.sendMessage(Message.raw("refused reason=no-life-stage entity=" + TameworkCommandTargeting.npcUuid(store, npcRef)));
             return;
         }
-        context.sendMessage(Message.raw("ok entity=" + npc.getUuid()
+        context.sendMessage(Message.raw("ok entity=" + TameworkCommandTargeting.npcUuid(store, npcRef)
                 + " requestedSeconds=" + TameworkTraitCommandSupport.formatDouble(result.requestedMs() / 1000.0)
                 + " countedSeconds=" + TameworkTraitCommandSupport.formatDouble(result.countedMs() / 1000.0)
                 + " stage=" + result.stageBefore() + "->" + result.stageAfter()

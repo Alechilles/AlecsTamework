@@ -31,6 +31,7 @@ import com.alechilles.alecstamework.settings.TameworkRuntimeSettings;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
@@ -166,7 +167,7 @@ final class BreedingOffspringProgressionService {
             return;
         }
 
-        long seed = resolveOffspringSeed(childNpc, parentARef, parentBRef, store);
+        long seed = resolveOffspringSeed(childNpc, childRef, parentARef, parentBRef, store);
         Map<String, String> inheritedSelections = CompanionAttachmentInheritanceService.resolveInheritedSelections(
                 CompanionModelAttachmentService.resolveCurrentAttachments(parentARef, store),
                 CompanionModelAttachmentService.resolveCurrentAttachments(parentBRef, store),
@@ -335,7 +336,7 @@ final class BreedingOffspringProgressionService {
                 : null;
         TameworkTraitsComponent existingTraits = store.getComponent(childRef, traitsType);
 
-        long seed = resolveOffspringSeed(childNpc, parentARef, parentBRef, store);
+        long seed = resolveOffspringSeed(childNpc, childRef, parentARef, parentBRef, store);
         TwBreedingConfig breedingConfig = resolveBreedingConfig(breedingConfigId);
         boolean inheritTraits = breedingConfig != null && breedingConfig.resolveInheritance(childRoleId).isInheritTraits();
         double previousSizeMultiplier = TraitModifierService.resolveMultiplier(
@@ -479,11 +480,13 @@ final class BreedingOffspringProgressionService {
     }
 
     private long resolveOffspringSeed(@Nullable NPCComponent childNpc,
+                                      @Nullable Ref<EntityStore> childRef,
                                       @Nullable Ref<EntityStore> parentARef,
                                       @Nullable Ref<EntityStore> parentBRef,
                                       Store<EntityStore> store) {
-        if (childNpc != null && childNpc.getUuid() != null) {
-            UUID uuid = childNpc.getUuid();
+        UUID childUuid = childNpc != null ? resolveUuid(childRef, store) : null;
+        if (childUuid != null) {
+            UUID uuid = childUuid;
             long seed = uuid.getMostSignificantBits() ^ uuid.getLeastSignificantBits();
             if (seed != 0L) {
                 return seed;
@@ -500,11 +503,20 @@ final class BreedingOffspringProgressionService {
             return 0L;
         }
         NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
-        if (npc == null || npc.getUuid() == null) {
+        UUID uuid = npc != null ? resolveUuid(npcRef, store) : null;
+        if (uuid == null) {
             return 0L;
         }
-        UUID uuid = npc.getUuid();
         return uuid.getMostSignificantBits() ^ uuid.getLeastSignificantBits();
+    }
+
+    @Nullable
+    private static UUID resolveUuid(@Nullable Ref<EntityStore> ref, @Nullable Store<EntityStore> store) {
+        if (ref == null || !ref.isValid() || store == null) {
+            return null;
+        }
+        UUIDComponent component = store.getComponent(ref, UUIDComponent.getComponentType());
+        return component != null ? component.getUuid() : null;
     }
 
     private OwnerSnapshot resolveInheritedOwner(OwnerSnapshot parentAOwner, OwnerSnapshot parentBOwner) {

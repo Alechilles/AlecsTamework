@@ -24,7 +24,6 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DamageEventSystem;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageModule;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.universe.world.World;
-import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.UUID;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -272,8 +271,8 @@ public final class CompanionCombatExperienceSystem extends DamageEventSystem {
         if (player != null && player.getUuid() != null) {
             return player.getUuid();
         }
-        NPCComponent npc = store.getComponent(ref, NPCComponent.getComponentType());
-        return npc == null ? null : npc.getUuid();
+        // In 0.8 an NPC's UUID lives only in its UUIDComponent, checked above.
+        return null;
     }
 
     @Nonnull

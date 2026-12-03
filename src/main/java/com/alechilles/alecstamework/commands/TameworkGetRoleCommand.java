@@ -47,7 +47,7 @@ public final class TameworkGetRoleCommand extends AbstractTameworkNpcTargetComma
         }
 
         commandContext.sender().sendMessage(Message.translation("server.tamework.commands.getRole.role.for.npc.is")
-                .param("0", String.valueOf(npc.getUuid()))
+                .param("0", String.valueOf(TameworkCommandTargeting.npcUuid(store, npcRef)))
                 .param("1", roleId == null || roleId.isBlank() ? "?" : roleId)
                 .param("2", String.valueOf(tamed))
                 .param("3", ownerText));

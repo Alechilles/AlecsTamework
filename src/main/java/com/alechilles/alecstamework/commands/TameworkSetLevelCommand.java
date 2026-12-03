@@ -41,12 +41,12 @@ public final class TameworkSetLevelCommand extends AbstractTameworkNpcTargetComm
         );
         if (!result.applied()) {
             commandContext.sender().sendMessage(Message.translation("server.tamework.commands.setLevel.unavailable")
-                    .param("0", String.valueOf(npc.getUuid())));
+                    .param("0", String.valueOf(TameworkCommandTargeting.npcUuid(store, npcRef))));
             return;
         }
 
         if (!commandContext.isPlayer()) {
-            commandContext.sendMessage(Message.raw("ok entity=" + npc.getUuid()
+            commandContext.sendMessage(Message.raw("ok entity=" + TameworkCommandTargeting.npcUuid(store, npcRef)
                     + " requested=" + requestedLevel
                     + " level=" + result.previousLevel() + "->" + result.currentLevel()
                     + " maxLevel=" + result.maxLevel()
@@ -54,7 +54,7 @@ public final class TameworkSetLevelCommand extends AbstractTameworkNpcTargetComm
             return;
         }
         commandContext.sender().sendMessage(buildLocalizedResultMessage(
-                npc.getUuid().toString(), requestedLevel, result));
+                TameworkCommandTargeting.npcUuid(store, npcRef).toString(), requestedLevel, result));
     }
 
     @Nullable

@@ -5,6 +5,7 @@ import com.alechilles.alecstamework.npc.components.TameworkCommandLinksComponent
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.inventory.Inventory;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
@@ -41,7 +42,8 @@ final class CompanionCardHomeActions {
     void setHome(Player player, Ref<EntityStore> npcRef, Store<EntityStore> store) {
         NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         TransformComponent transform = store.getComponent(npcRef, TransformComponent.getComponentType());
-        if (npc == null || npc.getUuid() == null || transform == null) {
+        UUIDComponent npcUuid = store.getComponent(npcRef, UUIDComponent.getComponentType());
+        if (npc == null || npcUuid == null || npcUuid.getUuid() == null || transform == null) {
             feedback.showWarningKey(player, "tamework.ui.notifications.command.setHome.positionUnavailable");
             return;
         }
@@ -60,7 +62,7 @@ final class CompanionCardHomeActions {
         Vector3d home = new Vector3d(transform.getPosition());
         next.setHomePosition(home);
         store.putComponent(npcRef, TameworkCommandLinksComponent.getComponentType(), next);
-        refreshLinkedItems(player, npcRef, store, npc, home);
+        refreshLinkedItems(player, npcRef, store, npc, npcUuid.getUuid(), home);
         feedback.showSuccessKey(player, "tamework.ui.notifications.command.setHome.success",
                 names.resolveNpcDisplayName(npcRef, store, npc));
     }
@@ -74,7 +76,7 @@ final class CompanionCardHomeActions {
 
     /** Updates the cached home on hotbar command items that already link this companion; links nothing new. */
     private void refreshLinkedItems(Player player, Ref<EntityStore> npcRef, Store<EntityStore> store,
-                                    NPCComponent npc, Vector3d home) {
+                                    NPCComponent npc, java.util.UUID npcUuid, Vector3d home) {
         Inventory inventory = player.getInventory();
         ItemContainer hotbar = inventory == null ? null : inventory.getHotbar();
         World world = player.getWorld();
@@ -85,10 +87,10 @@ final class CompanionCardHomeActions {
             ItemStack stack = hotbar.getItemStack(slot);
             if (stack == null || stack.isEmpty()
                     || stack.getFromMetadataOrNull(TameworkMetadataKeys.COMMAND_TOOL_ID, Codec.STRING) == null
-                    || links.findLinkedNpcRecord(links.readLinkedNpcRecords(stack), npc.getUuid()) == null) {
+                    || links.findLinkedNpcRecord(links.readLinkedNpcRecords(stack), npcUuid) == null) {
                 continue;
             }
-            hotbar.setItemStackForSlot(slot, links.upsertLinkedNpcRecord(stack, npc.getUuid(), home,
+            hotbar.setItemStackForSlot(slot, links.upsertLinkedNpcRecord(stack, npcUuid, home,
                     world.getName(), home, names.resolveNpcDisplayNameFromComponents(npcRef, store),
                     names.resolveNpcNameKey(npc), names.resolveNpcRoleId(npc)));
         }

@@ -35,7 +35,7 @@ public final class TameworkGetLifeStageCommand extends AbstractTameworkNpcTarget
         TameworkLifeStageComponent component = type != null ? store.getComponent(npcRef, type) : null;
         String stage = CompanionLifeStageService.resolveCurrentStage(npcRef, store, roleId);
         if (component == null) {
-            commandContext.sender().sendMessage(Message.translation("server.tamework.commands.getLifeStage.life.stage.for.npc.fallback.role.gate").param("0", String.valueOf(npc.getUuid())).param("1", String.valueOf(stage)));
+            commandContext.sender().sendMessage(Message.translation("server.tamework.commands.getLifeStage.life.stage.for.npc.fallback.role.gate").param("0", String.valueOf(TameworkCommandTargeting.npcUuid(store, npcRef))).param("1", String.valueOf(stage)));
             return;
         }
         AnimalProgressionService.Presentation presentation =
@@ -43,6 +43,6 @@ public final class TameworkGetLifeStageCommand extends AbstractTameworkNpcTarget
         if (presentation != null) {
             stage = presentation.stage();
         }
-        commandContext.sender().sendMessage(Message.translation("server.tamework.commands.getLifeStage.life.stage.for.npc.bornatms.adolescentatms.adultatms").param("0", String.valueOf(npc.getUuid())).param("1", String.valueOf(stage)).param("2", String.valueOf(component.getBornAtMs())).param("3", String.valueOf(component.getAdolescentAtMs())).param("4", String.valueOf(component.getAdultAtMs())).param("5", String.valueOf(component.isGrowthScalingEnabled())).param("6", String.valueOf(component.getAgeProgressMs())));
+        commandContext.sender().sendMessage(Message.translation("server.tamework.commands.getLifeStage.life.stage.for.npc.bornatms.adolescentatms.adultatms").param("0", String.valueOf(TameworkCommandTargeting.npcUuid(store, npcRef))).param("1", String.valueOf(stage)).param("2", String.valueOf(component.getBornAtMs())).param("3", String.valueOf(component.getAdolescentAtMs())).param("4", String.valueOf(component.getAdultAtMs())).param("5", String.valueOf(component.isGrowthScalingEnabled())).param("6", String.valueOf(component.getAgeProgressMs())));
     }
 }

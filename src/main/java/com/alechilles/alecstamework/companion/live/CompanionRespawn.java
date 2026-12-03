@@ -142,11 +142,11 @@ public final class CompanionRespawn {
     public Holder<EntityStore> prepare(@Nonnull Holder<EntityStore> holder, @Nonnull Vector3d position,
                                        @Nonnull Rotation3f rotation, @Nonnull UUID newNpcUuid,
                                        @Nonnull UUID profileId, long generation) {
-        // Always PUT a new UUID: removing it lets LegacyUUIDSystem restore the old one.
+        // Always PUT a new UUID: without a UUIDComponent the engine's legacy-identity migration
+        // restores a UUID saved inside the NPC data. The component is authoritative in 0.8.
         holder.putComponent(types.uuid(), new UUIDComponent(newNpcUuid));
         NPCComponent npc = holder.getComponent(types.npc());
         if (npc != null) {
-            npc.setLegacyUUID(newNpcUuid);
             npc.setSpawnConfiguration(AssetMapWithIndexes.NOT_FOUND);
             npc.setDespawning(false);
             npc.setPlayingDespawnAnim(false);

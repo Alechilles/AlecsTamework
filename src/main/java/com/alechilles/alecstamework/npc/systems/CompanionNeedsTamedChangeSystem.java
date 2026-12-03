@@ -9,6 +9,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.RefChangeSystem;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Objects;
 import java.util.UUID;
@@ -88,7 +89,11 @@ public final class CompanionNeedsTamedChangeSystem
     @Nullable
     private UUID npcId(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
         NPCComponent npc = store.getComponent(ref, npcType);
-        return npc == null ? null : npc.getUuid();
+        if (npc == null) {
+            return null;
+        }
+        UUIDComponent uuidComponent = store.getComponent(ref, UUIDComponent.getComponentType());
+        return uuidComponent != null ? uuidComponent.getUuid() : null;
     }
 
     @Override

@@ -70,11 +70,7 @@ public final class NamingNpcInfoService {
             return true;
         }
         String componentName = NpcDisplayNameComponentService.resolvePersistentOrRuntimeName(npcRef, store);
-        if (componentName != null && !componentName.isBlank()) {
-            return true;
-        }
-        String legacy = npc != null ? npc.getLegacyDisplayName() : null;
-        return legacy != null && !legacy.isBlank();
+        return componentName != null && !componentName.isBlank();
     }
 
     public String resolveAssignedName(Ref<EntityStore> npcRef, Store<EntityStore> store, NPCComponent npc) {
@@ -92,20 +88,12 @@ public final class NamingNpcInfoService {
         if (componentName != null && !componentName.isBlank()) {
             return componentName;
         }
-        String legacy = npc != null ? npc.getLegacyDisplayName() : null;
-        if (legacy != null && !legacy.isBlank()) {
-            return legacy;
-        }
         return null;
     }
 
     public String resolveDisplayName(NPCComponent npc) {
         if (npc == null) {
             return "pet";
-        }
-        String displayName = npc.getLegacyDisplayName();
-        if (displayName != null && !displayName.isBlank()) {
-            return displayName;
         }
         NPCPlugin npcPlugin = NPCPlugin.get();
         String roleNameKey = RoleNameResolver.resolveRoleNameKey(npc.getRole());

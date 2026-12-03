@@ -24,6 +24,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.RemovalBehavior;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
@@ -427,12 +428,15 @@ final class InteractionStateEffects implements InteractionRoleChangeEffects {
             return;
         }
         NPCComponent npc = store.getComponent(npcRef, npcType);
+        UUIDComponent uuidComponent = npc == null
+                ? null
+                : store.getComponent(npcRef, UUIDComponent.getComponentType());
         TameworkOwnerComponent owner = store.getComponent(npcRef, ownerType);
         World world = store.getExternalData() == null
                 ? null
                 : store.getExternalData().getWorld();
         plugin.getOwnerPopulationLiveIndex().observe(
-                npc == null ? null : npc.getUuid(),
+                uuidComponent == null ? null : uuidComponent.getUuid(),
                 owner == null ? null : owner.getOwnerId(),
                 world == null ? null : world.getName(),
                 roleId
@@ -476,9 +480,11 @@ final class InteractionStateEffects implements InteractionRoleChangeEffects {
         if (!plugin.matchesDebugDespawnRole(roleName) && !plugin.matchesDebugDespawnRole(targetRoleId)) {
             return;
         }
+        UUIDComponent uuidComponent = store.getComponent(npcRef, UUIDComponent.getComponentType());
+        UUID npcUuid = uuidComponent == null ? null : uuidComponent.getUuid();
         plugin.getLogger().at(Level.INFO).log(
                 "Despawn diagnostics: tame flow stage=" + stage
-                        + " uuid=" + (npc.getUuid() == null ? "<none>" : npc.getUuid())
+                        + " uuid=" + (npcUuid == null ? "<none>" : npcUuid)
                         + " role=" + (roleName == null || roleName.isBlank() ? "<none>" : roleName)
                         + " targetRole=" + (targetRoleId == null || targetRoleId.isBlank() ? "<none>" : targetRoleId)
                         + " spawnConfig=" + npc.getSpawnConfiguration()

@@ -44,7 +44,7 @@ public final class TameworkSetHappinessCommand extends AbstractTameworkNpcTarget
             commandContext.sender().sendMessage(Message.translation("server.tamework.commands.setHappiness.usage.tw.sethappiness.value"));
             return;
         }
-        TameworkCommandTargeting.Candidate candidate = new TameworkCommandTargeting.Candidate(npcRef, npc.getUuid());
+        TameworkCommandTargeting.Candidate candidate = new TameworkCommandTargeting.Candidate(npcRef, TameworkCommandTargeting.npcUuid(store, npcRef));
 
         ComponentType<EntityStore, TameworkHappinessComponent> happinessType = TameworkHappinessComponent.getComponentType();
         ComponentType<EntityStore, TameworkBreedingComponent> breedingType = TameworkBreedingComponent.getComponentType();

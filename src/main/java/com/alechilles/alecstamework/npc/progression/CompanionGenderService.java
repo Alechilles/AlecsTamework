@@ -7,6 +7,7 @@ import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Locale;
 import java.util.UUID;
@@ -156,7 +157,10 @@ public final class CompanionGenderService {
         long seed = 0L;
         if (npcRef != null && npcRef.isValid() && store != null) {
             NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
-            UUID uuid = npc != null ? npc.getUuid() : null;
+            UUIDComponent uuidComponent = npc != null
+                    ? store.getComponent(npcRef, UUIDComponent.getComponentType())
+                    : null;
+            UUID uuid = uuidComponent != null ? uuidComponent.getUuid() : null;
             if (uuid != null) {
                 seed = uuid.getMostSignificantBits() ^ Long.rotateLeft(uuid.getLeastSignificantBits(), 17);
             }
