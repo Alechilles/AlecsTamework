@@ -17,17 +17,23 @@ public final class HytaleChunkAccess {
     private HytaleChunkAccess() {
     }
 
-    /** Checks the owning store, since Update 7 no longer exposes WorldChunk.getWorld(). */
+    /**
+     * True when the world's chunk store holds this chunk instance at its index. Hytale 0.8 removed
+     * {@code WorldChunk.getReference()}, so a chunk no longer names its store; this asks the world
+     * instead. Reads the store on the world thread, hopping there like {@link #chunkIfInMemory}.
+     */
     public static boolean isOwnedBy(@Nullable WorldChunk chunk, @Nullable World world) {
         if (chunk == null || world == null) {
             return false;
         }
-        Ref<ChunkStore> ref = chunk.getReference();
-        if (ref == null || !ref.isValid()) {
+        ChunkStore chunkStore = world.getChunkStore();
+        if (chunkStore == null) {
             return false;
         }
-        ChunkStore owner = ref.getStore().getExternalData();
-        return owner != null && owner.getWorld() == world;
+        if (!world.isInThread()) {
+            return CompletableFuture.supplyAsync(() -> isOwnedBy(chunk, world), world).join();
+        }
+        return chunkStore.getChunkComponent(chunk.getIndex(), WorldChunk.getComponentType()) == chunk;
     }
 
     /**

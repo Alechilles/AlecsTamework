@@ -1,12 +1,13 @@
 package com.alechilles.alecstamework.avatarflight;
 
 import com.alechilles.alecstamework.npc.compat.NpcSupportAccess;
+import com.hypixel.hytale.builtin.mounts.MountedByComponent;
 import com.hypixel.hytale.builtin.mounts.MountedComponent;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.AnimationSlot;
-import com.hypixel.hytale.protocol.MountController;
+import com.hypixel.hytale.protocol.MovementControllerType;
 import com.hypixel.hytale.server.core.entity.Frozen;
 import com.hypixel.hytale.server.core.modules.entity.component.Intangible;
 import com.hypixel.hytale.server.core.modules.entity.component.Interactable;
@@ -80,9 +81,25 @@ public final class AvatarFlightNpcParkingService {
         removeIfPresent(store, npcRef, Interactable.getComponentType());
         removeIfPresent(store, npcRef, EntityTrackerSystems.Visible.getComponentType());
         store.putComponent(npcRef, MountedComponent.getComponentType(),
-                new MountedComponent(riderRef, new Vector3f(), MountController.Minecart));
+                MountedComponent.forEntity(riderRef, passengerSeatIndex(store, riderRef), null,
+                        new Vector3f(), MovementControllerType.Minecart));
         source.setPhase(AvatarFlightMountPhase.ACTIVE);
         return true;
+    }
+
+    /**
+     * The first free non-driver seat on the rider. Hytale 0.8 drops a new passenger whose seat
+     * is taken, so the parked NPC takes a free passenger seat instead of the driver seat.
+     */
+    private static int passengerSeatIndex(@Nonnull Store<EntityStore> store,
+                                          @Nonnull Ref<EntityStore> riderRef) {
+        MountedByComponent mountedBy = store.getComponent(
+                riderRef, MountedByComponent.getComponentType());
+        int seat = MountedComponent.DRIVER_SEAT_INDEX + 1;
+        while (mountedBy != null && mountedBy.getPassengerInSeat(seat, store) != null) {
+            seat++;
+        }
+        return seat;
     }
 
     public void restore(@Nonnull Store<EntityStore> store,

@@ -6,7 +6,6 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.math.util.ChunkUtil;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.universe.world.World;
-import com.hypixel.hytale.server.core.universe.world.chunk.ChunkColumn;
 import com.hypixel.hytale.server.core.universe.world.chunk.WorldChunk;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.FluidSection;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
@@ -361,16 +360,9 @@ public final class NeedsWaterTargetSearchService {
             if (chunk == null) {
                 return null;
             }
-            Ref<ChunkStore> chunkRef = chunk.getReference();
-            if (chunkRef == null || !chunkRef.isValid()) {
-                return null;
-            }
-            ChunkColumn column = chunkStoreStore.getComponent(chunkRef, ChunkColumn.getComponentType());
-            if (column == null) {
-                return null;
-            }
-            int sectionY = ChunkUtil.chunkCoordinate(y);
-            Ref<ChunkStore> sectionRef = column.getSection(sectionY);
+            // Hytale 0.8 removed WorldChunk.getReference() and ChunkColumn.getSection(int); the
+            // chunk store indexes loaded sections by block position instead.
+            Ref<ChunkStore> sectionRef = chunkStore.getChunkSectionReferenceAtBlock(x, y, z);
             if (sectionRef == null || !sectionRef.isValid()) {
                 return null;
             }

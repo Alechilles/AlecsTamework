@@ -10,6 +10,7 @@ import com.hypixel.hytale.server.core.entity.InteractionContext;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.CooldownHandler;
 import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkGrid;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -65,15 +66,19 @@ public final class TameworkManagedCoopCaptureCrateInteraction
             @Nonnull InteractionType type,
             @Nonnull InteractionContext context,
             @Nullable ItemStack itemInHand,
+            @Nonnull ChunkGrid chunkGrid,
             @Nonnull Vector3i targetBlock,
             @Nonnull CooldownHandler cooldownHandler
     ) {
-        HytaleCapturedItemCoopInteractionService.Result result =
-                intake.attempt(world, commandBuffer, context, null);
+        // Hytale 0.8 can target blocks on secondary chunk grids. Managed coops live on the main
+        // grid only, so any other grid goes to vanilla, which fails it.
+        HytaleCapturedItemCoopInteractionService.Result result = chunkGrid.isMainChunkGrid()
+                ? intake.attempt(world, commandBuffer, context, null)
+                : HytaleCapturedItemCoopInteractionService.Result.NOT_MANAGED;
         switch (result) {
             case NOT_MANAGED -> delegate(
                     world, commandBuffer, type, context, itemInHand,
-                    targetBlock, cooldownHandler
+                    chunkGrid, targetBlock, cooldownHandler
             );
             case STARTED ->
                     context.getState().state = InteractionState.Finished;
@@ -87,6 +92,7 @@ public final class TameworkManagedCoopCaptureCrateInteraction
             InteractionType type,
             InteractionContext context,
             @Nullable ItemStack itemInHand,
+            ChunkGrid chunkGrid,
             Vector3i targetBlock,
             CooldownHandler cooldownHandler
     ) {
@@ -96,6 +102,7 @@ public final class TameworkManagedCoopCaptureCrateInteraction
                 type,
                 context,
                 itemInHand,
+                chunkGrid,
                 targetBlock,
                 cooldownHandler
         );

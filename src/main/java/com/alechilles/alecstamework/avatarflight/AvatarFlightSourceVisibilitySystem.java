@@ -4,59 +4,51 @@ import com.hypixel.hytale.component.ArchetypeChunk;
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
-import com.hypixel.hytale.component.Store;
-import com.hypixel.hytale.component.SystemGroup;
-import com.hypixel.hytale.component.dependency.Dependency;
-import com.hypixel.hytale.component.dependency.Order;
-import com.hypixel.hytale.component.dependency.SystemDependency;
 import com.hypixel.hytale.component.query.Query;
-import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
 import com.hypixel.hytale.server.core.modules.entity.tracker.EntityTrackerSystems;
+import com.hypixel.hytale.server.core.modules.entity.tracker.EntityVisibilityFilter;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import java.util.Iterator;
-import java.util.Set;
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 
-/** Hides parked avatar-flight source NPCs from every entity viewer until their session ends. */
-public final class AvatarFlightSourceVisibilitySystem extends EntityTickingSystem<EntityStore> {
+/**
+ * Hides parked avatar-flight source NPCs from every entity viewer until their session ends.
+ *
+ * <p>Hytale 0.8 removed the find-visible-entities system group that this system used to join
+ * after visibility collection. The entity tracker now asks registered
+ * {@link EntityVisibilityFilter}s on the world thread each tick, so the source component alone
+ * selects what is hidden and removing it shows the NPC again on the next tick.</p>
+ */
+public final class AvatarFlightSourceVisibilitySystem extends EntityVisibilityFilter {
     private final ComponentType<EntityStore, AvatarFlightSourceComponent> sourceType;
-    private final ComponentType<EntityStore, EntityTrackerSystems.EntityViewer> viewerType;
-    private final Set<Dependency<EntityStore>> dependencies = Set.of(
-            new SystemDependency<>(Order.AFTER, EntityTrackerSystems.CollectVisible.class)
-    );
 
+    /**
+     * @param sourceType the avatar-flight source marker that hides an NPC
+     * @param viewerType unused since Hytale 0.8; the tracker applies filters to every viewer
+     */
     public AvatarFlightSourceVisibilitySystem(
             @Nonnull ComponentType<EntityStore, AvatarFlightSourceComponent> sourceType,
             @Nonnull ComponentType<EntityStore, EntityTrackerSystems.EntityViewer> viewerType) {
         this.sourceType = sourceType;
-        this.viewerType = viewerType;
+    }
+
+    @Nonnull
+    @Override
+    public Query<EntityStore> getQuery() {
+        return sourceType;
     }
 
     @Override
-    public void tick(float dt,
-                     int index,
-                     @Nonnull ArchetypeChunk<EntityStore> chunk,
-                     @Nonnull Store<EntityStore> store,
-                     @Nonnull CommandBuffer<EntityStore> commandBuffer) {
-        EntityTrackerSystems.EntityViewer viewer = chunk.getComponent(index, viewerType);
-        if (viewer == null) return;
-        for (Iterator<Ref<EntityStore>> iterator = viewer.visible.iterator(); iterator.hasNext();) {
-            Ref<EntityStore> targetRef = iterator.next();
-            if (targetRef != null && targetRef.isValid()
-                    && commandBuffer.getComponent(targetRef, sourceType) != null) {
-                iterator.remove();
-                viewer.hiddenCount++;
-            }
-        }
+    public boolean appliesTo(@Nonnull ArchetypeChunk<EntityStore> viewerChunk,
+                             int viewerIndex,
+                             @Nonnull CommandBuffer<EntityStore> commandBuffer) {
+        return true;
     }
 
-    @Nullable
     @Override
-    public SystemGroup<EntityStore> getGroup() {
-        return EntityTrackerSystems.FIND_VISIBLE_ENTITIES_GROUP;
+    public boolean isHidden(@Nonnull ArchetypeChunk<EntityStore> viewerChunk,
+                            int viewerIndex,
+                            @Nonnull Ref<EntityStore> targetRef,
+                            @Nonnull CommandBuffer<EntityStore> commandBuffer) {
+        return true;
     }
-
-    @Nonnull @Override public Query<EntityStore> getQuery() { return viewerType; }
-    @Nonnull @Override public Set<Dependency<EntityStore>> getDependencies() { return dependencies; }
 }

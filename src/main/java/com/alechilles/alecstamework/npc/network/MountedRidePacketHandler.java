@@ -19,10 +19,9 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.AnimationSlot;
 import com.hypixel.hytale.protocol.InteractionType;
-import com.hypixel.hytale.protocol.MountController;
 import com.hypixel.hytale.protocol.ToServerPacket;
 import com.hypixel.hytale.protocol.packets.entities.MountMovement;
-import com.hypixel.hytale.protocol.packets.interaction.DismountNPC;
+import com.hypixel.hytale.protocol.packets.interaction.Dismount;
 import com.hypixel.hytale.protocol.packets.interaction.SyncInteractionChain;
 import com.hypixel.hytale.protocol.packets.interaction.SyncInteractionChains;
 import com.hypixel.hytale.protocol.packets.player.ClientMovement;
@@ -194,7 +193,8 @@ public final class MountedRidePacketHandler implements SubPacketHandler {
         mountMovementDelegate = findRegisteredHandler(MountMovement.PACKET_ID);
         mouseInteractionDelegate = findRegisteredHandler(MouseInteraction.PACKET_ID);
         interactionChainsDelegate = findRegisteredHandler(SyncInteractionChains.PACKET_ID);
-        packetHandler.registerHandler(DismountNPC.PACKET_ID, packet -> handle((DismountNPC) packet));
+        // Hytale 0.8 renamed the client's DismountNPC packet to Dismount; vanilla handles the same id.
+        packetHandler.registerHandler(Dismount.PACKET_ID, packet -> handle((Dismount) packet));
         packetHandler.registerHandler(ClientMovement.PACKET_ID, packet -> handleClientMovement((ClientMovement) packet));
         packetHandler.registerHandler(MountMovement.PACKET_ID, packet -> handleMountMovement((MountMovement) packet));
         packetHandler.registerHandler(MouseInteraction.PACKET_ID, packet -> handleMouseInteraction((MouseInteraction) packet));
@@ -350,7 +350,7 @@ public final class MountedRidePacketHandler implements SubPacketHandler {
         }
     }
 
-    private void handle(@Nonnull DismountNPC packet) {
+    private void handle(@Nonnull Dismount packet) {
         PlayerRef playerRef = packetHandler.getPlayerRef();
         Ref<EntityStore> riderRef = playerRef == null ? null : playerRef.getReference();
         if (riderRef == null || !riderRef.isValid()) {
@@ -577,9 +577,8 @@ public final class MountedRidePacketHandler implements SubPacketHandler {
             MountPlugin.checkDismountNpc(store, riderRef, player);
             return;
         }
-        if (mounted.getControllerType() == MountController.BlockMount) {
-            store.tryRemoveComponent(riderRef, MountedComponent.getComponentType());
-        }
+        // Hytale 0.8 vanilla removes any MountedComponent on Dismount, not only block mounts.
+        store.tryRemoveComponent(riderRef, MountedComponent.getComponentType());
     }
 
     private void logDebug(@Nonnull String message, Object... args) {

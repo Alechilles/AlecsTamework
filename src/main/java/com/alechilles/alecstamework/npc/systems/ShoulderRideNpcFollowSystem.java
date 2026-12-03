@@ -115,10 +115,12 @@ public final class ShoulderRideNpcFollowSystem
             return;
         }
         commands.putComponent(npcRef, mountedType,
-                new MountedComponent(
+                MountedComponent.forEntity(
                         playerRef,
+                        mounted.getSeatIndex(),
+                        mounted.getAnchorNodeName(),
                         new Vector3f(current.x(), desiredY, current.z()),
-                        mounted.getControllerType()));
+                        mounted.getMovementControllerType()));
     }
 
     private boolean isValidTarget(TameworkShoulderRideComponent marker,

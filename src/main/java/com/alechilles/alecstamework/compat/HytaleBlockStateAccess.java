@@ -5,6 +5,8 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.math.util.ChunkUtil;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.modules.block.BlockModule;
+import com.hypixel.hytale.server.core.universe.Universe;
+import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.chunk.BlockOperations;
 import com.hypixel.hytale.server.core.universe.world.chunk.WorldChunk;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockComponentSection;
@@ -122,17 +124,24 @@ public final class HytaleBlockStateAccess {
         return chunk.getIndex() == ChunkUtil.indexChunkFromBlock(x, z);
     }
 
+    /**
+     * The chunk store that holds the chunk, or null. Hytale 0.8 removed
+     * {@code WorldChunk.getReference()}, so a chunk no longer names its store. Callers run inside
+     * world ticks and chunk-load callbacks of the owning world, so the owner is the world whose
+     * thread this is, when its store holds this chunk instance. Off every world thread, null.
+     */
     @Nullable
     private static ChunkStore chunkStore(@Nonnull WorldChunk chunk) {
-        Ref<ChunkStore> ref;
-        try {
-            ref = chunk.getReference();
-        } catch (LinkageError unsupportedEngine) {
-            // Hytale 0.8.0 pre-releases removed WorldChunk.getReference. Callers run inside world
-            // ticks and chunk-load callbacks, where a throw removes the whole world.
+        Universe universe = Universe.get();
+        if (universe == null) {
             return null;
         }
-        return ref != null && ref.isValid() ? ref.getStore().getExternalData() : null;
+        for (World world : universe.getWorlds().values()) {
+            if (world.isInThread()) {
+                return HytaleChunkAccess.isOwnedBy(chunk, world) ? world.getChunkStore() : null;
+            }
+        }
+        return null;
     }
 
     @Nullable

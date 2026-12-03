@@ -239,9 +239,10 @@ final class InteractionMountEffects {
         if (createdMount == null) {
             return failMount(role, "mounted_glide", "ensure_npc_mount_failed");
         }
-        createdMount.setOriginalRoleIndex(originalRoleIndex);
+        // Hytale 0.8 stores the original role by id and resolves its index on restore.
+        createdMount.setOriginalRoleName(role.getRoleName());
         createdMount.setOwnerPlayerRef(playerRefComponent);
-        createdMount.setAnchor(anchorX, anchorY, anchorZ);
+        NativeMountMovementApplication.warnIgnoredAnchor(role, anchorX, anchorY, anchorZ);
 
         store.putComponent(npcRef, glideMountType, glideMount);
         store.putComponent(playerRef, glideRiderType, glideRider);

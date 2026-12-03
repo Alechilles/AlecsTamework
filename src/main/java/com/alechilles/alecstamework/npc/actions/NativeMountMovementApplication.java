@@ -83,9 +83,10 @@ final class NativeMountMovementApplication {
         if (mount == null) {
             return fail(role, "ensure_npc_mount_failed");
         }
-        mount.setOriginalRoleIndex(originalRoleIndex);
+        // Hytale 0.8 stores the original role by id and resolves its index on restore.
+        mount.setOriginalRoleName(sourceRoleId);
         mount.setOwnerPlayerRef(riderPlayerRef);
-        mount.setAnchor(anchorX, anchorY, anchorZ);
+        warnIgnoredAnchor(role, anchorX, anchorY, anchorZ);
         npc.playAnimation(npcRef, AnimationSlot.Status, null, store);
         movementSettings.rememberLiveRoleProfile(sourceRoleId, owner.resolveRoleScopes(role));
         boolean riderSettingsApplied = movementSettings.applyScaledSettings(
@@ -162,6 +163,26 @@ final class NativeMountMovementApplication {
                         + "multiplier=%s riderSettingsApplied=%s anchor=%s/%s/%s",
                 role == null ? "<null>" : role.getRoleName(), sourceRoleId, sourceRoleIndex,
                 multiplier, riderSettingsApplied, anchorX, anchorY, anchorZ
+        );
+    }
+
+    /**
+     * Hytale 0.8 removed {@code NPCMountComponent.setAnchor}: the client now seats a native-mount
+     * rider at a model node named by the mount, so numeric MountAnchorX/Y/Z offsets cannot be
+     * applied. Warns when a role still sets them, so the changed seat position is not silent.
+     */
+    static void warnIgnoredAnchor(Role role, float anchorX, float anchorY, float anchorZ) {
+        if (anchorX == 0.0f && anchorY == 0.0f && anchorZ == 0.0f) {
+            return;
+        }
+        Tamework instance = Tamework.getInstance();
+        if (instance == null || instance.getLogger() == null) {
+            return;
+        }
+        instance.getLogger().at(Level.WARNING).log(
+                "Role %s sets MountAnchorX/Y/Z (%s/%s/%s), which Hytale 0.8 native mounts no longer support; "
+                        + "the rider uses the client's default seat.",
+                role == null ? "<null>" : role.getRoleName(), anchorX, anchorY, anchorZ
         );
     }
 

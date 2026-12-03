@@ -14,7 +14,7 @@ import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.AnimationSlot;
-import com.hypixel.hytale.protocol.MountController;
+import com.hypixel.hytale.protocol.MovementControllerType;
 import com.hypixel.hytale.protocol.MovementStates;
 import com.hypixel.hytale.server.core.entity.Frozen;
 import com.hypixel.hytale.server.core.entity.entities.Player;
@@ -287,13 +287,16 @@ final class BondedCompanionShoulderRideActionService {
                     + (isCrouching(playerRef, store)
                     ? settings.getCrouchOffsetY() : 0D);
             store.putComponent(npcRef, mountedType,
-                    new MountedComponent(
+                    MountedComponent.forEntity(
                             playerRef,
+                            CommandActiveNpcHighlightProxyService.passengerSeatIndex(
+                                    store, playerRef),
+                            null,
                             new Vector3f(
                                     (float) settings.getOffsetX(),
                                     (float) offsetY,
                                     (float) settings.getOffsetZ()),
-                            MountController.Minecart));
+                            MovementControllerType.Minecart));
         }
 
         private boolean isCrouching(Ref<EntityStore> playerRef,
