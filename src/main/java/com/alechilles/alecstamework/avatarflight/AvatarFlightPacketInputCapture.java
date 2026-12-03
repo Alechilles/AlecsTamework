@@ -1,6 +1,5 @@
 package com.alechilles.alecstamework.avatarflight;
 
-import com.alechilles.alecstamework.config.assets.AvatarFlightLaunchSettings;
 import com.alechilles.alecstamework.config.assets.TwAvatarFlightConfig;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
@@ -75,7 +74,8 @@ public final class AvatarFlightPacketInputCapture {
         ComponentType<EntityStore, AvatarFlightComponent> flightType = AvatarFlightComponent.getComponentType();
         ComponentType<EntityStore, AvatarFlightInputComponent> inputType = AvatarFlightInputComponent.getComponentType();
         AvatarFlightComponent flight = flightType == null ? null : store.getComponent(ref, flightType);
-        if (flight == null || inputType == null) {
+        // Hybrid riders steer through input actions and their head rotation instead.
+        if (flight == null || inputType == null || flight.isHybrid()) {
             return;
         }
         TwAvatarFlightConfig config = TwAvatarFlightConfig.resolve(flight.getConfigId());
@@ -102,53 +102,14 @@ public final class AvatarFlightPacketInputCapture {
         if (stateObserved) {
             input.setOnGround(grounded, now);
         }
-        boolean jumpHoldLaunchInput = !config.isUnderwater() && config.getLaunch().isEnabled() && usesJumpHoldLaunch(config);
-        boolean crouchHoldLaunchInput = !config.isUnderwater() && config.getLaunch().isEnabled() && usesCrouchHoldLaunch(config);
-        boolean launchHeld = (jumpHoldLaunchInput && jumpHeld) || (crouchHoldLaunchInput && crouchHeld);
-        handleLaunchCharge(input, now, jumpHoldLaunchInput || crouchHoldLaunchInput, launchHeld, grounded,
-                stateObserved);
-        boolean suppressLaunchJump = jumpHoldLaunchInput
-                && (input.isLaunchCharging() || input.getLaunchReleasedAtMs() != 0L || (grounded && jumpHeld));
-        boolean suppressLaunchCrouch = crouchHoldLaunchInput
-                && (input.isLaunchCharging() || input.getLaunchReleasedAtMs() != 0L || (grounded && crouchHeld));
-        if (stateObserved) {
-            input.updateJumping(!suppressLaunchJump && jumpHeld, now, grounded);
-            input.setCrouching(!suppressLaunchCrouch && crouchHeld);
-            input.updateSprinting(packetStates.sprinting, now);
-        }
+        AvatarFlightHeldKeys.apply(input, config, now, jumpHeld, crouchHeld,
+                stateObserved && packetStates.sprinting, grounded, stateObserved);
         input.setYawRadians(intent.basis().yaw());
         input.setPitchRadians(intent.basis().pitch());
         if (movementStates != null || (recentMovingState && primary.hasUsableIntent())) {
             input.setLastInputAtMs(now);
         }
         store.putComponent(ref, inputType, input);
-    }
-
-    private boolean usesJumpHoldLaunch(@Nonnull TwAvatarFlightConfig config) {
-        return AvatarFlightLaunchSettings.INPUT_JUMP_HOLD.equalsIgnoreCase(config.getLaunch().getPreferredInput())
-                || AvatarFlightLaunchSettings.INPUT_JUMP_HOLD.equalsIgnoreCase(config.getLaunch().getFallbackInput());
-    }
-
-    private boolean usesCrouchHoldLaunch(@Nonnull TwAvatarFlightConfig config) {
-        return AvatarFlightLaunchSettings.INPUT_CROUCH_HOLD.equalsIgnoreCase(config.getLaunch().getPreferredInput())
-                || AvatarFlightLaunchSettings.INPUT_CROUCH_HOLD.equalsIgnoreCase(config.getLaunch().getFallbackInput());
-    }
-
-    private void handleLaunchCharge(@Nonnull AvatarFlightInputComponent input,
-                                    long now,
-                                    boolean launchInputConfigured,
-                                    boolean launchHeld,
-                                    boolean grounded,
-                                    boolean launchStateObserved) {
-        if (launchInputConfigured) {
-            if (launchHeld && grounded) {
-                input.beginLaunchCharge(now);
-            } else if (launchStateObserved && !launchHeld && input.isLaunchCharging()) {
-                input.queueLaunchRelease(now);
-            }
-        } else if (input.isLaunchCharging()) {
-            input.cancelLaunchCharge();
-        }
     }
 
     @Nullable

@@ -1,0 +1,103 @@
+package com.alechilles.alecstamework.avatarflight.hybrid;
+
+import com.alechilles.alecstamework.avatarflight.AvatarFlightHeldKeys;
+import com.alechilles.alecstamework.avatarflight.AvatarFlightInputComponent;
+import com.alechilles.alecstamework.config.assets.TwAvatarFlightConfig;
+import com.hypixel.hytale.protocol.InputActionTrigger;
+import java.util.List;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+
+/**
+ * Maps the hybrid flight input actions to held keys and applies them to the avatar-flight input.
+ *
+ * <p>A passenger's movement keys do not reach the server as movement, so hybrid flight binds its
+ * own input actions. Each press and release arrives as an event; the held set lives on the input
+ * component and the hybrid tick re-applies it every tick, so a held key keeps its intent alive.</p>
+ */
+public final class HybridFlightInput {
+    public static final String FORWARD_ACTION = "Tamework_Flight_Forward";
+    public static final String BACK_ACTION = "Tamework_Flight_Back";
+    public static final String ASCEND_ACTION = "Tamework_Flight_Ascend";
+    public static final String DESCEND_ACTION = "Tamework_Flight_Descend";
+    public static final String SPRINT_ACTION = "Tamework_Flight_Sprint";
+    public static final List<String> ACTION_IDS =
+            List.of(FORWARD_ACTION, BACK_ACTION, ASCEND_ACTION, DESCEND_ACTION, SPRINT_ACTION);
+
+    static final int FORWARD = 1;
+    static final int BACK = 1 << 1;
+    static final int ASCEND = 1 << 2;
+    static final int DESCEND = 1 << 3;
+    static final int SPRINT = 1 << 4;
+
+    private HybridFlightInput() {
+    }
+
+    /** The held-key bit for an action id, or 0 for an action hybrid flight does not use. */
+    static int keyFor(@Nullable String actionId) {
+        if (actionId == null) {
+            return 0;
+        }
+        return switch (actionId) {
+            case FORWARD_ACTION -> FORWARD;
+            case BACK_ACTION -> BACK;
+            case ASCEND_ACTION -> ASCEND;
+            case DESCEND_ACTION -> DESCEND;
+            case SPRINT_ACTION -> SPRINT;
+            default -> 0;
+        };
+    }
+
+    /** Started presses a key; Completed and Canceled release it. */
+    static int update(int held, int key, @Nullable InputActionTrigger trigger) {
+        if (key == 0 || trigger == null) {
+            return held;
+        }
+        return trigger == InputActionTrigger.Started ? held | key : held & ~key;
+    }
+
+    /** Forward and back cancel out when both are held. */
+    static double forwardAxis(int held) {
+        boolean forward = (held & FORWARD) != 0;
+        boolean back = (held & BACK) != 0;
+        return forward == back ? 0.0 : forward ? 1.0 : -1.0;
+    }
+
+    /**
+     * Records a press or release and applies the resulting held keys at once, so a launch
+     * release is seen on the event rather than a tick later.
+     */
+    public static void onAction(@Nonnull AvatarFlightInputComponent input,
+                                @Nonnull TwAvatarFlightConfig config,
+                                @Nullable String actionId,
+                                @Nullable InputActionTrigger trigger,
+                                long now) {
+        int key = keyFor(actionId);
+        if (key == 0) {
+            return;
+        }
+        input.setHybridHeldKeys(update(input.getHybridHeldKeys(), key, trigger));
+        applyHeld(input, config, input.isOnGround(), now);
+        input.setLastInputAtMs(now);
+    }
+
+    /**
+     * Writes the held keys into the input: forward axis, ascend as jump, descend as crouch and
+     * sprint, through the launch-charge rules avatar mode uses. Stamps the input time while any
+     * key is held so held intent does not go stale.
+     */
+    public static void applyHeld(@Nonnull AvatarFlightInputComponent input,
+                                 @Nonnull TwAvatarFlightConfig config,
+                                 boolean grounded,
+                                 long now) {
+        int held = input.getHybridHeldKeys();
+        input.setForwardAxis(forwardAxis(held));
+        input.setStrafeAxis(0.0);
+        input.setVerticalAxis(0.0);
+        AvatarFlightHeldKeys.apply(input, config, now,
+                (held & ASCEND) != 0, (held & DESCEND) != 0, (held & SPRINT) != 0, grounded, true);
+        if (held != 0) {
+            input.setLastInputAtMs(now);
+        }
+    }
+}

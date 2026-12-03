@@ -1,0 +1,117 @@
+package com.alechilles.alecstamework.avatarflight.hybrid;
+
+import com.alechilles.alecstamework.avatarflight.AvatarFlightInputComponent;
+import com.alechilles.alecstamework.config.assets.TwAvatarFlightConfig;
+import com.hypixel.hytale.protocol.InputActionTrigger;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Covers how hybrid flight input actions become avatar-flight input, with the default CrouchHold launch. */
+class HybridFlightInputTest {
+    private static final TwAvatarFlightConfig CONFIG = TwAvatarFlightConfig.defaultConfig();
+
+    @Test
+    void forwardAndBackSetTheAxisAndCancelWhenBothHeld() {
+        AvatarFlightInputComponent input = new AvatarFlightInputComponent();
+
+        press(input, HybridFlightInput.FORWARD_ACTION, 1_000L);
+        assertEquals(1.0, input.getForwardAxis());
+        press(input, HybridFlightInput.BACK_ACTION, 1_010L);
+        assertEquals(0.0, input.getForwardAxis());
+        release(input, HybridFlightInput.FORWARD_ACTION, 1_020L);
+        assertEquals(-1.0, input.getForwardAxis());
+        release(input, HybridFlightInput.BACK_ACTION, 1_030L);
+        assertEquals(0.0, input.getForwardAxis());
+        assertEquals(1_030L, input.getLastInputAtMs());
+    }
+
+    @Test
+    void ascendJumpsAndSprintQueuesOneBoostPerPress() {
+        AvatarFlightInputComponent input = new AvatarFlightInputComponent();
+        input.setOnGround(false, 900L);
+
+        press(input, HybridFlightInput.ASCEND_ACTION, 1_000L);
+        press(input, HybridFlightInput.SPRINT_ACTION, 1_000L);
+
+        assertTrue(input.isJumping());
+        assertTrue(input.isSprinting());
+        assertTrue(input.consumeSprintBoost(1_000L, 500L));
+        HybridFlightInput.applyHeld(input, CONFIG, false, 1_033L);
+        assertFalse(input.consumeSprintBoost(1_033L, 500L));
+    }
+
+    @Test
+    void airborneDescendCrouches() {
+        AvatarFlightInputComponent input = new AvatarFlightInputComponent();
+        input.setOnGround(false, 900L);
+
+        press(input, HybridFlightInput.DESCEND_ACTION, 1_000L);
+
+        assertTrue(input.isCrouching());
+        assertFalse(input.isLaunchCharging());
+    }
+
+    @Test
+    void groundedDescendChargesLaunchAndReleaseQueuesIt() {
+        AvatarFlightInputComponent input = new AvatarFlightInputComponent();
+        input.setOnGround(true, 900L);
+
+        press(input, HybridFlightInput.DESCEND_ACTION, 1_000L);
+        assertTrue(input.isLaunchCharging());
+        assertFalse(input.isCrouching());
+
+        HybridFlightInput.applyHeld(input, CONFIG, true, 1_500L);
+        assertTrue(input.isLaunchCharging());
+
+        release(input, HybridFlightInput.DESCEND_ACTION, 1_800L);
+        assertFalse(input.isLaunchCharging());
+        assertNotEquals(0L, input.getLaunchReleasedAtMs());
+        assertEquals(800L, input.getLaunchHoldMs());
+    }
+
+    @Test
+    void canceledActionReleasesTheKey() {
+        AvatarFlightInputComponent input = new AvatarFlightInputComponent();
+
+        press(input, HybridFlightInput.FORWARD_ACTION, 1_000L);
+        HybridFlightInput.onAction(input, CONFIG, HybridFlightInput.FORWARD_ACTION,
+                InputActionTrigger.Canceled, 1_100L);
+
+        assertEquals(0.0, input.getForwardAxis());
+    }
+
+    @Test
+    void heldKeyKeepsInputFreshButNoKeyLetsItGoStale() {
+        AvatarFlightInputComponent input = new AvatarFlightInputComponent();
+        press(input, HybridFlightInput.FORWARD_ACTION, 1_000L);
+
+        HybridFlightInput.applyHeld(input, CONFIG, true, 5_000L);
+        assertFalse(input.isStale(5_000L, 250L));
+
+        release(input, HybridFlightInput.FORWARD_ACTION, 5_100L);
+        HybridFlightInput.applyHeld(input, CONFIG, true, 9_000L);
+        assertTrue(input.isStale(9_000L, 250L));
+    }
+
+    @Test
+    void unrelatedActionChangesNothing() {
+        AvatarFlightInputComponent input = new AvatarFlightInputComponent();
+
+        HybridFlightInput.onAction(input, CONFIG, "Other_Mod_Action", InputActionTrigger.Started, 1_000L);
+
+        assertEquals(0, input.getHybridHeldKeys());
+        assertEquals(0L, input.getLastInputAtMs());
+    }
+
+    private static void press(AvatarFlightInputComponent input, String action, long now) {
+        HybridFlightInput.onAction(input, CONFIG, action, InputActionTrigger.Started, now);
+    }
+
+    private static void release(AvatarFlightInputComponent input, String action, long now) {
+        HybridFlightInput.onAction(input, CONFIG, action, InputActionTrigger.Completed, now);
+    }
+}

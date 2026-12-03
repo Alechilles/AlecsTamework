@@ -227,6 +227,10 @@ public final class AvatarFlightComponent implements Component<EntityStore> {
                     AvatarFlightComponent::setOriginalGroundedBaseSpeed,
                     AvatarFlightComponent::getOriginalGroundedBaseSpeed)
             .add()
+            .<Boolean>append(new KeyedCodec<>("Hybrid", Codec.BOOLEAN),
+                    AvatarFlightComponent::setHybrid,
+                    AvatarFlightComponent::isHybrid)
+            .add()
             .build();
 
     private String configId = "";
@@ -281,6 +285,8 @@ public final class AvatarFlightComponent implements Component<EntityStore> {
     private int previousUtilitySlot = AvatarFlightInventoryGuardService.NO_SLOT_CAPTURED;
     private boolean groundedMoveSpeedApplied;
     private double originalGroundedBaseSpeed;
+    private boolean hybrid;
+    private boolean hybridStandInShown;
 
     public AvatarFlightComponent() {
     }
@@ -678,6 +684,16 @@ public final class AvatarFlightComponent implements Component<EntityStore> {
         originalGroundedBaseSpeed = Math.max(0.0, finiteOrZero(value));
         groundedMoveSpeedApplied = true;
     }
+    /** True when the player rides the source NPC and the hybrid tick owns movement. */
+    public boolean isHybrid() { return hybrid; }
+    public void setHybrid(@Nullable Boolean value) { hybrid = Boolean.TRUE.equals(value); }
+    /**
+     * True while the source NPC's model draws a stand-in for this hybrid rider, so the real
+     * rider is hidden from other viewers. Not saved: after a restart the rider is visible until
+     * recovery ends the flight.
+     */
+    public boolean isHybridStandInShown() { return hybridStandInShown; }
+    public void setHybridStandInShown(boolean value) { hybridStandInShown = value; }
     public void clearGroundedBaseSpeed() {
         groundedMoveSpeedApplied = false;
         originalGroundedBaseSpeed = 0.0;
@@ -764,6 +780,8 @@ public final class AvatarFlightComponent implements Component<EntityStore> {
         clone.previousUtilitySlot = previousUtilitySlot;
         clone.groundedMoveSpeedApplied = groundedMoveSpeedApplied;
         clone.originalGroundedBaseSpeed = originalGroundedBaseSpeed;
+        clone.hybrid = hybrid;
+        clone.hybridStandInShown = hybridStandInShown;
         return clone;
     }
 

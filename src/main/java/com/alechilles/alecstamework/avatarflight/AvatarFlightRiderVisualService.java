@@ -135,8 +135,23 @@ public final class AvatarFlightRiderVisualService {
         return true;
     }
 
+    /**
+     * Returns {@code baseModel} without old rider attachments and with new ones drawn from the
+     * owner's player model, skin and armour, or null when the player model has no texture to draw.
+     */
+    @Nullable
+    public static Model withRiderAttachments(@Nonnull Model baseModel,
+                                             @Nonnull Model playerModel,
+                                             @Nullable PlayerSkinComponent skin,
+                                             @Nonnull AvatarFlightEquipmentAttachmentResolver.EquipmentSnapshot equipment,
+                                             boolean includeAppearanceAttachments) {
+        return modelWithRiderAttachment(modelWithoutRiderAttachments(baseModel), playerModel, skin, equipment,
+                includeAppearanceAttachments);
+    }
+
+    /** Returns {@code model} without the attachments that draw a rider, or the same model when it has none. */
     @Nonnull
-    static Model modelWithoutRiderAttachments(@Nonnull Model model) {
+    public static Model modelWithoutRiderAttachments(@Nonnull Model model) {
         ModelAttachment[] attachments = model.getAttachments();
         if (attachments == null || attachments.length == 0) {
             return model;

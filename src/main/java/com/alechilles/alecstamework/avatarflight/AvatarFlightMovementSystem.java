@@ -103,7 +103,8 @@ public final class AvatarFlightMovementSystem
         Ref<EntityStore> ref = archetypeChunk.getReferenceTo(index);
         AvatarFlightComponent flight = archetypeChunk.getComponent(index, flightType);
         Velocity velocity = archetypeChunk.getComponent(index, velocityType);
-        if (ref == null || flight == null || velocity == null) {
+        // Hybrid flight moves the source NPC instead; its own tick owns the controller.
+        if (ref == null || flight == null || velocity == null || flight.isHybrid()) {
             return;
         }
         TwAvatarFlightConfig config = TwAvatarFlightConfig.resolve(flight.getConfigId());
@@ -179,15 +180,7 @@ public final class AvatarFlightMovementSystem
                 commandBuffer
         );
         trailService.tick(flight, output, config, now, ref, commandBuffer);
-        flight.setMode(output.mode());
-        flight.setVelocity(output.velocityX(), output.velocityY(), output.velocityZ());
-        flight.setNextJumpAtMs(output.nextJumpAtMs());
-        flight.setNextBoostAtMs(output.nextBoostAtMs());
-        flight.setNextLaunchAtMs(output.nextLaunchAtMs());
-        flight.setDiveLoad(output.diveLoad());
-        flight.setClimbLoad(output.climbLoad());
-        flight.setHudPitchRadians(output.visualPitchRadians());
-        flight.setHudTargetSpeedRatio(output.hudTargetSpeedRatio());
+        applyOutput(flight, output);
         boolean applyingVelocity = output.applyVelocity();
         boolean hasFlightVisualOverrides = flight.isClientFlyingSynced() || animationService.hasOverrides(flight);
         boolean suppressingOverlays =
@@ -231,6 +224,40 @@ public final class AvatarFlightMovementSystem
                 hasFlightVisualOverrides,
                 suppressingOverlays
         );
+    }
+
+    /**
+     * Runs one controller step with the same Vigour recharge, authorisation and spend as the
+     * avatar tick, then writes the result into {@code flight}. Hybrid flight uses this; it has no
+     * player velocity, XP, VFX, audio or trails.
+     */
+    @Nonnull
+    public static AvatarFlightController.Output simulate(@Nonnull AvatarFlightComponent flight,
+                                                        @Nonnull TwAvatarFlightConfig config,
+                                                        @Nonnull AvatarFlightProgressionTuning tuning,
+                                                        @Nonnull AvatarFlightController.Input rawInput,
+                                                        double dt,
+                                                        long now) {
+        rechargeVigour(flight, config, tuning, rawInput, now);
+        AvatarFlightController.Input input = authorizeVigour(rawInput, flight, config, tuning, now);
+        AvatarFlightController.Output output = AvatarFlightController.update(
+                AvatarFlightController.State.from(flight), input, config, tuning, Math.max(0.0, dt), now);
+        spendAppliedVigour(flight, config, tuning, output, now);
+        applyOutput(flight, output);
+        return output;
+    }
+
+    private static void applyOutput(@Nonnull AvatarFlightComponent flight,
+                                    @Nonnull AvatarFlightController.Output output) {
+        flight.setMode(output.mode());
+        flight.setVelocity(output.velocityX(), output.velocityY(), output.velocityZ());
+        flight.setNextJumpAtMs(output.nextJumpAtMs());
+        flight.setNextBoostAtMs(output.nextBoostAtMs());
+        flight.setNextLaunchAtMs(output.nextLaunchAtMs());
+        flight.setDiveLoad(output.diveLoad());
+        flight.setClimbLoad(output.climbLoad());
+        flight.setHudPitchRadians(output.visualPitchRadians());
+        flight.setHudTargetSpeedRatio(output.hudTargetSpeedRatio());
     }
 
     private void awardFlightXp(@Nonnull AvatarFlightComponent flight,
@@ -777,6 +804,24 @@ public final class AvatarFlightMovementSystem
         double pitch = stale ? resolvePitch(ref, commandBuffer) : input.getPitchRadians();
         boolean onGround = stale ? states == null || states.onGround : input.isOnGround();
         boolean inFluid = states != null && (states.inFluid || states.swimming);
+        return buildControllerInput(input, flight, config, stale, yaw, pitch, onGround, inFluid, now);
+    }
+
+    /**
+     * Builds controller input from the captured input component, consuming its queued intents.
+     * {@code stale} means the component has no recent input, so axes and held keys count as idle.
+     */
+    @Nonnull
+    public static AvatarFlightController.Input buildControllerInput(@Nullable AvatarFlightInputComponent input,
+                                                                    @Nonnull AvatarFlightComponent flight,
+                                                                    @Nonnull TwAvatarFlightConfig config,
+                                                                    boolean stale,
+                                                                    double yaw,
+                                                                    double pitch,
+                                                                    boolean onGround,
+                                                                    boolean inFluid,
+                                                                    long now) {
+        stale = stale || input == null;
         if (input != null && config.isUnderwater()) {
             input.cancelLaunchCharge();
         }

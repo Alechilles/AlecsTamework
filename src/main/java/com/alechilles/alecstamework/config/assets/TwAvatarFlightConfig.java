@@ -9,6 +9,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.codec.codecs.map.MapCodec;
+import com.hypixel.hytale.logger.HytaleLogger;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -24,6 +25,7 @@ import org.joml.Vector3f;
 public final class TwAvatarFlightConfig implements
         JsonAssetWithMap<String, DefaultAssetMap<String, TwAvatarFlightConfig>>,
         TwParentFallbackAsset<TwAvatarFlightConfig> {
+    private static final HytaleLogger LOGGER = HytaleLogger.forEnclosingClass();
     private static final String DEFAULT_MODEL_ID = "NordicDrake";
     private static final String DEFAULT_IDLE_ANIMATION = "FlyIdle";
     private static final String DEFAULT_FLIGHT_ANIMATION = "Fly";
@@ -372,17 +374,17 @@ public final class TwAvatarFlightConfig implements
             .<Double>append(new KeyedCodec<>("SeatOffsetX", Codec.DOUBLE),
                     (settings, value) -> settings.seatOffsetX = finiteOrDefault(value, 0.0),
                     settings -> settings.seatOffsetX)
-            .documentation("Fake rider attachment offset X relative to the transformed player entity. Inheritance: missing nested key inherits parent value.")
+            .documentation("Fake rider attachment offset X relative to the transformed player entity. In hybrid mode, the real rider's seat offset X from the creature's origin, seen when no stand-in rider is drawn. Inheritance: missing nested key inherits parent value.")
             .add()
             .<Double>append(new KeyedCodec<>("SeatOffsetY", Codec.DOUBLE),
                     (settings, value) -> settings.seatOffsetY = finiteOrDefault(value, 1.35),
                     settings -> settings.seatOffsetY)
-            .documentation("Fake rider attachment offset Y relative to the transformed player entity. Inheritance: missing nested key inherits parent value.")
+            .documentation("Fake rider attachment offset Y relative to the transformed player entity. In hybrid mode, the real rider's seat offset Y from the creature's origin, seen when no stand-in rider is drawn. Inheritance: missing nested key inherits parent value.")
             .add()
             .<Double>append(new KeyedCodec<>("SeatOffsetZ", Codec.DOUBLE),
                     (settings, value) -> settings.seatOffsetZ = finiteOrDefault(value, -0.25),
                     settings -> settings.seatOffsetZ)
-            .documentation("Fake rider attachment offset Z relative to the transformed player entity. Inheritance: missing nested key inherits parent value.")
+            .documentation("Fake rider attachment offset Z relative to the transformed player entity. In hybrid mode, the real rider's seat offset Z from the creature's origin, seen when no stand-in rider is drawn. Inheritance: missing nested key inherits parent value.")
             .add()
             .<Double>append(new KeyedCodec<>("EquipmentResendIntervalMs", Codec.DOUBLE),
                     (settings, value) -> settings.equipmentResendIntervalMs = positiveOrDefault(value, 250.0),
@@ -430,6 +432,11 @@ public final class TwAvatarFlightConfig implements
                     (asset, value) -> asset.underwater = Boolean.TRUE.equals(value),
                     asset -> asset.underwater)
             .documentation("Uses underwater propulsion instead of flight. Defaults to false. Inheritance: omitted inherits parent; explicit value overrides. Uses forward acceleration, cruise speed and boost settings without launch, flap or altitude trading.")
+            .add()
+            .<String>append(new KeyedCodec<>("Mode", Codec.STRING),
+                    (asset, value) -> asset.mode = value == null ? "" : value.trim(),
+                    asset -> asset.mode)
+            .documentation("Flight mode: Avatar (default) turns the player into the companion; Hybrid seats the player on the real companion NPC and the server flies it. Case-insensitive. An unknown value falls back to Avatar with a warning. Inheritance: omitted inherits parent; explicit value overrides.")
             .add()
             .<Integer>append(new KeyedCodec<>("Priority", Codec.INTEGER),
                     (asset, value) -> asset.priority = value == null ? 0 : value,
@@ -511,6 +518,11 @@ public final class TwAvatarFlightConfig implements
                     asset -> asset.mounting)
             .documentation("NPC-backed mounting and voluntary dismount settings. Inheritance: omitted section inherits; explicit nested keys override missing nested keys.")
             .add()
+            .<AvatarFlightHybridSettings>append(new KeyedCodec<>("Hybrid", AvatarFlightHybridSettings.CODEC),
+                    (asset, value) -> asset.hybrid = value == null ? new AvatarFlightHybridSettings() : value,
+                    asset -> asset.hybrid)
+            .documentation("Hybrid-mode camera and body steering. Used only when Mode is Hybrid. Inheritance: omitted section inherits; explicit nested keys override missing nested keys.")
+            .add()
             .<DebugSettings>append(new KeyedCodec<>("Debug", DEBUG_CODEC),
                     (asset, value) -> asset.debug = value == null ? new DebugSettings() : value,
                     asset -> asset.debug)
@@ -544,6 +556,9 @@ public final class TwAvatarFlightConfig implements
     AvatarFlightAbilityAnimationSettings abilityAnimation = new AvatarFlightAbilityAnimationSettings();
     RiderVisualSettings riderVisual = new RiderVisualSettings();
     AvatarFlightMountingSettings mounting = new AvatarFlightMountingSettings();
+    String mode = "";
+    AvatarFlightHybridSettings hybrid = new AvatarFlightHybridSettings();
+    private volatile boolean unknownModeWarned;
     DebugSettings debug = new DebugSettings();
     Map<String, AvatarFlightCombatAbilitySettings> combatAbilities = Map.of();
 
@@ -632,6 +647,28 @@ public final class TwAvatarFlightConfig implements
     public AvatarFlightMountingSettings getMounting() {
         return mounting == null ? new AvatarFlightMountingSettings() : mounting;
     }
+    public AvatarFlightHybridSettings getHybrid() {
+        return hybrid == null ? new AvatarFlightHybridSettings() : hybrid;
+    }
+
+    /** The flight mode. An unknown configured value resolves to Avatar and logs one warning. */
+    @Nonnull
+    public AvatarFlightProfileMode getMode() {
+        AvatarFlightProfileMode parsed = AvatarFlightProfileMode.parse(mode);
+        if (parsed != null) {
+            return parsed;
+        }
+        if (!unknownModeWarned) {
+            unknownModeWarned = true;
+            LOGGER.atWarning().log("Avatar flight config '%s' has unknown Mode '%s'; using Avatar.", id, mode);
+        }
+        return AvatarFlightProfileMode.AVATAR;
+    }
+
+    public boolean isHybrid() {
+        return getMode() == AvatarFlightProfileMode.HYBRID;
+    }
+
     public DebugSettings getDebug() { return debug == null ? new DebugSettings() : debug; }
     @Nonnull
     public Map<String, AvatarFlightCombatAbilitySettings> getCombatAbilities() {

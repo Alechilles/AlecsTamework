@@ -8,7 +8,12 @@ import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.entity.entities.Player;
+import com.hypixel.hytale.math.util.ChunkUtil;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.chunk.heightmap.HeightmapColumn;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
@@ -20,6 +25,10 @@ import javax.annotation.Nullable;
 
 /** Orchestrates transactional start, rollback, and idempotent end of NPC-backed avatar flight. */
 public final class AvatarFlightMountLifecycleService {
+    /** Blocks above a hybrid landing spot to start the ground search from. */
+    private static final int STAND_SEARCH_HEADROOM = 1;
+    /** Blocks below a hybrid landing spot to search for ground. */
+    private static final int STAND_SEARCH_DEPTH = 64;
     private final AvatarFlightMountPreflight preflight;
     private final AvatarFlightNpcParkingService parking;
     private final AvatarFlightActivator activator;
@@ -62,9 +71,15 @@ public final class AvatarFlightMountLifecycleService {
         if (sessionType == null || sourceType == null) {
             return Result.fail("Avatar-flight mount rejected: component_type_unavailable");
         }
+        // Hybrid seats the rider on this NPC once the parked role lands; the hybrid tick does that.
+        boolean hybrid = prepared.config().isHybrid();
+        session.setHybrid(hybrid);
+        source.setHybrid(hybrid);
         store.putComponent(playerRef, sessionType, session);
         store.putComponent(npcRef, sourceType, source);
-        movePlayerToSource(store, playerRef, npcRef);
+        if (!hybrid) {
+            movePlayerToSource(store, playerRef, npcRef);
+        }
         Map<String, String> sourceAttachmentIds =
                 CompanionModelAttachmentService.resolveCurrentAttachments(npcRef, store);
         AvatarFlightActivator.Result enabled = activator.enable(
@@ -101,6 +116,9 @@ public final class AvatarFlightMountLifecycleService {
             return Result.ok("Avatar-flight mount cleanup already in progress.");
         }
         session.setPhase(AvatarFlightMountPhase.RESTORING);
+        if (session.isHybrid()) {
+            releaseHybridRider(store, playerRef, session, reason);
+        }
         AvatarFlightRestorationPolicy.Position restoration = selectRestorationPosition(
                 store, playerRef, session, reason);
         AvatarFlightActivator.Result disabled = activator.disable(store, playerRef, playerUuid);
@@ -147,6 +165,24 @@ public final class AvatarFlightMountLifecycleService {
         return session;
     }
 
+    /**
+     * Takes the rider off the source NPC and gives back their camera. On disconnect the camera
+     * packet is skipped because the connection is already closing.
+     */
+    private static void releaseHybridRider(Store<EntityStore> store,
+                                           Ref<EntityStore> playerRef,
+                                           AvatarFlightMountSessionComponent session,
+                                           EndReason reason) {
+        try {
+            AvatarFlightHybridRider.dismount(store, playerRef, resolve(store, session.getSourceNpcUuid()));
+        } catch (RuntimeException exception) {
+            log(Level.WARNING, "hybrid_dismount_failed", session, reason);
+        }
+        if (reason != EndReason.DISCONNECT) {
+            AvatarFlightHybridRider.resetCamera(store.getComponent(playerRef, PlayerRef.getComponentType()));
+        }
+    }
+
     private void rollback(Store<EntityStore> store,
                           Ref<EntityStore> npcRef,
                           Ref<EntityStore> playerRef,
@@ -182,13 +218,43 @@ public final class AvatarFlightMountLifecycleService {
                 store.tryRemoveComponent(sourceRef, sourceType);
             }
         }
-        placePlayer(
-                store,
-                playerRef,
-                AvatarFlightRestorationPolicy.selectPlayerPosition(
-                        restoration, settings, reason
-                )
-        );
+        AvatarFlightRestorationPolicy.Position playerPosition =
+                AvatarFlightRestorationPolicy.selectPlayerPosition(restoration, settings, reason);
+        if (session.isHybrid()) {
+            playerPosition = onStandableGround(store, playerPosition);
+        }
+        placePlayer(store, playerRef, playerPosition);
+    }
+
+    /**
+     * Drops a hybrid rider's landing spot onto the first ground at or below it, searching from a
+     * little above so a spot inside a slope still finds its surface. Keeps the spot when no loaded
+     * ground is found.
+     */
+    private static AvatarFlightRestorationPolicy.Position onStandableGround(
+            Store<EntityStore> store,
+            AvatarFlightRestorationPolicy.Position position) {
+        World world = store.getExternalData() == null ? null : store.getExternalData().getWorld();
+        if (world == null || !Double.isFinite(position.x()) || !Double.isFinite(position.y())
+                || !Double.isFinite(position.z())) {
+            return position;
+        }
+        int bx = (int) Math.floor(position.x());
+        int by = Math.min(ChunkUtil.HEIGHT_MINUS_1, (int) Math.floor(position.y()) + STAND_SEARCH_HEADROOM);
+        int bz = (int) Math.floor(position.z());
+        ChunkStore chunkStore = world.getChunkStore();
+        Ref<ChunkStore> chunkRef = chunkStore.getChunkReference(ChunkUtil.indexChunkFromBlock(bx, bz));
+        HeightmapColumn column = chunkRef == null || !chunkRef.isValid()
+                ? null : chunkStore.getStore().getComponent(chunkRef, HeightmapColumn.getComponentType());
+        if (column == null) {
+            return position;
+        }
+        int floor = column.getFloor(chunkStore, ChunkUtil.localCoordinate(bx), by,
+                ChunkUtil.localCoordinate(bz), STAND_SEARCH_DEPTH);
+        if (floor == HeightmapColumn.NO_HEIGHT) {
+            return position;
+        }
+        return new AvatarFlightRestorationPolicy.Position(position.x(), floor + 1.0, position.z(), position.yaw());
     }
 
     private AvatarFlightRestorationPolicy.Position selectRestorationPosition(
@@ -201,6 +267,19 @@ public final class AvatarFlightMountLifecycleService {
         AvatarFlightMountingSettings settings = config == null
                 ? new AvatarFlightMountingSettings()
                 : config.getMounting();
+        if (session.isHybrid()) {
+            Ref<EntityStore> sourceRef = resolve(store, session.getSourceNpcUuid());
+            ComponentType<EntityStore, AvatarFlightSourceComponent> sourceType =
+                    AvatarFlightSourceComponent.getComponentType();
+            AvatarFlightSourceComponent source = sourceRef == null || !sourceRef.isValid() || sourceType == null
+                    ? null : store.getComponent(sourceRef, sourceType);
+            TransformComponent npcTransform = source == null
+                    ? null : store.getComponent(sourceRef, TransformComponent.getComponentType());
+            Boolean grounded = source == null || !source.getHybridBody().initialized
+                    ? null : source.getHybridBody().onGround;
+            return AvatarFlightRestorationPolicy.select(
+                    session, settings, reason, currentPosition(npcTransform), grounded);
+        }
         ComponentType<EntityStore, AvatarFlightInputComponent> inputType =
                 AvatarFlightInputComponent.getComponentType();
         AvatarFlightInputComponent input = inputType == null ? null : store.getComponent(playerRef, inputType);

@@ -76,6 +76,15 @@ public final class AvatarFlightSourceComponent implements Component<EntityStore>
             .append(new KeyedCodec<>("SchemaVersion", Codec.INTEGER),
                     AvatarFlightSourceComponent::setSchemaVersion,
                     AvatarFlightSourceComponent::getSchemaVersion).add()
+            .append(new KeyedCodec<>("Hybrid", Codec.BOOLEAN),
+                    AvatarFlightSourceComponent::setHybrid,
+                    AvatarFlightSourceComponent::isHybrid).add()
+            .append(new KeyedCodec<>("OriginalModelId", Codec.STRING),
+                    AvatarFlightSourceComponent::setOriginalModelId,
+                    AvatarFlightSourceComponent::getOriginalModelId).add()
+            .append(new KeyedCodec<>("OriginalModelScale", Codec.FLOAT),
+                    AvatarFlightSourceComponent::setOriginalModelScale,
+                    AvatarFlightSourceComponent::getOriginalModelScale).add()
             .build();
 
     private String riderUuid = "";
@@ -98,6 +107,11 @@ public final class AvatarFlightSourceComponent implements Component<EntityStore>
     private boolean wasInvulnerable;
     private AvatarFlightMountPhase phase = AvatarFlightMountPhase.PREPARING;
     private int schemaVersion = 2;
+    private boolean hybrid;
+    private String originalModelId = "";
+    private float originalModelScale;
+    /** Not persisted: after a restart the source is restored by recovery, never resumed. */
+    private final HybridBody hybridBody = new HybridBody();
 
     public AvatarFlightSourceComponent() {
     }
@@ -168,6 +182,18 @@ public final class AvatarFlightSourceComponent implements Component<EntityStore>
     public void setPhaseName(@Nullable String value) { phase = AvatarFlightMountPhase.parse(value); }
     public int getSchemaVersion() { return schemaVersion; }
     public void setSchemaVersion(int value) { schemaVersion = Math.max(1, value); }
+    /** True when the player rides this NPC as a passenger instead of taking its model. */
+    public boolean isHybrid() { return hybrid; }
+    public void setHybrid(@Nullable Boolean value) { hybrid = Boolean.TRUE.equals(value); }
+    /** The NPC's model asset id before hybrid flight swapped it, or empty when no swap happened. */
+    @Nonnull public String getOriginalModelId() { return clean(originalModelId); }
+    public void setOriginalModelId(@Nullable String value) { originalModelId = clean(value); }
+    /** The NPC's model scale before hybrid flight swapped it, or 0 when no swap happened. */
+    public float getOriginalModelScale() { return originalModelScale; }
+    public void setOriginalModelScale(@Nullable Float value) {
+        originalModelScale = value == null || !Float.isFinite(value) || value < 0.0f ? 0.0f : value;
+    }
+    @Nonnull public HybridBody getHybridBody() { return hybridBody; }
 
     @Override
     public AvatarFlightSourceComponent clone() {
@@ -184,7 +210,46 @@ public final class AvatarFlightSourceComponent implements Component<EntityStore>
         copy.wasInvulnerable = wasInvulnerable;
         copy.phase = getPhase();
         copy.schemaVersion = schemaVersion;
+        copy.hybrid = hybrid;
+        copy.originalModelId = originalModelId;
+        copy.originalModelScale = originalModelScale;
+        hybridBody.copyInto(copy.hybridBody);
         return copy;
+    }
+
+    /**
+     * Transient body state for a hybrid flight. The engine may clone the component while the
+     * NPC is reloaded for its role change, so {@link #clone()} copies it.
+     */
+    public static final class HybridBody {
+        /** Ticks spent waiting for the parked NPC to be ready for a passenger. */
+        public int pendingTicks;
+        /** True once the player is seated and the camera follows the NPC. */
+        public boolean mounted;
+        /** Consecutive ticks the player's mount was missing or pointed elsewhere. */
+        public int missingMountTicks;
+        /** False until the body angles are seeded from the NPC's transform. */
+        public boolean initialized;
+        public float yaw;
+        public float pitch;
+        public float roll;
+        /** Vertical speed of the grounded walk, in blocks per second. */
+        public double verticalSpeed;
+        public boolean onGround;
+        public boolean inFluid;
+
+        void copyInto(@Nonnull HybridBody target) {
+            target.pendingTicks = pendingTicks;
+            target.mounted = mounted;
+            target.missingMountTicks = missingMountTicks;
+            target.initialized = initialized;
+            target.yaw = yaw;
+            target.pitch = pitch;
+            target.roll = roll;
+            target.verticalSpeed = verticalSpeed;
+            target.onGround = onGround;
+            target.inFluid = inFluid;
+        }
     }
 
     private static String clean(@Nullable String value) {

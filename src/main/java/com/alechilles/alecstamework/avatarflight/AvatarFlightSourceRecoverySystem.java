@@ -1,6 +1,7 @@
 package com.alechilles.alecstamework.avatarflight;
 
 import com.alechilles.alecstamework.npc.components.TameworkOwnerComponent;
+import com.hypixel.hytale.builtin.mounts.MountedComponent;
 import com.hypixel.hytale.component.ArchetypeChunk;
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.ComponentType;
@@ -10,6 +11,7 @@ import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
 import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import java.util.UUID;
 import javax.annotation.Nonnull;
@@ -78,10 +80,26 @@ public final class AvatarFlightSourceRecoverySystem extends EntityTickingSystem<
             if (!sourceRef.isValid()) return;
             AvatarFlightSourceComponent current = bufferStore.getComponent(sourceRef, sourceType);
             if (current == null) return;
+            if (current.isHybrid()) {
+                releaseOrphanedHybridRider(bufferStore, sourceRef, current);
+            }
             parking.restore(bufferStore, sourceRef, current,
                     current.getOriginX(), current.getOriginY(), current.getOriginZ(), current.getOriginYaw());
             bufferStore.tryRemoveComponent(sourceRef, sourceType);
         });
+    }
+
+    /** A rider still seated on an orphaned hybrid source gets off and gets their camera back. */
+    private static void releaseOrphanedHybridRider(Store<EntityStore> store,
+                                                   Ref<EntityStore> sourceRef,
+                                                   AvatarFlightSourceComponent source) {
+        Ref<EntityStore> riderRef = resolve(store, source.getRiderUuid());
+        if (riderRef == null || !riderRef.isValid()) return;
+        ComponentType<EntityStore, MountedComponent> mountedType = MountedComponent.getComponentType();
+        MountedComponent mounted = mountedType == null ? null : store.getComponent(riderRef, mountedType);
+        if (mounted == null || !sourceRef.equals(mounted.getMountedToEntity())) return;
+        AvatarFlightHybridRider.dismount(store, riderRef, sourceRef);
+        AvatarFlightHybridRider.resetCamera(store.getComponent(riderRef, PlayerRef.getComponentType()));
     }
 
     private static void recordStaleSourceOwner(

@@ -64,6 +64,9 @@ public final class AvatarFlightMountSessionComponent implements Component<Entity
             .append(new KeyedCodec<>("DismountHoldStartedAtMs", Codec.LONG),
                     AvatarFlightMountSessionComponent::setDismountHoldStartedAtMs,
                     AvatarFlightMountSessionComponent::getDismountHoldStartedAtMs).add()
+            .append(new KeyedCodec<>("Hybrid", Codec.BOOLEAN),
+                    AvatarFlightMountSessionComponent::setHybrid,
+                    AvatarFlightMountSessionComponent::isHybrid).add()
             .build();
 
     private String sourceNpcUuid = "";
@@ -82,6 +85,7 @@ public final class AvatarFlightMountSessionComponent implements Component<Entity
     private double lastSafeGroundZ;
     private float lastSafeGroundYaw;
     private long dismountHoldStartedAtMs;
+    private boolean hybrid;
 
     public AvatarFlightMountSessionComponent() {
     }
@@ -152,6 +156,9 @@ public final class AvatarFlightMountSessionComponent implements Component<Entity
     public void setLastSafeGroundYaw(float value) { lastSafeGroundYaw = finite(value); }
     public long getDismountHoldStartedAtMs() { return dismountHoldStartedAtMs; }
     public void setDismountHoldStartedAtMs(long value) { dismountHoldStartedAtMs = value; }
+    /** True when the player rides the real source NPC instead of taking its model. */
+    public boolean isHybrid() { return hybrid; }
+    public void setHybrid(@Nullable Boolean value) { hybrid = Boolean.TRUE.equals(value); }
 
     @Override
     public AvatarFlightMountSessionComponent clone() {
@@ -166,6 +173,7 @@ public final class AvatarFlightMountSessionComponent implements Component<Entity
         copy.lastSafeGroundZ = lastSafeGroundZ;
         copy.lastSafeGroundYaw = lastSafeGroundYaw;
         copy.dismountHoldStartedAtMs = dismountHoldStartedAtMs;
+        copy.hybrid = hybrid;
         return copy;
     }
 

@@ -1,0 +1,111 @@
+package com.alechilles.alecstamework.config.assets;
+
+import com.hypixel.hytale.codec.Codec;
+import com.hypixel.hytale.codec.KeyedCodec;
+import com.hypixel.hytale.codec.builder.BuilderCodec;
+import java.util.Set;
+import javax.annotation.Nonnull;
+
+/**
+ * Tunes hybrid avatar flight, where the player rides the real companion NPC as a passenger and
+ * the server steers the NPC body toward the player's look direction.
+ */
+public final class AvatarFlightHybridSettings {
+    public static final BuilderCodec<AvatarFlightHybridSettings> CODEC = BuilderCodec.builder(
+            AvatarFlightHybridSettings.class,
+            AvatarFlightHybridSettings::new
+    )
+            .<Double>append(new KeyedCodec<>("CameraDistance", Codec.DOUBLE),
+                    (settings, value) -> settings.cameraDistance = positive(value, 10.0),
+                    settings -> settings.cameraDistance)
+            .documentation("Follow-camera distance in blocks behind the mounted companion. Capped at 40. Inheritance: missing nested key inherits parent value.")
+            .add()
+            .<Double>append(new KeyedCodec<>("TurnGain", Codec.DOUBLE),
+                    (settings, value) -> settings.turnGain = nonNegative(value, 8.0),
+                    settings -> settings.turnGain)
+            .documentation("How quickly the body turns toward the look direction, per second. 0 turns at the capped rate. Inheritance: missing nested key inherits parent value.")
+            .add()
+            .<Double>append(new KeyedCodec<>("YawRateDegrees", Codec.DOUBLE),
+                    (settings, value) -> settings.yawRateDegrees = positive(value, 360.0),
+                    settings -> settings.yawRateDegrees)
+            .documentation("Maximum body yaw turn rate in degrees per second. Inheritance: missing nested key inherits parent value.")
+            .add()
+            .<Double>append(new KeyedCodec<>("PitchRateDegrees", Codec.DOUBLE),
+                    (settings, value) -> settings.pitchRateDegrees = positive(value, 240.0),
+                    settings -> settings.pitchRateDegrees)
+            .documentation("Maximum body pitch change rate in degrees per second. Inheritance: missing nested key inherits parent value.")
+            .add()
+            .<Double>append(new KeyedCodec<>("MaxBodyPitchDegrees", Codec.DOUBLE),
+                    (settings, value) -> settings.maxBodyPitchDegrees = nonNegative(value, 50.0),
+                    settings -> settings.maxBodyPitchDegrees)
+            .documentation("Largest body pitch up or down in degrees. Capped at 89. Inheritance: missing nested key inherits parent value.")
+            .add()
+            .<Double>append(new KeyedCodec<>("MaxRollDegrees", Codec.DOUBLE),
+                    (settings, value) -> settings.maxRollDegrees = nonNegative(value, 35.0),
+                    settings -> settings.maxRollDegrees)
+            .documentation("Largest banking roll in degrees while turning. 0 disables banking. Inheritance: missing nested key inherits parent value.")
+            .add()
+            .<Double>append(new KeyedCodec<>("BankGain", Codec.DOUBLE),
+                    (settings, value) -> settings.bankGain = nonNegative(value, 0.35),
+                    settings -> settings.bankGain)
+            .documentation("Roll per unit of turn rate (radians of roll per radian per second of yaw). Inheritance: missing nested key inherits parent value.")
+            .add()
+            .build();
+
+    double cameraDistance = 10.0;
+    double turnGain = 8.0;
+    double yawRateDegrees = 360.0;
+    double pitchRateDegrees = 240.0;
+    double maxBodyPitchDegrees = 50.0;
+    double maxRollDegrees = 35.0;
+    double bankGain = 0.35;
+
+    public double getCameraDistance() {
+        return Math.min(40.0, Math.max(0.0, cameraDistance));
+    }
+
+    public double getTurnGain() {
+        return Math.max(0.0, turnGain);
+    }
+
+    public double getYawRateDegrees() {
+        return Math.max(0.0, yawRateDegrees);
+    }
+
+    public double getPitchRateDegrees() {
+        return Math.max(0.0, pitchRateDegrees);
+    }
+
+    public double getMaxBodyPitchDegrees() {
+        return Math.min(89.0, Math.max(0.0, maxBodyPitchDegrees));
+    }
+
+    public double getMaxRollDegrees() {
+        return Math.min(89.0, Math.max(0.0, maxRollDegrees));
+    }
+
+    public double getBankGain() {
+        return Math.max(0.0, bankGain);
+    }
+
+    void inheritMissingFrom(@Nonnull AvatarFlightHybridSettings parent,
+                            @Nonnull Set<String> explicitNestedKeys) {
+        if (!explicitNestedKeys.contains("CameraDistance")) cameraDistance = parent.cameraDistance;
+        if (!explicitNestedKeys.contains("TurnGain")) turnGain = parent.turnGain;
+        if (!explicitNestedKeys.contains("YawRateDegrees")) yawRateDegrees = parent.yawRateDegrees;
+        if (!explicitNestedKeys.contains("PitchRateDegrees")) pitchRateDegrees = parent.pitchRateDegrees;
+        if (!explicitNestedKeys.contains("MaxBodyPitchDegrees")) {
+            maxBodyPitchDegrees = parent.maxBodyPitchDegrees;
+        }
+        if (!explicitNestedKeys.contains("MaxRollDegrees")) maxRollDegrees = parent.maxRollDegrees;
+        if (!explicitNestedKeys.contains("BankGain")) bankGain = parent.bankGain;
+    }
+
+    private static double positive(Double value, double fallback) {
+        return value != null && Double.isFinite(value) && value > 0.0 ? value : fallback;
+    }
+
+    private static double nonNegative(Double value, double fallback) {
+        return value != null && Double.isFinite(value) && value >= 0.0 ? value : fallback;
+    }
+}

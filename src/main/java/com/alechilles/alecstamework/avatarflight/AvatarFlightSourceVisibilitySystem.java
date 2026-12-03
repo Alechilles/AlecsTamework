@@ -12,6 +12,7 @@ import javax.annotation.Nonnull;
 
 /**
  * Hides parked avatar-flight source NPCs from every entity viewer until their session ends.
+ * Hybrid sources are not hidden: the rider sits on them.
  *
  * <p>Hytale 0.8 removed the find-visible-entities system group that this system used to join
  * after visibility collection. The entity tracker now asks registered
@@ -49,6 +50,8 @@ public final class AvatarFlightSourceVisibilitySystem extends EntityVisibilityFi
                             int viewerIndex,
                             @Nonnull Ref<EntityStore> targetRef,
                             @Nonnull CommandBuffer<EntityStore> commandBuffer) {
-        return true;
+        // A hybrid source is the mount everyone sees the rider on, so it stays visible.
+        AvatarFlightSourceComponent source = commandBuffer.getComponent(targetRef, sourceType);
+        return source == null || !source.isHybrid();
     }
 }

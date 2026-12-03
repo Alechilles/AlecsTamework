@@ -124,6 +124,8 @@ public final class AvatarFlightInputComponent implements Component<EntityStore> 
     private long launchChargeStartedAtMs;
     private long launchReleasedAtMs;
     private long launchHoldMs;
+    /** Not persisted: hybrid input-action keys held right now, as bits the hybrid package defines. */
+    private int hybridHeldKeys;
 
     @Nullable
     public static ComponentType<EntityStore, AvatarFlightInputComponent> getComponentType() {
@@ -440,6 +442,14 @@ public final class AvatarFlightInputComponent implements Component<EntityStore> 
         return lastInputAtMs == 0L || nowMs - lastInputAtMs > timeoutMs;
     }
 
+    public int getHybridHeldKeys() {
+        return hybridHeldKeys;
+    }
+
+    public void setHybridHeldKeys(int hybridHeldKeys) {
+        this.hybridHeldKeys = hybridHeldKeys;
+    }
+
     public void clearTransientVerticalIntent() {
         verticalAxis = 0.0;
         jumping = false;
@@ -470,6 +480,7 @@ public final class AvatarFlightInputComponent implements Component<EntityStore> 
         clone.launchChargeStartedAtMs = launchChargeStartedAtMs;
         clone.launchReleasedAtMs = launchReleasedAtMs;
         clone.launchHoldMs = launchHoldMs;
+        clone.hybridHeldKeys = hybridHeldKeys;
         return clone;
     }
 

@@ -41,6 +41,10 @@ import com.alechilles.alecstamework.avatarflight.AvatarFlightSourceComponent;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightSourceRecoverySystem;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightStaleOwnerRecoveryRegistry;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightSourceVisibilitySystem;
+import com.alechilles.alecstamework.avatarflight.hybrid.HybridFlightInput;
+import com.alechilles.alecstamework.avatarflight.hybrid.HybridFlightInputListener;
+import com.alechilles.alecstamework.avatarflight.hybrid.HybridFlightSystem;
+import com.alechilles.alecstamework.avatarflight.hybrid.HybridRiderVisibilityFilter;
 import com.alechilles.alecstamework.commands.SpawnBeaconVisualizationService;
 import com.alechilles.alecstamework.commands.TameworkCommandRoot;
 import com.alechilles.alecstamework.config.CommandItemRegistry;
@@ -226,6 +230,7 @@ import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerChatEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerConnectEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
+import com.hypixel.hytale.server.core.event.events.player.PlayerInputActionEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerInteractEvent;
 import com.hypixel.hytale.server.core.event.events.player.AddPlayerToWorldEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
@@ -1120,6 +1125,11 @@ public class Tamework extends JavaPlugin {
                         "avatar flight disconnect cleanup"
                 )
         );
+        deferGlobalListener(
+                TameworkRuntimeModule.AVATAR_FLIGHT,
+                "avatar-flight-hybrid-input",
+                this::registerHybridFlightInputActions
+        );
         if (settingsAnnouncementService != null) {
             deferGlobalListener(
                     TameworkRuntimeModule.COMMAND_ITEMS,
@@ -1301,6 +1311,17 @@ public class Tamework extends JavaPlugin {
                         avatarFlightSourceComponentType,
                         EntityTrackerSystems.EntityViewer.getComponentType()
                 ));
+        deferEntitySystem(TameworkRuntimeModule.AVATAR_FLIGHT,
+                "avatar-flight-hybrid-flight", () -> new HybridFlightSystem(
+                        avatarFlightSourceComponentType,
+                        avatarFlightMountSessionComponentType,
+                        avatarFlightComponentType,
+                        avatarFlightInputComponentType,
+                        TransformComponent.getComponentType()
+                ));
+        deferEntitySystem(TameworkRuntimeModule.AVATAR_FLIGHT,
+                "avatar-flight-hybrid-rider-visibility",
+                () -> new HybridRiderVisibilityFilter(avatarFlightComponentType));
         deferChunkSystem(TameworkRuntimeModule.FOOD,
                 "feed-trough-food-state-sync", FeedTroughFoodStateSyncSystem::new);
         deferEntitySystem(TameworkRuntimeModule.CORE_OWNERSHIP,
@@ -1409,6 +1430,18 @@ public class Tamework extends JavaPlugin {
             Class<? super T> eventType
     ) {
         runtimeParticipants.entityEventType(module, participantId, eventType);
+    }
+
+    /** Listens to every trigger of the hybrid flight input actions. */
+    private void registerHybridFlightInputActions() {
+        for (String action : HybridFlightInput.ACTION_IDS) {
+            registerInputAction(PlayerInputActionEvent.Started.class, action,
+                    HybridFlightInputListener::onInputAction);
+            registerInputAction(PlayerInputActionEvent.Completed.class, action,
+                    HybridFlightInputListener::onInputAction);
+            registerInputAction(PlayerInputActionEvent.Canceled.class, action,
+                    HybridFlightInputListener::onInputAction);
+        }
     }
 
     /** Defers one global listener until the owning module is active. */

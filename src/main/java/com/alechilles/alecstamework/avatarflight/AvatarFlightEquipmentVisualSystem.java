@@ -56,7 +56,8 @@ public final class AvatarFlightEquipmentVisualSystem extends EntityTickingSystem
         Ref<EntityStore> ref = archetypeChunk.getReferenceTo(index);
         AvatarFlightComponent flight = archetypeChunk.getComponent(index, flightType);
         EntityTrackerSystems.Visible visible = archetypeChunk.getComponent(index, visibleType);
-        if (ref == null || visible == null || flight == null) {
+        // A hybrid rider keeps their own body and gear in view.
+        if (ref == null || visible == null || flight == null || flight.isHybrid()) {
             return;
         }
         TwAvatarFlightConfig config = TwAvatarFlightConfig.resolve(flight.getConfigId());

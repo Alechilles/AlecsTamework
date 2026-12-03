@@ -58,7 +58,9 @@ public final class AvatarFlightActivator {
         if (!inventoryGuard.isTalismanSelected(store, ref)) {
             return Result.fail("Hold Flightmaster's Talisman before starting avatar flight.");
         }
-        boolean applyModel = config.getModel().isApplyModel();
+        // A hybrid rider keeps their own model; the hybrid tick dresses the source NPC instead.
+        boolean hybrid = config.isHybrid();
+        boolean applyModel = !hybrid && config.getModel().isApplyModel();
         if (applyModel && !modelService.apply(store, ref, playerUuid, config, sourceAttachmentIds)) {
             return Result.fail("Avatar flight model asset not found: " + config.getModel().getModelId());
         }
@@ -70,6 +72,7 @@ public final class AvatarFlightActivator {
         flight.setVigourCharges(config.getVigour().getMaxCharges());
         flight.setLastVigourUpdateAtMs(enabledAtMs);
         flight.setVigourRechargeMode(AvatarFlightVigourService.RechargeMode.NONE.name());
+        flight.setHybrid(hybrid);
         store.putComponent(ref, flightType, flight);
         AvatarFlightInputComponent input = store.getComponent(ref, inputType);
         if (input == null) {
@@ -90,11 +93,13 @@ public final class AvatarFlightActivator {
         AvatarFlightComponent flight = flightType == null ? null : store.getComponent(ref, flightType);
         Player player = store.getComponent(ref, Player.getComponentType());
         TwAvatarFlightConfig config = flight == null ? null : TwAvatarFlightConfig.resolve(flight.getConfigId());
-        boolean restoreEquipment = config != null && config.getRiderVisual().isHideOwnerEquipment();
-        boolean restoreModel = config != null && config.getModel().isApplyModel();
+        // Hybrid never swapped the player model, changed ground speed or set the client flying.
+        boolean hybrid = flight != null && flight.isHybrid();
+        boolean restoreEquipment = !hybrid && config != null && config.getRiderVisual().isHideOwnerEquipment();
+        boolean restoreModel = !hybrid && config != null && config.getModel().isApplyModel();
         AvatarFlightTrailService.stopFastGlideTrail(flight, ref, store);
         inventoryGuard.disengage(store, ref, flight);
-        if (flight != null) {
+        if (flight != null && !hybrid) {
             groundMovementService.restore(store, ref, flight);
         }
         if (flightType != null) {
@@ -105,7 +110,9 @@ public final class AvatarFlightActivator {
         if (inputType != null) {
             store.tryRemoveComponent(ref, inputType);
         }
-        restoreClientFlyingState(store, ref);
+        if (!hybrid) {
+            restoreClientFlyingState(store, ref);
+        }
         resetVisualPose(store, ref);
         clearForcedAnimations(store, ref);
         riderVisualService.remove(store, ref);

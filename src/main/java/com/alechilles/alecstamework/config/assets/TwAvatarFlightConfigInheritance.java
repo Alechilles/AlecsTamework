@@ -20,6 +20,7 @@ final class TwAvatarFlightConfigInheritance {
         if (!top.contains("Enabled")) target.enabled = parent.enabled;
         if (!top.contains("Underwater")) target.underwater = parent.underwater;
         if (!top.contains("Priority")) target.priority = parent.priority;
+        if (!top.contains("Mode")) target.mode = parent.mode;
         inheritModel(target, parent, nested(nestedByTop, "Model"), top);
         inheritInput(target, parent, nested(nestedByTop, "Input"), top);
         inheritMovement(target, parent, nested(nestedByTop, "Movement"), top);
@@ -35,6 +36,7 @@ final class TwAvatarFlightConfigInheritance {
         inheritAbilityAnimation(target, parent, nested(nestedByTop, "AbilityAnimation"), top);
         inheritRiderVisual(target, parent, nested(nestedByTop, "RiderVisual"), top);
         inheritMounting(target, parent, nested(nestedByTop, "Mounting"), top);
+        inheritHybrid(target, parent, nested(nestedByTop, "Hybrid"), top);
         inheritDebug(target, parent, nested(nestedByTop, "Debug"), top);
         inheritCombatAbilities(target, parent, top);
     }
@@ -252,6 +254,17 @@ final class TwAvatarFlightConfigInheritance {
         else if (keys != null && parent.mounting != null) {
             if (target.mounting == null) target.mounting = parent.mounting;
             else target.mounting.inheritMissingFrom(parent.mounting, keys);
+        }
+    }
+
+    private static void inheritHybrid(TwAvatarFlightConfig target,
+                                      TwAvatarFlightConfig parent,
+                                      @Nullable Set<String> keys,
+                                      Set<String> top) {
+        if (!top.contains("Hybrid")) target.hybrid = parent.hybrid;
+        else if (keys != null && parent.hybrid != null) {
+            if (target.hybrid == null) target.hybrid = parent.hybrid;
+            else target.hybrid.inheritMissingFrom(parent.hybrid, keys);
         }
     }
 

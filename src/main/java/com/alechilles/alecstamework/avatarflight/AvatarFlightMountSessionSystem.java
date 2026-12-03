@@ -79,8 +79,13 @@ public final class AvatarFlightMountSessionSystem extends EntityTickingSystem<En
             scheduleEnd(playerRef, playerUuid.getUuid(), session, forced, commandBuffer);
             return;
         }
-        syncSourceToRider(store, playerRef, session, transform, commandBuffer);
-        if (input.isOnGround() && transform.getPosition() != null && transform.getRotation() != null) {
+        // In hybrid flight the source NPC carries the rider, so the hybrid tick moves it and
+        // records its safe ground; the rider's own transform follows the mount.
+        if (!session.isHybrid()) {
+            syncSourceToRider(store, playerRef, session, transform, commandBuffer);
+        }
+        if (!session.isHybrid() && input.isOnGround()
+                && transform.getPosition() != null && transform.getRotation() != null) {
             session.captureLastSafeGround(
                     transform.getPosition().x,
                     transform.getPosition().y,
