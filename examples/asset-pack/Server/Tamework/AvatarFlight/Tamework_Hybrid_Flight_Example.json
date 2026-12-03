@@ -1,0 +1,82 @@
+{
+  "Enabled": true,
+  "Priority": -100,
+  "Mode": "Hybrid",
+  "Hybrid": {
+    "CameraDistance": 12.0,
+    "TurnGain": 8.0,
+    "YawRateDegrees": 360.0,
+    "PitchRateDegrees": 240.0,
+    "MaxBodyPitchDegrees": 50.0,
+    "MaxRollDegrees": 35.0,
+    "BankGain": 0.35
+  },
+  "Model": {
+    "ApplyModel": false,
+    "ModelId": "Dragon_Fire",
+    "Scale": 1.0
+  },
+  "Movement": {
+    "GroundedMoveSpeed": 8.0,
+    "MaxForwardSpeed": 14.0,
+    "MaxGlideSpeed": 15.0,
+    "NeutralGlideSpeed": 6.0,
+    "NeutralGlideAcceleration": 4.0,
+    "NeutralGlideDeceleration": 0.15,
+    "ForwardAcceleration": 18.0,
+    "MaxBackwardSpeed": 3.0,
+    "BackwardAcceleration": 8.0,
+    "AirbrakeDeceleration": 18.0,
+    "HoverHorizontalDamping": 10.0,
+    "HoverVerticalDamping": 8.0,
+    "GlideSinkSpeed": 1.0,
+    "GlideSinkAcceleration": 2.0,
+    "StallSpeedThreshold": 8.0,
+    "StallSinkSpeed": 5.0,
+    "DescendSpeed": 7.0,
+    "MaxFallSpeed": 14.0
+  },
+  "Launch": {
+    "Enabled": true,
+    "PreferredInput": "CrouchHold",
+    "FallbackInput": "CrouchHold",
+    "MinChargeMs": 500.0,
+    "MaxChargeMs": 3000.0
+  },
+  "Vfx": {
+    "Enabled": false
+  },
+  "Audio": {
+    "Enabled": false
+  },
+  "Trails": {
+    "Enabled": false
+  },
+  "Animation": {
+    "IdleAnimation": "FlyIdle",
+    "FlightAnimation": "Fly",
+    "FastFlightAnimation": "FlyFast",
+    "PoseAnimationsEnabled": false
+  },
+  "AbilityAnimation": {
+    "Enabled": false
+  },
+  "RiderVisual": {
+    "ShowRider": false,
+    "SeatOffsetX": 0.0,
+    "SeatOffsetY": 3.2,
+    "SeatOffsetZ": 0.0,
+    "HideOwnerEquipment": true,
+    "HideOwnerArmor": true,
+    "HideOwnerHands": true
+  },
+  "Mounting": {
+    "DismountHoldMs": 750.0,
+    "RequireGroundedDismount": true,
+    "RestoreNpcAtLastSafeGround": true,
+    "PlayerDismountOffset": 3.0
+  },
+  "Debug": {
+    "LogControllerTicks": false
+  }
+}

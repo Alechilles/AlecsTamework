@@ -1,0 +1,14 @@
+{
+  "Enabled": true,
+  "RoleIds": [
+    "Tamework_Hybrid_Flight_Example"
+  ],
+  "Interactions": [
+    {
+      "Type": "Tame"
+    },
+    {
+      "Type": "Mount"
+    }
+  ]
+}

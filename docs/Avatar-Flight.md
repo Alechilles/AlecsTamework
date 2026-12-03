@@ -158,6 +158,26 @@ The generator warns when player-style locomotion sets that the native transforme
 
 Do not define nonempty `FootstepIntervals` arrays on transformed-player model animations. The current client retains its footstep interval index across model and movement-animation swaps without checking it against the new array length, so changing from an ordinary player animation to a shorter AvatarFlight interval array can crash the client on the next grounded step. The namespace generator strips these arrays from generated model variants and reports each correction. Use the AvatarFlight audio fields for timed wing sounds instead of model-animation footsteps.
 
+## Hybrid mode (beta, Hytale 0.8)
+
+Hybrid mode is a second kind of avatar flight. The server flies the real NPC and the player rides it as a passenger with a follow camera. The rider's own client hides their player model because of the camera. When the config has a flight model variant with `Model.ApplyModel` and `RiderVisual.ShowRider` on, a stand-in rider is drawn on the NPC's model and the real player is hidden from other viewers. Without a variant, other players see the real player on the passenger seat, placed by `RiderVisual.SeatOffsetX/Y/Z` from the creature's origin, and the rider sees an empty mount.
+
+Enable it on a `TwAvatarFlightConfig` with `"Mode": "Hybrid"` (the default is `"Avatar"`). The role wiring is the same as for avatar flight: `MountMode=TameworkAvatarFlight` and an `AvatarFlightConfig` id. Tune it with the `Hybrid` section. Defaults are in brackets.
+
+- `CameraDistance` (10.0): distance of the follow camera behind the creature, in blocks.
+- `TurnGain` (8.0): how quickly the creature turns toward where the rider looks.
+- `YawRateDegrees` (360.0): turn limit left and right, in degrees per second.
+- `PitchRateDegrees` (240.0): turn limit up and down, in degrees per second.
+- `MaxBodyPitchDegrees` (50.0): the most the creature's body tilts up or down.
+- `MaxRollDegrees` (35.0): the most the creature banks in a turn.
+- `BankGain` (0.35): how strongly the turn rate banks the body.
+
+Controls are five input actions that appear in the player's keybind settings and can be rebound. They share their default keys with the matching movement keys: `Tamework_Flight_Forward` (W, speed up), `Tamework_Flight_Back` (S, brake and fly backward), `Tamework_Flight_Ascend` (Space, launch and rise), `Tamework_Flight_Descend` (left control, descend) and `Tamework_Flight_Sprint` (left shift, boost). Flap, airbrake and boost stay on Flightmaster's Talisman.
+
+The beta does not include flight XP, launch and boost VFX, audio, trails, combat abilities, or live refresh of the rider's armour. A world transfer ends the flight.
+
+The example pack has a ready role, `Tamework_Hybrid_Flight_Example`, that uses `Tamework_Hybrid_Flight_Example` as its config. See the example pack README.
+
 ## Config Fields
 
 ### Model Camera

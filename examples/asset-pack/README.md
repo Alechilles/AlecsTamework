@@ -11,3 +11,9 @@ The role opts in with a positive `MountSwimCruiseSpeed`. Numeric role parameters
 The native role uses the vanilla `Shark_Hammerhead` appearance and name translation. The earlier `Tamework_Shark_Hammerhead_Swim_Example` avatar config and namespaced avatar model remain available for comparison, but this role no longer selects them. Native mounting does not use a transformed player, fake rider, or custom pitch/roll poses.
 
 The example uses a small standalone role rather than overriding the game's `Shark_Hammerhead` role. It retains an aquatic `Dive` controller and water breathing, but only demonstrates idle swimming, taming, and mounting. It does not alter vanilla shark spawn, combat, or flock behavior.
+
+## Hybrid flight example
+
+The pack also includes `Tamework_Hybrid_Flight_Example`, a tameable, mountable dragon role that tests hybrid flight (beta, Hytale 0.8). It uses the vanilla `Dragon_Fire` appearance and name, and walks on the ground while unmounted. Its role sets `MountMode` to `TameworkAvatarFlight` and `AvatarFlightConfig` to the matching `Tamework_Hybrid_Flight_Example` config, which sets `"Mode": "Hybrid"`. The config has no flight model variant, so no stand-in rider is drawn: other players see the real rider on the seat set by `RiderVisual.SeatOffsetY`.
+
+Spawn a tamed copy with `/tw npc spawn tamed Tamework_Hybrid_Flight_Example`, or spawn the role and tame it with `Food_Wildmeat_Raw`. Then crouch and interact to mount. Steer with the mouse. W, S, Space, left control and left shift are the default hybrid flight keys, and they can be rebound in the keybind settings. See the hybrid mode section of `docs/Avatar-Flight.md` for the full list and what is not included yet.
