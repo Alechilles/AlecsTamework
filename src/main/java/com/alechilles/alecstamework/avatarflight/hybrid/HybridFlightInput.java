@@ -2,6 +2,7 @@ package com.alechilles.alecstamework.avatarflight.hybrid;
 
 import com.alechilles.alecstamework.avatarflight.AvatarFlightHeldKeys;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightInputComponent;
+import com.alechilles.alecstamework.config.assets.AvatarFlightCombatAbilitySlot;
 import com.alechilles.alecstamework.config.assets.TwAvatarFlightConfig;
 import com.hypixel.hytale.protocol.InputActionTrigger;
 import java.util.List;
@@ -28,8 +29,20 @@ public final class HybridFlightInput {
      * mount, so the usual dismount never reaches the server in hybrid flight.
      */
     public static final String DISMOUNT_ACTION = "Tamework_Flight_Dismount";
+    /** Held to look around the mount without steering it. */
+    public static final String FREELOOK_ACTION = "Tamework_Flight_Freelook";
+    /**
+     * A forward boost on each press, the talisman boost of avatar mode. The client starts no item
+     * interactions while its player is a passenger, so the talisman key itself never arrives.
+     */
+    public static final String BOOST_ACTION = "Tamework_Flight_Boost";
+    /** Fires the flight config's Ability2 combat ability from the mount. */
+    public static final String ABILITY2_ACTION = "Tamework_Flight_Ability2";
+    /** Fires the flight config's Ability3 combat ability from the mount. */
+    public static final String ABILITY3_ACTION = "Tamework_Flight_Ability3";
     public static final List<String> ACTION_IDS = List.of(FORWARD_ACTION, BACK_ACTION, ASCEND_ACTION,
-            DESCEND_ACTION, SPRINT_ACTION, LEFT_ACTION, RIGHT_ACTION, DISMOUNT_ACTION);
+            DESCEND_ACTION, SPRINT_ACTION, LEFT_ACTION, RIGHT_ACTION, DISMOUNT_ACTION, FREELOOK_ACTION,
+            BOOST_ACTION, ABILITY2_ACTION, ABILITY3_ACTION);
     /**
      * How long after mounting a dismount press is ignored. The dismount key defaults to the
      * interact key, so the press that mounted would otherwise end the flight at once.
@@ -45,6 +58,7 @@ public final class HybridFlightInput {
     static final int SPRINT = 1 << 4;
     static final int LEFT = 1 << 5;
     static final int RIGHT = 1 << 6;
+    static final int FREELOOK = 1 << 7;
 
     private HybridFlightInput() {
     }
@@ -62,6 +76,7 @@ public final class HybridFlightInput {
             case SPRINT_ACTION -> SPRINT;
             case LEFT_ACTION -> LEFT;
             case RIGHT_ACTION -> RIGHT;
+            case FREELOOK_ACTION -> FREELOOK;
             default -> 0;
         };
     }
@@ -81,6 +96,20 @@ public final class HybridFlightInput {
         return forward == back ? 0.0 : forward ? 1.0 : -1.0;
     }
 
+    /** The combat ability slot a fresh press of an ability action asks for, or null. */
+    @Nullable
+    static AvatarFlightCombatAbilitySlot abilityRequest(@Nullable String actionId,
+                                                        @Nullable InputActionTrigger trigger) {
+        if (trigger != InputActionTrigger.Started || actionId == null) {
+            return null;
+        }
+        return switch (actionId) {
+            case ABILITY2_ACTION -> AvatarFlightCombatAbilitySlot.ABILITY_2;
+            case ABILITY3_ACTION -> AvatarFlightCombatAbilitySlot.ABILITY_3;
+            default -> null;
+        };
+    }
+
     /** True for a fresh press of the dismount action once the mounting press has passed. */
     static boolean isDismountRequest(@Nullable String actionId,
                                      @Nullable InputActionTrigger trigger,
@@ -95,6 +124,10 @@ public final class HybridFlightInput {
         boolean left = (held & LEFT) != 0;
         boolean right = (held & RIGHT) != 0;
         return left == right ? 0.0 : right ? 1.0 : -1.0;
+    }
+
+    static boolean freelookHeld(int held) {
+        return (held & FREELOOK) != 0;
     }
 
     static boolean sprintHeld(int held) {
@@ -123,6 +156,13 @@ public final class HybridFlightInput {
                                 @Nullable String actionId,
                                 @Nullable InputActionTrigger trigger,
                                 long now) {
+        if (BOOST_ACTION.equals(actionId)) {
+            if (trigger == InputActionTrigger.Started) {
+                input.queueReinsBoost(now);
+                input.setLastInputAtMs(now);
+            }
+            return;
+        }
         int key = keyFor(actionId);
         if (key == 0) {
             return;

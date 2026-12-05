@@ -3,6 +3,7 @@ package com.alechilles.alecstamework.avatarflight.hybrid;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightComponent;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightInputComponent;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightMountLifecycleService;
+import com.alechilles.alecstamework.config.assets.AvatarFlightCombatAbilitySlot;
 import com.alechilles.alecstamework.config.assets.TwAvatarFlightConfig;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
@@ -45,6 +46,12 @@ public final class HybridFlightInputListener {
         if (HybridFlightInput.isDismountRequest(event.getActionId(), event.getTrigger(),
                 flight.getEnabledAtMs(), now)) {
             requestDismount(ref, store);
+            return;
+        }
+        AvatarFlightCombatAbilitySlot ability =
+                HybridFlightInput.abilityRequest(event.getActionId(), event.getTrigger());
+        if (ability != null) {
+            HybridFlightAbility.fire(store, ref, flight, ability, now);
             return;
         }
         HybridFlightInput.onAction(input, TwAvatarFlightConfig.resolve(flight.getConfigId()),

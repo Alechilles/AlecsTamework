@@ -153,7 +153,8 @@ public final class TameworkAvatarFlightCombatAbilityInteraction extends SimpleIn
                 rootInteractionId);
     }
 
-    static void publishAcceptedAbility(
+    /** Tells activity listeners that a flight combat ability was accepted for a player. */
+    public static void publishAcceptedAbility(
             @Nullable UUID playerId,
             @Nullable String flightConfigId,
             @Nonnull AvatarFlightCombatAbilitySlot slot,

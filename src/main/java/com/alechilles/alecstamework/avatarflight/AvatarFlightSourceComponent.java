@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.avatarflight;
 
+import com.alechilles.alecstamework.avatarflight.hybrid.HybridFreelook;
 import com.alechilles.alecstamework.Tamework;
 import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.codec.KeyedCodec;
@@ -237,6 +238,12 @@ public final class AvatarFlightSourceComponent implements Component<EntityStore>
         public double verticalSpeed;
         public boolean onGround;
         public boolean inFluid;
+        /** Ticks left during which the head follows the rider's camera to aim an ability. */
+        public int aimTicks;
+        /** Ticks left before a lost seat may be restored again. */
+        public int reseatCooldownTicks;
+        /** The heading held while the rider looks around. */
+        public final HybridFreelook freelook = new HybridFreelook();
 
         void copyInto(@Nonnull HybridBody target) {
             target.pendingTicks = pendingTicks;
@@ -249,6 +256,9 @@ public final class AvatarFlightSourceComponent implements Component<EntityStore>
             target.verticalSpeed = verticalSpeed;
             target.onGround = onGround;
             target.inFluid = inFluid;
+            target.aimTicks = aimTicks;
+            target.reseatCooldownTicks = reseatCooldownTicks;
+            freelook.copyInto(target.freelook);
         }
     }
 

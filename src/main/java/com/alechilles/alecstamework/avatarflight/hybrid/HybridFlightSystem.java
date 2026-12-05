@@ -285,10 +285,27 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
                             @Nonnull CommandBuffer<EntityStore> commandBuffer) {
         // Covers the client's own dismount key, death and teleports.
         MountedComponent mounted = commandBuffer.getComponent(riderRef, MountedComponent.getComponentType());
+        if (body.reseatCooldownTicks > 0) {
+            body.reseatCooldownTicks--;
+        }
         if (mounted == null || !npcRef.equals(mounted.getMountedToEntity())) {
             body.missingMountTicks++;
-            if (body.missingMountTicks > MOUNT_GRACE_TICKS) {
-                scheduleEnd(riderRef, riderUuid, commandBuffer);
+            switch (HybridSeatRecovery.decide(mounted != null,
+                    distanceSquared(transform, commandBuffer.getComponent(riderRef,
+                            TransformComponent.getComponentType())),
+                    body.reseatCooldownTicks, body.missingMountTicks, MOUNT_GRACE_TICKS)) {
+                case RESEAT -> {
+                    commandBuffer.putComponent(riderRef, MountedComponent.getComponentType(),
+                            AvatarFlightHybridRider.seat(npcRef,
+                                    config.getRiderVisual().getSeatOffsetX(),
+                                    config.getRiderVisual().getSeatOffsetY(),
+                                    config.getRiderVisual().getSeatOffsetZ()));
+                    body.reseatCooldownTicks = HybridSeatRecovery.RESEAT_COOLDOWN_TICKS;
+                    body.missingMountTicks = 0;
+                }
+                case END -> scheduleEnd(riderRef, riderUuid, commandBuffer);
+                case WAIT -> {
+                }
             }
             return;
         }
@@ -299,10 +316,18 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
         boolean wasFlying = flight.getMode() != AvatarFlightMode.GROUNDED;
         HeadRotation look = commandBuffer.getComponent(riderRef, HeadRotation.getComponentType());
         Rotation3f lookRotation = look == null ? null : look.getRotation();
-        float lookYaw = lookRotation == null ? Float.NaN : lookRotation.yaw();
-        // A grounded body stays level; only flight follows the look up and down.
-        float lookPitch = lookRotation == null ? Float.NaN : wasFlying ? lookRotation.pitch() : 0.0f;
         int heldKeys = input.getHybridHeldKeys();
+        // While freelook is held the body steers by the look it had on the press, and the
+        // camera is free to orbit.
+        HybridFreelook.Look steer = body.freelook.step(HybridFlightInput.freelookHeld(heldKeys),
+                lookRotation == null ? Float.NaN : lookRotation.yaw(),
+                lookRotation == null ? Float.NaN : lookRotation.pitch());
+        if (steer.recenter()) {
+            recenterCamera(chunk, index, riderRef, config, steer, commandBuffer);
+        }
+        float lookYaw = steer.yaw();
+        // A grounded body stays level; only flight follows the look up and down.
+        float lookPitch = wasFlying || Float.isNaN(steer.pitch()) ? steer.pitch() : 0.0f;
         // In flight the body follows the look. On the ground the walk follows the look and the
         // body turns to face the way it walks, so the camera stays put while strafing.
         float targetYaw = wasFlying ? lookYaw : lookYaw + HybridFlightSteering.groundFacingOffset(
@@ -382,7 +407,16 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
         transform.getRotation().set(bodyPitch, body.yaw, bodyRoll);
         HeadRotation head = chunk.getComponent(index, HeadRotation.getComponentType());
         if (head != null && head.getRotation() != null) {
-            head.getRotation().set(bodyPitch, body.yaw, bodyRoll);
+            // An ability aims along the head. While one runs, the head follows the rider's camera.
+            if (body.aimTicks > 0 && lookRotation != null && Float.isFinite(lookRotation.yaw())
+                    && Float.isFinite(lookRotation.pitch())) {
+                head.getRotation().set(lookRotation.pitch(), lookRotation.yaw(), 0.0f);
+            } else {
+                head.getRotation().set(bodyPitch, body.yaw, bodyRoll);
+            }
+        }
+        if (body.aimTicks > 0) {
+            body.aimTicks--;
         }
         MovementStatesComponent states = chunk.getComponent(index, MovementStatesComponent.getComponentType());
         if (states != null) {
@@ -437,6 +471,37 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
             states.onGround = true;
         }
         return states;
+    }
+
+    /** Sends the follow camera back behind the heading freelook held. */
+    private static void recenterCamera(@Nonnull ArchetypeChunk<EntityStore> chunk,
+                                       int index,
+                                       @Nonnull Ref<EntityStore> riderRef,
+                                       @Nonnull TwAvatarFlightConfig config,
+                                       @Nonnull HybridFreelook.Look look,
+                                       @Nonnull CommandBuffer<EntityStore> commandBuffer) {
+        NetworkId networkId = chunk.getComponent(index, NetworkId.getComponentType());
+        PlayerRef playerRef = commandBuffer.getComponent(riderRef, PlayerRef.getComponentType());
+        if (networkId == null || playerRef == null) {
+            return;
+        }
+        try {
+            AvatarFlightHybridRider.sendFollowCamera(playerRef, networkId.getId(),
+                    config.getHybrid().getCameraDistance(), look.yaw(), look.pitch());
+        } catch (RuntimeException exception) {
+            // The connection is closing; the flight ends with it.
+        }
+    }
+
+    /** Squared distance between two entities, or NaN when either position is unknown. */
+    private static double distanceSquared(@Nullable TransformComponent a, @Nullable TransformComponent b) {
+        if (a == null || b == null || a.getPosition() == null || b.getPosition() == null) {
+            return Double.NaN;
+        }
+        double dx = a.getPosition().x - b.getPosition().x;
+        double dy = a.getPosition().y - b.getPosition().y;
+        double dz = a.getPosition().z - b.getPosition().z;
+        return dx * dx + dy * dy + dz * dz;
     }
 
     private void scheduleEnd(@Nonnull Ref<EntityStore> riderRef,

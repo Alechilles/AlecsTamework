@@ -1,6 +1,7 @@
 package com.alechilles.alecstamework.avatarflight.hybrid;
 
 import com.alechilles.alecstamework.avatarflight.AvatarFlightInputComponent;
+import com.alechilles.alecstamework.config.assets.AvatarFlightCombatAbilitySlot;
 import com.alechilles.alecstamework.config.assets.TwAvatarFlightConfig;
 import com.hypixel.hytale.protocol.InputActionTrigger;
 import org.junit.jupiter.api.Test;
@@ -154,5 +155,40 @@ class HybridFlightInputTest {
 
     private static void release(AvatarFlightInputComponent input, String action, long now) {
         HybridFlightInput.onAction(input, CONFIG, action, InputActionTrigger.Completed, now);
+    }
+
+    @Test
+    void boostPressQueuesOneBoostAndHoldsNoKey() {
+        AvatarFlightInputComponent input = new AvatarFlightInputComponent();
+        HybridFlightInput.onAction(input, CONFIG, HybridFlightInput.BOOST_ACTION,
+                InputActionTrigger.Started, 1_000L);
+        HybridFlightInput.onAction(input, CONFIG, HybridFlightInput.BOOST_ACTION,
+                InputActionTrigger.Completed, 1_050L);
+        assertEquals(0, input.getHybridHeldKeys());
+        assertTrue(input.consumeReinsBoost(1_100L, 500L));
+        assertFalse(input.consumeReinsBoost(1_100L, 500L));
+    }
+
+    @Test
+    void freelookIsHeldLikeAnyOtherKeyAndMovesNothing() {
+        int held = HybridFlightInput.update(0, HybridFlightInput.keyFor(HybridFlightInput.FREELOOK_ACTION),
+                InputActionTrigger.Started);
+        assertTrue(HybridFlightInput.freelookHeld(held));
+        assertEquals(0.0, HybridFlightInput.forwardAxis(held));
+        assertEquals(0.0, HybridFlightInput.strafeAxis(held));
+        assertFalse(HybridFlightInput.freelookHeld(HybridFlightInput.update(held,
+                HybridFlightInput.FREELOOK, InputActionTrigger.Canceled)));
+    }
+
+    @Test
+    void abilityKeysAskForTheirSlotOnceForEachPress() {
+        assertEquals(AvatarFlightCombatAbilitySlot.ABILITY_2, HybridFlightInput.abilityRequest(
+                HybridFlightInput.ABILITY2_ACTION, InputActionTrigger.Started));
+        assertEquals(AvatarFlightCombatAbilitySlot.ABILITY_3, HybridFlightInput.abilityRequest(
+                HybridFlightInput.ABILITY3_ACTION, InputActionTrigger.Started));
+        assertEquals(null, HybridFlightInput.abilityRequest(
+                HybridFlightInput.ABILITY2_ACTION, InputActionTrigger.Completed));
+        assertEquals(null, HybridFlightInput.abilityRequest(
+                HybridFlightInput.BOOST_ACTION, InputActionTrigger.Started));
     }
 }

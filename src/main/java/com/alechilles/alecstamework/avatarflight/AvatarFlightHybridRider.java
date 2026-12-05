@@ -83,6 +83,18 @@ public final class AvatarFlightHybridRider {
                                         int mountNetworkId,
                                         double distance,
                                         float yaw) {
+        sendFollowCamera(playerRef, mountNetworkId, distance, yaw, 0.0f);
+    }
+
+    /**
+     * Sends the follow camera looking along {@code yaw} and {@code pitch}. Sending it again
+     * while it is active moves the camera back to that rotation, which freelook uses on release.
+     */
+    public static void sendFollowCamera(@Nonnull PlayerRef playerRef,
+                                        int mountNetworkId,
+                                        double distance,
+                                        float yaw,
+                                        float pitch) {
         ServerCameraSettings settings = new ServerCameraSettings();
         settings.attachedToType = AttachedToType.EntityId;
         settings.attachedToEntityId = mountNetworkId;
@@ -93,7 +105,8 @@ public final class AvatarFlightHybridRider {
         settings.distance = (float) Math.min(Math.max(0.0, distance), MAX_CAMERA_DISTANCE);
         settings.rotationType = RotationType.Custom;
         settings.applyLookType = ApplyLookType.Rotation;
-        settings.rotation = new Direction(Float.isFinite(yaw) ? yaw : 0.0f, 0.0f, 0.0f);
+        settings.rotation = new Direction(Float.isFinite(yaw) ? yaw : 0.0f,
+                Float.isFinite(pitch) ? pitch : 0.0f, 0.0f);
         playerRef.getPacketHandler().writeNoCache(new SetServerCamera(ClientCameraView.Custom, true, settings));
     }
 

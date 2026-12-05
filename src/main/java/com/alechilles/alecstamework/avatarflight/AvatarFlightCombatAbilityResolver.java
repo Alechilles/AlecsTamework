@@ -49,8 +49,7 @@ public final class AvatarFlightCombatAbilityResolver {
     public Resolution resolve(@Nullable AvatarFlightComponent flight,
                               @Nullable TwAvatarFlightConfig config,
                               @Nullable AvatarFlightCombatAbilitySlot slot) {
-        // Hybrid flight has no combat abilities in this release.
-        if (flight == null || flight.isHybrid() || config == null || !config.isEnabled() || slot == null) {
+        if (flight == null || config == null || !config.isEnabled() || slot == null) {
             return Resolution.unavailable();
         }
         AvatarFlightCombatAbilitySettings ability = config.getCombatAbility(slot);
