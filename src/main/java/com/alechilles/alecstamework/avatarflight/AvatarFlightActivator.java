@@ -97,7 +97,11 @@ public final class AvatarFlightActivator {
         boolean hybrid = flight != null && flight.isHybrid();
         boolean restoreEquipment = !hybrid && config != null && config.getRiderVisual().isHideOwnerEquipment();
         boolean restoreModel = !hybrid && config != null && config.getModel().isApplyModel();
-        AvatarFlightTrailService.stopFastGlideTrail(flight, ref, store);
+        // Hybrid draws no trails on the rider. Rewriting the rider's model here would also make the
+        // client drop their skin, because it clears the skin on any model update sent without one.
+        if (!hybrid) {
+            AvatarFlightTrailService.stopFastGlideTrail(flight, ref, store);
+        }
         inventoryGuard.disengage(store, ref, flight);
         if (flight != null && !hybrid) {
             groundMovementService.restore(store, ref, flight);
