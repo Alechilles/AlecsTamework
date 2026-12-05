@@ -5,8 +5,8 @@
 ### Added
 
 - Avatar flight has a new beta mode, hybrid flight (Hytale 0.8). The server flies the real creature while you ride it as a
-  passenger with a follow camera. Turn it on with `"Mode": "Hybrid"` in an avatar flight config. It adds five rebindable
-  keybinds (forward, brake, launch and rise, descend, sprint boost). The example pack includes a dragon to try it.
+  passenger with a follow camera. Turn it on with `"Mode": "Hybrid"` in an avatar flight config. It adds seven rebindable
+  keybinds (forward, brake, left, right, launch and rise, descend, run and boost). The example pack includes a dragon to try it.
 - API: for harvest, cull and breeding outcomes, `HusbandryOutcomeContext` carries the animal's `happiness()` and
   `ageStage()` at the moment of the outcome, with capability `HUSBANDRY_OUTCOME_ANIMAL_STATE`. `happiness()` is the
   value the happiness inspector shows, on the role's happiness scale (0 to 100 by default), or null when there is no

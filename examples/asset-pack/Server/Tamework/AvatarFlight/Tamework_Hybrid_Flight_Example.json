@@ -9,7 +9,8 @@
     "PitchRateDegrees": 240.0,
     "MaxBodyPitchDegrees": 50.0,
     "MaxRollDegrees": 35.0,
-    "BankGain": 0.35
+    "BankGain": 0.35,
+    "GroundSprintMultiplier": 1.65
   },
   "Model": {
     "ApplyModel": false,

@@ -50,6 +50,11 @@ public final class AvatarFlightHybridSettings {
                     settings -> settings.bankGain)
             .documentation("Roll per unit of turn rate (radians of roll per radian per second of yaw). Inheritance: missing nested key inherits parent value.")
             .add()
+            .<Double>append(new KeyedCodec<>("GroundSprintMultiplier", Codec.DOUBLE),
+                    (settings, value) -> settings.groundSprintMultiplier = positive(value, 1.65),
+                    settings -> settings.groundSprintMultiplier)
+            .documentation("Multiplier on Movement.GroundedMoveSpeed while the sprint key is held and the mount walks forward on the ground. Kept between 1 and 4. Inheritance: missing nested key inherits parent value.")
+            .add()
             .build();
 
     double cameraDistance = 10.0;
@@ -59,6 +64,7 @@ public final class AvatarFlightHybridSettings {
     double maxBodyPitchDegrees = 50.0;
     double maxRollDegrees = 35.0;
     double bankGain = 0.35;
+    double groundSprintMultiplier = 1.65;
 
     public double getCameraDistance() {
         return Math.min(40.0, Math.max(0.0, cameraDistance));
@@ -88,6 +94,10 @@ public final class AvatarFlightHybridSettings {
         return Math.max(0.0, bankGain);
     }
 
+    public double getGroundSprintMultiplier() {
+        return Math.min(4.0, Math.max(1.0, groundSprintMultiplier));
+    }
+
     void inheritMissingFrom(@Nonnull AvatarFlightHybridSettings parent,
                             @Nonnull Set<String> explicitNestedKeys) {
         if (!explicitNestedKeys.contains("CameraDistance")) cameraDistance = parent.cameraDistance;
@@ -99,6 +109,9 @@ public final class AvatarFlightHybridSettings {
         }
         if (!explicitNestedKeys.contains("MaxRollDegrees")) maxRollDegrees = parent.maxRollDegrees;
         if (!explicitNestedKeys.contains("BankGain")) bankGain = parent.bankGain;
+        if (!explicitNestedKeys.contains("GroundSprintMultiplier")) {
+            groundSprintMultiplier = parent.groundSprintMultiplier;
+        }
     }
 
     private static double positive(Double value, double fallback) {

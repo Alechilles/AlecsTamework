@@ -171,8 +171,11 @@ Enable it on a `TwAvatarFlightConfig` with `"Mode": "Hybrid"` (the default is `"
 - `MaxBodyPitchDegrees` (50.0): the most the creature's body tilts up or down.
 - `MaxRollDegrees` (35.0): the most the creature banks in a turn.
 - `BankGain` (0.35): how strongly the turn rate banks the body.
+- `GroundSprintMultiplier` (1.65): how much faster than `Movement.GroundedMoveSpeed` the creature runs on the ground while the sprint key is held.
 
-Controls are five input actions that appear in the player's keybind settings and can be rebound. They share their default keys with the matching movement keys: `Tamework_Flight_Forward` (W, speed up), `Tamework_Flight_Back` (S, brake and fly backward), `Tamework_Flight_Ascend` (Space, launch and rise), `Tamework_Flight_Descend` (left control, descend) and `Tamework_Flight_Sprint` (left shift, boost). Flap, airbrake and boost stay on Flightmaster's Talisman.
+Controls are seven input actions that appear in the player's keybind settings and can be rebound. They share their default keys with the matching movement keys: `Tamework_Flight_Forward` (W, speed up), `Tamework_Flight_Back` (S, brake to a stop and then fly backward), `Tamework_Flight_Left` and `Tamework_Flight_Right` (A and D, strafe), `Tamework_Flight_Ascend` (Space, launch and rise), `Tamework_Flight_Descend` (left control, descend) and `Tamework_Flight_Sprint` (left shift, run on the ground and boost in the air). Flap, airbrake and boost stay on Flightmaster's Talisman.
+
+In the air the creature keeps gliding forward with no key held, trading speed and height with the look pitch as in avatar mode. It hovers once it has stopped. On the ground W, S, A and D walk relative to the way the body faces.
 
 The beta does not include flight XP, launch and boost VFX, audio, trails, combat abilities, or live refresh of the rider's armour. A world transfer ends the flight.
 

@@ -311,6 +311,12 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
 
         long now = System.currentTimeMillis();
         HybridFlightInput.applyHeld(input, config, body.onGround, now);
+        int heldKeys = input.getHybridHeldKeys();
+        // Avatar mode reads forward intent from the player's own motion, so a glide carries on
+        // without a key. The rider here does not move themselves, so read it from the flight.
+        double forwardSpeed = -Math.sin(body.yaw) * flight.getVelocityX()
+                - Math.cos(body.yaw) * flight.getVelocityZ();
+        input.setForwardAxis(HybridFlightInput.flightForwardAxis(heldKeys, wasFlying, forwardSpeed));
         input.setOnGround(body.onGround, now);
         input.setYawRadians((double) body.yaw);
         input.setPitchRadians((double) body.pitch);
@@ -318,9 +324,9 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
         // dismount check reads them before the next tick, so keep what the held keys set.
         boolean jumping = input.isJumping();
         boolean crouching = input.isCrouching();
+        // Held keys are re-applied every tick, so this input never goes stale between packets.
         AvatarFlightController.Input controllerInput = AvatarFlightMovementSystem.buildControllerInput(
-                input, flight, config, input.isStale(now, config.getInput().getIntentTimeoutMs()),
-                body.yaw, body.pitch, body.onGround, body.inFluid, now);
+                input, flight, config, false, body.yaw, body.pitch, body.onGround, body.inFluid, now);
         input.setJumping(jumping);
         input.setCrouching(crouching);
         AvatarFlightController.Output output = AvatarFlightMovementSystem.simulate(
@@ -329,6 +335,13 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
         commandBuffer.putComponent(riderRef, inputType, input);
 
         boolean flying = output.applyVelocity();
+        HybridFlightSteering.Heading walk = flying || input.isLaunchCharging()
+                ? new HybridFlightSteering.Heading(0.0, 0.0)
+                : HybridFlightSteering.groundHeading(body.yaw, controllerInput.forwardAxis(),
+                        controllerInput.strafeAxis());
+        // Sprint only speeds up a walk that goes forward, as it does for a player on foot.
+        boolean running = walk.isMoving() && HybridFlightInput.sprintHeld(heldKeys)
+                && controllerInput.forwardAxis() > 0.0;
         double dx;
         double dy;
         double dz;
@@ -338,10 +351,10 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
             dy = output.velocityY() * dt;
             dz = output.velocityZ() * dt;
         } else {
-            double speed = input.isLaunchCharging()
-                    ? 0.0 : config.getMovement().getGroundedMoveSpeed() * controllerInput.forwardAxis();
-            dx = -Math.sin(body.yaw) * speed * dt;
-            dz = -Math.cos(body.yaw) * speed * dt;
+            double speed = config.getMovement().getGroundedMoveSpeed()
+                    * (running ? config.getHybrid().getGroundSprintMultiplier() : 1.0);
+            dx = walk.x() * speed * dt;
+            dz = walk.z() * speed * dt;
             body.verticalSpeed = body.onGround
                     ? -GROUND_STICK_SPEED
                     : Math.max(-config.getMovement().getMaxFallSpeed(), body.verticalSpeed - GRAVITY * dt);
@@ -369,7 +382,7 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
         MovementStatesComponent states = chunk.getComponent(index, MovementStatesComponent.getComponentType());
         if (states != null) {
             states.setMovementStates(movementStates(states.getMovementStates(), flying, output.fastFlight(),
-                    output.horizontalIdle(), body.onGround, Math.abs(controllerInput.forwardAxis()) > 0.0));
+                    output.horizontalIdle(), body.onGround, walk.isMoving(), running));
         }
         if (!flying && body.onGround) {
             session.captureLastSafeGround(position.x, position.y, position.z, body.yaw);
@@ -386,7 +399,8 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
                                          boolean fast,
                                          boolean horizontalIdle,
                                          boolean onGround,
-                                         boolean walking) {
+                                         boolean walking,
+                                         boolean running) {
         MovementStates states = previous == null ? new MovementStates() : new MovementStates(previous);
         states.flying = flying;
         states.swimming = false;
@@ -412,8 +426,8 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
         } else {
             states.idle = !walking;
             states.horizontalIdle = !walking;
-            states.walking = walking;
-            states.running = false;
+            states.walking = walking && !running;
+            states.running = walking && running;
             states.falling = false;
             states.onGround = true;
         }

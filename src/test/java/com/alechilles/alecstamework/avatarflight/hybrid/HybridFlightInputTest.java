@@ -98,6 +98,33 @@ class HybridFlightInputTest {
     }
 
     @Test
+    void leftAndRightSetTheStrafeAxisAndCancelWhenBothHeld() {
+        AvatarFlightInputComponent input = new AvatarFlightInputComponent();
+
+        press(input, HybridFlightInput.RIGHT_ACTION, 1_000L);
+        assertEquals(1.0, input.getStrafeAxis());
+        press(input, HybridFlightInput.LEFT_ACTION, 1_010L);
+        assertEquals(0.0, input.getStrafeAxis());
+        release(input, HybridFlightInput.RIGHT_ACTION, 1_020L);
+        assertEquals(-1.0, input.getStrafeAxis());
+    }
+
+    @Test
+    void flightGlidesOnWithoutAKeyUntilItStops() {
+        assertEquals(1.0, HybridFlightInput.flightForwardAxis(0, true, 6.0));
+        assertEquals(0.0, HybridFlightInput.flightForwardAxis(0, true, 0.1));
+        // Drifting backward with no key is not a wish to keep backing up.
+        assertEquals(0.0, HybridFlightInput.flightForwardAxis(0, true, -2.0));
+    }
+
+    @Test
+    void backKeyBrakesAGlideAndGroundedWalkNeedsAKey() {
+        assertEquals(-1.0, HybridFlightInput.flightForwardAxis(HybridFlightInput.BACK, true, 6.0));
+        assertEquals(0.0, HybridFlightInput.flightForwardAxis(0, false, 6.0));
+        assertEquals(1.0, HybridFlightInput.flightForwardAxis(HybridFlightInput.FORWARD, false, 0.0));
+    }
+
+    @Test
     void unrelatedActionChangesNothing() {
         AvatarFlightInputComponent input = new AvatarFlightInputComponent();
 

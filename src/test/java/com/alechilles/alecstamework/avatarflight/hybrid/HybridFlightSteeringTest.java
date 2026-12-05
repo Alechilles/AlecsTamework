@@ -77,4 +77,18 @@ class HybridFlightSteeringTest {
         assertEquals(0.0f, next.pitch());
         assertTrue(Float.isFinite(next.roll()));
     }
+
+    @Test
+    void groundWalkStrafesToTheBodysRightAndDiagonalsAreNoFaster() {
+        // Yaw 0 faces -Z, so right is +X.
+        HybridFlightSteering.Heading right = HybridFlightSteering.groundHeading(0.0f, 0.0, 1.0);
+        assertEquals(1.0, right.x(), 1.0e-9);
+        assertEquals(0.0, right.z(), 1.0e-9);
+
+        HybridFlightSteering.Heading diagonal = HybridFlightSteering.groundHeading(0.0f, 1.0, -1.0);
+        assertTrue(diagonal.x() < 0.0 && diagonal.z() < 0.0);
+        assertEquals(1.0, Math.hypot(diagonal.x(), diagonal.z()), 1.0e-9);
+
+        assertTrue(!HybridFlightSteering.groundHeading(0.0f, 0.0, 0.0).isMoving());
+    }
 }

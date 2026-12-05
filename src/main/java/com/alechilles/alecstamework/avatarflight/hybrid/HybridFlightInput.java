@@ -21,14 +21,20 @@ public final class HybridFlightInput {
     public static final String ASCEND_ACTION = "Tamework_Flight_Ascend";
     public static final String DESCEND_ACTION = "Tamework_Flight_Descend";
     public static final String SPRINT_ACTION = "Tamework_Flight_Sprint";
-    public static final List<String> ACTION_IDS =
-            List.of(FORWARD_ACTION, BACK_ACTION, ASCEND_ACTION, DESCEND_ACTION, SPRINT_ACTION);
+    public static final String LEFT_ACTION = "Tamework_Flight_Left";
+    public static final String RIGHT_ACTION = "Tamework_Flight_Right";
+    public static final List<String> ACTION_IDS = List.of(FORWARD_ACTION, BACK_ACTION, ASCEND_ACTION,
+            DESCEND_ACTION, SPRINT_ACTION, LEFT_ACTION, RIGHT_ACTION);
+    /** Forward speed in blocks per second below which a flight with no key held counts as stopped. */
+    static final double GLIDE_MIN_FORWARD_SPEED = 0.25;
 
     static final int FORWARD = 1;
     static final int BACK = 1 << 1;
     static final int ASCEND = 1 << 2;
     static final int DESCEND = 1 << 3;
     static final int SPRINT = 1 << 4;
+    static final int LEFT = 1 << 5;
+    static final int RIGHT = 1 << 6;
 
     private HybridFlightInput() {
     }
@@ -44,6 +50,8 @@ public final class HybridFlightInput {
             case ASCEND_ACTION -> ASCEND;
             case DESCEND_ACTION -> DESCEND;
             case SPRINT_ACTION -> SPRINT;
+            case LEFT_ACTION -> LEFT;
+            case RIGHT_ACTION -> RIGHT;
             default -> 0;
         };
     }
@@ -61,6 +69,30 @@ public final class HybridFlightInput {
         boolean forward = (held & FORWARD) != 0;
         boolean back = (held & BACK) != 0;
         return forward == back ? 0.0 : forward ? 1.0 : -1.0;
+    }
+
+    /** Positive is right. Left and right cancel out when both are held. */
+    static double strafeAxis(int held) {
+        boolean left = (held & LEFT) != 0;
+        boolean right = (held & RIGHT) != 0;
+        return left == right ? 0.0 : right ? 1.0 : -1.0;
+    }
+
+    static boolean sprintHeld(int held) {
+        return (held & SPRINT) != 0;
+    }
+
+    /**
+     * Forward intent for the flight controller. A held forward or back key decides it. With
+     * neither held, a mount that is flying forward keeps gliding, as avatar mode does when it
+     * reads the intent from the player's own motion; a stopped or backward-drifting mount
+     * hovers. On the ground only the keys count.
+     */
+    static double flightForwardAxis(int held, boolean flying, double forwardSpeed) {
+        if ((held & (FORWARD | BACK)) != 0 || !flying) {
+            return forwardAxis(held);
+        }
+        return forwardSpeed > GLIDE_MIN_FORWARD_SPEED ? 1.0 : 0.0;
     }
 
     /**
@@ -82,8 +114,8 @@ public final class HybridFlightInput {
     }
 
     /**
-     * Writes the held keys into the input: forward axis, ascend as jump, descend as crouch and
-     * sprint, through the launch-charge rules avatar mode uses. Stamps the input time while any
+     * Writes the held keys into the input: forward and strafe axes, ascend as jump, descend as
+     * crouch and sprint, through the launch-charge rules avatar mode uses. Stamps the input time while any
      * key is held so held intent does not go stale.
      */
     public static void applyHeld(@Nonnull AvatarFlightInputComponent input,
@@ -92,7 +124,7 @@ public final class HybridFlightInput {
                                  long now) {
         int held = input.getHybridHeldKeys();
         input.setForwardAxis(forwardAxis(held));
-        input.setStrafeAxis(0.0);
+        input.setStrafeAxis(strafeAxis(held));
         input.setVerticalAxis(0.0);
         AvatarFlightHeldKeys.apply(input, config, now,
                 (held & ASCEND) != 0, (held & DESCEND) != 0, (held & SPRINT) != 0, grounded, true);

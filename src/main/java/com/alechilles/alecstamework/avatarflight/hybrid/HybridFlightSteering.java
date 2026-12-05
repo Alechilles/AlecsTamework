@@ -80,6 +80,30 @@ final class HybridFlightSteering {
         return wrapped - PI;
     }
 
+    /**
+     * Horizontal direction of a grounded walk for the held axes, relative to the body yaw.
+     * Forward is the way the body faces and positive strafe is to its right. The length is at
+     * most 1, so a diagonal is no faster than a straight walk.
+     */
+    @Nonnull
+    static Heading groundHeading(float yaw, double forwardAxis, double strafeAxis) {
+        double rightYaw = yaw - Math.PI / 2.0;
+        double x = -Math.sin(yaw) * forwardAxis - Math.sin(rightYaw) * strafeAxis;
+        double z = -Math.cos(yaw) * forwardAxis - Math.cos(rightYaw) * strafeAxis;
+        double length = Math.hypot(x, z);
+        if (!Double.isFinite(length) || length < 1.0e-6) {
+            return new Heading(0.0, 0.0);
+        }
+        return length > 1.0 ? new Heading(x / length, z / length) : new Heading(x, z);
+    }
+
+    /** A horizontal direction with length 0 to 1. */
+    record Heading(double x, double z) {
+        boolean isMoving() {
+            return x != 0.0 || z != 0.0;
+        }
+    }
+
     private static float clamp(float value, float min, float max) {
         return value < min ? min : (value > max ? max : value);
     }
