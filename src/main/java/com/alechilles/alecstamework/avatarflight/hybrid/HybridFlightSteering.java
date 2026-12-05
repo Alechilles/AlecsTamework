@@ -97,6 +97,21 @@ final class HybridFlightSteering {
         return length > 1.0 ? new Heading(x / length, z / length) : new Heading(x, z);
     }
 
+    /**
+     * Yaw to add to the look yaw so a grounded body faces the way it walks instead of
+     * sidestepping. A walk with a forward or pure sideways part faces its travel direction. A
+     * walk that backs up faces the opposite way, so the body keeps backing up at an angle. No
+     * strafe means no offset.
+     */
+    static float groundFacingOffset(double forwardAxis, double strafeAxis) {
+        if (strafeAxis == 0.0 || !Double.isFinite(forwardAxis) || !Double.isFinite(strafeAxis)) {
+            return 0.0f;
+        }
+        return forwardAxis < 0.0
+                ? (float) -Math.atan2(-strafeAxis, -forwardAxis)
+                : (float) -Math.atan2(strafeAxis, forwardAxis);
+    }
+
     /** A horizontal direction with length 0 to 1. */
     record Heading(double x, double z) {
         boolean isMoving() {

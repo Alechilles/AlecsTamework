@@ -53,7 +53,12 @@ public final class AvatarFlightHybridSettings {
             .<Double>append(new KeyedCodec<>("GroundSprintMultiplier", Codec.DOUBLE),
                     (settings, value) -> settings.groundSprintMultiplier = positive(value, 1.65),
                     settings -> settings.groundSprintMultiplier)
-            .documentation("Multiplier on Movement.GroundedMoveSpeed while the sprint key is held and the mount walks forward on the ground. Kept between 1 and 4. Inheritance: missing nested key inherits parent value.")
+            .documentation("Multiplier on Movement.GroundedMoveSpeed while the sprint key is held and the mount is not backing up on the ground. Kept between 1 and 4. Inheritance: missing nested key inherits parent value.")
+            .add()
+            .<Double>append(new KeyedCodec<>("GroundBackwardMultiplier", Codec.DOUBLE),
+                    (settings, value) -> settings.groundBackwardMultiplier = positive(value, 0.5),
+                    settings -> settings.groundBackwardMultiplier)
+            .documentation("Multiplier on Movement.GroundedMoveSpeed while the mount backs up on the ground. Kept between 0.05 and 1. Inheritance: missing nested key inherits parent value.")
             .add()
             .build();
 
@@ -65,6 +70,7 @@ public final class AvatarFlightHybridSettings {
     double maxRollDegrees = 35.0;
     double bankGain = 0.35;
     double groundSprintMultiplier = 1.65;
+    double groundBackwardMultiplier = 0.5;
 
     public double getCameraDistance() {
         return Math.min(40.0, Math.max(0.0, cameraDistance));
@@ -98,6 +104,10 @@ public final class AvatarFlightHybridSettings {
         return Math.min(4.0, Math.max(1.0, groundSprintMultiplier));
     }
 
+    public double getGroundBackwardMultiplier() {
+        return Math.min(1.0, Math.max(0.05, groundBackwardMultiplier));
+    }
+
     void inheritMissingFrom(@Nonnull AvatarFlightHybridSettings parent,
                             @Nonnull Set<String> explicitNestedKeys) {
         if (!explicitNestedKeys.contains("CameraDistance")) cameraDistance = parent.cameraDistance;
@@ -111,6 +121,9 @@ public final class AvatarFlightHybridSettings {
         if (!explicitNestedKeys.contains("BankGain")) bankGain = parent.bankGain;
         if (!explicitNestedKeys.contains("GroundSprintMultiplier")) {
             groundSprintMultiplier = parent.groundSprintMultiplier;
+        }
+        if (!explicitNestedKeys.contains("GroundBackwardMultiplier")) {
+            groundBackwardMultiplier = parent.groundBackwardMultiplier;
         }
     }
 

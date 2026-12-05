@@ -10,7 +10,8 @@
     "MaxBodyPitchDegrees": 50.0,
     "MaxRollDegrees": 35.0,
     "BankGain": 0.35,
-    "GroundSprintMultiplier": 1.65
+    "GroundSprintMultiplier": 1.65,
+    "GroundBackwardMultiplier": 0.5
   },
   "Model": {
     "ApplyModel": false,

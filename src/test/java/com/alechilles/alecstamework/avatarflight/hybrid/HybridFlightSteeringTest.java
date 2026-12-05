@@ -91,4 +91,33 @@ class HybridFlightSteeringTest {
 
         assertTrue(!HybridFlightSteering.groundHeading(0.0f, 0.0, 0.0).isMoving());
     }
+
+    @Test
+    void groundedBodyFacesTheWayItWalksAndBacksUpAtAnAngle() {
+        float lookYaw = 0.7f;
+        // Strafing right: a body turned by the offset walks straight ahead along the strafe.
+        assertSameHeading(
+                HybridFlightSteering.groundHeading(lookYaw, 0.0, 1.0),
+                HybridFlightSteering.groundHeading(
+                        lookYaw + HybridFlightSteering.groundFacingOffset(0.0, 1.0), 1.0, 0.0));
+        // Forward and left: it faces the diagonal.
+        assertSameHeading(
+                HybridFlightSteering.groundHeading(lookYaw, 1.0, -1.0),
+                HybridFlightSteering.groundHeading(
+                        lookYaw + HybridFlightSteering.groundFacingOffset(1.0, -1.0), 1.0, 0.0));
+        // Back and right: it faces away from the travel direction, so it is still backing up.
+        assertSameHeading(
+                HybridFlightSteering.groundHeading(lookYaw, -1.0, 1.0),
+                HybridFlightSteering.groundHeading(
+                        lookYaw + HybridFlightSteering.groundFacingOffset(-1.0, 1.0), -1.0, 0.0));
+        // Straight forward or back keeps facing the look.
+        assertEquals(0.0f, HybridFlightSteering.groundFacingOffset(1.0, 0.0));
+        assertEquals(0.0f, HybridFlightSteering.groundFacingOffset(-1.0, 0.0));
+    }
+
+    private static void assertSameHeading(HybridFlightSteering.Heading expected,
+                                          HybridFlightSteering.Heading actual) {
+        assertEquals(expected.x(), actual.x(), 1.0e-6);
+        assertEquals(expected.z(), actual.z(), 1.0e-6);
+    }
 }

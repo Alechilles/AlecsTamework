@@ -302,16 +302,20 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
         float lookYaw = lookRotation == null ? Float.NaN : lookRotation.yaw();
         // A grounded body stays level; only flight follows the look up and down.
         float lookPitch = lookRotation == null ? Float.NaN : wasFlying ? lookRotation.pitch() : 0.0f;
+        int heldKeys = input.getHybridHeldKeys();
+        // In flight the body follows the look. On the ground the walk follows the look and the
+        // body turns to face the way it walks, so the camera stays put while strafing.
+        float targetYaw = wasFlying ? lookYaw : lookYaw + HybridFlightSteering.groundFacingOffset(
+                HybridFlightInput.forwardAxis(heldKeys), HybridFlightInput.strafeAxis(heldKeys));
         HybridFlightSteering.Angles angles = HybridFlightSteering.step(
                 new HybridFlightSteering.Angles(body.yaw, body.pitch, body.roll),
-                lookYaw, lookPitch, dt, HybridFlightSteering.Tuning.from(config.getHybrid()));
+                targetYaw, lookPitch, dt, HybridFlightSteering.Tuning.from(config.getHybrid()));
         body.yaw = angles.yaw();
         body.pitch = angles.pitch();
         body.roll = angles.roll();
 
         long now = System.currentTimeMillis();
         HybridFlightInput.applyHeld(input, config, body.onGround, now);
-        int heldKeys = input.getHybridHeldKeys();
         // Avatar mode reads forward intent from the player's own motion, so a glide carries on
         // without a key. The rider here does not move themselves, so read it from the flight.
         double forwardSpeed = -Math.sin(body.yaw) * flight.getVelocityX()
@@ -337,11 +341,11 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
         boolean flying = output.applyVelocity();
         HybridFlightSteering.Heading walk = flying || input.isLaunchCharging()
                 ? new HybridFlightSteering.Heading(0.0, 0.0)
-                : HybridFlightSteering.groundHeading(body.yaw, controllerInput.forwardAxis(),
-                        controllerInput.strafeAxis());
-        // Sprint only speeds up a walk that goes forward, as it does for a player on foot.
-        boolean running = walk.isMoving() && HybridFlightInput.sprintHeld(heldKeys)
-                && controllerInput.forwardAxis() > 0.0;
+                : HybridFlightSteering.groundHeading(Float.isFinite(lookYaw) ? lookYaw : body.yaw,
+                        controllerInput.forwardAxis(), controllerInput.strafeAxis());
+        // Backing up is slower and cannot sprint, as for a player on foot.
+        boolean backing = walk.isMoving() && controllerInput.forwardAxis() < 0.0;
+        boolean running = walk.isMoving() && !backing && HybridFlightInput.sprintHeld(heldKeys);
         double dx;
         double dy;
         double dz;
@@ -352,7 +356,8 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
             dz = output.velocityZ() * dt;
         } else {
             double speed = config.getMovement().getGroundedMoveSpeed()
-                    * (running ? config.getHybrid().getGroundSprintMultiplier() : 1.0);
+                    * (running ? config.getHybrid().getGroundSprintMultiplier()
+                    : backing ? config.getHybrid().getGroundBackwardMultiplier() : 1.0);
             dx = walk.x() * speed * dt;
             dz = walk.z() * speed * dt;
             body.verticalSpeed = body.onGround
