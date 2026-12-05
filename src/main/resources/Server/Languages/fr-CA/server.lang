@@ -2301,3 +2301,5 @@ tamework.inputAction.flight.left.name=Vol : gauche
 tamework.inputAction.flight.left.description=Quand vous montez un compagnon volant en vol hybride : aller à gauche. Partage sa touche avec aller à gauche.
 tamework.inputAction.flight.right.name=Vol : droite
 tamework.inputAction.flight.right.description=Quand vous montez un compagnon volant en vol hybride : aller à droite. Partage sa touche avec aller à droite.
+tamework.inputAction.flight.dismount.name=Vol : descendre de la monture
+tamework.inputAction.flight.dismount.description=Quand vous montez un compagnon volant en vol hybride : descendre de la monture. Partage sa touche avec interagir.

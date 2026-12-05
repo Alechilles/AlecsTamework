@@ -2313,3 +2313,5 @@ tamework.inputAction.flight.left.name=Flight: left
 tamework.inputAction.flight.left.description=While riding a flying companion in hybrid flight: move left. Shares this key with move left.
 tamework.inputAction.flight.right.name=Flight: right
 tamework.inputAction.flight.right.description=While riding a flying companion in hybrid flight: move right. Shares this key with move right.
+tamework.inputAction.flight.dismount.name=Flight: dismount
+tamework.inputAction.flight.dismount.description=While riding a flying companion in hybrid flight: get off. Shares this key with interact.

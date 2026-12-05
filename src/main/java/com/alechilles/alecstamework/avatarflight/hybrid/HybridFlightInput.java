@@ -23,8 +23,18 @@ public final class HybridFlightInput {
     public static final String SPRINT_ACTION = "Tamework_Flight_Sprint";
     public static final String LEFT_ACTION = "Tamework_Flight_Left";
     public static final String RIGHT_ACTION = "Tamework_Flight_Right";
+    /**
+     * Ends the flight. The client ignores its interact key while its camera is attached to the
+     * mount, so the usual dismount never reaches the server in hybrid flight.
+     */
+    public static final String DISMOUNT_ACTION = "Tamework_Flight_Dismount";
     public static final List<String> ACTION_IDS = List.of(FORWARD_ACTION, BACK_ACTION, ASCEND_ACTION,
-            DESCEND_ACTION, SPRINT_ACTION, LEFT_ACTION, RIGHT_ACTION);
+            DESCEND_ACTION, SPRINT_ACTION, LEFT_ACTION, RIGHT_ACTION, DISMOUNT_ACTION);
+    /**
+     * How long after mounting a dismount press is ignored. The dismount key defaults to the
+     * interact key, so the press that mounted would otherwise end the flight at once.
+     */
+    static final long DISMOUNT_GRACE_MS = 750L;
     /** Forward speed in blocks per second below which a flight with no key held counts as stopped. */
     static final double GLIDE_MIN_FORWARD_SPEED = 0.25;
 
@@ -69,6 +79,15 @@ public final class HybridFlightInput {
         boolean forward = (held & FORWARD) != 0;
         boolean back = (held & BACK) != 0;
         return forward == back ? 0.0 : forward ? 1.0 : -1.0;
+    }
+
+    /** True for a fresh press of the dismount action once the mounting press has passed. */
+    static boolean isDismountRequest(@Nullable String actionId,
+                                     @Nullable InputActionTrigger trigger,
+                                     long mountedAtMs,
+                                     long now) {
+        return DISMOUNT_ACTION.equals(actionId) && trigger == InputActionTrigger.Started
+                && now - mountedAtMs >= DISMOUNT_GRACE_MS;
     }
 
     /** Positive is right. Left and right cancel out when both are held. */

@@ -2301,3 +2301,5 @@ tamework.inputAction.flight.left.name=Flug: links
 tamework.inputAction.flight.left.description=Beim Reiten eines fliegenden Gefährten im Hybridflug: nach links bewegen. Teilt sich die Taste mit Linksbewegung.
 tamework.inputAction.flight.right.name=Flug: rechts
 tamework.inputAction.flight.right.description=Beim Reiten eines fliegenden Gefährten im Hybridflug: nach rechts bewegen. Teilt sich die Taste mit Rechtsbewegung.
+tamework.inputAction.flight.dismount.name=Flug: absteigen
+tamework.inputAction.flight.dismount.description=Beim Reiten eines fliegenden Gefährten im Hybridflug: absteigen. Teilt sich die Taste mit Interagieren.

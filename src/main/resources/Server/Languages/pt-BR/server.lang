@@ -2301,3 +2301,5 @@ tamework.inputAction.flight.left.name=Voo: esquerda
 tamework.inputAction.flight.left.description=Ao montar um companheiro voador no voo híbrido: mover para a esquerda. Compartilha a tecla com andar para a esquerda.
 tamework.inputAction.flight.right.name=Voo: direita
 tamework.inputAction.flight.right.description=Ao montar um companheiro voador no voo híbrido: mover para a direita. Compartilha a tecla com andar para a direita.
+tamework.inputAction.flight.dismount.name=Voo: desmontar
+tamework.inputAction.flight.dismount.description=Ao montar um companheiro voador no voo híbrido: desmontar. Compartilha a tecla com interagir.

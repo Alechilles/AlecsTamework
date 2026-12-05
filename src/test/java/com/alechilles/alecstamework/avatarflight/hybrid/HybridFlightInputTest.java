@@ -125,6 +125,20 @@ class HybridFlightInputTest {
     }
 
     @Test
+    void dismountNeedsAFreshPressAfterTheMountingPress() {
+        long mountedAt = 10_000L;
+        assertTrue(HybridFlightInput.isDismountRequest(
+                HybridFlightInput.DISMOUNT_ACTION, InputActionTrigger.Started, mountedAt, mountedAt + 2_000L));
+        // The interact press that mounted also starts this action.
+        assertFalse(HybridFlightInput.isDismountRequest(
+                HybridFlightInput.DISMOUNT_ACTION, InputActionTrigger.Started, mountedAt, mountedAt + 100L));
+        assertFalse(HybridFlightInput.isDismountRequest(
+                HybridFlightInput.DISMOUNT_ACTION, InputActionTrigger.Completed, mountedAt, mountedAt + 2_000L));
+        assertFalse(HybridFlightInput.isDismountRequest(
+                HybridFlightInput.FORWARD_ACTION, InputActionTrigger.Started, mountedAt, mountedAt + 2_000L));
+    }
+
+    @Test
     void unrelatedActionChangesNothing() {
         AvatarFlightInputComponent input = new AvatarFlightInputComponent();
 
