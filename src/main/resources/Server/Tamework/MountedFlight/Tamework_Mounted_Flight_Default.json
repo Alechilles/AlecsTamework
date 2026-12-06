@@ -2,8 +2,7 @@
   "Enabled": true,
   "Priority": 0,
   "Model": {
-    "ApplyModel": true,
-    "ModelId": "NordicDrake"
+    "ApplyModel": false
   },
   "Input": {
     "IntentTimeoutMs": 750.0,
