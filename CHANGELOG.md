@@ -6,7 +6,7 @@
 
 - Avatar flight has a new beta mode, hybrid flight (Hytale 0.8). The server flies the real creature while you ride it as a
   passenger with a follow camera. Turn it on with `"Mode": "Hybrid"` in an avatar flight config. It adds twelve rebindable
-  keybinds (forward, brake, left, right, launch and rise, descend, run and boost, dismount, hold to look around,
+  keybinds (forward, brake, left, right, jump with launch and rise, descend, run and boost, dismount, hold to look around,
   boost, and the two combat abilities, which the creature itself uses along your camera). The example pack includes a dragon to try it.
 - API: for harvest, cull and breeding outcomes, `HusbandryOutcomeContext` carries the animal's `happiness()` and
   `ageStage()` at the moment of the outcome, with capability `HUSBANDRY_OUTCOME_ANIMAL_STATE`. `happiness()` is the
