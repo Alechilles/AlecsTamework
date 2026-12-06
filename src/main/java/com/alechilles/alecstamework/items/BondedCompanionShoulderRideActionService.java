@@ -227,7 +227,7 @@ final class BondedCompanionShoulderRideActionService {
             if (settings == null || !settings.isConfigured()) return;
             MountedByComponent mountedBy = liveStore.getComponent(livePlayer, MountedByComponent.getComponentType());
             int seatIndex = mountedBy == null ? MountedComponent.DRIVER_SEAT_INDEX
-                    : mountedBy.getAvailableSeatIndex(1, liveStore);
+                    : mountedBy.getAvailableSeatIndex(mountedBy.getPassengers().size() + 1, liveStore);
             if (seatIndex == MountedByComponent.NO_SEAT_AVAILABLE) return;
             if (marker != null) {
                 if (marker.hasCapturedState()

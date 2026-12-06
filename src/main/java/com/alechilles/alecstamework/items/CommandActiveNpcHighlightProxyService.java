@@ -50,7 +50,7 @@ final class CommandActiveNpcHighlightProxyService {
 
         MountedByComponent mountedBy = store.getComponent(parentNpcRef, MountedByComponent.getComponentType());
         int seatIndex = mountedBy == null ? MountedComponent.DRIVER_SEAT_INDEX
-                : mountedBy.getAvailableSeatIndex(1, store);
+                : mountedBy.getAvailableSeatIndex(mountedBy.getPassengers().size() + 1, store);
         if (seatIndex == MountedByComponent.NO_SEAT_AVAILABLE) {
             return null;
         }

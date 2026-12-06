@@ -30,9 +30,6 @@ import java.util.logging.Level;
 final class NativeMountMovementApplication {
     private static final String EMPTY_ROLE_ID = "Empty_Role";
     private static final String MOVE_SPEED_MULTIPLIER_EFFECT_KEY = "MoveSpeedMultiplier";
-    private static final String DEFAULT_MOUNT_ANCHOR_X_PARAM = "MountAnchorX";
-    private static final String DEFAULT_MOUNT_ANCHOR_Y_PARAM = "MountAnchorY";
-    private static final String DEFAULT_MOUNT_ANCHOR_Z_PARAM = "MountAnchorZ";
 
     private final ActionTameworkInteract owner;
     private final NativeMountMovementSettingsService movementSettings = new NativeMountMovementSettingsService();
@@ -76,19 +73,14 @@ final class NativeMountMovementApplication {
         }
         String sourceRoleId = sourceRole.id();
         double multiplier = selectNativeMountMultiplier(resolveMovementMultiplier(npcRef, sourceRoleId, store));
-        float anchorX = (float) owner.getRoleNumberParam(role, DEFAULT_MOUNT_ANCHOR_X_PARAM, 0.0);
-        float anchorY = (float) owner.getRoleNumberParam(role, DEFAULT_MOUNT_ANCHOR_Y_PARAM, 0.0);
-        float anchorZ = (float) owner.getRoleNumberParam(role, DEFAULT_MOUNT_ANCHOR_Z_PARAM, 0.0);
-        // NPCMountComponent now accepts named anchors only.
-        if (anchorX != 0.0f || anchorY != 0.0f || anchorZ != 0.0f) {
-            return false;
-        }
+        String anchorNodeName = NativeMountAnchor.resolve(owner, role);
         NPCMountComponent mount = store.ensureAndGetComponent(npcRef, mountType);
         if (mount == null) {
             return fail(role, "ensure_npc_mount_failed");
         }
         mount.setOriginalRoleName(sourceRoleId);
         mount.setOwnerPlayerRef(riderPlayerRef);
+        mount.setAnchorNodeName(anchorNodeName);
         npc.playAnimation(npcRef, AnimationSlot.Status, null, store);
         movementSettings.rememberLiveRoleProfile(sourceRoleId, owner.resolveRoleScopes(role));
         boolean riderSettingsApplied = movementSettings.applyScaledSettings(
@@ -126,7 +118,7 @@ final class NativeMountMovementApplication {
             }
         }
         RoleChangeSystem.requestRoleChange(npcRef, role, emptyRoleIndex, false, null, null, store);
-        logApplied(role, sourceRoleId, originalRoleIndex, multiplier, riderSettingsApplied, anchorX, anchorY, anchorZ);
+        logApplied(role, sourceRoleId, originalRoleIndex, multiplier, riderSettingsApplied, anchorNodeName);
         return true;
     }
 
@@ -153,18 +145,16 @@ final class NativeMountMovementApplication {
                                    int sourceRoleIndex,
                                    double multiplier,
                                    boolean riderSettingsApplied,
-                                   float anchorX,
-                                   float anchorY,
-                                   float anchorZ) {
+                                   String anchorNodeName) {
         Tamework instance = Tamework.getInstance();
         if (instance == null || !instance.isDebugRideEnabled() || instance.getLogger() == null) {
             return;
         }
         instance.getLogger().at(Level.INFO).log(
                 "TameworkMount debug: stage=native actionRole=%s sourceRole=%s sourceRoleIndex=%s "
-                        + "multiplier=%s riderSettingsApplied=%s anchor=%s/%s/%s",
+                        + "multiplier=%s riderSettingsApplied=%s anchorNodeName=%s",
                 role == null ? "<null>" : role.getRoleName(), sourceRoleId, sourceRoleIndex,
-                multiplier, riderSettingsApplied, anchorX, anchorY, anchorZ
+                multiplier, riderSettingsApplied, anchorNodeName
         );
     }
 

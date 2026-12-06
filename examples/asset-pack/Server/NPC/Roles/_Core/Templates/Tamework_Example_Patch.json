@@ -126,14 +126,8 @@
       "Value": false,
       "Description": "Whether this NPC can be mounted after patching."
     },
-    "MountAnchorX": {
-      "Value": 0
-    },
-    "MountAnchorY": {
-      "Value": 0.8
-    },
-    "MountAnchorZ": {
-      "Value": 0.3
+    "MountAnchorNodeName": {
+      "Value": "Mount-Attachment"
     },
     "MountMovementConfig": {
       "Value": "Mount"

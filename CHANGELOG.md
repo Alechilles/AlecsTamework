@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Hytale 0.8 native and mounted-glide rides use `MountAnchorNodeName` (default `Mount-Attachment`);
+  legacy numeric anchors warn once per role instead of refusing rides, and example roles use named anchors.
+- Removed the unconditional startup warning about numeric rider offsets.
+- Avatar-flight parking, shoulder companions and highlight proxies can attach when their target already has passengers.
+
 ## 5.16.0 - Turn Crash Fixes - 2026-12-06
 
 ### Added

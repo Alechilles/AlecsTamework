@@ -525,7 +525,6 @@ public class Tamework extends JavaPlugin {
     }
 
     private void setupInternal() {
-        getLogger().atWarning().log("NPC mounts with numeric rider offsets are not available on Hytale 0.8 yet");
         companionProgressionSignalBus = new CompanionProgressionSignalBus();
         if (!CompanionProgressionSignalBus.installForTamework(
                 this, companionProgressionSignalToken, companionProgressionSignalBus)) {

@@ -169,13 +169,7 @@ final class InteractionMountEffects {
                     npcNetworkId != null,
                     npcTransformReady);
         }
-        float anchorX = (float) owner.getRoleNumberParam(role, DEFAULT_MOUNT_ANCHOR_X_PARAM, 0.0);
-        float anchorY = (float) owner.getRoleNumberParam(role, DEFAULT_MOUNT_ANCHOR_Y_PARAM, 0.0);
-        float anchorZ = (float) owner.getRoleNumberParam(role, DEFAULT_MOUNT_ANCHOR_Z_PARAM, 0.0);
-        // NPCMountComponent now accepts named anchors only.
-        if (anchorX != 0.0f || anchorY != 0.0f || anchorZ != 0.0f) {
-            return false;
-        }
+        String anchorNodeName = NativeMountAnchor.resolve(owner, role);
         MountedGlideStaleStateCleanup.clearInvalidRiderState(
                 playerRef,
                 playerComponent,
@@ -245,6 +239,7 @@ final class InteractionMountEffects {
         }
         createdMount.setOriginalRoleName(role.getRoleName());
         createdMount.setOwnerPlayerRef(playerRefComponent);
+        createdMount.setAnchorNodeName(anchorNodeName);
 
         store.putComponent(npcRef, glideMountType, glideMount);
         store.putComponent(playerRef, glideRiderType, glideRider);
@@ -253,23 +248,19 @@ final class InteractionMountEffects {
         boolean movementConfigApplied =
                 applyMovementConfig(playerRef, playerRefComponent, playerComponent, store, movementConfigId);
         logMountDebug(role, "mounted_glide", "native_npc_mount_attach",
-                "networkId=%s anchor=%s/%s/%s nativeMount=%s",
+                "networkId=%s anchorNodeName=%s nativeMount=%s",
                 npcNetworkId.getId(),
-                anchorX,
-                anchorY,
-                anchorZ,
+                anchorNodeName,
                 true);
         logMountDebug(role, "mounted_glide", "applied",
-                "npcUuid=%s riderUuid=%s networkId=%s state=%s controller=%s config=%s anchor=%s/%s/%s movementConfig=%s movementConfigApplied=%s",
+                "npcUuid=%s riderUuid=%s networkId=%s state=%s controller=%s config=%s anchorNodeName=%s movementConfig=%s movementConfigApplied=%s",
                 npcUuid.getUuid(),
                 riderUuid.getUuid(),
                 npcNetworkId.getId(),
                 glideState,
                 glideController,
                 config.getId(),
-                anchorX,
-                anchorY,
-                anchorZ,
+                anchorNodeName,
                 movementConfigId,
                 movementConfigApplied);
         return true;
