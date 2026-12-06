@@ -44,6 +44,7 @@ import com.alechilles.alecstamework.avatarflight.AvatarFlightSourceVisibilitySys
 import com.alechilles.alecstamework.avatarflight.hybrid.HybridFlightInput;
 import com.alechilles.alecstamework.avatarflight.hybrid.HybridFlightInputListener;
 import com.alechilles.alecstamework.avatarflight.hybrid.HybridFlightSystem;
+import com.alechilles.alecstamework.avatarflight.hybrid.HybridRiderDamageSystem;
 import com.alechilles.alecstamework.avatarflight.hybrid.HybridRiderVisibilityFilter;
 import com.alechilles.alecstamework.commands.SpawnBeaconVisualizationService;
 import com.alechilles.alecstamework.commands.TameworkCommandRoot;
@@ -1319,6 +1320,9 @@ public class Tamework extends JavaPlugin {
                         avatarFlightInputComponentType,
                         TransformComponent.getComponentType()
                 ));
+        deferEntitySystem(TameworkRuntimeModule.AVATAR_FLIGHT,
+                "avatar-flight-hybrid-rider-damage",
+                () -> new HybridRiderDamageSystem(avatarFlightSourceComponentType));
         deferEntitySystem(TameworkRuntimeModule.AVATAR_FLIGHT,
                 "avatar-flight-hybrid-rider-visibility",
                 () -> new HybridRiderVisibilityFilter(avatarFlightComponentType));
