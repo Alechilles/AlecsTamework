@@ -323,11 +323,18 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
         int heldKeys = input.getHybridHeldKeys();
         // While freelook is held the body steers by the look it had on the press, and the
         // camera is free to orbit.
-        HybridFreelook.Look steer = body.freelook.step(HybridFlightInput.freelookHeld(heldKeys),
-                lookRotation == null ? Float.NaN : lookRotation.yaw(),
-                lookRotation == null ? Float.NaN : lookRotation.pitch());
-        if (steer.recenter()) {
-            recenterCamera(chunk, index, riderRef, config, steer, commandBuffer);
+        float rawYaw = lookRotation == null ? Float.NaN : lookRotation.yaw();
+        float rawPitch = lookRotation == null ? Float.NaN : lookRotation.pitch();
+        HybridFreelook.Look steer = body.freelook.step(HybridFlightInput.freelookHeld(heldKeys), rawYaw, rawPitch);
+        boolean viewChanged = input.isHybridRiderView() != body.riderView;
+        if (viewChanged || steer.recenter()) {
+            // A sent camera takes the rotation it carries. A view switch keeps the look the
+            // rider has; the end of a freelook goes back behind the held heading.
+            body.riderView = input.isHybridRiderView();
+            boolean keepLook = !steer.recenter() && Float.isFinite(rawYaw) && Float.isFinite(rawPitch);
+            sendCamera(chunk, index, riderRef, config, body.riderView,
+                    keepLook ? rawYaw : steer.recenter() ? steer.yaw() : body.yaw,
+                    keepLook ? rawPitch : steer.recenter() ? steer.pitch() : 0.0f, commandBuffer);
         }
         float lookYaw = steer.yaw();
         // A grounded body stays level; only flight follows the look up and down.
@@ -495,21 +502,29 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
                 && model.getModel().getAnimationSetMap().containsKey(RUN_ANIMATION);
     }
 
-    /** Sends the follow camera back behind the heading freelook held. */
-    private static void recenterCamera(@Nonnull ArchetypeChunk<EntityStore> chunk,
-                                       int index,
-                                       @Nonnull Ref<EntityStore> riderRef,
-                                       @Nonnull TwAvatarFlightConfig config,
-                                       @Nonnull HybridFreelook.Look look,
-                                       @Nonnull CommandBuffer<EntityStore> commandBuffer) {
+    /** Sends the rider the camera of their current view, looking along {@code yaw} and {@code pitch}. */
+    private static void sendCamera(@Nonnull ArchetypeChunk<EntityStore> chunk,
+                                   int index,
+                                   @Nonnull Ref<EntityStore> riderRef,
+                                   @Nonnull TwAvatarFlightConfig config,
+                                   boolean riderView,
+                                   float yaw,
+                                   float pitch,
+                                   @Nonnull CommandBuffer<EntityStore> commandBuffer) {
         NetworkId networkId = chunk.getComponent(index, NetworkId.getComponentType());
         PlayerRef playerRef = commandBuffer.getComponent(riderRef, PlayerRef.getComponentType());
         if (networkId == null || playerRef == null) {
             return;
         }
         try {
-            AvatarFlightHybridRider.sendFollowCamera(playerRef, networkId.getId(),
-                    config.getHybrid().getCameraDistance(), look.yaw(), look.pitch());
+            if (riderView) {
+                AvatarFlightHybridRider.sendRiderCamera(playerRef, networkId.getId(),
+                        HybridFlightInput.riderViewHeight(config.getHybrid().getRiderViewHeight(),
+                                config.getRiderVisual().getSeatOffsetY()), yaw, pitch);
+            } else {
+                AvatarFlightHybridRider.sendFollowCamera(playerRef, networkId.getId(),
+                        config.getHybrid().getCameraDistance(), yaw, pitch);
+            }
         } catch (RuntimeException exception) {
             // The connection is closing; the flight ends with it.
         }

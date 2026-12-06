@@ -205,6 +205,26 @@ class HybridFlightInputTest {
     }
 
     @Test
+    void viewKeySwitchesTheViewOncePerPressAndHoldsNoKey() {
+        AvatarFlightInputComponent input = new AvatarFlightInputComponent();
+
+        press(input, HybridFlightInput.VIEW_ACTION, 1_000L);
+        assertTrue(input.isHybridRiderView());
+        release(input, HybridFlightInput.VIEW_ACTION, 1_100L);
+        assertTrue(input.isHybridRiderView());
+        assertEquals(0, input.getHybridHeldKeys());
+
+        press(input, HybridFlightInput.VIEW_ACTION, 1_200L);
+        assertFalse(input.isHybridRiderView());
+    }
+
+    @Test
+    void riderViewSitsAboveTheSeatUnlessTheConfigNamesAHeight() {
+        assertEquals(3.2 + HybridFlightInput.RIDER_EYE_ABOVE_SEAT, HybridFlightInput.riderViewHeight(0.0, 3.2));
+        assertEquals(6.0, HybridFlightInput.riderViewHeight(6.0, 3.2));
+    }
+
+    @Test
     void unrelatedActionChangesNothing() {
         AvatarFlightInputComponent input = new AvatarFlightInputComponent();
 

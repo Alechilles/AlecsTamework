@@ -4,6 +4,7 @@
   "Mode": "Hybrid",
   "Hybrid": {
     "CameraDistance": 12.0,
+    "RiderViewHeight": 0.0,
     "TurnGain": 8.0,
     "YawRateDegrees": 360.0,
     "PitchRateDegrees": 240.0,

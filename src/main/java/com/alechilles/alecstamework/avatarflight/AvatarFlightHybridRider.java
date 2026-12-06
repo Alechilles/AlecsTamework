@@ -9,6 +9,7 @@ import com.hypixel.hytale.protocol.AttachedToType;
 import com.hypixel.hytale.protocol.ClientCameraView;
 import com.hypixel.hytale.protocol.Direction;
 import com.hypixel.hytale.protocol.MovementControllerType;
+import com.hypixel.hytale.protocol.Position;
 import com.hypixel.hytale.protocol.PositionDistanceOffsetType;
 import com.hypixel.hytale.protocol.RotationType;
 import com.hypixel.hytale.protocol.ServerCameraSettings;
@@ -95,19 +96,45 @@ public final class AvatarFlightHybridRider {
                                         double distance,
                                         float yaw,
                                         float pitch) {
+        ServerCameraSettings settings = mountCamera(mountNetworkId, yaw, pitch);
+        settings.eyeOffset = true;
+        settings.distance = (float) Math.min(Math.max(0.0, distance), MAX_CAMERA_DISTANCE);
+        playerRef.getPacketHandler().writeNoCache(new SetServerCamera(ClientCameraView.Custom, true, settings));
+    }
+
+    /**
+     * Sends the rider's-eye view: the same camera with no distance, {@code height} blocks above
+     * the mount's origin. The client hides the rider's own model while its camera follows the
+     * mount, so the view is clear of the rider. The camera cannot follow a part of the model
+     * and its offset does not turn with the mount, so the view sits over the origin, not on
+     * the head or exactly on an off-centre seat.
+     */
+    public static void sendRiderCamera(@Nonnull PlayerRef playerRef,
+                                       int mountNetworkId,
+                                       double height,
+                                       float yaw,
+                                       float pitch) {
+        ServerCameraSettings settings = mountCamera(mountNetworkId, yaw, pitch);
+        settings.eyeOffset = false;
+        settings.distance = 0.0f;
+        settings.positionOffset = new Position(0.0, Math.min(Math.max(0.0, height), MAX_CAMERA_DISTANCE), 0.0);
+        playerRef.getPacketHandler().writeNoCache(new SetServerCamera(ClientCameraView.Custom, true, settings));
+    }
+
+    /** What the follow camera and the rider's view share: attached to the mount, turned by the mouse. */
+    @Nonnull
+    private static ServerCameraSettings mountCamera(int mountNetworkId, float yaw, float pitch) {
         ServerCameraSettings settings = new ServerCameraSettings();
         settings.attachedToType = AttachedToType.EntityId;
         settings.attachedToEntityId = mountNetworkId;
         settings.followAttachedEntity = true;
-        settings.eyeOffset = true;
         settings.isFirstPerson = false;
         settings.positionDistanceOffsetType = PositionDistanceOffsetType.DistanceOffsetRaycast;
-        settings.distance = (float) Math.min(Math.max(0.0, distance), MAX_CAMERA_DISTANCE);
         settings.rotationType = RotationType.Custom;
         settings.applyLookType = ApplyLookType.Rotation;
         settings.rotation = new Direction(Float.isFinite(yaw) ? yaw : 0.0f,
                 Float.isFinite(pitch) ? pitch : 0.0f, 0.0f);
-        playerRef.getPacketHandler().writeNoCache(new SetServerCamera(ClientCameraView.Custom, true, settings));
+        return settings;
     }
 
     /** Gives the rider their own camera back. Does nothing once the connection is gone. */

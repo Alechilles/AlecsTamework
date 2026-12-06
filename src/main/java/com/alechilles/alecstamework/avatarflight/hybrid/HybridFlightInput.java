@@ -43,9 +43,13 @@ public final class HybridFlightInput {
     public static final String ABILITY3_ACTION = "Tamework_Flight_Ability3";
     /** Held to walk on the ground instead of the default run. */
     public static final String WALK_ACTION = "Tamework_Flight_Walk";
+    /** Switches between the follow camera and the rider's-eye view on each press. */
+    public static final String VIEW_ACTION = "Tamework_Flight_View";
     public static final List<String> ACTION_IDS = List.of(FORWARD_ACTION, BACK_ACTION, ASCEND_ACTION,
             DESCEND_ACTION, SPRINT_ACTION, LEFT_ACTION, RIGHT_ACTION, DISMOUNT_ACTION, FREELOOK_ACTION,
-            BOOST_ACTION, ABILITY2_ACTION, ABILITY3_ACTION, WALK_ACTION);
+            BOOST_ACTION, ABILITY2_ACTION, ABILITY3_ACTION, WALK_ACTION, VIEW_ACTION);
+    /** How far above the seat the rider's-eye view sits when the config names no height. */
+    static final double RIDER_EYE_ABOVE_SEAT = 1.5;
     /**
      * How long after mounting a dismount press is ignored. The dismount key defaults to the
      * interact key, so the press that mounted would otherwise end the flight at once.
@@ -176,6 +180,14 @@ public final class HybridFlightInput {
                 && now - input.getLaunchChargeStartedAtMs() >= config.getLaunch().getMinChargeMs();
     }
 
+    /**
+     * Height of the rider's-eye view above the mount's origin: {@code Hybrid.RiderViewHeight}
+     * when set, else the seat height plus a seated rider's eye height.
+     */
+    static double riderViewHeight(double configuredHeight, double seatOffsetY) {
+        return configuredHeight > 0.0 ? configuredHeight : Math.max(0.0, seatOffsetY) + RIDER_EYE_ABOVE_SEAT;
+    }
+
     static boolean freelookHeld(int held) {
         return (held & FREELOOK) != 0;
     }
@@ -233,6 +245,14 @@ public final class HybridFlightInput {
         if (BOOST_ACTION.equals(actionId)) {
             if (trigger == InputActionTrigger.Started) {
                 input.queueReinsBoost(now);
+                input.setLastInputAtMs(now);
+            }
+            return;
+        }
+        if (VIEW_ACTION.equals(actionId)) {
+            if (trigger == InputActionTrigger.Started) {
+                // The hybrid tick sends the camera for the view picked here.
+                input.setHybridRiderView(!input.isHybridRiderView());
                 input.setLastInputAtMs(now);
             }
             return;

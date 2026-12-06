@@ -128,6 +128,8 @@ public final class AvatarFlightInputComponent implements Component<EntityStore> 
     private int hybridHeldKeys;
     /** Not persisted: when a hybrid ground hop was asked for, or 0. */
     private long hybridHopQueuedAtMs;
+    /** Not persisted: true while the rider has picked the rider's-eye view in hybrid flight. */
+    private boolean hybridRiderView;
 
     @Nullable
     public static ComponentType<EntityStore, AvatarFlightInputComponent> getComponentType() {
@@ -452,6 +454,14 @@ public final class AvatarFlightInputComponent implements Component<EntityStore> 
         this.hybridHeldKeys = hybridHeldKeys;
     }
 
+    public boolean isHybridRiderView() {
+        return hybridRiderView;
+    }
+
+    public void setHybridRiderView(boolean hybridRiderView) {
+        this.hybridRiderView = hybridRiderView;
+    }
+
     /** Asks the hybrid tick for one ground hop. */
     public void queueHybridHop(long nowMs) {
         hybridHopQueuedAtMs = nowMs;
@@ -496,6 +506,7 @@ public final class AvatarFlightInputComponent implements Component<EntityStore> 
         clone.launchHoldMs = launchHoldMs;
         clone.hybridHeldKeys = hybridHeldKeys;
         clone.hybridHopQueuedAtMs = hybridHopQueuedAtMs;
+        clone.hybridRiderView = hybridRiderView;
         return clone;
     }
 

@@ -50,6 +50,11 @@ public final class AvatarFlightHybridSettings {
                     settings -> settings.bankGain)
             .documentation("Roll per unit of turn rate (radians of roll per radian per second of yaw). Inheritance: missing nested key inherits parent value.")
             .add()
+            .<Double>append(new KeyedCodec<>("RiderViewHeight", Codec.DOUBLE),
+                    (settings, value) -> settings.riderViewHeight = nonNegative(value, 0.0),
+                    settings -> settings.riderViewHeight)
+            .documentation("Height in blocks above the mount's origin of the rider's-eye view the switch view key gives. 0 uses RiderVisual.SeatOffsetY plus 1.5. Kept between 0 and 40. Inheritance: missing nested key inherits parent value.")
+            .add()
             .<Double>append(new KeyedCodec<>("GroundSprintMultiplier", Codec.DOUBLE),
                     (settings, value) -> settings.groundSprintMultiplier = positive(value, 1.65),
                     settings -> settings.groundSprintMultiplier)
@@ -79,6 +84,7 @@ public final class AvatarFlightHybridSettings {
     double maxBodyPitchDegrees = 50.0;
     double maxRollDegrees = 35.0;
     double bankGain = 0.35;
+    double riderViewHeight = 0.0;
     double groundSprintMultiplier = 1.65;
     double groundBackwardMultiplier = 0.5;
     double groundWalkMultiplier = 0.4;
@@ -112,6 +118,11 @@ public final class AvatarFlightHybridSettings {
         return Math.max(0.0, bankGain);
     }
 
+    /** 0 means the seat height plus a seated rider's eye height. */
+    public double getRiderViewHeight() {
+        return Math.min(40.0, Math.max(0.0, riderViewHeight));
+    }
+
     public double getGroundSprintMultiplier() {
         return Math.min(4.0, Math.max(1.0, groundSprintMultiplier));
     }
@@ -139,6 +150,7 @@ public final class AvatarFlightHybridSettings {
         }
         if (!explicitNestedKeys.contains("MaxRollDegrees")) maxRollDegrees = parent.maxRollDegrees;
         if (!explicitNestedKeys.contains("BankGain")) bankGain = parent.bankGain;
+        if (!explicitNestedKeys.contains("RiderViewHeight")) riderViewHeight = parent.riderViewHeight;
         if (!explicitNestedKeys.contains("GroundSprintMultiplier")) {
             groundSprintMultiplier = parent.groundSprintMultiplier;
         }

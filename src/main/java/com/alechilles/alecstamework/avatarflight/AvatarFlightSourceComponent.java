@@ -242,6 +242,8 @@ public final class AvatarFlightSourceComponent implements Component<EntityStore>
         public int aimTicks;
         /** Ticks left before a lost seat may be restored again. */
         public int reseatCooldownTicks;
+        /** True while the camera last sent to the rider is the rider's-eye view. */
+        public boolean riderView;
         /** The heading held while the rider looks around. */
         public final HybridFreelook freelook = new HybridFreelook();
 
@@ -258,6 +260,7 @@ public final class AvatarFlightSourceComponent implements Component<EntityStore>
             target.inFluid = inFluid;
             target.aimTicks = aimTicks;
             target.reseatCooldownTicks = reseatCooldownTicks;
+            target.riderView = riderView;
             freelook.copyInto(target.freelook);
         }
     }
