@@ -75,6 +75,8 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
     private static final double GRAVITY = 32.0;
     /** Small downward speed while grounded so the mover keeps finding the ground. */
     private static final double GROUND_STICK_SPEED = 1.0;
+    /** How long a hop request waits for the next tick before it is dropped. */
+    private static final long HOP_MAX_AGE_MS = 250L;
 
     private final ComponentType<EntityStore, AvatarFlightSourceComponent> sourceType;
     private final ComponentType<EntityStore, AvatarFlightMountSessionComponent> sessionType;
@@ -341,6 +343,7 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
 
         long now = System.currentTimeMillis();
         HybridFlightInput.applyHeld(input, config, body.onGround, now);
+        boolean hopRequested = input.consumeHybridHop(now, HOP_MAX_AGE_MS);
         flight.setVelocityY(HybridFlightInput.verticalSpeedAfterDescent(
                 flight.getMode() == AvatarFlightMode.DESCENDING, input.isCrouching(), flight.getVelocityY()));
         // Avatar mode reads forward intent from the player's own motion, so a glide carries on
@@ -366,7 +369,7 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
         commandBuffer.putComponent(riderRef, inputType, input);
 
         boolean flying = output.applyVelocity();
-        HybridFlightSteering.Heading walk = flying || input.isLaunchCharging()
+        HybridFlightSteering.Heading walk = flying || HybridFlightInput.chargeLocksWalk(input, config, now)
                 ? new HybridFlightSteering.Heading(0.0, 0.0)
                 : HybridFlightSteering.groundHeading(Float.isFinite(lookYaw) ? lookYaw : body.yaw,
                         controllerInput.forwardAxis(), controllerInput.strafeAxis());
@@ -387,9 +390,15 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
                     : backing ? config.getHybrid().getGroundBackwardMultiplier() : 1.0);
             dx = walk.x() * speed * dt;
             dz = walk.z() * speed * dt;
-            body.verticalSpeed = body.onGround
-                    ? -GROUND_STICK_SPEED
-                    : Math.max(-config.getMovement().getMaxFallSpeed(), body.verticalSpeed - GRAVITY * dt);
+            double jumpSpeed = config.getHybrid().getGroundJumpSpeed();
+            if (hopRequested && body.onGround && jumpSpeed > 0.0) {
+                // A hop leaves the ground at the jump speed and gravity brings it back.
+                body.verticalSpeed = jumpSpeed;
+            } else {
+                body.verticalSpeed = body.onGround
+                        ? -GROUND_STICK_SPEED
+                        : Math.max(-config.getMovement().getMaxFallSpeed(), body.verticalSpeed - GRAVITY * dt);
+            }
             dy = body.verticalSpeed * dt;
         }
         Vector3d position = transform.getPosition();
@@ -400,7 +409,8 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
             HybridFlightMover.Result moved = HybridFlightMover.move(probe, position.x, position.y, position.z,
                     dx, dy, dz, !flying && body.onGround, 0.0, ChunkUtil.HEIGHT_MINUS_1);
             position.set(moved.x(), moved.y(), moved.z());
-            body.onGround = moved.onGround();
+            // A rising hop is off the ground even while the ground probe still reaches it.
+            body.onGround = moved.onGround() && body.verticalSpeed <= 0.0;
             body.inFluid = moved.inFluid();
         }
 

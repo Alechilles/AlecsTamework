@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Covers how hybrid flight input actions become avatar-flight input, with the default CrouchHold launch. */
+/** Covers how hybrid flight input actions become avatar-flight input, with the launch charge on the ascend key. */
 class HybridFlightInputTest {
     private static final TwAvatarFlightConfig CONFIG = TwAvatarFlightConfig.defaultConfig();
 
@@ -57,21 +57,61 @@ class HybridFlightInputTest {
     }
 
     @Test
-    void groundedDescendChargesLaunchAndReleaseQueuesIt() {
+    void groundedAscendHoldChargesLaunchAndReleaseQueuesItWithoutAHop() {
         AvatarFlightInputComponent input = new AvatarFlightInputComponent();
         input.setOnGround(true, 900L);
 
-        press(input, HybridFlightInput.DESCEND_ACTION, 1_000L);
+        // The descend key no longer charges the launch, whatever the config names for avatar mode.
+        press(input, HybridFlightInput.DESCEND_ACTION, 950L);
+        assertFalse(input.isLaunchCharging());
+        release(input, HybridFlightInput.DESCEND_ACTION, 960L);
+
+        press(input, HybridFlightInput.ASCEND_ACTION, 1_000L);
         assertTrue(input.isLaunchCharging());
-        assertFalse(input.isCrouching());
+        assertFalse(input.isJumping());
+        // Still short enough to be a hop, so the mount may keep walking.
+        assertFalse(HybridFlightInput.chargeLocksWalk(input, CONFIG, 1_200L));
 
         HybridFlightInput.applyHeld(input, CONFIG, true, 1_500L);
         assertTrue(input.isLaunchCharging());
+        assertTrue(HybridFlightInput.chargeLocksWalk(input, CONFIG, 1_500L));
 
-        release(input, HybridFlightInput.DESCEND_ACTION, 1_800L);
+        release(input, HybridFlightInput.ASCEND_ACTION, 1_800L);
         assertFalse(input.isLaunchCharging());
         assertNotEquals(0L, input.getLaunchReleasedAtMs());
         assertEquals(800L, input.getLaunchHoldMs());
+        assertFalse(input.consumeHybridHop(1_800L, 250L));
+    }
+
+    @Test
+    void shortGroundedAscendPressHopsOnce() {
+        AvatarFlightInputComponent input = new AvatarFlightInputComponent();
+        input.setOnGround(true, 900L);
+
+        press(input, HybridFlightInput.ASCEND_ACTION, 1_000L);
+        assertFalse(input.consumeHybridHop(1_000L, 250L));
+        release(input, HybridFlightInput.ASCEND_ACTION, 1_120L);
+
+        assertTrue(input.consumeHybridHop(1_130L, 250L));
+        assertFalse(input.consumeHybridHop(1_160L, 250L));
+    }
+
+    @Test
+    void airborneAscendPressDoesNotHop() {
+        AvatarFlightInputComponent input = new AvatarFlightInputComponent();
+        input.setOnGround(false, 900L);
+
+        press(input, HybridFlightInput.ASCEND_ACTION, 1_000L);
+        release(input, HybridFlightInput.ASCEND_ACTION, 1_120L);
+
+        assertFalse(input.consumeHybridHop(1_130L, 250L));
+    }
+
+    @Test
+    void withoutAChargedLaunchTheGroundedPressItselfHops() {
+        assertTrue(HybridFlightInput.isHopRequest(InputActionTrigger.Started, true, false, -1L, 500.0));
+        assertFalse(HybridFlightInput.isHopRequest(InputActionTrigger.Completed, true, false, -1L, 500.0));
+        assertFalse(HybridFlightInput.isHopRequest(InputActionTrigger.Started, false, false, -1L, 500.0));
     }
 
     @Test

@@ -60,6 +60,11 @@ public final class AvatarFlightHybridSettings {
                     settings -> settings.groundBackwardMultiplier)
             .documentation("Multiplier on Movement.GroundedMoveSpeed while the mount backs up on the ground. Kept between 0.05 and 1. Inheritance: missing nested key inherits parent value.")
             .add()
+            .<Double>append(new KeyedCodec<>("GroundJumpSpeed", Codec.DOUBLE),
+                    (settings, value) -> settings.groundJumpSpeed = nonNegative(value, 10.0),
+                    settings -> settings.groundJumpSpeed)
+            .documentation("Upward speed in blocks per second of the hop a short press of the ascend key gives on the ground. 0 turns the hop off. Kept between 0 and 40. Inheritance: missing nested key inherits parent value.")
+            .add()
             .build();
 
     double cameraDistance = 10.0;
@@ -71,6 +76,7 @@ public final class AvatarFlightHybridSettings {
     double bankGain = 0.35;
     double groundSprintMultiplier = 1.65;
     double groundBackwardMultiplier = 0.5;
+    double groundJumpSpeed = 10.0;
 
     public double getCameraDistance() {
         return Math.min(40.0, Math.max(0.0, cameraDistance));
@@ -108,6 +114,10 @@ public final class AvatarFlightHybridSettings {
         return Math.min(1.0, Math.max(0.05, groundBackwardMultiplier));
     }
 
+    public double getGroundJumpSpeed() {
+        return Math.min(40.0, Math.max(0.0, groundJumpSpeed));
+    }
+
     void inheritMissingFrom(@Nonnull AvatarFlightHybridSettings parent,
                             @Nonnull Set<String> explicitNestedKeys) {
         if (!explicitNestedKeys.contains("CameraDistance")) cameraDistance = parent.cameraDistance;
@@ -125,6 +135,7 @@ public final class AvatarFlightHybridSettings {
         if (!explicitNestedKeys.contains("GroundBackwardMultiplier")) {
             groundBackwardMultiplier = parent.groundBackwardMultiplier;
         }
+        if (!explicitNestedKeys.contains("GroundJumpSpeed")) groundJumpSpeed = parent.groundJumpSpeed;
     }
 
     private static double positive(Double value, double fallback) {

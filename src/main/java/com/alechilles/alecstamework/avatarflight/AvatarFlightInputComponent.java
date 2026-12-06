@@ -126,6 +126,8 @@ public final class AvatarFlightInputComponent implements Component<EntityStore> 
     private long launchHoldMs;
     /** Not persisted: hybrid input-action keys held right now, as bits the hybrid package defines. */
     private int hybridHeldKeys;
+    /** Not persisted: when a hybrid ground hop was asked for, or 0. */
+    private long hybridHopQueuedAtMs;
 
     @Nullable
     public static ComponentType<EntityStore, AvatarFlightInputComponent> getComponentType() {
@@ -450,6 +452,18 @@ public final class AvatarFlightInputComponent implements Component<EntityStore> 
         this.hybridHeldKeys = hybridHeldKeys;
     }
 
+    /** Asks the hybrid tick for one ground hop. */
+    public void queueHybridHop(long nowMs) {
+        hybridHopQueuedAtMs = nowMs;
+    }
+
+    /** Takes the queued hop. True when one was asked for no longer than {@code maxAgeMs} ago. */
+    public boolean consumeHybridHop(long nowMs, long maxAgeMs) {
+        boolean applies = queuedIntentApplies(hybridHopQueuedAtMs, nowMs, maxAgeMs);
+        hybridHopQueuedAtMs = 0L;
+        return applies;
+    }
+
     public void clearTransientVerticalIntent() {
         verticalAxis = 0.0;
         jumping = false;
@@ -481,6 +495,7 @@ public final class AvatarFlightInputComponent implements Component<EntityStore> 
         clone.launchReleasedAtMs = launchReleasedAtMs;
         clone.launchHoldMs = launchHoldMs;
         clone.hybridHeldKeys = hybridHeldKeys;
+        clone.hybridHopQueuedAtMs = hybridHopQueuedAtMs;
         return clone;
     }
 

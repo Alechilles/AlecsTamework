@@ -136,6 +136,41 @@ public final class HybridFlightInput {
         return left == right ? 0.0 : right ? 1.0 : -1.0;
     }
 
+    /**
+     * Whether an ascend-key event asks for a ground hop. With a charged launch the ascend key
+     * charges it while held on the ground, so a hop is a release before the charge reaches
+     * {@code Launch.MinChargeMs}; a longer hold is a launch. Without a launch the press itself
+     * hops.
+     *
+     * @param chargedMs how long the launch had charged before this event, or negative when no
+     *                  charge was running
+     */
+    static boolean isHopRequest(@Nullable InputActionTrigger trigger,
+                                boolean grounded,
+                                boolean launchEnabled,
+                                long chargedMs,
+                                double minChargeMs) {
+        if (trigger == null) {
+            return false;
+        }
+        if (!launchEnabled) {
+            return trigger == InputActionTrigger.Started && grounded;
+        }
+        return trigger != InputActionTrigger.Started && chargedMs >= 0L && chargedMs < minChargeMs;
+    }
+
+    /**
+     * Whether a launch charge holds the mount still. A charge shorter than
+     * {@code Launch.MinChargeMs} may still turn out to be a hop, and a running jump must not
+     * stall, so the walk stops only once the hold has become a launch.
+     */
+    static boolean chargeLocksWalk(@Nonnull AvatarFlightInputComponent input,
+                                   @Nonnull TwAvatarFlightConfig config,
+                                   long now) {
+        return input.isLaunchCharging()
+                && now - input.getLaunchChargeStartedAtMs() >= config.getLaunch().getMinChargeMs();
+    }
+
     static boolean freelookHeld(int held) {
         return (held & FREELOOK) != 0;
     }
@@ -177,15 +212,23 @@ public final class HybridFlightInput {
         if (key == 0) {
             return;
         }
+        boolean grounded = input.isOnGround();
+        long chargedMs = input.isLaunchCharging() ? now - input.getLaunchChargeStartedAtMs() : -1L;
         input.setHybridHeldKeys(update(input.getHybridHeldKeys(), key, trigger));
-        applyHeld(input, config, input.isOnGround(), now);
+        applyHeld(input, config, grounded, now);
+        if (key == ASCEND && isHopRequest(trigger, grounded, AvatarFlightHeldKeys.launchEnabled(config),
+                chargedMs, config.getLaunch().getMinChargeMs())) {
+            input.queueHybridHop(now);
+        }
         input.setLastInputAtMs(now);
     }
 
     /**
      * Writes the held keys into the input: forward and strafe axes, ascend as jump, descend as
-     * crouch and sprint, through the launch-charge rules avatar mode uses. Stamps the input time while any
-     * key is held so held intent does not go stale.
+     * crouch and sprint, through the launch-charge rules avatar mode uses. The ascend key is
+     * always the launch key here, whatever {@code Launch.PreferredInput} names for avatar
+     * mode: held on the ground it charges the launch. Stamps the input time while any key is
+     * held so held intent does not go stale.
      */
     public static void applyHeld(@Nonnull AvatarFlightInputComponent input,
                                  @Nonnull TwAvatarFlightConfig config,
@@ -195,8 +238,9 @@ public final class HybridFlightInput {
         input.setForwardAxis(forwardAxis(held));
         input.setStrafeAxis(strafeAxis(held));
         input.setVerticalAxis(0.0);
-        AvatarFlightHeldKeys.apply(input, config, now,
-                (held & ASCEND) != 0, (held & DESCEND) != 0, (held & SPRINT) != 0, grounded, true);
+        AvatarFlightHeldKeys.apply(input, now,
+                (held & ASCEND) != 0, (held & DESCEND) != 0, (held & SPRINT) != 0, grounded, true,
+                AvatarFlightHeldKeys.launchEnabled(config), false);
         if (held != 0) {
             input.setLastInputAtMs(now);
         }

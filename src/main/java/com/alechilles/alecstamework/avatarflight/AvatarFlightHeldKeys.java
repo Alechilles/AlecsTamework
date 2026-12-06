@@ -26,9 +26,29 @@ public final class AvatarFlightHeldKeys {
                              boolean sprintHeld,
                              boolean grounded,
                              boolean stateObserved) {
-        boolean launchEnabled = !config.isUnderwater() && config.getLaunch().isEnabled();
-        boolean jumpHoldLaunchInput = launchEnabled && usesJumpHoldLaunch(config);
-        boolean crouchHoldLaunchInput = launchEnabled && usesCrouchHoldLaunch(config);
+        boolean launchEnabled = launchEnabled(config);
+        apply(input, now, jumpHeld, crouchHeld, sprintHeld, grounded, stateObserved,
+                launchEnabled && usesJumpHoldLaunch(config), launchEnabled && usesCrouchHoldLaunch(config));
+    }
+
+    /** True when the config has a charged launch at all. */
+    public static boolean launchEnabled(@Nonnull TwAvatarFlightConfig config) {
+        return !config.isUnderwater() && config.getLaunch().isEnabled();
+    }
+
+    /**
+     * Applies one sample of held keys with the launch key named by the caller instead of read
+     * from {@code Launch.PreferredInput}. Hybrid mode uses it to put the launch on its ascend key.
+     */
+    public static void apply(@Nonnull AvatarFlightInputComponent input,
+                             long now,
+                             boolean jumpHeld,
+                             boolean crouchHeld,
+                             boolean sprintHeld,
+                             boolean grounded,
+                             boolean stateObserved,
+                             boolean jumpHoldLaunchInput,
+                             boolean crouchHoldLaunchInput) {
         boolean launchHeld = (jumpHoldLaunchInput && jumpHeld) || (crouchHoldLaunchInput && crouchHeld);
         handleLaunchCharge(input, now, jumpHoldLaunchInput || crouchHoldLaunchInput, launchHeld, grounded,
                 stateObserved);
