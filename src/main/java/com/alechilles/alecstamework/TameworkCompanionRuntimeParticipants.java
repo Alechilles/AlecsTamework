@@ -150,6 +150,8 @@ public final class TameworkCompanionRuntimeParticipants {
                 () -> new MountedFlightSystem(plugin.getMountedFlightSourceComponentType(),
                         plugin.getMountedFlightMountSessionComponentType(), plugin.getMountedFlightComponentType(),
                         plugin.getMountedFlightInputComponentType(), TransformComponent.getComponentType()));
+        participants.entitySystem(TameworkRuntimeModule.MOUNTED_FLIGHT, "mountedflightriderownmodelsystem",
+                () -> new MountedFlightRiderOwnModelSystem(plugin.getMountedFlightSourceComponentType()));
         participants.entitySystem(TameworkRuntimeModule.MOUNTED_FLIGHT, "mountedflighthudsystem",
                 () -> new MountedFlightHudSystem(plugin.getMountedFlightComponentType(),
                         plugin.getMountedFlightInputComponentType(), plugin.getMountedFlightMountSessionComponentType(),

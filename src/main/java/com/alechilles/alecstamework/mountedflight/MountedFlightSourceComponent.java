@@ -6,6 +6,8 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.component.Component;
 import com.hypixel.hytale.component.ComponentType;
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import java.util.UUID;
 import javax.annotation.Nonnull;
@@ -247,6 +249,20 @@ public final class MountedFlightSourceComponent implements Component<EntityStore
         public String standInArmorSignature = "";
         /** Ticks left before the rider's armour is compared again. */
         public int standInCheckTicks;
+        /**
+         * The rider while the rider's-eye view hides the stand-in rider from their own client,
+         * or null. The flight tick writes it and {@link MountedFlightRiderOwnModelSystem} acts on it.
+         */
+        @Nullable
+        public Ref<EntityStore> standInHiddenFor;
+        /** The rider whose client holds its own copy of the mount's model, or null when it holds the shared one. */
+        @Nullable
+        public Ref<EntityStore> ownModelRider;
+        /** The model component that copy was made from, to notice a newer shared model. */
+        @Nullable
+        public ModelComponent ownModelSource;
+        /** The entity scale that copy was sent with. */
+        public float ownModelScale;
         /** The heading held while the rider looks around. */
         public final MountedFlightFreelook freelook = new MountedFlightFreelook();
 
@@ -269,6 +285,10 @@ public final class MountedFlightSourceComponent implements Component<EntityStore
             target.viewAnchorGraceTicks = viewAnchorGraceTicks;
             target.standInArmorSignature = standInArmorSignature;
             target.standInCheckTicks = standInCheckTicks;
+            target.standInHiddenFor = standInHiddenFor;
+            target.ownModelRider = ownModelRider;
+            target.ownModelSource = ownModelSource;
+            target.ownModelScale = ownModelScale;
             freelook.copyInto(target.freelook);
         }
     }

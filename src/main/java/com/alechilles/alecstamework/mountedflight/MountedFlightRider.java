@@ -106,7 +106,8 @@ public final class MountedFlightRider {
      * Sends the rider's-eye view: the same camera on {@code anchorNetworkId}, the invisible
      * entity seated at the rider's head (see {@link MountedFlightViewAnchor}), {@code forward}
      * blocks along the look. Turning about the head and looking from just outside it keeps the
-     * stand-in rider's head out of the picture whichever way the rider looks. The client hides
+     * stand-in rider's head out of the picture whichever way the rider looks, for a stand-in
+     * that {@link MountedFlightRiderOwnModelSystem} cannot hide from the rider. The client hides
      * the rider's own model while its camera follows another entity.
      */
     public static void sendRiderCamera(@Nonnull PlayerRef playerRef,

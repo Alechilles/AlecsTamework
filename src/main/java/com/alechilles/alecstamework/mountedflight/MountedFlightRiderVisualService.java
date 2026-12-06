@@ -17,6 +17,9 @@ public final class MountedFlightRiderVisualService {
     private static final String PLAYER_MODEL = "Characters/Player.blockymodel";
     private static final String PLAYER_MOUNT_ANCHOR_MODEL =
             "Tamework/MountedFlight/Rider/Player_MountAnchor.blockymodel";
+    /** The nodes of {@link #PLAYER_MOUNT_ANCHOR_MODEL} with no geometry. The repo's tools folder has its generator. */
+    private static final String PLAYER_MOUNT_ANCHOR_HIDDEN_MODEL =
+            "Tamework/MountedFlight/Rider/Player_MountAnchor_Hidden.blockymodel";
 
     /**
      * Returns {@code baseModel} without old rider attachments and with new ones drawn from the
@@ -61,6 +64,26 @@ public final class MountedFlightRiderVisualService {
             }
         }
         return copyWithAttachments(model, filtered);
+    }
+
+    /**
+     * Returns {@code model} with its stand-in rider drawn as nothing: the body is swapped for one
+     * with the same nodes and no geometry, and the skin, cosmetic and equipment attachments that
+     * follow it are dropped. The nodes stay because the rider's-eye view sits on the stand-in's
+     * head node. Returns null when the model has no stand-in built on the standard player body.
+     */
+    @Nullable
+    public static Model modelWithHiddenRider(@Nonnull Model model) {
+        ModelAttachment[] attachments = model.getAttachments();
+        int riderStart = attachments == null ? -1 : firstRiderBodyAttachmentIndex(attachments);
+        if (riderStart < 0) {
+            return null;
+        }
+        ModelAttachment body = attachments[riderStart];
+        ModelAttachment[] kept = Arrays.copyOf(attachments, riderStart + 1);
+        kept[riderStart] = new ModelAttachment(PLAYER_MOUNT_ANCHOR_HIDDEN_MODEL, body.getTexture(),
+                body.getGradientSet(), body.getGradientId(), body.getWeight());
+        return copyWithAttachments(model, kept);
     }
 
     private static int firstRiderBodyAttachmentIndex(@Nonnull ModelAttachment[] attachments) {

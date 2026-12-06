@@ -335,6 +335,8 @@ public final class MountedFlightSystem extends EntityTickingSystem<EntityStore> 
                     keepLook ? rawYaw : steer.recenter() ? steer.yaw() : body.yaw,
                     keepLook ? rawPitch : steer.recenter() ? steer.pitch() : 0.0f, commandBuffer);
         }
+        // The rider's-eye view sits at the stand-in's head, so the rider's own client must not draw it.
+        body.standInHiddenFor = body.riderView && flight.isStandInShown() ? riderRef : null;
         float lookYaw = steer.yaw();
         // A grounded body stays level; only flight follows the look up and down.
         float lookPitch = wasFlying || Float.isNaN(steer.pitch()) ? steer.pitch() : 0.0f;
