@@ -3,6 +3,7 @@ package com.alechilles.alecstamework.avatarflight.hybrid;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightHeldKeys;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightInputComponent;
 import com.alechilles.alecstamework.config.assets.AvatarFlightCombatAbilitySlot;
+import com.alechilles.alecstamework.config.assets.AvatarFlightHybridSettings;
 import com.alechilles.alecstamework.config.assets.TwAvatarFlightConfig;
 import com.hypixel.hytale.protocol.InputActionTrigger;
 import java.util.List;
@@ -40,9 +41,11 @@ public final class HybridFlightInput {
     public static final String ABILITY2_ACTION = "Tamework_Flight_Ability2";
     /** Fires the flight config's Ability3 combat ability from the mount. */
     public static final String ABILITY3_ACTION = "Tamework_Flight_Ability3";
+    /** Held to walk on the ground instead of the default run. */
+    public static final String WALK_ACTION = "Tamework_Flight_Walk";
     public static final List<String> ACTION_IDS = List.of(FORWARD_ACTION, BACK_ACTION, ASCEND_ACTION,
             DESCEND_ACTION, SPRINT_ACTION, LEFT_ACTION, RIGHT_ACTION, DISMOUNT_ACTION, FREELOOK_ACTION,
-            BOOST_ACTION, ABILITY2_ACTION, ABILITY3_ACTION);
+            BOOST_ACTION, ABILITY2_ACTION, ABILITY3_ACTION, WALK_ACTION);
     /**
      * How long after mounting a dismount press is ignored. The dismount key defaults to the
      * interact key, so the press that mounted would otherwise end the flight at once.
@@ -59,6 +62,7 @@ public final class HybridFlightInput {
     static final int LEFT = 1 << 5;
     static final int RIGHT = 1 << 6;
     static final int FREELOOK = 1 << 7;
+    static final int WALK = 1 << 8;
 
     private HybridFlightInput() {
     }
@@ -77,6 +81,7 @@ public final class HybridFlightInput {
             case LEFT_ACTION -> LEFT;
             case RIGHT_ACTION -> RIGHT;
             case FREELOOK_ACTION -> FREELOOK;
+            case WALK_ACTION -> WALK;
             default -> 0;
         };
     }
@@ -177,6 +182,30 @@ public final class HybridFlightInput {
 
     static boolean sprintHeld(int held) {
         return (held & SPRINT) != 0;
+    }
+
+    /**
+     * How a mount covers ground: its share of {@code Movement.GroundedMoveSpeed} and whether
+     * that pace is a run. The client plays the Walk animation for the walking movement state
+     * and Run otherwise, so the pace also picks the animation.
+     */
+    record GroundGait(double speedMultiplier, boolean run) {
+    }
+
+    /**
+     * The gait of a mount moving on the ground. It runs by default, as a player on foot does.
+     * Backing up is slower and cannot sprint; the walk key slows it to a walk and wins over the
+     * sprint key.
+     */
+    @Nonnull
+    static GroundGait groundGait(int held, boolean backing, @Nonnull AvatarFlightHybridSettings hybrid) {
+        if (backing) {
+            return new GroundGait(hybrid.getGroundBackwardMultiplier(), false);
+        }
+        if ((held & WALK) != 0) {
+            return new GroundGait(hybrid.getGroundWalkMultiplier(), false);
+        }
+        return new GroundGait(sprintHeld(held) ? hybrid.getGroundSprintMultiplier() : 1.0, true);
     }
 
     /**

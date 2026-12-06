@@ -180,6 +180,31 @@ class HybridFlightInputTest {
     }
 
     @Test
+    void groundedMountRunsByDefaultAndWalksWhileTheWalkKeyIsHeld() {
+        var hybrid = CONFIG.getHybrid();
+
+        HybridFlightInput.GroundGait plain = HybridFlightInput.groundGait(HybridFlightInput.FORWARD, false, hybrid);
+        assertEquals(1.0, plain.speedMultiplier());
+        assertTrue(plain.run());
+
+        HybridFlightInput.GroundGait sprint = HybridFlightInput.groundGait(
+                HybridFlightInput.FORWARD | HybridFlightInput.SPRINT, false, hybrid);
+        assertEquals(hybrid.getGroundSprintMultiplier(), sprint.speedMultiplier());
+        assertTrue(sprint.run());
+
+        // The walk key wins over sprint.
+        HybridFlightInput.GroundGait stroll = HybridFlightInput.groundGait(
+                HybridFlightInput.FORWARD | HybridFlightInput.WALK | HybridFlightInput.SPRINT, false, hybrid);
+        assertEquals(hybrid.getGroundWalkMultiplier(), stroll.speedMultiplier());
+        assertFalse(stroll.run());
+
+        HybridFlightInput.GroundGait backing = HybridFlightInput.groundGait(
+                HybridFlightInput.BACK | HybridFlightInput.SPRINT, true, hybrid);
+        assertEquals(hybrid.getGroundBackwardMultiplier(), backing.speedMultiplier());
+        assertFalse(backing.run());
+    }
+
+    @Test
     void unrelatedActionChangesNothing() {
         AvatarFlightInputComponent input = new AvatarFlightInputComponent();
 

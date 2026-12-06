@@ -60,6 +60,11 @@ public final class AvatarFlightHybridSettings {
                     settings -> settings.groundBackwardMultiplier)
             .documentation("Multiplier on Movement.GroundedMoveSpeed while the mount backs up on the ground. Kept between 0.05 and 1. Inheritance: missing nested key inherits parent value.")
             .add()
+            .<Double>append(new KeyedCodec<>("GroundWalkMultiplier", Codec.DOUBLE),
+                    (settings, value) -> settings.groundWalkMultiplier = positive(value, 0.4),
+                    settings -> settings.groundWalkMultiplier)
+            .documentation("Multiplier on Movement.GroundedMoveSpeed while the walk key is held on the ground. Kept between 0.05 and 1. Inheritance: missing nested key inherits parent value.")
+            .add()
             .<Double>append(new KeyedCodec<>("GroundJumpSpeed", Codec.DOUBLE),
                     (settings, value) -> settings.groundJumpSpeed = nonNegative(value, 10.0),
                     settings -> settings.groundJumpSpeed)
@@ -76,6 +81,7 @@ public final class AvatarFlightHybridSettings {
     double bankGain = 0.35;
     double groundSprintMultiplier = 1.65;
     double groundBackwardMultiplier = 0.5;
+    double groundWalkMultiplier = 0.4;
     double groundJumpSpeed = 10.0;
 
     public double getCameraDistance() {
@@ -114,6 +120,10 @@ public final class AvatarFlightHybridSettings {
         return Math.min(1.0, Math.max(0.05, groundBackwardMultiplier));
     }
 
+    public double getGroundWalkMultiplier() {
+        return Math.min(1.0, Math.max(0.05, groundWalkMultiplier));
+    }
+
     public double getGroundJumpSpeed() {
         return Math.min(40.0, Math.max(0.0, groundJumpSpeed));
     }
@@ -134,6 +144,9 @@ public final class AvatarFlightHybridSettings {
         }
         if (!explicitNestedKeys.contains("GroundBackwardMultiplier")) {
             groundBackwardMultiplier = parent.groundBackwardMultiplier;
+        }
+        if (!explicitNestedKeys.contains("GroundWalkMultiplier")) {
+            groundWalkMultiplier = parent.groundWalkMultiplier;
         }
         if (!explicitNestedKeys.contains("GroundJumpSpeed")) groundJumpSpeed = parent.groundJumpSpeed;
     }

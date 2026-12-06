@@ -12,6 +12,7 @@
     "BankGain": 0.35,
     "GroundSprintMultiplier": 1.65,
     "GroundBackwardMultiplier": 0.5,
+    "GroundWalkMultiplier": 0.4,
     "GroundJumpSpeed": 10.0
   },
   "Model": {

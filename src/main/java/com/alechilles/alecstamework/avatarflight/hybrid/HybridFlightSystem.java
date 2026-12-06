@@ -71,6 +71,8 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
     /** Ticks the rider's seat may be missing or elsewhere before the flight ends. */
     static final int MOUNT_GRACE_TICKS = 5;
     private static final String EMPTY_ROLE_ID = "Empty_Role";
+    /** The animation set the client plays for a grounded run. */
+    private static final String RUN_ANIMATION = "Run";
     /** Blocks per second squared for a grounded walk that leaves an edge. */
     private static final double GRAVITY = 32.0;
     /** Small downward speed while grounded so the mover keeps finding the ground. */
@@ -373,9 +375,8 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
                 ? new HybridFlightSteering.Heading(0.0, 0.0)
                 : HybridFlightSteering.groundHeading(Float.isFinite(lookYaw) ? lookYaw : body.yaw,
                         controllerInput.forwardAxis(), controllerInput.strafeAxis());
-        // Backing up is slower and cannot sprint, as for a player on foot.
-        boolean backing = walk.isMoving() && controllerInput.forwardAxis() < 0.0;
-        boolean running = walk.isMoving() && !backing && HybridFlightInput.sprintHeld(heldKeys);
+        HybridFlightInput.GroundGait gait = HybridFlightInput.groundGait(heldKeys,
+                walk.isMoving() && controllerInput.forwardAxis() < 0.0, config.getHybrid());
         double dx;
         double dy;
         double dz;
@@ -385,9 +386,7 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
             dy = output.velocityY() * dt;
             dz = output.velocityZ() * dt;
         } else {
-            double speed = config.getMovement().getGroundedMoveSpeed()
-                    * (running ? config.getHybrid().getGroundSprintMultiplier()
-                    : backing ? config.getHybrid().getGroundBackwardMultiplier() : 1.0);
+            double speed = config.getMovement().getGroundedMoveSpeed() * gait.speedMultiplier();
             dx = walk.x() * speed * dt;
             dz = walk.z() * speed * dt;
             double jumpSpeed = config.getHybrid().getGroundJumpSpeed();
@@ -434,7 +433,8 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
         MovementStatesComponent states = chunk.getComponent(index, MovementStatesComponent.getComponentType());
         if (states != null) {
             states.setMovementStates(movementStates(states.getMovementStates(), flying, output.fastFlight(),
-                    output.horizontalIdle(), body.onGround, walk.isMoving(), running));
+                    output.horizontalIdle(), body.onGround, walk.isMoving(),
+                    walk.isMoving() && gait.run() && hasRunAnimation(model)));
         }
         if (!flying && body.onGround) {
             session.captureLastSafeGround(position.x, position.y, position.z, body.yaw);
@@ -484,6 +484,15 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
             states.onGround = true;
         }
         return states;
+    }
+
+    /**
+     * The client shows nothing for an animation set the model lacks, so a model with no Run
+     * set keeps the walking state, and with it the Walk animation, at a run.
+     */
+    private static boolean hasRunAnimation(@Nullable ModelComponent model) {
+        return model != null && model.getModel() != null && model.getModel().getAnimationSetMap() != null
+                && model.getModel().getAnimationSetMap().containsKey(RUN_ANIMATION);
     }
 
     /** Sends the follow camera back behind the heading freelook held. */
