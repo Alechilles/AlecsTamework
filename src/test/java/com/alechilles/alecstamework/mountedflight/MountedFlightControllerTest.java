@@ -121,7 +121,7 @@ class MountedFlightControllerTest {
         MountedFlightController.State active = new MountedFlightController.State(
                 4.0, -3.0, -12.0, 0L, 0L, 0.5, 0.5, 0L, MountedFlightMode.FORWARD_FLIGHT);
         MountedFlightController.Input input = new MountedFlightController.Input(
-                1.0, 0.0, 0.0, true, false, true, false, false, 0.0, 0.0,
+                1.0, 0.0, 0.0, true, false, true, false, 0.0, 0.0,
                 true, true, true, 0L, false, true);
 
         MountedFlightController.Output output = update(active, input);
@@ -214,56 +214,27 @@ class MountedFlightControllerTest {
     }
 
     @Test
-    void explicitAirbrakeBrakesForwardVelocityWithoutBackingUp() {
-        MountedFlightController.Output braking = update(
-                new MountedFlightController.State(0.0, 0.0, -6.0, 0L, 0L),
-                input(0.0, false, false, false, false, true, 0.0)
-        );
-        MountedFlightController.Output stationary = update(
-                new MountedFlightController.State(0.0, 0.0, 0.0, 0L, 0L),
-                input(0.0, false, false, false, false, true, 0.0)
-        );
-
-        assertEquals(MountedFlightMode.BRAKING, braking.mode());
-        assertTrue(Math.abs(braking.velocityZ()) < 6.0);
-        assertTrue(stationary.velocityZ() <= 0.0, "right-click airbrake must not become reverse thrust");
-    }
-
-    @Test
-    void explicitAirbrakeWinsOverForwardInputAndHoversVertically() {
-        MountedFlightController.Output output = update(
-                new MountedFlightController.State(0.0, -4.0, -12.0, 0L, 0L),
-                input(1.0, false, false, false, false, true, Math.toRadians(-45.0))
-        );
-
-        assertEquals(MountedFlightMode.BRAKING, output.mode());
-        assertTrue(Math.abs(output.velocityZ()) < 12.0);
-        assertTrue(Math.abs(output.velocityY()) < 4.0);
-        assertEquals(-10.2, output.velocityZ(), 0.00001);
-        assertEquals(-2.2, output.velocityY(), 0.00001);
-    }
-
-    @Test
-    void airbrakeAppliedReportsOnlyAcceptedActivationEdge() {
-        MountedFlightController.State active = new MountedFlightController.State(
+    void airbrakeAppliedReportsOnlyABackPressThatBrakesForwardFlight() {
+        MountedFlightController.State flyingForward = new MountedFlightController.State(
                 0.0, 0.0, -8.0, 0L, 0L, 0.0, 0.0, 0L, MountedFlightMode.FORWARD_FLIGHT);
-        MountedFlightController.Output activated = update(
-                active,
-                airbrakeInput(false, true)
-        );
-        MountedFlightController.Output sustained = update(
-                active,
-                airbrakeInput(false, false)
-        );
-        MountedFlightController.Output grounded = update(
-                new MountedFlightController.State(
-                        0.0, 0.0, 0.0, 0L, 0L, 0.0, 0.0, 0L, MountedFlightMode.GROUNDED),
-                airbrakeInput(true, true)
-        );
+        MountedFlightController.State hovering = new MountedFlightController.State(
+                0.0, 0.0, 0.0, 0L, 0L, 0.0, 0.0, 0L, MountedFlightMode.HOVER);
+        MountedFlightController.State grounded = new MountedFlightController.State(
+                0.0, 0.0, 0.0, 0L, 0L, 0.0, 0.0, 0L, MountedFlightMode.GROUNDED);
 
-        assertTrue(activated.airbrakeApplied());
-        assertFalse(sustained.airbrakeApplied(), "holding airbrake must not replay its activation cue");
-        assertFalse(grounded.airbrakeApplied(), "grounded airbrake input is not an accepted flight action");
+        MountedFlightController.Output pressed = update(flyingForward, backInput(false, true, false));
+        MountedFlightController.Output held = update(flyingForward, backInput(false, false, false));
+        MountedFlightController.Output pressedInHover = update(hovering, backInput(false, true, false));
+        MountedFlightController.Output pressedWithBoost = update(flyingForward, backInput(false, true, true));
+        MountedFlightController.Output pressedOnGround = update(grounded, backInput(true, true, false));
+
+        assertEquals(MountedFlightMode.BRAKING, pressed.mode());
+        assertTrue(pressed.airbrakeApplied());
+        assertEquals(MountedFlightMode.BRAKING, held.mode());
+        assertFalse(held.airbrakeApplied(), "holding back must not replay the cue on every braking tick");
+        assertFalse(pressedInHover.airbrakeApplied(), "backing up from a hover is not a brake");
+        assertFalse(pressedWithBoost.airbrakeApplied(), "a boost overrides the brake");
+        assertFalse(pressedOnGround.airbrakeApplied(), "a grounded back press is not a flight action");
     }
 
     @Test
@@ -311,7 +282,7 @@ class MountedFlightControllerTest {
     void flapIntentBlockedByResourceGateDoesNotApplyUpwardVelocity() {
         MountedFlightController.Output output = update(
                 new MountedFlightController.State(0.0, 0.0, 0.0, 0L, 0L),
-                input(0.0, 0.0, true, false, false, false, false, 0.0, false, true)
+                input(0.0, 0.0, true, false, false, false, 0.0, false, true)
         );
 
         assertFalse(output.jumpApplied());
@@ -970,8 +941,7 @@ class MountedFlightControllerTest {
     void chargedLaunchAppliesConfiguredImpulseFromGround() {
         MountedFlightController.Output output = MountedFlightController.update(
                 new MountedFlightController.State(0.0, 0.0, 0.0, 0L, 0L, 0.0, 0.0, 0L),
-                new MountedFlightController.Input(0.0, 0.0, 0.0, false, false, false,
-                        false, true, 0.0, 0.0, true, true, true, 3000L),
+                new MountedFlightController.Input(0.0, 0.0, 0.0, false, false, false, true, 0.0, 0.0, true, true, true, 3000L),
                 CONFIG,
                 0.1,
                 1000L
@@ -989,8 +959,7 @@ class MountedFlightControllerTest {
     void chargedLaunchCanReleaseAfterLeavingGround() {
         MountedFlightController.Output output = MountedFlightController.update(
                 new MountedFlightController.State(0.0, 0.0, 0.0, 0L, 0L, 0.0, 0.0, 0L),
-                new MountedFlightController.Input(0.0, 0.0, 0.0, false, false, false,
-                        false, false, 0.0, 0.0, true, true, true, 1000L),
+                new MountedFlightController.Input(0.0, 0.0, 0.0, false, false, false, false, 0.0, 0.0, true, true, true, 1000L),
                 CONFIG,
                 0.1,
                 1000L
@@ -1005,8 +974,7 @@ class MountedFlightControllerTest {
     void launchBelowChargeThresholdDoesNotApply() {
         MountedFlightController.Output output = MountedFlightController.update(
                 new MountedFlightController.State(0.0, 0.0, 0.0, 0L, 0L, 0.0, 0.0, 0L),
-                new MountedFlightController.Input(0.0, 0.0, 0.0, false, false, false,
-                        false, true, 0.0, 0.0, true, true, true, 499L),
+                new MountedFlightController.Input(0.0, 0.0, 0.0, false, false, false, true, 0.0, 0.0, true, true, true, 499L),
                 CONFIG,
                 0.1,
                 1000L
@@ -1034,16 +1002,14 @@ class MountedFlightControllerTest {
     void yawTurnBanksModelEvenWithoutStrafeInput() {
         MountedFlightController.Output rightTurn = MountedFlightController.update(
                 new MountedFlightController.State(0.0, 0.0, -10.0, 0L, 0L),
-                new MountedFlightController.Input(1.0, 0.0, 0.0, false, false, false,
-                        false, false, Math.toRadians(-90.0), 0.0, true, true),
+                new MountedFlightController.Input(1.0, 0.0, 0.0, false, false, false, false, Math.toRadians(-90.0), 0.0, true, true),
                 CONFIG,
                 0.1,
                 1000L
         );
         MountedFlightController.Output leftTurn = MountedFlightController.update(
                 new MountedFlightController.State(0.0, 0.0, -10.0, 0L, 0L),
-                new MountedFlightController.Input(1.0, 0.0, 0.0, false, false, false,
-                        false, false, Math.toRadians(90.0), 0.0, true, true),
+                new MountedFlightController.Input(1.0, 0.0, 0.0, false, false, false, false, Math.toRadians(90.0), 0.0, true, true),
                 CONFIG,
                 0.1,
                 1000L
@@ -1061,8 +1027,7 @@ class MountedFlightControllerTest {
     void sharpYawTurnCanReachHighestBankPoseBucket() {
         MountedFlightController.Output output = MountedFlightController.update(
                 new MountedFlightController.State(0.0, 0.0, -10.0, 0L, 0L),
-                new MountedFlightController.Input(1.0, 0.0, 0.0, false, false, false,
-                        false, false, Math.toRadians(-90.0), 0.0, true, true),
+                new MountedFlightController.Input(1.0, 0.0, 0.0, false, false, false, false, Math.toRadians(-90.0), 0.0, true, true),
                 CONFIG,
                 0.1,
                 1000L
@@ -1137,7 +1102,7 @@ class MountedFlightControllerTest {
     void boostIntentBlockedByResourceGateDoesNotExceedCruiseSpeed() {
         MountedFlightController.Output output = update(
                 new MountedFlightController.State(0.0, 0.0, -CONFIG.getMovement().getMaxForwardSpeed(), 0L, 0L),
-                input(1.0, 0.0, false, false, true, false, false, 0.0, true, false)
+                input(1.0, 0.0, false, false, true, false, 0.0, true, false)
         );
 
         double horizontalSpeed = Math.hypot(output.velocityX(), output.velocityZ());
@@ -1230,17 +1195,7 @@ class MountedFlightControllerTest {
                                                       boolean sprint,
                                                       boolean onGround,
                                                       double pitchRadians) {
-        return input(forwardAxis, jump, crouch, sprint, onGround, false, pitchRadians);
-    }
-
-    private static MountedFlightController.Input input(double forwardAxis,
-                                                      boolean jump,
-                                                      boolean crouch,
-                                                      boolean sprint,
-                                                      boolean onGround,
-                                                      boolean airbrake,
-                                                      double pitchRadians) {
-        return input(forwardAxis, 0.0, jump, crouch, sprint, onGround, airbrake, pitchRadians);
+        return input(forwardAxis, 0.0, jump, crouch, sprint, onGround, pitchRadians);
     }
 
     private static MountedFlightController.Input input(double forwardAxis,
@@ -1249,17 +1204,6 @@ class MountedFlightControllerTest {
                                                       boolean crouch,
                                                       boolean sprint,
                                                       boolean onGround,
-                                                      double pitchRadians) {
-        return input(forwardAxis, strafeAxis, jump, crouch, sprint, onGround, false, pitchRadians);
-    }
-
-    private static MountedFlightController.Input input(double forwardAxis,
-                                                      double strafeAxis,
-                                                      boolean jump,
-                                                      boolean crouch,
-                                                      boolean sprint,
-                                                      boolean onGround,
-                                                      boolean airbrake,
                                                       double pitchRadians) {
         return new MountedFlightController.Input(
                 forwardAxis,
@@ -1268,7 +1212,6 @@ class MountedFlightControllerTest {
                 jump,
                 crouch,
                 sprint,
-                airbrake,
                 onGround,
                 0.0,
                 pitchRadians,
@@ -1292,7 +1235,6 @@ class MountedFlightControllerTest {
                 jump,
                 crouch,
                 sprint,
-                false,
                 onGround,
                 0.0,
                 pitchRadians,
@@ -1307,7 +1249,6 @@ class MountedFlightControllerTest {
                                                       boolean crouch,
                                                       boolean sprint,
                                                       boolean onGround,
-                                                      boolean airbrake,
                                                       double pitchRadians,
                                                       boolean flapAllowed,
                                                       boolean boostAllowed) {
@@ -1318,7 +1259,6 @@ class MountedFlightControllerTest {
                 jump,
                 crouch,
                 sprint,
-                airbrake,
                 onGround,
                 0.0,
                 pitchRadians,
@@ -1327,10 +1267,11 @@ class MountedFlightControllerTest {
         );
     }
 
-    private static MountedFlightController.Input airbrakeInput(boolean onGround, boolean activated) {
+    /** The back key held, with or without a fresh press this tick. */
+    private static MountedFlightController.Input backInput(boolean onGround, boolean pressed, boolean sprint) {
         return new MountedFlightController.Input(
-                0.0, 0.0, 0.0, false, false, false, true, onGround, 0.0, 0.0,
-                true, true, true, 0L, activated);
+                -1.0, 0.0, 0.0, false, false, sprint, onGround, 0.0, 0.0,
+                true, true, true, 0L, pressed, false);
     }
 
     private static MountedFlightController.Output update(MountedFlightController.State state,

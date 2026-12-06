@@ -88,7 +88,7 @@ class MountedFlightSimulationTest {
         flight.setNextBoostAtMs(0L);
 
         MountedFlightController.Input authorized = authorizeVigour(
-                input(true, true, false),
+                input(true, true),
                 flight,
                 config,
                 1000L
@@ -109,7 +109,7 @@ class MountedFlightSimulationTest {
         flight.setNextBoostAtMs(0L);
 
         MountedFlightController.Input authorized = authorizeVigour(
-                input(true, true, false),
+                input(true, true),
                 flight,
                 config,
                 1000L
@@ -131,7 +131,7 @@ class MountedFlightSimulationTest {
         flight.setNextBoostAtMs(0L);
 
         MountedFlightController.Input authorized = authorizeVigour(
-                input(true, true, false),
+                input(true, true),
                 flight,
                 config,
                 1000L
@@ -169,7 +169,6 @@ class MountedFlightSimulationTest {
                 0.0,
                 0.0,
                 0.0,
-                false,
                 false,
                 false,
                 false,
@@ -331,7 +330,7 @@ class MountedFlightSimulationTest {
         method.invoke(null, flight, config, tuning, output, now);
     }
 
-    private static MountedFlightController.Input input(boolean jump, boolean sprint, boolean airbrake) {
+    private static MountedFlightController.Input input(boolean jump, boolean sprint) {
         return new MountedFlightController.Input(
                 1.0,
                 0.0,
@@ -339,7 +338,6 @@ class MountedFlightSimulationTest {
                 jump,
                 false,
                 sprint,
-                airbrake,
                 false,
                 0.0,
                 0.0,

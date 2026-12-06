@@ -65,9 +65,8 @@ public final class MountedFlightController {
         boolean jumpIntent = (input.jump() || input.verticalAxis() > 0.0) && input.flapAllowed();
         boolean boostIntent = input.sprint() && input.boostAllowed();
         boolean descendIntent = input.crouch() || input.verticalAxis() < 0.0;
-        boolean explicitAirbrakeIntent = input.airbrake();
         boolean activeFlight = state.mode() != MountedFlightMode.GROUNDED;
-        boolean airbrakeApplied = explicitAirbrakeIntent && input.airbrakeActivated() && activeFlight;
+        boolean brakeStarted = false;
         if (input.inFluid()) {
             return groundedOutput(state);
         }
@@ -109,7 +108,7 @@ public final class MountedFlightController {
         if (!flightStartIntent && (input.onGround() || !activeFlight)) {
             return groundedOutput(state);
         }
-        boolean pitchControlsActive = !explicitAirbrakeIntent && !descendIntent;
+        boolean pitchControlsActive = !descendIntent;
         double diveLoad = MountedFlightManeuverMath.updateLoad(
                 state.diveLoad(),
                 pitchControlsActive && effectivePitchRadians < 0.0,
@@ -125,11 +124,7 @@ public final class MountedFlightController {
                 config.getCurve().getClimbLoadDecaySeconds()
         );
 
-        if (explicitAirbrakeIntent) {
-            targetForwardSpeed = approach(targetForwardSpeed, 0.0, movement.getAirbrakeDeceleration() * dt);
-            targetStrafeSpeed = approach(targetStrafeSpeed, 0.0, movement.getAirbrakeDeceleration() * dt);
-            mode = MountedFlightMode.BRAKING;
-        } else if (input.forwardAxis() > config.getInput().getForwardDeadzone()) {
+        if (input.forwardAxis() > config.getInput().getForwardDeadzone()) {
             if (pitchUpAmount > 0.0) {
                 targetForwardSpeed = forwardStartSpeed(movement,
                         Math.max(targetForwardSpeed, currentHorizontalSpeed),
@@ -146,6 +141,7 @@ public final class MountedFlightController {
             if (currentForwardSpeed > MIN_FORWARD_FOR_BRAKE) {
                 targetForwardSpeed = Math.max(0.0, currentForwardSpeed - movement.getAirbrakeDeceleration() * dt);
                 mode = MountedFlightMode.BRAKING;
+                brakeStarted = input.brakePressed() && activeFlight;
             } else {
                 targetForwardSpeed = approach(
                         targetForwardSpeed,
@@ -158,9 +154,7 @@ public final class MountedFlightController {
             targetForwardSpeed = approach(targetForwardSpeed, 0.0, movement.getHoverHorizontalDamping() * dt);
             mode = MountedFlightMode.HOVER;
         }
-        if (explicitAirbrakeIntent) {
-            // Airbrake already owns lateral damping above.
-        } else if (Math.abs(input.strafeAxis()) > config.getInput().getStrafeDeadzone()) {
+        if (Math.abs(input.strafeAxis()) > config.getInput().getStrafeDeadzone()) {
             targetStrafeSpeed = approach(
                     targetStrafeSpeed,
                     movement.getMaxBackwardSpeed() * input.strafeAxis(),
@@ -183,7 +177,7 @@ public final class MountedFlightController {
             nextJumpAtMs = nowMs + Math.round(config.getJump().getCooldownSeconds() * 1000.0);
             jumpApplied = true;
         }
-        if (!explicitAirbrakeIntent && boostIntent && boostReady) {
+        if (boostIntent && boostReady) {
             double boost = config.getBoost().getForwardImpulse() * tuning.forwardBoostImpulseMultiplier();
             if (config.getBoost().isDirectional()) {
                 double absPitch = Math.abs(effectivePitchRadians);
@@ -211,7 +205,7 @@ public final class MountedFlightController {
             boostApplied = true;
             mode = MountedFlightMode.FORWARD_FLIGHT;
         }
-        if (!explicitAirbrakeIntent && boostActive) {
+        if (boostActive) {
             double boostAcceleration = config.getBoost().getForwardImpulse() / Math.max(0.001, boostDurationSeconds);
             targetForwardSpeed = approach(
                     Math.max(targetForwardSpeed, currentForwardSpeed),
@@ -221,10 +215,7 @@ public final class MountedFlightController {
             mode = MountedFlightMode.FORWARD_FLIGHT;
         }
 
-        if (explicitAirbrakeIntent) {
-            vertical = approach(vertical, 0.0, movement.getAirbrakeDeceleration() * dt);
-            mode = MountedFlightMode.BRAKING;
-        } else if (descendIntent) {
+        if (descendIntent) {
             vertical = -movement.getDescendSpeed();
             mode = MountedFlightMode.DESCENDING;
         } else if (!boostApplied && targetForwardSpeed > MIN_FORWARD_FOR_PITCH_TRADE && !neutralPitch) {
@@ -283,11 +274,12 @@ public final class MountedFlightController {
                 currentHorizontalSpeed,
                 targetForwardSpeed,
                 boostActive,
-                explicitAirbrakeIntent,
                 config,
                 glideHorizontalCap,
                 boostedHorizontalCap
         );
+        // A boost overrides the brake, so a press during one is not a brake.
+        boolean airbrakeApplied = brakeStarted && !boostActive;
         return new Output(mode, x, vertical, z, nextJumpAtMs, nextBoostAtMs, nextLaunchAtMs, diveLoad, climbLoad,
                 applyVelocity, jumpApplied, boostApplied, false, 0.0, horizontalIdle, fastFlight, visualPitch,
                 visualRoll, hudTargetSpeedRatio, airbrakeApplied);
@@ -323,7 +315,6 @@ public final class MountedFlightController {
                                                      double currentHorizontalSpeed,
                                                      double targetForwardSpeed,
                                                      boolean boostActive,
-                                                     boolean explicitAirbrakeIntent,
                                                      @Nonnull TwMountedFlightConfig config,
                                                      double glideHorizontalCap,
                                                      double boostedHorizontalCap) {
@@ -333,7 +324,6 @@ public final class MountedFlightController {
                 currentHorizontalSpeed,
                 targetForwardSpeed,
                 boostActive,
-                explicitAirbrakeIntent,
                 config,
                 glideHorizontalCap,
                 boostedHorizontalCap
@@ -346,11 +336,10 @@ public final class MountedFlightController {
                                                 double currentHorizontalSpeed,
                                                 double targetForwardSpeed,
                                                 boolean boostActive,
-                                                boolean explicitAirbrakeIntent,
                                                 @Nonnull TwMountedFlightConfig config,
                                                 double glideHorizontalCap,
                                                 double boostedHorizontalCap) {
-        if (mode == MountedFlightMode.GROUNDED || explicitAirbrakeIntent) {
+        if (mode == MountedFlightMode.GROUNDED) {
             return 0.0;
         }
         if (boostActive) {
@@ -628,13 +617,19 @@ public final class MountedFlightController {
         }
     }
 
+    /**
+     * One tick of rider input.
+     *
+     * @param brakePressed true on the tick that takes a fresh press of the back key. It changes
+     *                     no movement; it only lets {@link Output#airbrakeApplied()} report the
+     *                     start of a brake once per press instead of on every braking tick.
+     */
     public record Input(double forwardAxis,
                         double strafeAxis,
                         double verticalAxis,
                         boolean jump,
                         boolean crouch,
                         boolean sprint,
-                        boolean airbrake,
                         boolean onGround,
                         double yawRadians,
                         double pitchRadians,
@@ -642,7 +637,7 @@ public final class MountedFlightController {
                         boolean boostAllowed,
                         boolean launchAllowed,
                         long launchHoldMs,
-                        boolean airbrakeActivated,
+                        boolean brakePressed,
                         boolean inFluid) {
         public Input(double forwardAxis,
                      double strafeAxis,
@@ -650,26 +645,6 @@ public final class MountedFlightController {
                      boolean jump,
                      boolean crouch,
                      boolean sprint,
-                     boolean airbrake,
-                     boolean onGround,
-                     double yawRadians,
-                     double pitchRadians,
-                     boolean flapAllowed,
-                     boolean boostAllowed,
-                     boolean launchAllowed,
-                     long launchHoldMs,
-                     boolean airbrakeActivated) {
-            this(forwardAxis, strafeAxis, verticalAxis, jump, crouch, sprint, airbrake, onGround, yawRadians,
-                    pitchRadians, flapAllowed, boostAllowed, launchAllowed, launchHoldMs, airbrakeActivated, false);
-        }
-
-        public Input(double forwardAxis,
-                     double strafeAxis,
-                     double verticalAxis,
-                     boolean jump,
-                     boolean crouch,
-                     boolean sprint,
-                     boolean airbrake,
                      boolean onGround,
                      double yawRadians,
                      double pitchRadians,
@@ -677,7 +652,7 @@ public final class MountedFlightController {
                      boolean boostAllowed,
                      boolean launchAllowed,
                      long launchHoldMs) {
-            this(forwardAxis, strafeAxis, verticalAxis, jump, crouch, sprint, airbrake, onGround, yawRadians,
+            this(forwardAxis, strafeAxis, verticalAxis, jump, crouch, sprint, onGround, yawRadians,
                     pitchRadians, flapAllowed, boostAllowed, launchAllowed, launchHoldMs, false, false);
         }
 
@@ -687,13 +662,12 @@ public final class MountedFlightController {
                      boolean jump,
                      boolean crouch,
                      boolean sprint,
-                     boolean airbrake,
                      boolean onGround,
                      double yawRadians,
                      double pitchRadians,
                      boolean flapAllowed,
                      boolean boostAllowed) {
-            this(forwardAxis, strafeAxis, verticalAxis, jump, crouch, sprint, airbrake, onGround, yawRadians,
+            this(forwardAxis, strafeAxis, verticalAxis, jump, crouch, sprint, onGround, yawRadians,
                     pitchRadians, flapAllowed, boostAllowed, true, 0L, false, false);
         }
     }

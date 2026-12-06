@@ -96,6 +96,19 @@ class MountedFlightInputTest {
     }
 
     @Test
+    void backPressAsksForOneAirbrakeCueAndHoldingOrReleasingAsksForNoMore() {
+        MountedFlightInputComponent input = new MountedFlightInputComponent();
+        input.setOnGround(false);
+
+        press(input, MountedFlightInput.BACK_ACTION, 1_000L);
+
+        assertTrue(input.consumeBrakePress(1_030L, 250L));
+        assertFalse(input.consumeBrakePress(1_060L, 250L));
+        release(input, MountedFlightInput.BACK_ACTION, 1_100L);
+        assertFalse(input.consumeBrakePress(1_130L, 250L));
+    }
+
+    @Test
     void airborneAscendPressDoesNotHop() {
         MountedFlightInputComponent input = new MountedFlightInputComponent();
         input.setOnGround(false);

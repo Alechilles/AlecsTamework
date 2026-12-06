@@ -11,7 +11,6 @@ class MountedFlightAudioSettingsTest {
     void flapCadencesAreDisabledByDefault() {
         MountedFlightAudioSettings settings = new MountedFlightAudioSettings();
 
-        assertEquals(settings.getUpwardFlapSoundEvent(), settings.getAirbrakeSoundEvent());
         assertEquals("", settings.getIdleFlightFlapSoundEvent());
         assertEquals(0L, settings.getIdleFlightFlapIntervalMs());
         assertEquals("", settings.getFlightFlapSoundEvent());

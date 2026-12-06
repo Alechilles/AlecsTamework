@@ -19,7 +19,7 @@ public final class MountedFlightAudioSettings {
     public static final String DEFAULT_FULL_SOUND = "SFX_Tamework_MountedFlight_Launch_Release_Full";
     public static final String DEFAULT_UPWARD_FLAP_SOUND = "SFX_Tamework_MountedFlight_Flap";
     public static final String DEFAULT_FORWARD_BOOST_SOUND = "SFX_Tamework_MountedFlight_Forward_Boost";
-    public static final String DEFAULT_AIRBRAKE_SOUND = DEFAULT_UPWARD_FLAP_SOUND;
+    public static final String DEFAULT_AIRBRAKE_SOUND = "SFX_Tamework_MountedFlight_Airbrake";
     public static final double DEFAULT_EARLY_INTERVAL_MS = 600.0;
     public static final double DEFAULT_FULL_INTERVAL_MS = 180.0;
     public static final double DEFAULT_MIN_VOLUME = 0.32;
@@ -112,7 +112,7 @@ public final class MountedFlightAudioSettings {
             .<String>append(new KeyedCodec<>("AirbrakeSoundEvent", Codec.STRING),
                     (settings, value) -> settings.airbrakeSoundEvent = blankOrTrim(value),
                     settings -> settings.airbrakeSoundEvent)
-            .documentation("One-shot positional cue when airbrake first becomes active. Blank disables this cue. Inheritance: missing nested key inherits parent value.")
+            .documentation("One-shot positional cue when the rider presses the back key and it brakes forward flight. Blank disables this cue. Inheritance: missing nested key inherits parent value.")
             .add()
             .<String>append(new KeyedCodec<>("IdleFlightFlapSoundEvent", Codec.STRING),
                     (settings, value) -> settings.idleFlightFlapSoundEvent = blankOrTrim(value),

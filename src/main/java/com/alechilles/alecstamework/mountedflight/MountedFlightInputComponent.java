@@ -98,6 +98,8 @@ public final class MountedFlightInputComponent implements Component<EntityStore>
     private int heldKeys;
     /** Not persisted: when a ground hop was asked for, or 0. */
     private long hopQueuedAtMs;
+    /** Not persisted: when the back key was last pressed, or 0. */
+    private long brakePressedAtMs;
     /** Not persisted: true while the rider has picked the rider's-eye view. */
     private boolean riderView;
 
@@ -312,6 +314,18 @@ public final class MountedFlightInputComponent implements Component<EntityStore>
         return applies;
     }
 
+    /** Records a fresh press of the back key for the flight tick's airbrake cue. */
+    public void queueBrakePress(long nowMs) {
+        brakePressedAtMs = nowMs;
+    }
+
+    /** Takes the queued back-key press. True when it is no older than {@code maxAgeMs}. */
+    public boolean consumeBrakePress(long nowMs, long maxAgeMs) {
+        boolean applies = queuedIntentApplies(brakePressedAtMs, nowMs, maxAgeMs);
+        brakePressedAtMs = 0L;
+        return applies;
+    }
+
     @Override
     public MountedFlightInputComponent clone() {
         MountedFlightInputComponent clone = new MountedFlightInputComponent();
@@ -332,6 +346,7 @@ public final class MountedFlightInputComponent implements Component<EntityStore>
         clone.launchHoldMs = launchHoldMs;
         clone.heldKeys = heldKeys;
         clone.hopQueuedAtMs = hopQueuedAtMs;
+        clone.brakePressedAtMs = brakePressedAtMs;
         clone.riderView = riderView;
         return clone;
     }

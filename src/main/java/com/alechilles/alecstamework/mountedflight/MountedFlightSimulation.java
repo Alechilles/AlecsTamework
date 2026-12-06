@@ -50,6 +50,7 @@ public final class MountedFlightSimulation {
         boolean keyBoost = input.consumeReinsBoost(now, intentTimeoutMs);
         boolean sprintBoost = input.consumeSprintBoost(now, intentTimeoutMs);
         boolean launchRelease = input.consumeLaunchRelease(now, intentTimeoutMs);
+        boolean brakePressed = input.consumeBrakePress(now, intentTimeoutMs);
         long launchHoldMs = launchRelease ? input.getLaunchHoldMs() : 0L;
         boolean activeFlight = flight.getMode() != MountedFlightMode.GROUNDED;
         MountedFlightController.Input controllerInput = new MountedFlightController.Input(
@@ -59,7 +60,6 @@ public final class MountedFlightSimulation {
                 activeFlight && !stale && input.isJumping(),
                 !stale && input.isCrouching(),
                 keyBoost || (activeFlight && sprintBoost),
-                false,
                 // A boost press on the ground is a take-off.
                 onGround && !keyBoost,
                 yaw,
@@ -68,7 +68,7 @@ public final class MountedFlightSimulation {
                 true,
                 true,
                 launchHoldMs,
-                false,
+                !stale && brakePressed,
                 inFluid
         );
         return controllerInput;
@@ -218,8 +218,7 @@ public final class MountedFlightSimulation {
     private static boolean boostEligibleThisTick(@Nonnull MountedFlightController.Input input,
                                                  @Nonnull MountedFlightComponent flight,
                                                  long now) {
-        return !input.airbrake()
-                && input.sprint()
+        return input.sprint()
                 && cooldownReady(flight.getNextBoostAtMs(), now);
     }
 
@@ -247,7 +246,6 @@ public final class MountedFlightSimulation {
                 input.jump(),
                 input.crouch(),
                 input.sprint(),
-                input.airbrake(),
                 input.onGround(),
                 input.yawRadians(),
                 input.pitchRadians(),
@@ -255,7 +253,7 @@ public final class MountedFlightSimulation {
                 boostAllowed,
                 launchAllowed,
                 input.launchHoldMs(),
-                input.airbrakeActivated(),
+                input.brakePressed(),
                 input.inFluid()
         );
     }

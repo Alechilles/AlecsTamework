@@ -107,7 +107,7 @@
     "LaunchReleaseFullSoundEvent": "SFX_Tamework_MountedFlight_Launch_Release_Full",
     "UpwardFlapSoundEvent": "SFX_Tamework_MountedFlight_Flap",
     "ForwardBoostSoundEvent": "SFX_Tamework_MountedFlight_Forward_Boost",
-    "AirbrakeSoundEvent": "SFX_Tamework_MountedFlight_Flap",
+    "AirbrakeSoundEvent": "SFX_Tamework_MountedFlight_Airbrake",
     "IdleFlightFlapSoundEvent": "",
     "IdleFlightFlapIntervalMs": 0.0,
     "FlightFlapSoundEvent": "",

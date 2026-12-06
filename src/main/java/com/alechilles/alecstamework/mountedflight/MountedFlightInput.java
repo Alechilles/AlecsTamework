@@ -272,6 +272,9 @@ public final class MountedFlightInput {
                 chargedMs, config.getLaunch().getMinChargeMs())) {
             input.queueHop(now);
         }
+        if (key == BACK && trigger == InputActionTrigger.Started) {
+            input.queueBrakePress(now);
+        }
         input.setLastInputAtMs(now);
     }
 

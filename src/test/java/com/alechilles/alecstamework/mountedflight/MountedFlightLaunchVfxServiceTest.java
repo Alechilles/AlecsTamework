@@ -139,7 +139,7 @@ class MountedFlightLaunchVfxServiceTest {
 
     private static MountedFlightController.Input input(long launchHoldMs, boolean onGround) {
         return new MountedFlightController.Input(
-                0.0, 0.0, 0.0, false, false, false, false, onGround,
+                0.0, 0.0, 0.0, false, false, false, onGround,
                 0.25, 0.0, true, true, true, launchHoldMs
         );
     }
