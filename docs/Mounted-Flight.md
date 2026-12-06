@@ -64,7 +64,7 @@ Steering:
 
 - The mouse steers. The creature turns toward where the rider looks. In flight it also pitches with the look and banks into turns.
 - Flight starts with a charged launch or with a boost press. Until then the creature is a ground mount: a hop, a jump off a ledge and a fall do not start flight.
-- In flight, forward speeds up. Back brakes forward speed with `Movement.AirbrakeDeceleration`; once the creature has nearly stopped, back flies it backward. There is no separate airbrake key.
+- In flight, forward speeds up. Back brakes forward speed with `Movement.AirbrakeDeceleration`; once the creature has nearly stopped, back flies it backward. There is no separate airbrake key. A press of back that starts a brake plays `Audio.AirbrakeSoundEvent` once; holding the key does not repeat it.
 - With no forward or back key held, a creature that is moving forward keeps gliding and one that has stopped hovers.
 - A and D strafe, up to `Movement.MaxBackwardSpeed`.
 - Each upward flap applies `Jump.UpwardImpulse` and spends Vigour. Holding the ascend key repeats the flap every `Jump.CooldownSeconds`.
@@ -147,7 +147,7 @@ Purchased companion talents can also tune the active flight. These effect keys a
 - `MountedFlightGlideSinkMultiplier`: lowers passive glide sink; runtime range `0.70..1.0`.
 - `MountedFlightClimbLiftMultiplier`: raises climb lift; runtime range `1.0..1.25`.
 
-A launch, a flap, a boost and a combat ability each publish an activity event in `ActivityDomain.MOUNTED_FLIGHT` for the rider.
+A launch, a flap, a boost, a brake and a combat ability each publish an activity event in `ActivityDomain.MOUNTED_FLIGHT` for the rider. The brake event (`tamework:flight_airbrake`) fires once for each press of the back key that brakes forward flight, not while the key is held, and not for a press in a hover, during a boost or on the ground.
 
 ## Launch
 
@@ -434,7 +434,7 @@ Boost particles fire only when the controller accepts the impulse, so a boost re
 - `LaunchReleasePartialSoundEvent`, `LaunchReleaseMidSoundEvent`, `LaunchReleaseFullSoundEvent`: release cues, picked with the same charge tiers as the release particles. Blank disables a tier.
 - `UpwardFlapSoundEvent`: played after an accepted upward flap. Blank disables it.
 - `ForwardBoostSoundEvent`: played after an accepted forward boost. Blank disables it.
-- `AirbrakeSoundEvent`: reserved for an airbrake action. Nothing triggers it today: the back key brakes without a sound.
+- `AirbrakeSoundEvent`: played once when the rider presses the back key and it brakes forward flight. A press in a hover, during a boost or on the ground is silent. Blank disables it.
 - `IdleFlightFlapSoundEvent` / `IdleFlightFlapIntervalMs`: wing cue and its interval while hovering. Blank or zero disables it.
 - `FlightFlapSoundEvent` / `FlightFlapIntervalMs`: wing cue and its interval in normal forward flight. Blank or zero disables it. Fast flight plays neither wing cue.
 
