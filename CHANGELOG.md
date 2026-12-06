@@ -18,6 +18,10 @@
   parameter is `MountedFlightConfig`. Talent effect keys are `MountedFlight*` (for example
   `MountedFlightVigourCapacityMultiplier`), sound events are `SFX_Tamework_MountedFlight_*` and particle systems are
   `Tamework_MountedFlight_*`. The `Hybrid` config section is now `Handling`. Old names are not read.
+- Pack authors: a ridden NPC seats its rider on a node of its model, the way Hytale 0.8 seats riders. Role parameter
+  `MountAnchorNodeName` names the node and defaults to `Mount-Attachment`, the node vanilla's mount models use.
+  `MountAnchorX`, `MountAnchorY` and `MountAnchorZ` no longer move the rider of a native or mounted glide mount. A model
+  without the node seats the rider at its origin, so add the node to your mount models.
 - API: `AvatarFlightActivityView` is now `MountedFlightActivityView`, and `ActivityDomain`, `CompanionXpSource` and
   `TameworkConfigFamily` use `MOUNTED_FLIGHT` in place of `AVATAR_FLIGHT`.
 

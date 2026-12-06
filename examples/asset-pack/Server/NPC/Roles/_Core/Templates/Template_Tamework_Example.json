@@ -568,6 +568,10 @@
     "MountAnchorZ": {
       "Value": 0
     },
+    "MountAnchorNodeName": {
+      "Value": "Mount-Attachment",
+      "Description": "Model node the rider sits on. The model needs a node of this name, or the rider sits at its origin. MountAnchorX/Y/Z do not move the rider on Hytale 0.8."
+    },
     "MountMovementConfig": {
       "Value": "Mount"
     },

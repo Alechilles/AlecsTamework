@@ -110,7 +110,8 @@ Common fields:
 
 Behavior:
 - Attempts mount via `NPCMountComponent`.
-- Uses mount anchor params.
+- Seats the rider on a node of the NPC's model. Role param `MountAnchorNodeName` names the node and defaults to `Mount-Attachment`, the node vanilla's mount models use. A model with no node of that name seats the rider at the model's origin.
+- Hytale 0.8 takes a node name here and no longer an offset, so `MountAnchorX`, `MountAnchorY` and `MountAnchorZ` do not move the rider of a native or mounted glide mount. To keep an old offset, give the model a node whose rest position, measured from the model's origin, is `(-X, Y, -Z) * 64 / model scale`. The node needs no shape.
 - Hides active custom nameplates while mounted and restores on dismount.
 - Roles can opt into Tamework's beta mounted glide controller by setting role param `MountMode` to `TameworkMountedGlide`. Mounted glide still attaches through `NPCMountComponent`, uses native mount movement while grounded, and applies flight movement to the rider's velocity after jump launch or mid-air mounting.
 - `MountGlideMovementConfig` is optional and defaults to `Mount`. Use a custom movement config only when the role should override normal grounded mount movement.

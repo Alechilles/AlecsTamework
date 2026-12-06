@@ -14,7 +14,7 @@ Tamework's mounted glide controller is an opt-in beta mount mode for flying moun
 - Q/drop, left-click, and right-click are not consumed for flight controls.
 
 ## Architecture
-Mounted glide uses Hytale's native NPC mount flow for attachment. `TameworkMountedGlide` applies `NPCMountComponent` to the NPC and lets the base mount attachment system keep the rider seated.
+Mounted glide uses Hytale's native NPC mount flow for attachment. `TameworkMountedGlide` applies `NPCMountComponent` to the NPC and lets the base mount attachment system keep the rider seated. The rider sits on the model node named by role param `MountAnchorNodeName` (default `Mount-Attachment`); the Mount section of [Interactions](Interactions.md) has the rule.
 
 Flight movement is driven on the rider, not by an NPC body motion or motion controller. `MountedGlidePlayerVelocitySystem` reads the native-mounted rider's movement, jump, sprint, crouch, look, and grounded state. It leaves native movement alone while grounded, then applies rider `Velocity` instructions after jump launch or mid-air mounting.
 
