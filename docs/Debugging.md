@@ -193,8 +193,8 @@ config assets reapplies the active `TwDebugConfig` defaults.
 changed independently at runtime. `DespawnRoleFilter` selects a role by name;
 `all` or `clear` removes that filter.
 
-`MountedFlight` controls diagnostic logging. Controller tick logs also require
-`Debug.LogControllerTicks` in the active mounted-flight config. `NeedsTelemetry`
+`MountedFlight` controls mounted-flight diagnostic logging. Its lines also require
+`Debug.LogControllerTicks` in the flight's mounted-flight config. `NeedsTelemetry`
 still requires Tamework telemetry to be enabled.
 
 Additional runtime diagnostics include:
@@ -202,7 +202,12 @@ Additional runtime diagnostics include:
 - `/tw debug log target-hud [on|off]`
 - `/tw debug log xp-events [on|off]`
 - `/tw debug avatar input [on|off|status]`
+- `/tw debug avatar dragon-flight status | off | inputprobe [on|off|toggle|status]`
 - `/tw debug avatar player-model unsafe [ModelId] [scale] | reset | status`
+
+`/tw debug avatar dragon-flight status` reports the caller's mounted flight, `off` ends it through the normal
+cleanup, and `inputprobe` switches the same input probe as `/tw debug avatar input`. See
+[Mounted Flight](Mounted-Flight.md) for the flight logs.
 
 `/tw debug avatar player-model unsafe` temporarily replaces the executing player's `ModelComponent` for isolated
 model-swap probes. Non-player models can crash the current client once movement animations update, and
@@ -236,7 +241,7 @@ combat defeat), with the player credited as its actor:
 
 A missing value prints as `<null>`; `toolId` is `<null>` for a harvest with no tool. A breeding lists both
 parents, comma-joined, in `companionUuid`, `ownerUuid` and `roleId`. Player-only activities (capture, trough
-fill, command panel open, mounted flight) name only the actor; an mounted flight line carries its flight config id
+fill, command panel open, mounted flight) name only the actor; a mounted flight line carries its flight config id
 as `profileId`. A revive names the reviving player as actor. Combat damage lists the source and the target,
 comma-joined, in `companionUuid` and `ownerUuid`; a combat defeat names the defeated entity and its owner, with
 the player credited for the defeat as actor. Mounted flight and combat activities are published, and so logged,

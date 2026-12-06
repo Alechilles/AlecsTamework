@@ -1,6 +1,4 @@
 ---
-
-Native prototype status (Hytale 0.6.8): live testing receives jump input, but crouch and Q did not reach the observed handlers while mounted. The trace also omitted forward wish input, so custom W acceleration is unverified. Native swimming still introduces passive sinking. The configured controls below describe the intended behavior, not a verified working control scheme.
 title: "MountedFlight NPC Integration Guide"
 order: 10
 published: true
@@ -10,44 +8,19 @@ draft: false
 
 Parent: [System Integration](/mod/alecs-tamework/system-integration) | [Modder Documentation](/mod/alecs-tamework/modder-documentation)
 
-MountedFlight lets an ordinary Tamework NPC start a transformed-player flight
-session. The original NPC is not replaced: Tamework parks and hides that same
-entity while the rider uses the configured flight model, then restores it on
-dismount or recovery. This preserves the NPC's owner, name, health, inventory,
-needs, traits, and other supported companion state.
+MountedFlight lets a player ride and fly an ordinary Tamework NPC. The server
+flies the real NPC and the player sits on it as a passenger, with a follow
+camera and a set of rebindable flight keys. The NPC is not replaced or copied:
+it keeps its owner, name, health, inventory, needs, traits, and other
+companion state for the whole flight.
 
-The parked NPC's `Empty_Role` state is temporary. Tamework does not use it as
-the NPC's saved companion identity. Existing companions keep their canonical
-role, and a new saved profile waits until the real role is visible.
+While it is flown, Tamework moves the NPC to the inert `Empty_Role` so its own
+AI stops. That state is temporary. Tamework does not use it as the NPC's saved
+companion identity. Existing companions keep their canonical role, and a new
+saved profile waits until the real role is visible.
 
-Use this for dragon-style companions and other rideable NPCs whose flight form
-should be controlled as the player rather than as a conventional mounted NPC.
-
-## Underwater Mounts
-
-For an underwater mount, use the same integration steps with `Underwater: true`
-in its `TwMountedFlightConfig`. W accelerates along the view direction, Space
-and crouch rise and descend, right-click brakes, Q gives a temporary forward
-boost, and F dismounts. Launch charging and upward flaps are disabled. Pitch
-steers without trading height for speed.
-
-Underwater cruise uses `Movement.MaxForwardSpeed` and `ForwardAcceleration`.
-The boost cap is cruise plus `Boost.ForwardImpulse`; its duration and cooldown
-use the existing boost settings. Set a positive `Curve.BoostedSpeedDecay` to
-return boosted speed to cruise. All limits and Vigour speed checks use total
-3D speed. Native fluid state activates propulsion; leaving liquid hands
-movement back to native control while preserving the mount session. Breath
-and environmental damage stay native. Existing flight profiles are unchanged
-because `Underwater` defaults to false, with normal parent inheritance.
-
-Use swimming animation IDs and appropriate model/rider offsets. Tamework's
-optional example pack retains an underwater avatar profile, but its hammerhead
-role now tests native mounting instead. The native role uses `MountMode=Native`
-and a positive `MountSwimCruiseSpeed` to opt in to W acceleration, coasting,
-S braking, a Q boost, and crouch descent without a talisman. The mount retains its source role breathing rules. See the example pack README for
-the remaining `MountSwim*` numeric role parameters. Check native
-swim prediction, surface transitions, rider placement, and dismount in a live
-client before using a new profile in a published pack.
+Use this for dragon-style companions and other rideable NPCs that should fly
+under the rider's control. MountedFlight needs Hytale 0.8.
 
 ## What You Need
 
@@ -55,11 +28,12 @@ client before using a new profile in a published pack.
 - A tamed, owner-mountable NPC role that already uses the optimized
   `TameworkInteract` path. See [Interaction Paths and Role Wiring](/mod/alecs-tamework/interaction-paths-and-role-wiring).
 - A `TwMountedFlightConfig` asset under `Server/Tamework/MountedFlight/`.
-- A valid server model asset for the transformed flight form when
-  `Model.ApplyModel` is enabled.
+- A valid server model asset for the flight model when `Model.ApplyModel` is
+  enabled.
 - The player's selected hotbar item must be Tamework's
-  `Tamework_Flightmasters_Talisman` before mounting. Include a way for players
-  to obtain that item in your modpack's normal progression.
+  `Tamework_Flightmasters_Talisman` when they mount. Include a way for players
+  to obtain that item in your modpack's normal progression. The talisman only
+  unlocks the flight; the controls are flight keys.
 
 ## 1. Add the Mount Interaction
 
@@ -101,14 +75,14 @@ On the tamed/rideable role, set these parameters:
 ```
 
 `MountedFlightConfig` is the asset id of the config in the next step. Keep this
-id explicit. A blank or unresolved id falls back to Tamework's active profile,
-which can make one NPC unintentionally inherit another pack's flight tuning.
+id explicit. A blank, disabled, or unresolved id falls back to Tamework's
+active profile, which can make one NPC unintentionally inherit another pack's
+flight tuning.
 
 The source role must still be a normal mountable Tamework NPC. MountedFlight
-performs its own preflight validation and refuses to start when the resolved
-profile is disabled, its configured model is missing, either participant is
-dead, or either entity already has a native, ride, mounted-glide, or
-MountedFlight mount session.
+runs its own preflight check and refuses to start when the profile's flight
+model is missing, when either participant is dead, or when either entity
+already has a native, ride, mounted-glide, or MountedFlight mount session.
 
 ## 3. Create a Flight Profile
 
@@ -120,100 +94,119 @@ mod. A child of the shipped default profile is the safest starting point:
   "Parent": "Tamework_Mounted_Flight_Default",
   "Enabled": true,
   "Model": {
-    "ApplyModel": true,
-    "ModelId": "MyMod_Dragon_MountedFlight",
-    "Scale": 1.0
+    "ApplyModel": false
   },
-  "Animation": {
-    "IdleAnimation": "FlyIdle",
-    "FlightAnimation": "Fly",
-    "FastFlightAnimation": "FlyFast"
+  "Handling": {
+    "CameraDistance": 12.0
   },
   "RiderVisual": {
-    "ShowRider": true,
-    "SeatOffsetY": 1.35,
-    "SeatOffsetZ": -0.25
+    "SeatOffsetY": 3.2,
+    "SeatOffsetZ": 0.0
   }
 }
 ```
 
 The filename becomes the config id, so the example above resolves as
 `MyMod_Dragon_MountedFlight`. Omitted sections and nested fields inherit from
-`Tamework_Mounted_Flight_Default`; author only the model, animation, movement,
-Vigour, launch, sound, VFX, trail, rider, or dismount settings that need to
-differ.
+`Tamework_Mounted_Flight_Default`; author only the handling, movement, Vigour,
+launch, sound, VFX, trail, rider, or dismount settings that need to differ.
 
-`ModelId` must resolve to a server model asset. The transformed model needs the
-animation ids selected in `Animation` (the defaults are `FlyIdle`, `Fly`, and
-`FlyFast`). Set `Model.ApplyModel` to `false` only when intentionally retaining
-the ordinary player model; non-player models have client-side compatibility
-requirements and should be tested before release.
+With `Model.ApplyModel` off, the NPC flies in its own model. Other players see
+the real rider on the seat set by `RiderVisual.SeatOffsetX`, `SeatOffsetY`,
+and `SeatOffsetZ`, measured from the NPC's origin. Set the seat for your
+model's back. A profile that turns `ApplyModel` on must also set
+`Model.ModelId`: a profile whose flight model does not resolve cannot be
+mounted.
 
 For the complete setting descriptions and default balance, see the repository's
 [Mounted Flight reference](https://github.com/Alechilles/AlecsTamework/blob/main/docs/Mounted-Flight.md).
 
-## 4. Prepare a Custom Model and Rider
+## 4. Optional: Draw the Rider on a Flight Model
 
-If `RiderVisual.ShowRider` is `false`, you can use a suitable flight model
-directly. If it is `true`, namespace the model nodes that overlap the player
-rig so the reconstructed rider's skin, cosmetics, and equipment are not driven
-by the dragon's animations.
+To show the rider in their own skin and armour on the creature, give the
+profile a flight model and turn on both switches:
 
-Run the generator from the Tamework repository, substituting your mod root and
-source server-model id:
+```json
+"Model": {
+  "ApplyModel": true,
+  "ModelId": "MyMod_Dragon_MountedFlight"
+},
+"RiderVisual": {
+  "ShowRider": true
+}
+```
+
+For the flight, the NPC then takes `ModelId` as its model, at its own scale,
+and Tamework draws a stand-in copy of the rider on it. The real player is
+hidden from other viewers. Trails and the rider's-eye view at the rider's head
+also need this setup.
+
+The stand-in rider uses the player's node names. Namespace the model nodes
+that overlap the player rig, so the creature's animations do not move the
+stand-in rider's skin, cosmetics, and equipment. Run the generator from the
+Tamework repository, substituting your mod root and source server-model id:
 
 ```text
 python scripts/tools/mountedflight_namespace_assets.py --mod-root "C:\Path\To\MyMod" --model-id MyMod_Dragon
 ```
 
 It creates a `MyMod_Dragon_MountedFlight` server-model variant and matching
-model/animation copies. By default, it preserves `MountAnchor`, changes the
-transformed root to `AF_Origin`, and namespaces rider-colliding nodes. Point
-`Model.ModelId` at the generated model id.
-
-Before packaging, verify that the generated model has the animation ids named
-by your profile. Do not author nonempty `FootstepIntervals` arrays on a
-transformed-player model animation: the current client can retain an invalid
-footstep index when its model changes.
+model and animation copies. By default it preserves `MountAnchor` and prefixes
+the nodes that collide with the rider's rig with `AF_`. Point `Model.ModelId`
+at the generated model id.
 
 ## Player Controls and Lifecycle
 
 Players select Flightmaster's Talisman, crouch-interact with their companion,
-and then use its flight controls:
+and then use the flight keys. These are the defaults; each one can be rebound
+in the keybind settings:
 
-- Hold and release crouch on the ground to charge and launch.
-- Left-click to flap, right-click to airbrake, and Q to boost.
-- Press F to dismount immediately, including while airborne.
+- Mouse: steer. The creature turns toward where the rider looks.
+- W, A, S, D: move. In flight W speeds up and S brakes, then flies backward.
+- Space: tap to hop on the ground, hold and release to launch, hold in flight
+  to flap upward.
+- Left Ctrl: descend.
+- Left Shift: sprint on the ground, boost in flight. Q also boosts, and takes off
+  from the ground.
+- Left Alt: hold to walk on the ground.
+- E and R: the profile's `Ability2` and `Ability3` combat abilities.
+- C: hold to look around without steering. V: switch between the follow
+  camera and the rider's view.
+- F: dismount at once, also in the air.
 
-The companion remains the same entity throughout the session. Tamework
-restores it on normal dismount and also handles disconnect, death, world
-transfer, source removal, disabled/missing config, stale saved sessions, and
+The companion remains the same entity throughout the flight. Tamework
+restores its role and model on normal dismount and also handles disconnect,
+death, world transfer, a missing companion, stale saved sessions, and
 orphaned rider recovery. Cross-world mounted travel is not supported; a world
-transfer ends the session.
+transfer ends the flight.
+
+Damage the flown companion deals counts as the rider's, so PvP and protection
+rules apply to the rider. The companion cannot hurt its own rider.
 
 ## Validation Checklist
 
 1. Confirm the NPC shows the normal mount prompt only when its interaction
    requirements pass.
-2. With Flightmaster's Talisman selected, mount the NPC, launch, flap,
-   airbrake, boost, and dismount on both ground and in the air.
-3. After dismounting, verify that the original NPC—not a newly spawned copy—is
-   back with its owner, name, health, inventory, and companion data intact.
-4. Repeat after a player reconnect and after deliberately making the configured
-   model unavailable; no NPC should remain parked or hidden.
-5. Test with the intended client model, especially rider visuals and grounded
-   locomotion animations.
+2. With Flightmaster's Talisman selected, mount the NPC, walk, hop, launch,
+   flap, brake, boost, switch view, and dismount on the ground and in the air.
+3. After dismounting, verify that the original NPC, not a newly spawned copy,
+   is back in its own role and model with its owner, name, health, inventory,
+   and companion data intact.
+4. Repeat after a player reconnect; no NPC should stay in the flight state.
+5. With a second player, check what others see: the rider on the seat, or the
+   stand-in rider when the flight model is on.
 
 ## Common Problems
 
 | Symptom | Check |
 | --- | --- |
-| The NPC does not offer a mount prompt. | Confirm `TameworkInteractPrompt`, the matching `Mount` config, `IsMountable`, and the interaction requirements. |
-| Mounting is refused. | Select `Tamework_Flightmasters_Talisman`, then confirm an enabled resolved profile, a valid model id, and no existing mount state. |
-| The NPC uses the wrong flight profile. | Check the exact `MountedFlightConfig` id. A blank or unresolved id intentionally falls back to the active profile. |
-| The player transforms but has no expected flight animation. | Confirm the transformed server model declares the exact `IdleAnimation`, `FlightAnimation`, and `FastFlightAnimation` ids. |
-| The fake rider deforms or animates with the dragon. | Generate and use the namespaced MountedFlight model variant, keeping `MountAnchor` unchanged. |
-| A player cannot remain mounted through a world change. | This is expected; MountedFlight intentionally ends the session on cross-world travel. |
+| The NPC does not offer a mount prompt. | Confirm `TameworkInteractPrompt`, the matching `Mount` config, `IsMountable`, and the interaction requirements. A profile whose flight model does not resolve also hides the prompt. |
+| Mounting is refused. | Select `Tamework_Flightmasters_Talisman`, then confirm a valid flight model id and no existing mount state. |
+| The NPC uses the wrong flight profile. | Check the exact `MountedFlightConfig` id. A blank, disabled, or unresolved id falls back to the active profile. |
+| The rider sits inside or beside the creature. | Tune `RiderVisual.SeatOffsetX`, `SeatOffsetY`, and `SeatOffsetZ`. |
+| No stand-in rider is drawn. | Both `Model.ApplyModel` and `RiderVisual.ShowRider` must be on, and `Model.ModelId` must resolve. |
+| The stand-in rider deforms or animates with the creature. | Generate and use the namespaced MountedFlight model variant, keeping `MountAnchor` unchanged. |
+| A player cannot remain mounted through a world change. | This is expected; MountedFlight ends the flight on cross-world travel. |
 
 ## Related Pages
 

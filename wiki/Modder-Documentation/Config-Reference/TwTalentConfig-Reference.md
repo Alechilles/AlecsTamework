@@ -70,7 +70,7 @@ Common runtime effect keys:
 - Talent spending is only available while the companion is loaded
 - Spent talent points can be reset from the in-game talents page, which clears purchased nodes and makes the earned points available to spend again
 - Available points come from the active `TwLevelingConfig`
-- Mounted-flight effects resolve from the valid parked source companion during an mounted-flight session. Missing or invalid sessions use neutral `1.0` tuning, and each runtime clamp above still applies after effect resolution.
+- Mounted-flight effects are read from the companion being flown during a mounted-flight session. Missing or invalid sessions use neutral `1.0` tuning, and each runtime clamp above still applies after effect resolution.
 
 ## Tree Authoring Guidance
 - Keep node names short; the tree node shows the name, point cost, and state, while the side panel shows the longer description and effect summary.

@@ -17,7 +17,7 @@ Agents should check these notes when a task matches the topic. Keep this index l
 | `Persistence.md` | Saved state, profile data, or override persistence may be involved. Its SQLite notes describe Tamework 4.x and the importer's sources; 5.0 stores companions as files (ADR 0011). |
 | `UI.md` | Tamework UI, HUD, or interaction presentation needs design/debug context. |
 | `Hytale Custom HUD Z-Order and Native Ability Overlays.md` | A custom gameplay HUD overlaps native abilities or shortcut hints, or native ability visibility differs between worlds. |
-| `2026-07-15-mounted-flight-mount-session-lifecycle.md` | Mounted-flight session cleanup, player model/skin/equipment presentation ordering, or source-NPC restoration is involved. |
+| `2026-07-15-mounted-flight-mount-session-lifecycle.md` | Mounted-flight session cleanup, stand-in rider and equipment presentation ordering, or source-NPC restoration is involved. |
 | `2026-07-25-bonded-companion-lease-boundary.md` | Tamework 4.x only: bonded leases and NPC projections. 5.0 keeps bonded companions on the companion index; use it only to read 4.x behavior or imported data. |
 | `2026-08-21-private-model-particle-proxies.md` | A private persistent model particle needs to follow an entity and stop through entity cleanup. |
 

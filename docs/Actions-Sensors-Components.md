@@ -380,8 +380,10 @@ combat target that is the owner or a player with access.
 - `TameworkTraitsComponent`
 - `TameworkAttachmentsComponent`
 - `TameworkLifeStageComponent`
-- `TameworkMountedFlightMountSession` (player-side NPC/config link, phase, origin, last safe ground, and dismount hold state)
-- `TameworkMountedFlightSource` (source-NPC reverse link and role/transform/visibility recovery snapshot)
+- `TameworkMountedFlight` (rider-side mounted flight state: config id, mode, velocity, Vigour, cooldowns, and effect timers)
+- `TameworkMountedFlightInput` (rider-side held flight keys and queued launch, boost, and hop requests)
+- `TameworkMountedFlightMountSession` (rider-side NPC/config link, phase, origin, last safe ground, and dismount hold state)
+- `TameworkMountedFlightSource` (NPC-side rider link, and the original role, model, and position that the end of the flight restores)
 
 ## Item Interactions
 - `TameworkSpawn`
@@ -418,6 +420,8 @@ combat target that is the owner or a player with access.
 - `/tw debug log despawn [on|off] [RoleName|all|clear]`
 - `/tw debug avatar player-model unsafe [ModelId] [scale] | reset | status`
 - `/tw debug avatar input [on|off|status]`
+- `/tw debug avatar dragon-flight status | off | inputprobe [on|off|toggle|status]`
+- `/tw debug log mounted-flight [on|off]`
 - `/tw debug log lag [on|off]`
 - `/tw debug view spawn-beacons [radius|off]`
 - `/tw debug view spawn-markers [radius|off]`

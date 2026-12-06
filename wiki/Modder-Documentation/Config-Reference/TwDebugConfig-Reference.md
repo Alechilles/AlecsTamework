@@ -71,8 +71,8 @@ config assets reapplies the active `TwDebugConfig` defaults.
 changed independently at runtime. `DespawnRoleFilter` selects a role by name;
 `all` or `clear` removes that filter.
 
-`MountedFlight` controls diagnostic logging. Controller tick logs also require
-`Debug.LogControllerTicks` in the active mounted-flight config. `NeedsTelemetry`
+`MountedFlight` controls mounted-flight diagnostic logging. Its lines also require
+`Debug.LogControllerTicks` in the flight's mounted-flight config. `NeedsTelemetry`
 still requires Tamework telemetry to be enabled.
 
 ## Defaults and Usage Notes
