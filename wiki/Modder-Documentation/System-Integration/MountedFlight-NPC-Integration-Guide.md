@@ -139,7 +139,8 @@ profile a flight model and turn on both switches:
 For the flight, the NPC then takes `ModelId` as its model, at its own scale,
 and Tamework draws a stand-in copy of the rider on it. The real player is
 hidden from other viewers. Trails and the rider's-eye view at the rider's head
-also need this setup.
+also need this setup. In the rider's-eye view the rider's own game does not
+draw the stand-in, so it stays out of the picture; other players still see it.
 
 The stand-in rider uses the player's node names. Namespace the model nodes
 that overlap the player rig, so the creature's animations do not move the

@@ -86,6 +86,8 @@ The switch view key changes to a rider's-eye view and back. That view sits at th
 
 The rider's-eye view follows an invisible helper entity, `Tamework_Flight_View_Anchor`, seated on the creature. Tamework spawns it on the first switch to that view, removes it when the flight ends, and never saves it. It finds the stand-in rider's head by its node name, `Head`. The flight model variant tool prefixes a creature's own node names, so a flight model made with it has no `Head` of its own. On a flight model that does, the view goes to that node.
 
+While the rider's-eye view is on, the rider's own client does not draw the stand-in rider, so its body cannot swing through the picture. Other players still see it, and the follow camera shows it again. Tamework does this by sending the rider's client its own copy of the flight model, in which the stand-in body is `Player_MountAnchor_Hidden.blockymodel`: the same nodes with no geometry, so the view keeps its place on the `Head` node. `scripts/tools/mountedflight_hidden_rider_model.py` writes that file from `Player_MountAnchor.blockymodel`. A rider whose player model is not the standard one keeps a visible stand-in in this view.
+
 While the freelook key is held, the camera orbits freely and the creature keeps the heading it had on the press. On release the camera returns behind that heading.
 
 ## Ground Movement
@@ -197,7 +199,7 @@ Damage a flown creature deals counts as its rider's. The world's PvP setting, ow
 
 By default the creature flies in its own model. Other players see the real player on the passenger seat, placed by `RiderVisual.SeatOffsetX`, `SeatOffsetY` and `SeatOffsetZ` from the creature's origin, and the rider sees an empty mount.
 
-When a profile has both `Model.ApplyModel` and `RiderVisual.ShowRider` on, the creature takes `Model.ModelId` as its flight model for the flight, at its own scale and with its own model attachments, and a stand-in rider is drawn on that model. The real player is then hidden from other viewers, who see the stand-in instead. The stand-in is built from the rider's player model, skin, cosmetics and armour. Tamework looks at the rider's armour about twice a second and redraws the stand-in when it changes. The end of the flight puts the creature's own model back.
+When a profile has both `Model.ApplyModel` and `RiderVisual.ShowRider` on, the creature takes `Model.ModelId` as its flight model for the flight, at its own scale and with its own model attachments, and a stand-in rider is drawn on that model. The real player is then hidden from other viewers, who see the stand-in instead. The rider sees the stand-in too, except in the rider's-eye view. The stand-in is built from the rider's player model, skin, cosmetics and armour. Tamework looks at the rider's armour about twice a second and redraws the stand-in when it changes. The end of the flight puts the creature's own model back.
 
 `RiderVisual.IncludeAppearanceAttachments` controls whether the stand-in gets the skin, cosmetic and equipment attachments in addition to its body model. It defaults to `true`; set it to `false` only when an integration needs a body-only rider.
 
