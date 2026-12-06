@@ -8,6 +8,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.component.Component;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import java.util.UUID;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -244,6 +245,12 @@ public final class AvatarFlightSourceComponent implements Component<EntityStore>
         public int reseatCooldownTicks;
         /** True while the camera last sent to the rider is the rider's-eye view. */
         public boolean riderView;
+        /** The entity the rider's-eye camera follows, or null before the first switch to that view. */
+        @Nullable
+        public UUID viewAnchorUuid;
+        public int viewAnchorNetworkId;
+        /** Ticks left before a missing view anchor may be spawned again. */
+        public int viewAnchorGraceTicks;
         /** The heading held while the rider looks around. */
         public final HybridFreelook freelook = new HybridFreelook();
 
@@ -261,6 +268,9 @@ public final class AvatarFlightSourceComponent implements Component<EntityStore>
             target.aimTicks = aimTicks;
             target.reseatCooldownTicks = reseatCooldownTicks;
             target.riderView = riderView;
+            target.viewAnchorUuid = viewAnchorUuid;
+            target.viewAnchorNetworkId = viewAnchorNetworkId;
+            target.viewAnchorGraceTicks = viewAnchorGraceTicks;
             freelook.copyInto(target.freelook);
         }
     }

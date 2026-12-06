@@ -166,17 +166,25 @@ public final class AvatarFlightMountLifecycleService {
     }
 
     /**
-     * Takes the rider off the source NPC and gives back their camera. On disconnect the camera
-     * packet is skipped because the connection is already closing.
+     * Takes the rider off the source NPC, removes the rider's-eye camera anchor and gives back
+     * their camera. On disconnect the camera packet is skipped because the connection is
+     * already closing.
      */
     private static void releaseHybridRider(Store<EntityStore> store,
                                            Ref<EntityStore> playerRef,
                                            AvatarFlightMountSessionComponent session,
                                            EndReason reason) {
+        Ref<EntityStore> npcRef = null;
         try {
-            AvatarFlightHybridRider.dismount(store, playerRef, resolve(store, session.getSourceNpcUuid()));
+            npcRef = resolve(store, session.getSourceNpcUuid());
+            AvatarFlightHybridRider.dismount(store, playerRef, npcRef);
         } catch (RuntimeException exception) {
             log(Level.WARNING, "hybrid_dismount_failed", session, reason);
+        }
+        try {
+            AvatarFlightViewAnchor.removeFrom(store, npcRef);
+        } catch (RuntimeException exception) {
+            // The anchor removes itself within seconds of the last hybrid tick.
         }
         if (reason != EndReason.DISCONNECT) {
             AvatarFlightHybridRider.resetCamera(store.getComponent(playerRef, PlayerRef.getComponentType()));

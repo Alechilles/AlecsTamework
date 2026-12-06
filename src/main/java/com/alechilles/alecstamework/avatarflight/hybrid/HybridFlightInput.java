@@ -51,6 +51,11 @@ public final class HybridFlightInput {
     /** How far above the seat the rider's-eye view sits when the config names no height. */
     static final double RIDER_EYE_ABOVE_SEAT = 1.5;
     /**
+     * How far ahead of the head's centre the rider's-eye view looks from, in blocks at a model
+     * scale of one. A little more than the corner of the stand-in rider's head is from its centre.
+     */
+    static final double RIDER_VIEW_FORWARD = 0.45;
+    /**
      * How long after mounting a dismount press is ignored. The dismount key defaults to the
      * interact key, so the press that mounted would otherwise end the flight at once.
      */
@@ -181,8 +186,9 @@ public final class HybridFlightInput {
     }
 
     /**
-     * Height of the rider's-eye view above the mount's origin: {@code Hybrid.RiderViewHeight}
-     * when set, else the seat height plus a seated rider's eye height.
+     * Height of the rider's-eye view above the mount's origin when no stand-in rider's head
+     * marks the spot: {@code Hybrid.RiderViewHeight} when set, else the seat height plus a
+     * seated rider's eye height.
      */
     static double riderViewHeight(double configuredHeight, double seatOffsetY) {
         return configuredHeight > 0.0 ? configuredHeight : Math.max(0.0, seatOffsetY) + RIDER_EYE_ABOVE_SEAT;

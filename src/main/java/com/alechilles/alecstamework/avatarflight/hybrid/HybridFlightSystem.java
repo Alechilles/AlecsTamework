@@ -16,6 +16,7 @@ import com.alechilles.alecstamework.avatarflight.AvatarFlightProgressionTuning;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightRiderVisualService;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightRuntimeEpoch;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightSourceComponent;
+import com.alechilles.alecstamework.avatarflight.AvatarFlightViewAnchor;
 import com.alechilles.alecstamework.config.assets.TwAvatarFlightConfig;
 import com.alechilles.alecstamework.npc.progression.CompanionModelAttachmentService;
 import com.alechilles.alecstamework.npc.progression.CompanionModelScaleService;
@@ -54,6 +55,7 @@ import java.util.logging.Level;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import org.joml.Vector3d;
+import org.joml.Vector3f;
 
 /**
  * Flies the source NPC of a hybrid avatar flight with its rider seated as a passenger.
@@ -79,6 +81,8 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
     private static final double GROUND_STICK_SPEED = 1.0;
     /** How long a hop request waits for the next tick before it is dropped. */
     private static final long HOP_MAX_AGE_MS = 250L;
+    /** Ticks a newly queued view anchor has to appear in the world before another is spawned. */
+    private static final int VIEW_ANCHOR_GRACE_TICKS = 10;
 
     private final ComponentType<EntityStore, AvatarFlightSourceComponent> sourceType;
     private final ComponentType<EntityStore, AvatarFlightMountSessionComponent> sessionType;
@@ -326,13 +330,17 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
         float rawYaw = lookRotation == null ? Float.NaN : lookRotation.yaw();
         float rawPitch = lookRotation == null ? Float.NaN : lookRotation.pitch();
         HybridFreelook.Look steer = body.freelook.step(HybridFlightInput.freelookHeld(heldKeys), rawYaw, rawPitch);
+        // The rider's-eye camera follows an anchor seated at the rider's head. A new anchor
+        // has a new network id, so the camera is sent again.
+        boolean anchorReplaced = input.isHybridRiderView()
+                && tendViewAnchor(npcRef, transform, flight, input, body, config, world, riderUuid, commandBuffer);
         boolean viewChanged = input.isHybridRiderView() != body.riderView;
-        if (viewChanged || steer.recenter()) {
+        if (viewChanged || anchorReplaced || steer.recenter()) {
             // A sent camera takes the rotation it carries. A view switch keeps the look the
             // rider has; the end of a freelook goes back behind the held heading.
             body.riderView = input.isHybridRiderView();
             boolean keepLook = !steer.recenter() && Float.isFinite(rawYaw) && Float.isFinite(rawPitch);
-            sendCamera(chunk, index, riderRef, config, body.riderView,
+            sendCamera(chunk, index, riderRef, config, body,
                     keepLook ? rawYaw : steer.recenter() ? steer.yaw() : body.yaw,
                     keepLook ? rawPitch : steer.recenter() ? steer.pitch() : 0.0f, commandBuffer);
         }
@@ -502,12 +510,53 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
                 && model.getModel().getAnimationSetMap().containsKey(RUN_ANIMATION);
     }
 
+    /**
+     * Keeps the rider's-eye camera anchor alive while that view is on, and spawns one when
+     * there is none: on the first switch, after the view was off long enough for the old one
+     * to despawn, or when the NPC was reloaded under it. Returns true when it spawned one.
+     * With a stand-in rider the anchor sits on its head; without one it sits over the seat.
+     */
+    private static boolean tendViewAnchor(@Nonnull Ref<EntityStore> npcRef,
+                                          @Nonnull TransformComponent transform,
+                                          @Nonnull AvatarFlightComponent flight,
+                                          @Nonnull AvatarFlightInputComponent input,
+                                          @Nonnull AvatarFlightSourceComponent.HybridBody body,
+                                          @Nonnull TwAvatarFlightConfig config,
+                                          @Nonnull World world,
+                                          @Nonnull UUID riderUuid,
+                                          @Nonnull CommandBuffer<EntityStore> commandBuffer) {
+        if (body.viewAnchorGraceTicks > 0) {
+            body.viewAnchorGraceTicks--;
+        }
+        Ref<EntityStore> anchorRef = body.viewAnchorUuid == null ? null : world.getEntityRef(body.viewAnchorUuid);
+        if (AvatarFlightViewAnchor.keep(commandBuffer, anchorRef, npcRef, transform)
+                || body.viewAnchorGraceTicks > 0) {
+            // A queued anchor is not in the world until this tick's commands have run.
+            return false;
+        }
+        AvatarFlightViewAnchor.Spawned spawned = AvatarFlightViewAnchor.spawn(commandBuffer, npcRef, transform,
+                flight.isHybridStandInShown() ? AvatarFlightViewAnchor.STAND_IN_HEAD_NODE : null,
+                new Vector3f((float) config.getRiderVisual().getSeatOffsetX(),
+                        (float) HybridFlightInput.riderViewHeight(config.getHybrid().getRiderViewHeight(),
+                                config.getRiderVisual().getSeatOffsetY()),
+                        (float) config.getRiderVisual().getSeatOffsetZ()));
+        if (spawned == null) {
+            input.setHybridRiderView(false);
+            warn("rider's-eye view has no anchor to follow: player=" + riderUuid);
+            return false;
+        }
+        body.viewAnchorUuid = spawned.uuid();
+        body.viewAnchorNetworkId = spawned.networkId();
+        body.viewAnchorGraceTicks = VIEW_ANCHOR_GRACE_TICKS;
+        return true;
+    }
+
     /** Sends the rider the camera of their current view, looking along {@code yaw} and {@code pitch}. */
     private static void sendCamera(@Nonnull ArchetypeChunk<EntityStore> chunk,
                                    int index,
                                    @Nonnull Ref<EntityStore> riderRef,
                                    @Nonnull TwAvatarFlightConfig config,
-                                   boolean riderView,
+                                   @Nonnull AvatarFlightSourceComponent.HybridBody body,
                                    float yaw,
                                    float pitch,
                                    @Nonnull CommandBuffer<EntityStore> commandBuffer) {
@@ -517,10 +566,13 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
             return;
         }
         try {
-            if (riderView) {
-                AvatarFlightHybridRider.sendRiderCamera(playerRef, networkId.getId(),
-                        HybridFlightInput.riderViewHeight(config.getHybrid().getRiderViewHeight(),
-                                config.getRiderVisual().getSeatOffsetY()), yaw, pitch);
+            if (body.riderView) {
+                // The stand-in rider is part of the mount's model, so its head grows with it.
+                ModelComponent model = chunk.getComponent(index, ModelComponent.getComponentType());
+                float scale = model == null || model.getModel() == null ? 1.0f : model.getModel().getScale();
+                AvatarFlightHybridRider.sendRiderCamera(playerRef, body.viewAnchorNetworkId,
+                        HybridFlightInput.RIDER_VIEW_FORWARD * (Float.isFinite(scale) && scale > 0.0f ? scale : 1.0f),
+                        yaw, pitch);
             } else {
                 AvatarFlightHybridRider.sendFollowCamera(playerRef, networkId.getId(),
                         config.getHybrid().getCameraDistance(), yaw, pitch);

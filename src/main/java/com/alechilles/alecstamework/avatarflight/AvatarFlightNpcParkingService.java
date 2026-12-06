@@ -6,6 +6,7 @@ import com.alechilles.alecstamework.npc.progression.CompanionModelAttachmentServ
 import com.alechilles.alecstamework.npc.progression.CompanionModelScaleService;
 import com.hypixel.hytale.builtin.mounts.MountedByComponent;
 import com.hypixel.hytale.builtin.mounts.MountedComponent;
+import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
@@ -102,8 +103,8 @@ public final class AvatarFlightNpcParkingService {
      * The first free non-driver seat on the rider. Hytale 0.8 drops a new passenger whose seat
      * is taken, so the parked NPC takes a free passenger seat instead of the driver seat.
      */
-    private static int passengerSeatIndex(@Nonnull Store<EntityStore> store,
-                                          @Nonnull Ref<EntityStore> riderRef) {
+    static int passengerSeatIndex(@Nonnull ComponentAccessor<EntityStore> store,
+                                  @Nonnull Ref<EntityStore> riderRef) {
         MountedByComponent mountedBy = store.getComponent(
                 riderRef, MountedByComponent.getComponentType());
         int seat = MountedComponent.DRIVER_SEAT_INDEX + 1;
