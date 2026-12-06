@@ -15,7 +15,7 @@
     "NeedsSeek": false,
     "NeedsTelemetry": true,
     "Harvest": false,
-    "AvatarFlight": false,
+    "MountedFlight": false,
     "RespawnTrace": false
   }
 }

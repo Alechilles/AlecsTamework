@@ -1,7 +1,7 @@
 {
   "Enabled": true,
   "RoleIds": [
-    "Tamework_Hybrid_Flight_Example"
+    "Tamework_Mounted_Flight_Example"
   ],
   "Interactions": [
     {

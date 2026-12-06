@@ -1,9 +1,9 @@
 package com.alechilles.alecstamework;
 
-import com.alechilles.alecstamework.avatarflight.AvatarFlightComponent;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightInputComponent;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightMountSessionComponent;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightSourceComponent;
+import com.alechilles.alecstamework.mountedflight.MountedFlightComponent;
+import com.alechilles.alecstamework.mountedflight.MountedFlightInputComponent;
+import com.alechilles.alecstamework.mountedflight.MountedFlightMountSessionComponent;
+import com.alechilles.alecstamework.mountedflight.MountedFlightSourceComponent;
 import com.alechilles.alecstamework.companion.capture.runtime.TameworkCaptureSourceReceiptsComponent;
 import com.alechilles.alecstamework.companion.coop.runtime.TameworkCoopCaptureReceiptsComponent;
 import com.alechilles.alecstamework.companion.migrate.retired.TameworkInventoryOperationReceiptsComponent;
@@ -106,22 +106,22 @@ final class TameworkComponentRegistrar {
                         "TameworkMountedGlideRider",
                         TameworkMountedGlideRiderComponent.CODEC
                 );
-        ComponentType<EntityStore, AvatarFlightComponent> avatarFlight = plugin.getEntityStoreRegistry()
-                .registerComponent(AvatarFlightComponent.class, "TameworkAvatarFlight", AvatarFlightComponent.CODEC);
-        ComponentType<EntityStore, AvatarFlightInputComponent> avatarFlightInput = plugin.getEntityStoreRegistry()
-                .registerComponent(AvatarFlightInputComponent.class, "TameworkAvatarFlightInput",
-                        AvatarFlightInputComponent.CODEC);
-        ComponentType<EntityStore, AvatarFlightMountSessionComponent> avatarFlightMountSession =
+        ComponentType<EntityStore, MountedFlightComponent> mountedFlight = plugin.getEntityStoreRegistry()
+                .registerComponent(MountedFlightComponent.class, "TameworkMountedFlight", MountedFlightComponent.CODEC);
+        ComponentType<EntityStore, MountedFlightInputComponent> mountedFlightInput = plugin.getEntityStoreRegistry()
+                .registerComponent(MountedFlightInputComponent.class, "TameworkMountedFlightInput",
+                        MountedFlightInputComponent.CODEC);
+        ComponentType<EntityStore, MountedFlightMountSessionComponent> mountedFlightMountSession =
                 plugin.getEntityStoreRegistry().registerComponent(
-                        AvatarFlightMountSessionComponent.class,
-                        "TameworkAvatarFlightMountSession",
-                        AvatarFlightMountSessionComponent.CODEC
+                        MountedFlightMountSessionComponent.class,
+                        "TameworkMountedFlightMountSession",
+                        MountedFlightMountSessionComponent.CODEC
                 );
-        ComponentType<EntityStore, AvatarFlightSourceComponent> avatarFlightSource =
+        ComponentType<EntityStore, MountedFlightSourceComponent> mountedFlightSource =
                 plugin.getEntityStoreRegistry().registerComponent(
-                        AvatarFlightSourceComponent.class,
-                        "TameworkAvatarFlightSource",
-                        AvatarFlightSourceComponent.CODEC
+                        MountedFlightSourceComponent.class,
+                        "TameworkMountedFlightSource",
+                        MountedFlightSourceComponent.CODEC
                 );
         ComponentType<EntityStore, TameworkLevelingComponent> leveling = plugin.getEntityStoreRegistry()
                 .registerComponent(TameworkLevelingComponent.class, "TameworkLeveling", TameworkLevelingComponent.CODEC);
@@ -224,8 +224,8 @@ final class TameworkComponentRegistrar {
         return new RegisteredComponents(
                 owner, tamed, hook, npcName, mountedNameplate, commandLinks, happiness, needs,
                 breeding, alarm, flyingCompanion, rideMount, rideRider, shoulderRide, mountedGlide,
-                mountedGlideRider, avatarFlight, avatarFlightInput,
-                avatarFlightMountSession, avatarFlightSource,
+                mountedGlideRider, mountedFlight, mountedFlightInput,
+                mountedFlightMountSession, mountedFlightSource,
                 leveling, traits, talents, tranquilizerPeak, attachments, dynamicAttachments,
                 lifeStage, projectileImpactEffect, lingeringHazardProjectile, lingeringHazard,
                 apiSelfTestFixtureMarker, projectionIdentity, persistenceRetirement,
@@ -252,10 +252,10 @@ final class TameworkComponentRegistrar {
             ComponentType<EntityStore, TameworkShoulderRideComponent> shoulderRide,
             ComponentType<EntityStore, TameworkMountedGlideComponent> mountedGlide,
             ComponentType<EntityStore, TameworkMountedGlideRiderComponent> mountedGlideRider,
-            ComponentType<EntityStore, AvatarFlightComponent> avatarFlight,
-            ComponentType<EntityStore, AvatarFlightInputComponent> avatarFlightInput,
-            ComponentType<EntityStore, AvatarFlightMountSessionComponent> avatarFlightMountSession,
-            ComponentType<EntityStore, AvatarFlightSourceComponent> avatarFlightSource,
+            ComponentType<EntityStore, MountedFlightComponent> mountedFlight,
+            ComponentType<EntityStore, MountedFlightInputComponent> mountedFlightInput,
+            ComponentType<EntityStore, MountedFlightMountSessionComponent> mountedFlightMountSession,
+            ComponentType<EntityStore, MountedFlightSourceComponent> mountedFlightSource,
             ComponentType<EntityStore, TameworkLevelingComponent> leveling,
             ComponentType<EntityStore, TameworkTraitsComponent> traits,
             ComponentType<EntityStore, TameworkTalentsComponent> talents,

@@ -1,6 +1,6 @@
 package com.alechilles.alecstamework.npc.actions;
 
-import com.alechilles.alecstamework.avatarflight.AvatarFlightMountPreflight;
+import com.alechilles.alecstamework.mountedflight.MountedFlightMountPreflight;
 
 import com.alechilles.alecstamework.api.InteractionPresetDefinition;
 import com.alechilles.alecstamework.api.access.AccessAction;
@@ -44,7 +44,7 @@ import javax.annotation.Nullable;
 
 /** Tamework interact requirements. */
 final class TameworkInteractRequirements {
-    private final AvatarFlightMountPreflight avatarFlightMountPreflight = new AvatarFlightMountPreflight();
+    private final MountedFlightMountPreflight mountedFlightMountPreflight = new MountedFlightMountPreflight();
     private final ActionTameworkInteract owner;
     private final InteractionOwnershipHelper ownershipHelper;
     private final InteractionFeedHelper feedHelper;
@@ -760,10 +760,10 @@ final class TameworkInteractRequirements {
             return false;
         }
         String mountMode = owner.getRoleStringParam(role, "MountMode");
-        if (InteractionMountMode.parse(mountMode) == InteractionMountMode.TAMEWORK_AVATAR_FLIGHT) {
+        if (InteractionMountMode.parse(mountMode) == InteractionMountMode.TAMEWORK_MOUNTED_FLIGHT) {
             Ref<EntityStore> playerRef = owner.resolveInteractionTarget(role, infoProvider);
-            String configId = owner.getRoleStringParam(role, InteractionMountEffects.AVATAR_FLIGHT_CONFIG_PARAM);
-            if (!avatarFlightMountPreflight.canStart(store, npcRef, playerRef, role, configId)) {
+            String configId = owner.getRoleStringParam(role, InteractionMountEffects.MOUNTED_FLIGHT_CONFIG_PARAM);
+            if (!mountedFlightMountPreflight.canStart(store, npcRef, playerRef, role, configId)) {
                 return false;
             }
         }

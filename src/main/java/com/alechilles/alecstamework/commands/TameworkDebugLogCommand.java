@@ -13,7 +13,7 @@ public final class TameworkDebugLogCommand extends AbstractCommandCollection {
         addSubCommand(new TameworkDebugRideCommand());
         addSubCommand(new TameworkDebugCoopCommand());
         addSubCommand(new TameworkDebugBreedingCommand());
-        addSubCommand(new TameworkDebugAvatarFlightCommand());
+        addSubCommand(new TameworkDebugMountedFlightCommand());
         addSubCommand(new TameworkDebugDespawnCommand());
         addSubCommand(new TameworkDebugLagCommand());
         addSubCommand(new TameworkDebugTargetHudCommand());

@@ -1,7 +1,7 @@
 package com.alechilles.alecstamework.debug;
 
 import com.alechilles.alecstamework.Tamework;
-import com.alechilles.alecstamework.avatarflight.MovementIntentProjector;
+import com.alechilles.alecstamework.mountedflight.MovementIntentProjector;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.protocol.BlockPosition;
 import com.hypixel.hytale.protocol.Direction;

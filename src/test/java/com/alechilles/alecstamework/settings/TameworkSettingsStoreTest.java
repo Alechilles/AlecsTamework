@@ -115,8 +115,8 @@ class TameworkSettingsStoreTest {
         assertEquals("FULL", overrides.animalAgingMode());
         assertEquals(true, overrides.animalOldAgeDeathEnabled());
         assertEquals(73, overrides.commandPanelCardsPerPage());
-        assertEquals(true, overrides.avatarFlightUnlimitedVigour());
-        assertTrue(TameworkSettingsStore.loadGlobalSettings(settingsFile, null).avatarFlightUnlimitedVigour());
+        assertEquals(true, overrides.mountedFlightUnlimitedVigour());
+        assertTrue(TameworkSettingsStore.loadGlobalSettings(settingsFile, null).mountedFlightUnlimitedVigour());
 
         String raw = Files.readString(settingsFile);
         assertTrue(raw.contains("\"population\""));

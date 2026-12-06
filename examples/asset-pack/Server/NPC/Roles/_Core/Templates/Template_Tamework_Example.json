@@ -577,11 +577,11 @@
     },
     "MountMode": {
       "Value": "",
-      "Description": "Set to TameworkRide, TameworkMountedGlide, or TameworkAvatarFlight to select a Tamework mount controller. Leave empty for native mounting."
+      "Description": "Set to TameworkRide, TameworkMountedGlide, or TameworkMountedFlight to select a Tamework mount controller. Leave empty for native mounting."
     },
-    "AvatarFlightConfig": {
+    "MountedFlightConfig": {
       "Value": "",
-      "Description": "TwAvatarFlightConfig asset id used when MountMode is TameworkAvatarFlight."
+      "Description": "TwMountedFlightConfig asset id used when MountMode is TameworkMountedFlight."
     },
     "MountGlideState": {
       "Value": "Ridden",

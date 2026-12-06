@@ -11,10 +11,10 @@ final class ExpiryDismountRiderUuidResolver {
     static UUID resolve(
             @Nullable String rideRiderUuid,
             @Nullable String glideRiderUuid,
-            @Nullable String avatarFlightRiderUuid
+            @Nullable String mountedFlightRiderUuid
     ) {
         for (String riderUuid : new String[]{
-                rideRiderUuid, glideRiderUuid, avatarFlightRiderUuid
+                rideRiderUuid, glideRiderUuid, mountedFlightRiderUuid
         }) {
             if (riderUuid == null || riderUuid.isBlank()) continue;
             try {

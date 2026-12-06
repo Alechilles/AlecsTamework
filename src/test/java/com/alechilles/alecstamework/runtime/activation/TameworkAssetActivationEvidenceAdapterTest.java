@@ -65,23 +65,23 @@ class TameworkAssetActivationEvidenceAdapterTest {
     void passiveReusableConfigNeedsAConsumerProfileToActivate() {
         TameworkEffectiveAssetFact passiveOnly =
                 TameworkAssetActivationEvidenceAdapter.enabledConsumerConfigs(
-                        TameworkRuntimeModule.AVATAR_FLIGHT,
-                        "avatar-flight",
-                        List.of(new ConsumerConfig("Tamework_Avatar_Flight_Default", true)),
+                        TameworkRuntimeModule.MOUNTED_FLIGHT,
+                        "mounted-flight",
+                        List.of(new ConsumerConfig("Tamework_Mounted_Flight_Default", true)),
                         ConsumerConfig::enabled,
-                        config -> !"Tamework_Avatar_Flight_Default".equals(config.id()),
+                        config -> !"Tamework_Mounted_Flight_Default".equals(config.id()),
                         ignored -> true
                 );
         TameworkEffectiveAssetFact downstreamConsumer =
                 TameworkAssetActivationEvidenceAdapter.enabledConsumerConfigs(
-                        TameworkRuntimeModule.AVATAR_FLIGHT,
-                        "avatar-flight",
+                        TameworkRuntimeModule.MOUNTED_FLIGHT,
+                        "mounted-flight",
                         List.of(
-                                new ConsumerConfig("Tamework_Avatar_Flight_Default", true),
+                                new ConsumerConfig("Tamework_Mounted_Flight_Default", true),
                                 new ConsumerConfig("HyDragonNordicDrake", true)
                         ),
                         ConsumerConfig::enabled,
-                        config -> !"Tamework_Avatar_Flight_Default".equals(config.id()),
+                        config -> !"Tamework_Mounted_Flight_Default".equals(config.id()),
                         ignored -> true
                 );
 

@@ -130,11 +130,11 @@ public final class TwDebugConfig implements JsonAssetWithMap<String, DefaultAsse
             .documentation("Debug setting for flying companion landing and grounded handoff diagnostics.")
             .add()
             .<Boolean>append(
-                    new KeyedCodec<>("AvatarFlight", Codec.BOOLEAN),
-                    (section, value) -> section.avatarFlight = value,
-                    section -> section.avatarFlight
+                    new KeyedCodec<>("MountedFlight", Codec.BOOLEAN),
+                    (section, value) -> section.mountedFlight = value,
+                    section -> section.mountedFlight
             )
-            .documentation("Debug setting for transformed-player avatar-flight diagnostics. Disabled by default.")
+            .documentation("Debug setting for transformed-player mounted-flight diagnostics. Disabled by default.")
             .add()
             .<Boolean>append(
                     new KeyedCodec<>("RespawnTrace", Codec.BOOLEAN),
@@ -376,8 +376,8 @@ public final class TwDebugConfig implements JsonAssetWithMap<String, DefaultAsse
         if (!nestedExplicitKeys.contains("FlyingCompanion")) {
             debugCommands.flyingCompanion = parent.debugCommands.flyingCompanion;
         }
-        if (!nestedExplicitKeys.contains("AvatarFlight")) {
-            debugCommands.avatarFlight = parent.debugCommands.avatarFlight;
+        if (!nestedExplicitKeys.contains("MountedFlight")) {
+            debugCommands.mountedFlight = parent.debugCommands.mountedFlight;
         }
         if (!nestedExplicitKeys.contains("RespawnTrace")) {
             debugCommands.respawnTrace = parent.debugCommands.respawnTrace;
@@ -423,7 +423,7 @@ public final class TwDebugConfig implements JsonAssetWithMap<String, DefaultAsse
         private boolean needsTelemetryDiagnostics;
         private boolean harvest;
         private boolean flyingCompanion;
-        private boolean avatarFlight;
+        private boolean mountedFlight;
         private boolean respawnTrace;
 
         public boolean isHook() {
@@ -487,8 +487,8 @@ public final class TwDebugConfig implements JsonAssetWithMap<String, DefaultAsse
             return flyingCompanion;
         }
 
-        public boolean isAvatarFlight() {
-            return avatarFlight;
+        public boolean isMountedFlight() {
+            return mountedFlight;
         }
 
         public boolean isRespawnTrace() {

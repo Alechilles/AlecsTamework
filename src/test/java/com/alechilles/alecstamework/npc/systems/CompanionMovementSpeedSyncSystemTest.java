@@ -90,7 +90,7 @@ class CompanionMovementSpeedSyncSystemTest {
     }
 
     @Test
-    void glideOrAvatarFlightMarkerExcludesNativeMovementRefresh() {
+    void glideOrMountedFlightMarkerExcludesNativeMovementRefresh() {
         assertTrue(CompanionMovementSpeedSyncSystem.shouldSkipManagedMovement(true, false));
         assertTrue(CompanionMovementSpeedSyncSystem.shouldSkipManagedMovement(false, true));
         assertFalse(CompanionMovementSpeedSyncSystem.shouldSkipManagedMovement(false, false));

@@ -1,8 +1,8 @@
 package com.alechilles.alecstamework.npc.network;
 
 import com.alechilles.alecstamework.Tamework;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightMountLifecycleService;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightMountSessionComponent;
+import com.alechilles.alecstamework.mountedflight.MountedFlightMountLifecycleService;
+import com.alechilles.alecstamework.mountedflight.MountedFlightMountSessionComponent;
 import com.alechilles.alecstamework.debug.PlayerInputDebugProbe;
 import com.alechilles.alecstamework.npc.components.TameworkMountedGlideComponent;
 import com.alechilles.alecstamework.npc.components.TameworkMountedGlideRiderComponent;
@@ -62,8 +62,8 @@ public final class MountedRidePacketHandler implements SubPacketHandler {
     private Consumer<ToServerPacket> mountMovementDelegate;
     private Consumer<ToServerPacket> mouseInteractionDelegate;
     private Consumer<ToServerPacket> interactionChainsDelegate;
-    private final AvatarFlightMountLifecycleService avatarFlightMountLifecycle =
-            new AvatarFlightMountLifecycleService();
+    private final MountedFlightMountLifecycleService mountedFlightMountLifecycle =
+            new MountedFlightMountLifecycleService();
     private final MountedGlidePacketInputCapture glidePacketInputCapture = new MountedGlidePacketInputCapture();
     private final MountedRideInputApplier inputApplier = new MountedRideInputApplier();
     private long lastInputFailureLogMs;
@@ -235,7 +235,7 @@ public final class MountedRidePacketHandler implements SubPacketHandler {
                         ? null : store.getExternalData().getWorld();
                 if (world != null) {
                     try {
-                        world.execute(() -> handleAvatarFlightDismount(riderRef, store));
+                        world.execute(() -> handleMountedFlightDismount(riderRef, store));
                     } catch (RuntimeException ignored) {
                         // The world is stopping and takes no more tasks; the packet must still
                         // reach the vanilla handler below.
@@ -375,7 +375,7 @@ public final class MountedRidePacketHandler implements SubPacketHandler {
         if (player == null) {
             return;
         }
-        if (handleAvatarFlightDismount(riderRef, store)) {
+        if (handleMountedFlightDismount(riderRef, store)) {
             return;
         }
         Tamework instance = Tamework.getInstance();
@@ -419,10 +419,10 @@ public final class MountedRidePacketHandler implements SubPacketHandler {
         handleVanillaDismount(riderRef, store, player);
     }
 
-    private boolean handleAvatarFlightDismount(@Nonnull Ref<EntityStore> riderRef,
+    private boolean handleMountedFlightDismount(@Nonnull Ref<EntityStore> riderRef,
                                                @Nonnull Store<EntityStore> store) {
-        ComponentType<EntityStore, AvatarFlightMountSessionComponent> sessionType =
-                AvatarFlightMountSessionComponent.getComponentType();
+        ComponentType<EntityStore, MountedFlightMountSessionComponent> sessionType =
+                MountedFlightMountSessionComponent.getComponentType();
         // Reached directly from the interaction-chain task, so the shutdown drain can land here too.
         if (!store.isInThread() || sessionType == null || store.getComponent(riderRef, sessionType) == null) {
             return false;
@@ -430,11 +430,11 @@ public final class MountedRidePacketHandler implements SubPacketHandler {
         UUIDComponent identity = store.getComponent(riderRef, UUIDComponent.getComponentType());
         UUID playerUuid = identity == null ? null : identity.getUuid();
         if (playerUuid != null) {
-            avatarFlightMountLifecycle.end(
+            mountedFlightMountLifecycle.end(
                     store,
                     riderRef,
                     playerUuid,
-                    AvatarFlightMountLifecycleService.EndReason.NORMAL
+                    MountedFlightMountLifecycleService.EndReason.NORMAL
             );
         }
         return true;

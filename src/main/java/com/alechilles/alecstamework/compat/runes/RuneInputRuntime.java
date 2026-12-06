@@ -1,6 +1,6 @@
 package com.alechilles.alecstamework.compat.runes;
 
-import com.alechilles.alecstamework.avatarflight.AvatarFlightComponent;
+import com.alechilles.alecstamework.mountedflight.MountedFlightComponent;
 import com.alechilles.alecstamework.config.assets.TwCommandItemConfig;
 import com.hypixel.hytale.component.AddReason;
 import com.hypixel.hytale.component.ArchetypeChunk;
@@ -171,7 +171,7 @@ public final class RuneInputRuntime {
         // Entity input needs no rune, so a configured command item qualifies without the weapon patch.
         if (!tagged && !(ENTITY_INPUT && isCommandItem(selected.getItemId()))) return Demand.NONE;
         if (TALISMAN_ID.equals(selected.getItemId())) {
-            ComponentType<EntityStore, AvatarFlightComponent> flightType = AvatarFlightComponent.getComponentType();
+            ComponentType<EntityStore, MountedFlightComponent> flightType = MountedFlightComponent.getComponentType();
             if (flightType == null || accessor.getComponent(ref, flightType) == null) return Demand.NONE;
         }
         Map<InteractionType, String> interactions = item.getInteractions();
@@ -276,29 +276,29 @@ public final class RuneInputRuntime {
      * A talisman becomes eligible after flight starts and loses eligibility on exit. Adding a
      * component to a live entity fires only {@link RefChangeSystem} callbacks.
      */
-    public static final class FlightChange extends RefChangeSystem<EntityStore, AvatarFlightComponent> {
+    public static final class FlightChange extends RefChangeSystem<EntityStore, MountedFlightComponent> {
         @Override
-        public ComponentType<EntityStore, AvatarFlightComponent> componentType() {
-            return AvatarFlightComponent.getComponentType();
+        public ComponentType<EntityStore, MountedFlightComponent> componentType() {
+            return MountedFlightComponent.getComponentType();
         }
 
         @Override
-        public void onComponentAdded(@Nonnull Ref<EntityStore> ref, @Nonnull AvatarFlightComponent component,
+        public void onComponentAdded(@Nonnull Ref<EntityStore> ref, @Nonnull MountedFlightComponent component,
                                      @Nonnull Store<EntityStore> store,
                                      @Nonnull CommandBuffer<EntityStore> buffer) {
             seed(store, ref, buffer);
         }
 
         @Override
-        public void onComponentSet(@Nonnull Ref<EntityStore> ref, @Nullable AvatarFlightComponent oldComponent,
-                                   @Nonnull AvatarFlightComponent newComponent,
+        public void onComponentSet(@Nonnull Ref<EntityStore> ref, @Nullable MountedFlightComponent oldComponent,
+                                   @Nonnull MountedFlightComponent newComponent,
                                    @Nonnull Store<EntityStore> store,
                                    @Nonnull CommandBuffer<EntityStore> buffer) {
             // Flight state updates do not change which inputs the talisman needs.
         }
 
         @Override
-        public void onComponentRemoved(@Nonnull Ref<EntityStore> ref, @Nonnull AvatarFlightComponent component,
+        public void onComponentRemoved(@Nonnull Ref<EntityStore> ref, @Nonnull MountedFlightComponent component,
                                        @Nonnull Store<EntityStore> store,
                                        @Nonnull CommandBuffer<EntityStore> buffer) {
             restore(store, ref);

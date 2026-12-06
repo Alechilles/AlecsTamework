@@ -51,7 +51,7 @@ final class InteractionMountEffects {
     private static final String MOUNT_GLIDE_MOVEMENT_CONFIG_PARAM = "MountGlideMovementConfig";
     private static final String DEFAULT_MOUNT_GLIDE_MOVEMENT_CONFIG_ID = DEFAULT_MOUNT_MOVEMENT_CONFIG_ID;
     private static final String MOUNT_MODE_PARAM = "MountMode";
-    static final String AVATAR_FLIGHT_CONFIG_PARAM = "AvatarFlightConfig";
+    static final String MOUNTED_FLIGHT_CONFIG_PARAM = "MountedFlightConfig";
     private static final String MOUNT_RIDE_STATE_PARAM = "MountRideState";
     private static final String MOUNT_GLIDE_STATE_PARAM = "MountGlideState";
     private static final String MOUNT_GLIDE_CONTROLLER_PARAM = "MountGlideController";
@@ -59,7 +59,7 @@ final class InteractionMountEffects {
     private static final String MOUNT_FLIGHT_CONTROLLER_PARAM = "MountFlightController";
 
     private final ActionTameworkInteract owner;
-    private final AvatarFlightMountStarter avatarFlightStarter = new AvatarFlightMountStarter();
+    private final MountedFlightMountStarter mountedFlightStarter = new MountedFlightMountStarter();
     private final NativeMountMovementApplication nativeMountMovementApplication;
     private final InteractionMountModeDispatcher dispatcher;
     private final CommandActiveNpcHighlightMountCleanupService highlightCleanup =
@@ -74,7 +74,7 @@ final class InteractionMountEffects {
                         request.npcRef(), request.playerRef(), request.role(), request.store()),
                 request -> applyTameworkMountedGlideMount(
                         request.npcRef(), request.playerRef(), request.role(), request.store()),
-                this::applyAvatarFlightMount
+                this::applyMountedFlightMount
         );
     }
 
@@ -111,9 +111,9 @@ final class InteractionMountEffects {
                 npcRef, playerRef, role, store, mountMode == null ? "" : mountMode));
     }
 
-    private boolean applyAvatarFlightMount(InteractionMountRequest request) {
-        String configId = owner.getRoleStringParam(request.role(), AVATAR_FLIGHT_CONFIG_PARAM);
-        return avatarFlightStarter.start(
+    private boolean applyMountedFlightMount(InteractionMountRequest request) {
+        String configId = owner.getRoleStringParam(request.role(), MOUNTED_FLIGHT_CONFIG_PARAM);
+        return mountedFlightStarter.start(
                 request.store(), request.npcRef(), request.playerRef(), request.role(), configId);
     }
 

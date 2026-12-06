@@ -1,8 +1,8 @@
 package com.alechilles.alecstamework.companion.coop;
 
 import com.alechilles.alecstamework.compat.HytaleBlockStateAccess;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightComponent;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightSourceComponent;
+import com.alechilles.alecstamework.mountedflight.MountedFlightComponent;
+import com.alechilles.alecstamework.mountedflight.MountedFlightSourceComponent;
 import com.alechilles.alecstamework.compat.HytaleChunkAccess;
 import com.alechilles.alecstamework.companion.admission.CompanionAdmissionGate;
 import com.alechilles.alecstamework.companion.flow.CompanionBodies;
@@ -66,7 +66,7 @@ import javax.annotation.Nullable;
  * only read.
  *
  * <p>Owned companions are swept in as in 4.x (that is the coop feature), but never a body in use:
- * ridden, riding, on a shoulder, gliding, parked for avatar flight, or on a timed summon.
+ * ridden, riding, on a shoulder, gliding, parked for mounted flight, or on a timed summon.
  *
  * <p>Codec-created interactions cannot be constructed with this, so the plugin installs one
  * instance while companion saving runs and removes it before the final flush.
@@ -250,8 +250,8 @@ public final class HytaleCoopIntake implements CoopIntakeFlow.Coop<Ref<EntitySto
                 || has(store, body, TameworkShoulderRideComponent::getComponentType)
                 || has(store, body, TameworkMountedGlideComponent::getComponentType)
                 || has(store, body, TameworkMountedGlideRiderComponent::getComponentType)
-                || has(store, body, AvatarFlightSourceComponent::getComponentType)
-                || has(store, body, AvatarFlightComponent::getComponentType)
+                || has(store, body, MountedFlightSourceComponent::getComponentType)
+                || has(store, body, MountedFlightComponent::getComponentType)
                 || has(store, body, MountedComponent::getComponentType)
                 || has(store, body, MountedByComponent::getComponentType)
                 || has(store, body, NPCMountComponent::getComponentType);

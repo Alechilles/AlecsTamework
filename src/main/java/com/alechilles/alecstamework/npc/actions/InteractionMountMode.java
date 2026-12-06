@@ -9,7 +9,7 @@ enum InteractionMountMode {
     NATIVE,
     TAMEWORK_RIDE,
     TAMEWORK_MOUNTED_GLIDE,
-    TAMEWORK_AVATAR_FLIGHT;
+    TAMEWORK_MOUNTED_FLIGHT;
 
     @Nonnull
     static InteractionMountMode parse(@Nullable String value) {
@@ -17,7 +17,7 @@ enum InteractionMountMode {
         return switch (value.trim().toLowerCase(Locale.ROOT)) {
             case "tameworkride" -> TAMEWORK_RIDE;
             case "tameworkmountedglide" -> TAMEWORK_MOUNTED_GLIDE;
-            case "tameworkavatarflight" -> TAMEWORK_AVATAR_FLIGHT;
+            case "tameworkmountedflight" -> TAMEWORK_MOUNTED_FLIGHT;
             default -> NATIVE;
         };
     }

@@ -1,6 +1,6 @@
 package com.alechilles.alecstamework.companion.flow;
 
-import com.alechilles.alecstamework.avatarflight.AvatarFlightSourceComponent;
+import com.alechilles.alecstamework.mountedflight.MountedFlightSourceComponent;
 import com.alechilles.alecstamework.companion.index.CompanionRecord;
 import com.alechilles.alecstamework.companion.index.LocationKind;
 import com.alechilles.alecstamework.companion.live.CompanionRespawn;
@@ -179,7 +179,7 @@ public final class HytaleCompanionSpawner implements RestoreFlow.Spawner {
             // prepare() stamps the body; stripOwnership() removes the stamp again.
             respawn.prepare(holder, position, new Rotation3f(destination.pitch(), destination.yaw(), 0.0f),
                     npcUuid, npcUuid, 0L);
-            repointAvatarFlightOrigin(holder, destination);
+            repointMountedFlightOrigin(holder, destination);
             stripOwnership(holder, stampType);
             ref = new Ref<>(store);
             if (store.addEntity(holder, ref, AddReason.LOAD) == null) {
@@ -253,7 +253,7 @@ public final class HytaleCompanionSpawner implements RestoreFlow.Spawner {
             Vector3d position = new Vector3d(destination.x(), destination.y(), destination.z());
             respawn.prepare(holder, position, new Rotation3f(destination.pitch(), destination.yaw(), 0.0f),
                     npcUuid, profileId, committed.generation());
-            repointAvatarFlightOrigin(holder, destination);
+            repointMountedFlightOrigin(holder, destination);
             applyOwnership(holder, committed, unowned, stampType);
             ref = new Ref<>(store);
             if (store.addEntity(holder, ref, AddReason.LOAD) == null) {
@@ -571,13 +571,13 @@ public final class HytaleCompanionSpawner implements RestoreFlow.Spawner {
     }
 
     /**
-     * A body snapshotted while parked by avatar flight keeps its source component, whose recovery
+     * A body snapshotted while parked by mounted flight keeps its source component, whose recovery
      * restores the role, visibility and collision once the old session is gone. That recovery
      * also moves the body to the recorded origin, so the origin must be the destination.
      */
-    private static void repointAvatarFlightOrigin(Holder<EntityStore> holder, RestoreFlow.Destination destination) {
-        ComponentType<EntityStore, AvatarFlightSourceComponent> type = AvatarFlightSourceComponent.getComponentType();
-        AvatarFlightSourceComponent source = type == null ? null : holder.getComponent(type);
+    private static void repointMountedFlightOrigin(Holder<EntityStore> holder, RestoreFlow.Destination destination) {
+        ComponentType<EntityStore, MountedFlightSourceComponent> type = MountedFlightSourceComponent.getComponentType();
+        MountedFlightSourceComponent source = type == null ? null : holder.getComponent(type);
         if (source != null) {
             source.captureOrigin(destination.x(), destination.y(), destination.z(),
                     destination.yaw(), destination.pitch(), 0.0f);

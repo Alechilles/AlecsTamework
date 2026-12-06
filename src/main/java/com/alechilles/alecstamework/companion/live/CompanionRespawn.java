@@ -76,8 +76,8 @@ public final class CompanionRespawn {
             addIfPresent(strip, TameworkHookComponent::getComponentType);
             addIfPresent(strip, TameworkProjectionIdentityComponent::getComponentType);
             // Kept on purpose: TameworkShoulderRide, TameworkMountedNameplate and
-            // TameworkAvatarFlightSource restore this body's own state once it is not mounted.
-            // The respawn caller must re-point AvatarFlightSource's origin at the destination:
+            // TameworkMountedFlightSource restore this body's own state once it is not mounted.
+            // The respawn caller must re-point MountedFlightSource's origin at the destination:
             // its recovery moves the body there when it unparks it.
             return new Types(UUIDComponent.getComponentType(), NPCComponent.getComponentType(),
                     TransformComponent.getComponentType(), PersistentRefCount.getComponentType(),

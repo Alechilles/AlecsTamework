@@ -1,0 +1,47 @@
+{
+  "RenderMode": "BlendLinear",
+  "ParticleRotationInfluence": "None",
+  "LinearFiltering": true,
+  "LightInfluence": 1,
+  "ParticleRotateWithSpawner": true,
+  "TrailSpawnerPositionMultiplier": 1,
+  "TrailSpawnerRotationMultiplier": 1,
+  "MaxConcurrentParticles": 1,
+  "ParticleLifeSpan": { "Min": 0.32, "Max": 0.32 },
+  "TotalParticles": { "Min": 1, "Max": 1 },
+  "Particle": {
+    "Texture": "Particles/Textures/Tamework/MountedFlight/Launch/Wind_Arc.png",
+    "ScaleRatioConstraint": "OneToOne",
+    "UVOption": "RandomFlipU",
+    "Animation": {
+      "0": {
+        "FrameIndex": { "Min": 0, "Max": 0 },
+        "Opacity": 0,
+        "Color": "#c9d9dd",
+        "Scale": { "X": { "Min": 2.2, "Max": 2.2 } },
+        "Rotation": { "X": { "Min": 0, "Max": 0 }, "Y": { "Min": 0, "Max": 0 }, "Z": { "Min": 0, "Max": 0 } }
+      },
+      "10": { "Opacity": 0.34 },
+      "45": {
+        "Opacity": 0.24,
+        "Rotation": { "Z": { "Min": 150, "Max": 150 } },
+        "Scale": { "X": { "Min": 1.2, "Max": 1.2 } }
+      },
+      "100": {
+        "Opacity": 0,
+        "Color": "#9eb8c0",
+        "Rotation": { "Z": { "Min": 310, "Max": 310 } },
+        "Scale": { "X": { "Min": 0.28, "Max": 0.28 } }
+      }
+    },
+    "InitialAnimationFrame": {
+      "FrameIndex": { "Min": 0, "Max": 0 },
+      "Scale": { "X": { "Min": 0.1, "Max": 0.15 }, "Y": { "Min": 0.2, "Max": 0.2 } },
+      "Rotation": { "Z": { "Min": -180, "Max": 180 }, "X": { "Min": 90, "Max": 90 } },
+      "Color": "#c9d9dd"
+    },
+    "SoftParticles": "Disable"
+  },
+  "SpawnBurst": true,
+  "SpawnRate": { "Min": 1, "Max": 1 }
+}

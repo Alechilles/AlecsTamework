@@ -1,7 +1,7 @@
 package com.alechilles.alecstamework.commands;
 
-import com.alechilles.alecstamework.avatarflight.AvatarFlightActivator;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightMountLifecycleService;
+import com.alechilles.alecstamework.mountedflight.MountedFlightActivator;
+import com.alechilles.alecstamework.mountedflight.MountedFlightMountLifecycleService;
 import com.alechilles.alecstamework.debug.PlayerInputDebugProbe;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
@@ -19,9 +19,9 @@ import javax.annotation.Nonnull;
  * Ends or reports the caller's flight and toggles the input probe, for runtime testing.
  */
 public final class TameworkDebugDragonFlightCommand extends AbstractPlayerCommand {
-    private static final AvatarFlightActivator ACTIVATOR = new AvatarFlightActivator();
-    private static final AvatarFlightMountLifecycleService MOUNT_LIFECYCLE =
-            new AvatarFlightMountLifecycleService();
+    private static final MountedFlightActivator ACTIVATOR = new MountedFlightActivator();
+    private static final MountedFlightMountLifecycleService MOUNT_LIFECYCLE =
+            new MountedFlightMountLifecycleService();
 
     public TameworkDebugDragonFlightCommand() {
         super("dragon-flight", "server.tamework.commands.debugDragonFlight.description");
@@ -53,7 +53,7 @@ public final class TameworkDebugDragonFlightCommand extends AbstractPlayerComman
         if (isOff(action)) {
             String message = MOUNT_LIFECYCLE.hasMountSession(store, ref)
                     ? MOUNT_LIFECYCLE.end(store, ref, playerUuid,
-                            AvatarFlightMountLifecycleService.EndReason.COMMAND).message()
+                            MountedFlightMountLifecycleService.EndReason.COMMAND).message()
                     : ACTIVATOR.disable(store, ref, playerUuid).message();
             commandContext.sender().sendMessage(localizedResult(message));
             return;
@@ -65,7 +65,7 @@ public final class TameworkDebugDragonFlightCommand extends AbstractPlayerComman
                                    @Nonnull Store<EntityStore> store,
                                    @Nonnull Ref<EntityStore> ref,
                                    @Nonnull UUID playerUuid) {
-        AvatarFlightActivator.Status status = ACTIVATOR.status(store, ref);
+        MountedFlightActivator.Status status = ACTIVATOR.status(store, ref);
         long inputAge = status.lastInputAtMs() == 0L ? -1L : System.currentTimeMillis() - status.lastInputAtMs();
         commandContext.sender().sendMessage(Message.join(Message.translation("server.tamework.commands.debugDragonFlight.statusHeading"), Message.raw(String.format(
                 " active=%s config=%s mode=%s velocity=%.2f/%.2f/%.2f inputAgeMs=%s inputLog=%s",
@@ -108,8 +108,8 @@ public final class TameworkDebugDragonFlightCommand extends AbstractPlayerComman
     /** Translates the result text of ending a flight without changing its diagnostic contract. */
     private static Message localizedResult(String text) {
         String key = switch (text) {
-            case "Avatar-flight mount cleanup already in progress." -> "tamework.commands.debugDragonFlight.result.avatar.flight.mount.cleanup.already.in.progress";
-            case "Avatar flight disabled." -> "tamework.commands.debugDragonFlight.result.avatar.flight.disabled";
+            case "Mounted-flight mount cleanup already in progress." -> "tamework.commands.debugDragonFlight.result.mounted.flight.mount.cleanup.already.in.progress";
+            case "Mounted flight disabled." -> "tamework.commands.debugDragonFlight.result.mounted.flight.disabled";
             default -> "tamework.commands.debugDragonFlight.result.unavailable";
         };
         return Message.translation("server." + key);

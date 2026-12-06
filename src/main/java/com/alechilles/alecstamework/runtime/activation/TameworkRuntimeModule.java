@@ -18,7 +18,7 @@ public final class TameworkRuntimeModule implements Comparable<TameworkRuntimeMo
     public static final TameworkRuntimeModule SPAWNER_ITEMS = of("spawner-items");
     public static final TameworkRuntimeModule COMMAND_ITEMS = of("command-items");
     public static final TameworkRuntimeModule MOUNTS = of("mounts");
-    public static final TameworkRuntimeModule AVATAR_FLIGHT = of("avatar-flight");
+    public static final TameworkRuntimeModule MOUNTED_FLIGHT = of("mounted-flight");
     public static final TameworkRuntimeModule COMPANION_MOVEMENT = of("companion-movement");
     public static final TameworkRuntimeModule ATTACHMENTS = of("attachments");
     public static final TameworkRuntimeModule NEEDS = of("needs");
@@ -46,7 +46,7 @@ public final class TameworkRuntimeModule implements Comparable<TameworkRuntimeMo
             SPAWNER_ITEMS,
             COMMAND_ITEMS,
             MOUNTS,
-            AVATAR_FLIGHT,
+            MOUNTED_FLIGHT,
             COMPANION_MOVEMENT,
             ATTACHMENTS,
             NEEDS,

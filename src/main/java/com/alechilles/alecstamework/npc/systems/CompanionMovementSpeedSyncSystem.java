@@ -1,6 +1,6 @@
 package com.alechilles.alecstamework.npc.systems;
 
-import com.alechilles.alecstamework.avatarflight.AvatarFlightSourceComponent;
+import com.alechilles.alecstamework.mountedflight.MountedFlightSourceComponent;
 import com.alechilles.alecstamework.config.assets.TwCompanionMovementConfig;
 import com.alechilles.alecstamework.npc.TamedStateResolver;
 import com.alechilles.alecstamework.npc.components.TameworkMountedGlideComponent;
@@ -130,7 +130,7 @@ public final class CompanionMovementSpeedSyncSystem extends TickingSystem<Entity
         }
         if (shouldSkipManagedMovement(
                 hasComponent(npcRef, store, TameworkMountedGlideComponent.getComponentType()),
-                hasComponent(npcRef, store, AvatarFlightSourceComponent.getComponentType()))) {
+                hasComponent(npcRef, store, MountedFlightSourceComponent.getComponentType()))) {
             return true;
         }
         NPCMountComponent mount = store.getComponent(npcRef, NPCMountComponent.getComponentType());
@@ -264,9 +264,9 @@ public final class CompanionMovementSpeedSyncSystem extends TickingSystem<Entity
                 || (completion.activeRiderAvailable() && completion.riderSettingsApplied()));
     }
 
-    /** Keeps Tamework glide and avatar-flight sessions outside native mount movement ownership. */
-    static boolean shouldSkipManagedMovement(boolean mountedGlideActive, boolean avatarFlightActive) {
-        return mountedGlideActive || avatarFlightActive;
+    /** Keeps Tamework glide and mounted-flight sessions outside native mount movement ownership. */
+    static boolean shouldSkipManagedMovement(boolean mountedGlideActive, boolean mountedFlightActive) {
+        return mountedGlideActive || mountedFlightActive;
     }
 
     private static boolean hasRegisteredTamedType() {

@@ -47,7 +47,7 @@ public record ResolvedTameworkSettings(int populationLimitPerPlayerOwnedTotal,
                                        boolean animalOldAgeDeathEnabled,
                                        int commandPanelCardsPerPage,
                                        int populationLimitPerPlayerDeployedTotal,
-                                       boolean avatarFlightUnlimitedVigour,
+                                       boolean mountedFlightUnlimitedVigour,
                                        boolean blockNonOwnerPlayerDamage,
                                        boolean sharingEnabled,
                                        @Nonnull String sharingHighestLevel,
@@ -95,7 +95,7 @@ public record ResolvedTameworkSettings(int populationLimitPerPlayerOwnedTotal,
                                     boolean animalOldAgeDeathEnabled,
                                     int commandPanelCardsPerPage,
                                     int populationLimitPerPlayerDeployedTotal,
-                                    boolean avatarFlightUnlimitedVigour,
+                                    boolean mountedFlightUnlimitedVigour,
                                     boolean blockNonOwnerPlayerDamage,
                                     boolean sharingEnabled,
                                     @Nonnull String sharingHighestLevel) {
@@ -114,7 +114,7 @@ public record ResolvedTameworkSettings(int populationLimitPerPlayerOwnedTotal,
             reviveSystemEnabled, recallTeleportingEnabled, telemetryEnabled,
             telemetryBreadcrumbsEnabled, animalAgingMode, animalOldAgeDeathEnabled,
             commandPanelCardsPerPage, populationLimitPerPlayerDeployedTotal,
-            avatarFlightUnlimitedVigour, blockNonOwnerPlayerDamage, sharingEnabled,
+            mountedFlightUnlimitedVigour, blockNonOwnerPlayerDamage, sharingEnabled,
             sharingHighestLevel, ClaimModChoice.AUTOMATIC.toConfigValue());
     }
 
@@ -160,7 +160,7 @@ public record ResolvedTameworkSettings(int populationLimitPerPlayerOwnedTotal,
                                     boolean animalOldAgeDeathEnabled,
                                     int commandPanelCardsPerPage,
                                     int populationLimitPerPlayerDeployedTotal,
-                                    boolean avatarFlightUnlimitedVigour,
+                                    boolean mountedFlightUnlimitedVigour,
                                     boolean blockNonOwnerPlayerDamage) {
         this(populationLimitPerPlayerOwnedTotal, populationPerPlayerLimitScope,
                 simpleClaimsEnabled, simpleClaimsLimitPerClaimChunk,
@@ -177,7 +177,7 @@ public record ResolvedTameworkSettings(int populationLimitPerPlayerOwnedTotal,
                 levelingEnabled, talentsEnabled, reviveSystemEnabled, recallTeleportingEnabled,
                 telemetryEnabled, telemetryBreadcrumbsEnabled, animalAgingMode,
                 animalOldAgeDeathEnabled, commandPanelCardsPerPage,
-                populationLimitPerPlayerDeployedTotal, avatarFlightUnlimitedVigour,
+                populationLimitPerPlayerDeployedTotal, mountedFlightUnlimitedVigour,
                 blockNonOwnerPlayerDamage, true, AccessLevel.MANAGER.name());
     }
 
@@ -223,7 +223,7 @@ public record ResolvedTameworkSettings(int populationLimitPerPlayerOwnedTotal,
                                     boolean animalOldAgeDeathEnabled,
                                     int commandPanelCardsPerPage,
                                     int populationLimitPerPlayerDeployedTotal,
-                                    boolean avatarFlightUnlimitedVigour) {
+                                    boolean mountedFlightUnlimitedVigour) {
         this(populationLimitPerPlayerOwnedTotal, populationPerPlayerLimitScope,
                 simpleClaimsEnabled, simpleClaimsLimitPerClaimChunk,
                 simpleClaimsLimitPerClaimTotal, simpleClaimsBreedingRequiresClaim,
@@ -239,7 +239,7 @@ public record ResolvedTameworkSettings(int populationLimitPerPlayerOwnedTotal,
                 levelingEnabled, talentsEnabled, reviveSystemEnabled, recallTeleportingEnabled,
                 telemetryEnabled, telemetryBreadcrumbsEnabled, animalAgingMode,
                 animalOldAgeDeathEnabled, commandPanelCardsPerPage,
-                populationLimitPerPlayerDeployedTotal, avatarFlightUnlimitedVigour, false);
+                populationLimitPerPlayerDeployedTotal, mountedFlightUnlimitedVigour, false);
     }
 
     /** Compatibility constructor for callers compiled before the unlimited flight Vigour setting: Vigour stays limited. */
@@ -640,7 +640,7 @@ public record ResolvedTameworkSettings(int populationLimitPerPlayerOwnedTotal,
                 animalOldAgeDeathEnabled,
                 commandPanelCardsPerPage,
                 populationLimitPerPlayerDeployedTotal,
-                avatarFlightUnlimitedVigour,
+                mountedFlightUnlimitedVigour,
                 blockNonOwnerPlayerDamage,
                 sharingEnabled,
                 sharingHighestLevel,

@@ -10,8 +10,8 @@ public enum ActivityDomain {
     REVIVAL,
     /** Companion combat actions. */
     COMBAT,
-    /** Accepted avatar-flight actions. */
-    AVATAR_FLIGHT,
+    /** Accepted mounted-flight actions. */
+    MOUNTED_FLIGHT,
     /** Summoning and recall lifecycle actions. */
     SUMMONING;
 

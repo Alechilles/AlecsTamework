@@ -1,9 +1,9 @@
 package com.alechilles.alecstamework.companion.bonded.runtime;
 
 import com.alechilles.alecstamework.api.BondedCompanionTalentActionRequest;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightMountPhase;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightMountSessionComponent;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightSourceComponent;
+import com.alechilles.alecstamework.mountedflight.MountedFlightMountPhase;
+import com.alechilles.alecstamework.mountedflight.MountedFlightMountSessionComponent;
+import com.alechilles.alecstamework.mountedflight.MountedFlightSourceComponent;
 import com.alechilles.alecstamework.companion.bonded.BondedCompanionExpiryWarningSchedule;
 import com.alechilles.alecstamework.companion.bonded.BondedCompanionNames;
 import com.alechilles.alecstamework.companion.bonded.BondedSummonEffects;
@@ -192,21 +192,21 @@ public final class HytaleBondedBodies implements BondedSummonEffects.Bodies, Bon
 
     /**
      * The entity that shows the companion: the owner while the owner flies as the companion
-     * (avatar flight hides the companion and puts its model on the player), else the body.
+     * (mounted flight hides the companion and puts its model on the player), else the body.
      */
     private static Ref<EntityStore> effectTarget(World world, Store<EntityStore> store, Ref<EntityStore> body,
                                                  @Nullable UUID ownerUuid) {
-        ComponentType<EntityStore, AvatarFlightMountSessionComponent> sessionType =
-                AvatarFlightMountSessionComponent.getComponentType();
+        ComponentType<EntityStore, MountedFlightMountSessionComponent> sessionType =
+                MountedFlightMountSessionComponent.getComponentType();
         Ref<EntityStore> ownerRef = ownerUuid == null || sessionType == null ? null : world.getEntityRef(ownerUuid);
         if (ownerRef == null || !ownerRef.isValid() || ownerRef.getStore() != store) {
             return body;
         }
-        AvatarFlightMountSessionComponent session = store.getComponent(ownerRef, sessionType);
+        MountedFlightMountSessionComponent session = store.getComponent(ownerRef, sessionType);
         NPCComponent npc = store.getComponent(body, NPCComponent.getComponentType());
         UUIDComponent npcUuid = npc == null ? null : store.getComponent(body, UUIDComponent.getComponentType());
         return session != null && npcUuid != null && npcUuid.getUuid() != null
-                && session.getPhase() == AvatarFlightMountPhase.ACTIVE
+                && session.getPhase() == MountedFlightMountPhase.ACTIVE
                 && npcUuid.getUuid().toString().equals(session.getSourceNpcUuid()) ? ownerRef : body;
     }
 
@@ -218,9 +218,9 @@ public final class HytaleBondedBodies implements BondedSummonEffects.Bodies, Bon
         ComponentType<EntityStore, TameworkMountedGlideComponent> glideType =
                 TameworkMountedGlideComponent.getComponentType();
         TameworkMountedGlideComponent glide = glideType == null ? null : store.getComponent(body, glideType);
-        ComponentType<EntityStore, AvatarFlightSourceComponent> flightType =
-                AvatarFlightSourceComponent.getComponentType();
-        AvatarFlightSourceComponent flight = flightType == null ? null : store.getComponent(body, flightType);
+        ComponentType<EntityStore, MountedFlightSourceComponent> flightType =
+                MountedFlightSourceComponent.getComponentType();
+        MountedFlightSourceComponent flight = flightType == null ? null : store.getComponent(body, flightType);
         return ExpiryDismountRiderUuidResolver.resolve(ride == null ? null : ride.getRiderUuid(),
                 glide == null ? null : glide.getRiderUuid(), flight == null ? null : flight.getRiderUuid());
     }

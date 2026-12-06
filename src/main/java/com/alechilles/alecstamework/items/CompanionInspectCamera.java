@@ -1,6 +1,6 @@
 package com.alechilles.alecstamework.items;
 
-import com.alechilles.alecstamework.avatarflight.AvatarFlightComponent;
+import com.alechilles.alecstamework.mountedflight.MountedFlightComponent;
 import com.alechilles.alecstamework.npc.components.TameworkMountedGlideRiderComponent;
 import com.alechilles.alecstamework.npc.components.TameworkRideRiderComponent;
 import com.hypixel.hytale.component.ComponentType;
@@ -134,7 +134,7 @@ final class CompanionInspectCamera {
         return !(player.getMountEntityId() != 0
                 || has(playerRef, store, TameworkRideRiderComponent.getComponentType())
                 || has(playerRef, store, TameworkMountedGlideRiderComponent.getComponentType())
-                || has(playerRef, store, AvatarFlightComponent.getComponentType()));
+                || has(playerRef, store, MountedFlightComponent.getComponentType()));
     }
 
     private static boolean has(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store,
