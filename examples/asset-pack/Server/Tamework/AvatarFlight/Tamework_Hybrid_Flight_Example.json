@@ -1,7 +1,6 @@
 {
   "Enabled": true,
   "Priority": -100,
-  "Mode": "Hybrid",
   "Hybrid": {
     "CameraDistance": 12.0,
     "RiderViewHeight": 0.0,
@@ -18,8 +17,7 @@
   },
   "Model": {
     "ApplyModel": false,
-    "ModelId": "Dragon_Fire",
-    "Scale": 1.0
+    "ModelId": "Dragon_Fire"
   },
   "Movement": {
     "GroundedMoveSpeed": 8.0,
@@ -28,7 +26,6 @@
     "NeutralGlideSpeed": 6.0,
     "NeutralGlideAcceleration": 4.0,
     "NeutralGlideDeceleration": 0.15,
-    "ForwardAcceleration": 18.0,
     "MaxBackwardSpeed": 3.0,
     "BackwardAcceleration": 8.0,
     "AirbrakeDeceleration": 18.0,
@@ -55,23 +52,11 @@
   "Trails": {
     "Enabled": false
   },
-  "Animation": {
-    "IdleAnimation": "FlyIdle",
-    "FlightAnimation": "Fly",
-    "FastFlightAnimation": "FlyFast",
-    "PoseAnimationsEnabled": false
-  },
-  "AbilityAnimation": {
-    "Enabled": false
-  },
   "RiderVisual": {
     "ShowRider": false,
     "SeatOffsetX": 0.0,
     "SeatOffsetY": 3.2,
-    "SeatOffsetZ": 0.0,
-    "HideOwnerEquipment": true,
-    "HideOwnerArmor": true,
-    "HideOwnerHands": true
+    "SeatOffsetZ": 0.0
   },
   "Mounting": {
     "DismountHoldMs": 750.0,
