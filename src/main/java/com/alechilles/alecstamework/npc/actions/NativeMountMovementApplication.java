@@ -30,9 +30,9 @@ import java.util.logging.Level;
 final class NativeMountMovementApplication {
     private static final String EMPTY_ROLE_ID = "Empty_Role";
     private static final String MOVE_SPEED_MULTIPLIER_EFFECT_KEY = "MoveSpeedMultiplier";
-    private static final String DEFAULT_MOUNT_ANCHOR_X_PARAM = "MountAnchorX";
-    private static final String DEFAULT_MOUNT_ANCHOR_Y_PARAM = "MountAnchorY";
-    private static final String DEFAULT_MOUNT_ANCHOR_Z_PARAM = "MountAnchorZ";
+    private static final String MOUNT_ANCHOR_NODE_NAME_PARAM = "MountAnchorNodeName";
+    /** The seat node of vanilla's mount models, and the default of vanilla's own parameter of this name. */
+    private static final String DEFAULT_MOUNT_ANCHOR_NODE_NAME = "Mount-Attachment";
 
     private final ActionTameworkInteract owner;
     private final NativeMountMovementSettingsService movementSettings = new NativeMountMovementSettingsService();
@@ -76,9 +76,7 @@ final class NativeMountMovementApplication {
         }
         String sourceRoleId = sourceRole.id();
         double multiplier = selectNativeMountMultiplier(resolveMovementMultiplier(npcRef, sourceRoleId, store));
-        float anchorX = (float) owner.getRoleNumberParam(role, DEFAULT_MOUNT_ANCHOR_X_PARAM, 0.0);
-        float anchorY = (float) owner.getRoleNumberParam(role, DEFAULT_MOUNT_ANCHOR_Y_PARAM, 0.0);
-        float anchorZ = (float) owner.getRoleNumberParam(role, DEFAULT_MOUNT_ANCHOR_Z_PARAM, 0.0);
+        String anchorNodeName = resolveAnchorNodeName(owner, role);
         NPCMountComponent mount = store.ensureAndGetComponent(npcRef, mountType);
         if (mount == null) {
             return fail(role, "ensure_npc_mount_failed");
@@ -86,7 +84,7 @@ final class NativeMountMovementApplication {
         // Hytale 0.8 stores the original role by id and resolves its index on restore.
         mount.setOriginalRoleName(sourceRoleId);
         mount.setOwnerPlayerRef(riderPlayerRef);
-        warnIgnoredAnchor(role, anchorX, anchorY, anchorZ);
+        mount.setAnchorNodeName(anchorNodeName);
         npc.playAnimation(npcRef, AnimationSlot.Status, null, store);
         movementSettings.rememberLiveRoleProfile(sourceRoleId, owner.resolveRoleScopes(role));
         boolean riderSettingsApplied = movementSettings.applyScaledSettings(
@@ -124,7 +122,7 @@ final class NativeMountMovementApplication {
             }
         }
         RoleChangeSystem.requestRoleChange(npcRef, role, emptyRoleIndex, false, null, null, store);
-        logApplied(role, sourceRoleId, originalRoleIndex, multiplier, riderSettingsApplied, anchorX, anchorY, anchorZ);
+        logApplied(role, sourceRoleId, originalRoleIndex, multiplier, riderSettingsApplied, anchorNodeName);
         return true;
     }
 
@@ -151,39 +149,29 @@ final class NativeMountMovementApplication {
                                    int sourceRoleIndex,
                                    double multiplier,
                                    boolean riderSettingsApplied,
-                                   float anchorX,
-                                   float anchorY,
-                                   float anchorZ) {
+                                   String anchorNodeName) {
         Tamework instance = Tamework.getInstance();
         if (instance == null || !instance.isDebugRideEnabled() || instance.getLogger() == null) {
             return;
         }
         instance.getLogger().at(Level.INFO).log(
                 "TameworkMount debug: stage=native actionRole=%s sourceRole=%s sourceRoleIndex=%s "
-                        + "multiplier=%s riderSettingsApplied=%s anchor=%s/%s/%s",
+                        + "multiplier=%s riderSettingsApplied=%s anchorNode=%s",
                 role == null ? "<null>" : role.getRoleName(), sourceRoleId, sourceRoleIndex,
-                multiplier, riderSettingsApplied, anchorX, anchorY, anchorZ
+                multiplier, riderSettingsApplied, anchorNodeName
         );
     }
 
     /**
-     * Hytale 0.8 removed {@code NPCMountComponent.setAnchor}: the client now seats a native-mount
-     * rider at a model node named by the mount, so numeric MountAnchorX/Y/Z offsets cannot be
-     * applied. Warns when a role still sets them, so the changed seat position is not silent.
+     * The model node the client seats a rider on when the NPC is mounted through
+     * {@code NPCMountComponent}. Hytale 0.8 takes a node name and no longer an offset in blocks, so
+     * the role's MountAnchorX/Y/Z do not apply to these mounts. A role names its node with
+     * {@code MountAnchorNodeName}; without it the name is the one vanilla's mount models use. A
+     * model with no node of that name seats the rider at its origin.
      */
-    static void warnIgnoredAnchor(Role role, float anchorX, float anchorY, float anchorZ) {
-        if (anchorX == 0.0f && anchorY == 0.0f && anchorZ == 0.0f) {
-            return;
-        }
-        Tamework instance = Tamework.getInstance();
-        if (instance == null || instance.getLogger() == null) {
-            return;
-        }
-        instance.getLogger().at(Level.WARNING).log(
-                "Role %s sets MountAnchorX/Y/Z (%s/%s/%s), which Hytale 0.8 native mounts no longer support; "
-                        + "the rider uses the client's default seat.",
-                role == null ? "<null>" : role.getRoleName(), anchorX, anchorY, anchorZ
-        );
+    static String resolveAnchorNodeName(ActionTameworkInteract owner, Role role) {
+        String configured = owner.getRoleStringParam(role, MOUNT_ANCHOR_NODE_NAME_PARAM);
+        return configured == null || configured.isBlank() ? DEFAULT_MOUNT_ANCHOR_NODE_NAME : configured.trim();
     }
 
     private static boolean fail(Role role, String reason) {

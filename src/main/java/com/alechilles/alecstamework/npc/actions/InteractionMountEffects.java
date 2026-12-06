@@ -224,9 +224,7 @@ final class InteractionMountEffects {
 
         TameworkMountedGlideRiderComponent glideRider =
                 new TameworkMountedGlideRiderComponent(npcUuid.getUuid().toString());
-        float anchorX = (float) owner.getRoleNumberParam(role, DEFAULT_MOUNT_ANCHOR_X_PARAM, 0.0);
-        float anchorY = (float) owner.getRoleNumberParam(role, DEFAULT_MOUNT_ANCHOR_Y_PARAM, 0.0);
-        float anchorZ = (float) owner.getRoleNumberParam(role, DEFAULT_MOUNT_ANCHOR_Z_PARAM, 0.0);
+        String anchorNodeName = NativeMountMovementApplication.resolveAnchorNodeName(owner, role);
         String movementConfigId = resolveGlideMovementConfigId(role);
         int originalRoleIndex = NPCPlugin.get().getIndex(role.getRoleName());
         int emptyRoleIndex = NPCPlugin.get().getIndex(EMPTY_ROLE_ID);
@@ -242,7 +240,7 @@ final class InteractionMountEffects {
         // Hytale 0.8 stores the original role by id and resolves its index on restore.
         createdMount.setOriginalRoleName(role.getRoleName());
         createdMount.setOwnerPlayerRef(playerRefComponent);
-        NativeMountMovementApplication.warnIgnoredAnchor(role, anchorX, anchorY, anchorZ);
+        createdMount.setAnchorNodeName(anchorNodeName);
 
         store.putComponent(npcRef, glideMountType, glideMount);
         store.putComponent(playerRef, glideRiderType, glideRider);
@@ -251,23 +249,19 @@ final class InteractionMountEffects {
         boolean movementConfigApplied =
                 applyMovementConfig(playerRef, playerRefComponent, playerComponent, store, movementConfigId);
         logMountDebug(role, "mounted_glide", "native_npc_mount_attach",
-                "networkId=%s anchor=%s/%s/%s nativeMount=%s",
+                "networkId=%s anchorNode=%s nativeMount=%s",
                 npcNetworkId.getId(),
-                anchorX,
-                anchorY,
-                anchorZ,
+                anchorNodeName,
                 true);
         logMountDebug(role, "mounted_glide", "applied",
-                "npcUuid=%s riderUuid=%s networkId=%s state=%s controller=%s config=%s anchor=%s/%s/%s movementConfig=%s movementConfigApplied=%s",
+                "npcUuid=%s riderUuid=%s networkId=%s state=%s controller=%s config=%s anchorNode=%s movementConfig=%s movementConfigApplied=%s",
                 npcUuid.getUuid(),
                 riderUuid.getUuid(),
                 npcNetworkId.getId(),
                 glideState,
                 glideController,
                 config.getId(),
-                anchorX,
-                anchorY,
-                anchorZ,
+                anchorNodeName,
                 movementConfigId,
                 movementConfigApplied);
         return true;
