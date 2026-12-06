@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 5.16.0 - Turn Crash Fixes - 2026-12-06
 
 ### Added
 
