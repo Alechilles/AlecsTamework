@@ -165,7 +165,7 @@ Hybrid mode is a second kind of avatar flight. The server flies the real NPC and
 Enable it on a `TwAvatarFlightConfig` with `"Mode": "Hybrid"` (the default is `"Avatar"`). The role wiring is the same as for avatar flight: `MountMode=TameworkAvatarFlight` and an `AvatarFlightConfig` id. Tune it with the `Hybrid` section. Defaults are in brackets.
 
 - `CameraDistance` (10.0): distance of the follow camera behind the creature, in blocks.
-- `RiderViewHeight` (0.0): height of the rider's-eye view above the creature's origin, in blocks. `0` uses `RiderVisual.SeatOffsetY` plus 1.5.
+- `RiderViewHeight` (0.0): height of the rider's-eye view above the creature's origin, in blocks, for a flight that draws no stand-in rider. `0` uses `RiderVisual.SeatOffsetY` plus 1.5. With a stand-in rider the view sits at its head and this key is not used.
 - `TurnGain` (8.0): how quickly the creature turns toward where the rider looks.
 - `YawRateDegrees` (360.0): turn limit left and right, in degrees per second.
 - `PitchRateDegrees` (240.0): turn limit up and down, in degrees per second.
@@ -181,7 +181,9 @@ Controls are fourteen input actions that appear in the player's keybind settings
 
 On the ground the ascend key does two things. A short press makes the creature hop, also while it walks or runs. Holding it charges the launch, and releasing it after `Launch.MinChargeMs` takes off; the creature stands still once the hold has passed that mark. A release before `Launch.MinChargeMs` is the hop. Hybrid mode always puts the launch on the ascend key and ignores `Launch.PreferredInput` and `Launch.FallbackInput`, which choose the key for avatar mode. With `Launch.Enabled` off the press itself hops.
 
-The switch view key changes between the follow camera and a rider's-eye view, which puts the camera `RiderViewHeight` above the creature's origin with no distance. The rider sees the creature's neck, head and wings from its back, and steers the same way. The view does not sit on the creature's head or roll with it: the client's camera cannot follow a part of a model, and its offset does not turn with the creature. For the same reason it sits over the origin and not exactly on a seat that `SeatOffsetX` or `SeatOffsetZ` moves off centre. Each flight starts on the follow camera.
+The switch view key changes between the follow camera and a rider's-eye view. That view sits at the head of the stand-in rider drawn on the flight model and stays there as the creature turns, pitches and banks, so the rider sees the creature's neck, head and wings from its back, and steers the same way. It follows the creature's body, not its animation: a wing beat that lifts the chest does not move the view, and the picture stays level when the creature banks. A flight that draws no stand-in rider (`RiderVisual.ShowRider` or `Model.ApplyModel` off) puts the view over the seat instead, at `SeatOffsetX` and `SeatOffsetZ` and `RiderViewHeight` above the creature's origin, turning with the body in the same way. Each flight starts on the follow camera.
+
+The view finds the stand-in rider's head by its node name, `Head`. The AvatarFlight model variant tool prefixes a creature's own node names, so a flight model made with it has no `Head` of its own. On a flight model that does, the view goes to that node.
 
 While the freelook key is held the camera orbits the creature and the creature keeps the heading it had on the press. On release the camera returns behind the creature.
 
