@@ -548,7 +548,7 @@ public final class AvatarFlightMovementSystem
         flight.setVigourRechargeMode(AvatarFlightVigourService.RechargeMode.DELAYED.name());
     }
 
-    private static boolean hasAcceptedActionInterest(
+    static boolean hasAcceptedActionInterest(
             @Nonnull AvatarFlightController.Output output
     ) {
         return (output.launchApplied()
