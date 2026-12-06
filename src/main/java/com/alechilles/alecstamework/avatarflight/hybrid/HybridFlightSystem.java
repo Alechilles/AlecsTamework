@@ -407,10 +407,11 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
         transform.getRotation().set(bodyPitch, body.yaw, bodyRoll);
         HeadRotation head = chunk.getComponent(index, HeadRotation.getComponentType());
         if (head != null && head.getRotation() != null) {
-            // An ability aims along the head. While one runs, the head follows the rider's camera.
-            if (body.aimTicks > 0 && lookRotation != null && Float.isFinite(lookRotation.yaw())
-                    && Float.isFinite(lookRotation.pitch())) {
-                head.getRotation().set(lookRotation.pitch(), lookRotation.yaw(), 0.0f);
+            // An ability aims along the head. While one runs, the head follows the look the mount
+            // steers by: the rider's camera, or in freelook the heading the mount holds, so a
+            // rider looking around does not fire off to the side.
+            if (body.aimTicks > 0 && Float.isFinite(steer.yaw()) && Float.isFinite(steer.pitch())) {
+                head.getRotation().set(steer.pitch(), steer.yaw(), 0.0f);
             } else {
                 head.getRotation().set(bodyPitch, body.yaw, bodyRoll);
             }
