@@ -251,6 +251,11 @@ public final class AvatarFlightSourceComponent implements Component<EntityStore>
         public int viewAnchorNetworkId;
         /** Ticks left before a missing view anchor may be spawned again. */
         public int viewAnchorGraceTicks;
+        /** The rider's armour as drawn on the stand-in rider, to notice a change. */
+        @Nonnull
+        public String standInArmorSignature = "";
+        /** Ticks left before the rider's armour is compared again. */
+        public int standInCheckTicks;
         /** The heading held while the rider looks around. */
         public final HybridFreelook freelook = new HybridFreelook();
 
@@ -271,6 +276,8 @@ public final class AvatarFlightSourceComponent implements Component<EntityStore>
             target.viewAnchorUuid = viewAnchorUuid;
             target.viewAnchorNetworkId = viewAnchorNetworkId;
             target.viewAnchorGraceTicks = viewAnchorGraceTicks;
+            target.standInArmorSignature = standInArmorSignature;
+            target.standInCheckTicks = standInCheckTicks;
             freelook.copyInto(target.freelook);
         }
     }

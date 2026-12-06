@@ -16,6 +16,7 @@ import com.alechilles.alecstamework.avatarflight.AvatarFlightProgressionTuning;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightRiderVisualService;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightRuntimeEpoch;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightSourceComponent;
+import com.alechilles.alecstamework.avatarflight.AvatarFlightTickEffects;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightViewAnchor;
 import com.alechilles.alecstamework.config.assets.TwAvatarFlightConfig;
 import com.alechilles.alecstamework.npc.progression.CompanionModelAttachmentService;
@@ -83,6 +84,8 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
     private static final long HOP_MAX_AGE_MS = 250L;
     /** Ticks a newly queued view anchor has to appear in the world before another is spawned. */
     private static final int VIEW_ANCHOR_GRACE_TICKS = 10;
+    /** Ticks between looks at the rider's armour, about twice a second. */
+    private static final int STAND_IN_CHECK_TICKS = 15;
 
     private final ComponentType<EntityStore, AvatarFlightSourceComponent> sourceType;
     private final ComponentType<EntityStore, AvatarFlightMountSessionComponent> sessionType;
@@ -91,6 +94,7 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
     private final ComponentType<EntityStore, TransformComponent> transformType;
     private final Query<EntityStore> query;
     private final AvatarFlightMountLifecycleService lifecycle = new AvatarFlightMountLifecycleService();
+    private final AvatarFlightTickEffects effects = new AvatarFlightTickEffects();
     private final Set<Dependency<EntityStore>> dependencies = Set.of(
             new SystemDependency<>(Order.AFTER, AvatarFlightMountSessionSystem.class),
             new SystemDependency<>(Order.BEFORE, MovementStatesSystems.TickingSystem.class),
@@ -173,7 +177,7 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
                     commandBuffer);
             return;
         }
-        tickFlying(npcRef, chunk, index, transform, session, flight, input, body, config, dt,
+        tickFlying(npcRef, chunk, index, transform, source, session, flight, input, body, config, dt,
                 world, riderRef, riderUuid, store, commandBuffer);
     }
 
@@ -263,12 +267,15 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
             warn("flight model not applied: model=" + config.getModel().getModelId());
             return false;
         }
+        AvatarFlightEquipmentAttachmentResolver.EquipmentSnapshot equipment =
+                AvatarFlightEquipmentAttachmentResolver.resolveSnapshot(riderRef, commandBuffer);
         Model dressed = AvatarFlightRiderVisualService.withRiderAttachments(
                 base,
                 playerModel.getModel(),
                 commandBuffer.getComponent(riderRef, PlayerSkinComponent.getComponentType()),
-                AvatarFlightEquipmentAttachmentResolver.resolveSnapshot(riderRef, commandBuffer),
+                equipment,
                 config.getRiderVisual().isIncludeAppearanceAttachments());
+        source.getHybridBody().standInArmorSignature = equipment.armorSignature();
         source.setOriginalModelId(current.getModelAssetId());
         source.setOriginalModelScale(current.getScale());
         commandBuffer.putComponent(npcRef, ModelComponent.getComponentType(),
@@ -280,6 +287,7 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
                             @Nonnull ArchetypeChunk<EntityStore> chunk,
                             int index,
                             @Nonnull TransformComponent transform,
+                            @Nonnull AvatarFlightSourceComponent source,
                             @Nonnull AvatarFlightMountSessionComponent session,
                             @Nonnull AvatarFlightComponent flight,
                             @Nonnull AvatarFlightInputComponent input,
@@ -382,6 +390,12 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
         input.setCrouching(crouching);
         AvatarFlightController.Output output = AvatarFlightMovementSystem.simulate(
                 flight, config, AvatarFlightProgressionTuning.resolve(npcRef, store), controllerInput, dt, now);
+        // Trails go on the swapped-in flight model only: the end of the flight rebuilds that
+        // model, which drops them. An NPC flying in its own model would keep them.
+        boolean modelQueued = effects.tick(flight, input, controllerInput, output, config, session, source,
+                npcRef, transform, !source.getOriginalModelId().isBlank(), riderRef, riderUuid, store,
+                commandBuffer, now);
+        refreshStandIn(npcRef, chunk, index, flight, body, config, riderRef, modelQueued, commandBuffer);
         commandBuffer.putComponent(riderRef, flightType, flight);
         commandBuffer.putComponent(riderRef, inputType, input);
 
@@ -454,6 +468,55 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
         if (!flying && body.onGround) {
             session.captureLastSafeGround(position.x, position.y, position.z, body.yaw);
         }
+    }
+
+    /**
+     * Redraws the stand-in rider when the rider's armour has changed. It looks a couple of times
+     * a second, and never on a tick that already queued a model for the NPC: both writes start
+     * from the same model, so the later one would undo the earlier.
+     */
+    private static void refreshStandIn(@Nonnull Ref<EntityStore> npcRef,
+                                       @Nonnull ArchetypeChunk<EntityStore> chunk,
+                                       int index,
+                                       @Nonnull AvatarFlightComponent flight,
+                                       @Nonnull AvatarFlightSourceComponent.HybridBody body,
+                                       @Nonnull TwAvatarFlightConfig config,
+                                       @Nonnull Ref<EntityStore> riderRef,
+                                       boolean modelQueued,
+                                       @Nonnull CommandBuffer<EntityStore> commandBuffer) {
+        if (!flight.isHybridStandInShown()) {
+            return;
+        }
+        if (body.standInCheckTicks > 0) {
+            body.standInCheckTicks--;
+            return;
+        }
+        if (modelQueued) {
+            return;
+        }
+        body.standInCheckTicks = STAND_IN_CHECK_TICKS;
+        AvatarFlightEquipmentAttachmentResolver.EquipmentSnapshot equipment =
+                AvatarFlightEquipmentAttachmentResolver.resolveSnapshot(riderRef, commandBuffer);
+        if (equipment.armorSignature().equals(body.standInArmorSignature)) {
+            return;
+        }
+        ModelComponent npcModel = chunk.getComponent(index, ModelComponent.getComponentType());
+        ModelComponent playerModel = commandBuffer.getComponent(riderRef, ModelComponent.getComponentType());
+        if (npcModel == null || npcModel.getModel() == null
+                || playerModel == null || playerModel.getModel() == null) {
+            return;
+        }
+        Model dressed = AvatarFlightRiderVisualService.withRiderAttachments(
+                npcModel.getModel(),
+                playerModel.getModel(),
+                commandBuffer.getComponent(riderRef, PlayerSkinComponent.getComponentType()),
+                equipment,
+                config.getRiderVisual().isIncludeAppearanceAttachments());
+        if (dressed == null) {
+            return;
+        }
+        body.standInArmorSignature = equipment.armorSignature();
+        commandBuffer.putComponent(npcRef, ModelComponent.getComponentType(), new ModelComponent(dressed));
     }
 
     /**
