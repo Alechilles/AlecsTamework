@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tamework Mounted Flight"
+  short_description: "Protects mounted flight lifecycle changes"
+  default_prompt: "Use $tamework-mounted-flight to change this mounted flight behavior across input, movement, visuals, and cleanup."

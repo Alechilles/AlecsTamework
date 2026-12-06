@@ -1,4 +1,4 @@
-# Avatar Flight Lifecycle
+# Mounted Flight Lifecycle
 
 | Phase | State that must agree |
 | --- | --- |
@@ -25,11 +25,11 @@
 
 Verify all names in current source:
 
-- `AvatarFlightActivator` and `AvatarFlightController`
-- `AvatarFlightInputComponent`, `AvatarFlightPacketInputCapture`, and
-  `AvatarFlightMovementSystem`
-- `AvatarFlightMountSessionComponent`, `AvatarFlightMountSessionSystem`, and
-  `AvatarFlightMountLifecycleService`
+- `MountedFlightActivator` and `MountedFlightController`
+- `MountedFlightInputComponent`, `MountedFlightPacketInputCapture`, and
+  `MountedFlightMovementSystem`
+- `MountedFlightMountSessionComponent`, `MountedFlightMountSessionSystem`, and
+  `MountedFlightMountLifecycleService`
 - model, rider visual, equipment, animation, VFX, audio, and HUD services
 - source visibility, recovery, stale-owner, disconnect, and restoration policy
   classes

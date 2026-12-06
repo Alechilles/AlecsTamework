@@ -42,7 +42,7 @@ resident from its saved snapshot with a new entity UUID.
   coop. Its owner can use `Recall` or `Release` on its card, and an admin can
   restore it with `/tw companions restore`.
 - Bodies in use are never taken in: ridden or riding NPCs, shoulder riders,
-  avatar-flight bodies and timed summons are skipped.
+  mounted-flight bodies and timed summons are skipped.
 - A companion in a coop counts toward its owner's owned and deployed limits. It
   keeps its deployed slot when it leaves, so its release is never refused by a
   deployed limit, even for an owner over it.

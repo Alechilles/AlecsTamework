@@ -380,8 +380,8 @@ combat target that is the owner or a player with access.
 - `TameworkTraitsComponent`
 - `TameworkAttachmentsComponent`
 - `TameworkLifeStageComponent`
-- `TameworkAvatarFlightMountSession` (player-side NPC/config link, phase, origin, last safe ground, and dismount hold state)
-- `TameworkAvatarFlightSource` (source-NPC reverse link and role/transform/visibility recovery snapshot)
+- `TameworkMountedFlightMountSession` (player-side NPC/config link, phase, origin, last safe ground, and dismount hold state)
+- `TameworkMountedFlightSource` (source-NPC reverse link and role/transform/visibility recovery snapshot)
 
 ## Item Interactions
 - `TameworkSpawn`

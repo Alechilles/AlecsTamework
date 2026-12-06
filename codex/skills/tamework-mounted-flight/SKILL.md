@@ -1,18 +1,18 @@
 ---
-name: tamework-avatar-flight
-description: Use when changing Tamework avatar flight activation, launch charge, packet input, movement, vigour, combat abilities, transformed player models, mounts, fake riders, source NPC parking or recovery, equipment visibility, animations, VFX, audio, HUD, dismount, disconnect, world transfer, or flight cleanup.
+name: tamework-mounted-flight
+description: Use when changing Tamework mounted flight activation, launch charge, packet input, movement, vigour, combat abilities, transformed player models, mounts, fake riders, source NPC parking or recovery, equipment visibility, animations, VFX, audio, HUD, dismount, disconnect, world transfer, or flight cleanup.
 ---
 
-# Tamework Avatar Flight
+# Tamework Mounted Flight
 
-Treat avatar flight as a coordinated session. Input, player movement, source
+Treat mounted flight as a coordinated session. Input, player movement, source
 NPC state, visuals, and cleanup must agree on the same lifecycle.
 
 ## Map the Session
 
-1. Read `references/avatar-flight-lifecycle.md`.
-2. Read `docs/Avatar-Flight.md` and the relevant config under
-   `Server/Tamework/AvatarFlight`.
+1. Read `references/mounted-flight-lifecycle.md`.
+2. Read `docs/Mounted-Flight.md` and the relevant config under
+   `Server/Tamework/MountedFlight`.
 3. Trace activation, packet capture, input component, movement controller,
    session/source components, transformed model, rider visual, equipment,
    animation, VFX/audio, HUD, and teardown.
@@ -37,7 +37,7 @@ NPC state, visuals, and cleanup must agree on the same lifecycle.
 
 ## Keep Surfaces Synchronized
 
-- Packet press/release ordering must match `AvatarFlightInputComponent` and the
+- Packet press/release ordering must match `MountedFlightInputComponent` and the
   movement tick that consumes it.
 - Model, rider visual, equipment visibility, hotbar/inventory guards,
   animations, VFX, audio loops, and HUD must enter and leave together.
@@ -48,7 +48,7 @@ NPC state, visuals, and cleanup must agree on the same lifecycle.
 
 ## Route Related Work
 
-- Use `$tamework-config-authoring` for `TwAvatarFlightConfig` schema,
+- Use `$tamework-config-authoring` for `TwMountedFlightConfig` schema,
   inheritance, defaults, or editor behavior.
 - Use `$tamework-runtime-safety` for ECS, threading, tick, cadence, or async
   changes.

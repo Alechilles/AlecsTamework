@@ -1,12 +1,12 @@
-# Avatar Flight
+# Mounted Flight
 
 Native prototype status (Hytale 0.6.8): live testing receives jump input, but crouch and Q did not reach the observed handlers while mounted. The trace also omitted forward wish input, so custom W acceleration is unverified. Native swimming still introduces passive sinking. The configured controls below describe the intended behavior, not a verified working control scheme.
 
-Avatar flight is the transformed-player flight path used by dragon-style mounts. The real player becomes the flight model, while Tamework can attach a visual rider copy for the seated player appearance.
+Mounted flight is the transformed-player flight path used by dragon-style mounts. The real player becomes the flight model, while Tamework can attach a visual rider copy for the seated player appearance.
 
 ## Underwater Mounts
 
-Set `Underwater` to `true` on a `TwAvatarFlightConfig` to use swimming propulsion with the same mount session, talisman, visual rider, source NPC preservation, and dismount/recovery lifecycle. Keep `MountMode=TameworkAvatarFlight` and give the role an explicit `AvatarFlightConfig` id. Existing profiles default to `Underwater=false`. Omitted `Underwater` inherits from the parent; an explicit value overrides it. The existing avatar-flight asset loader, overrides, editor schema, and reload behavior apply.
+Set `Underwater` to `true` on a `TwMountedFlightConfig` to use swimming propulsion with the same mount session, talisman, visual rider, source NPC preservation, and dismount/recovery lifecycle. Keep `MountMode=TameworkMountedFlight` and give the role an explicit `MountedFlightConfig` id. Existing profiles default to `Underwater=false`. Omitted `Underwater` inherits from the parent; an explicit value overrides it. The existing mounted-flight asset loader, overrides, editor schema, and reload behavior apply.
 
 Underwater movement starts automatically while the player has native `inFluid` or `swimming` state. W accelerates along mouse look, S reverses, A/D strafe, Space rises, and crouch descends. Right-click brakes and Q boosts through Flightmaster's Talisman. F dismounts. No launch charge or upward flap is available. Pitch changes direction without giving dive speed, climb penalties, gravity sink, or stall. Launch/flap HUD controls and the pitch readout are hidden. Flight XP is not awarded for swimming.
 
@@ -18,7 +18,7 @@ The optional hammerhead shark role in `examples/asset-pack` now tests native mou
 
 ## NPC Mounting
 
-Avatar flight can start from an ordinary optimized `Mount` interaction. Set the NPC role parameters `MountMode` to `TameworkAvatarFlight` and `AvatarFlightConfig` to an enabled `TwAvatarFlightConfig` asset id. The normal mount entry still owns tame, owner, crouch, and mountable requirements, so no species-specific Java is needed.
+Mounted flight can start from an ordinary optimized `Mount` interaction. Set the NPC role parameters `MountMode` to `TameworkMountedFlight` and `MountedFlightConfig` to an enabled `TwMountedFlightConfig` asset id. The normal mount entry still owns tame, owner, crouch, and mountable requirements, so no species-specific Java is needed.
 
 During the ride, Tamework keeps the same source NPC entity and its ownership, name, needs, traits, health, inventory, and integration components. The NPC is placed in an inert role and hidden from interaction/tracking while the real player uses the configured transformed model. Dismount and forced recovery restore that same NPC instead of spawning a copy.
 
@@ -26,11 +26,11 @@ The inert `Empty_Role` state is live-only. Tamework does not create or replace a
 
 ```json
 "IsMountable": { "Value": true },
-"MountMode": { "Value": "TameworkAvatarFlight" },
-"AvatarFlightConfig": { "Value": "MyDragonAvatarFlight" }
+"MountMode": { "Value": "TameworkMountedFlight" },
+"MountedFlightConfig": { "Value": "MyDragonMountedFlight" }
 ```
 
-The player and source NPC carry paired `TameworkAvatarFlightMountSession` and `TameworkAvatarFlightSource` components. Death, disconnect, world transfer, source removal, disabled/missing config, and orphan recovery use the same idempotent cleanup path. Cross-world mounted travel is not supported; transferring worlds ends the session. The paired entities stay at or below Hytale's maximum valid entity height, so flying into the build ceiling cannot remove the parked source NPC.
+The player and source NPC carry paired `TameworkMountedFlightMountSession` and `TameworkMountedFlightSource` components. Death, disconnect, world transfer, source removal, disabled/missing config, and orphan recovery use the same idempotent cleanup path. Cross-world mounted travel is not supported; transferring worlds ends the session. The paired entities stay at or below Hytale's maximum valid entity height, so flying into the build ceiling cannot remove the parked source NPC.
 
 On a clean disconnect, Tamework queues that cleanup on the player's world thread before the entity is discarded. If the player is already gone after a client crash, the source-side watchdog detects the missing rider and restores the parked NPC. Persisted mount pairs also include a server-runtime epoch, so a pair saved before a server crash or restart is treated as stale instead of silently resuming in the next process. When that stale source belongs to an active command-roster summon, Tamework stores and despawns it through the roster transition when its owner next joins a world. Stale player sessions restore the ordinary player model from the saved skin when the process-local pre-mount model snapshot is no longer available. Source-missing cleanup returns the player to the latest recorded safe-ground position. Other exceptional cleanup restores the companion at its original mount position; the last-safe-ground option applies only to normal dismounts.
 
@@ -38,27 +38,27 @@ On a clean disconnect, Tamework queues that cleanup on the player's world thread
 
 - Forward movement starts or resumes glide.
 - Mouse look controls heading and pitch.
-- Holding crouch on the ground charges a launch. Releasing after the minimum charge starts avatar flight with upward and forward launch impulse.
+- Holding crouch on the ground charges a launch. Releasing after the minimum charge starts mounted flight with upward and forward launch impulse.
 - Grounded directional movement is locked while a launch is charging. Mouse look and charge release remain available.
-- Avatar flight starts only from a charged launch release, left-click flap, or Q boost from Flightmaster's Talisman. Normal jumps, double jumps, and walking off short ledges remain native grounded/falling movement until the player explicitly enters flight with those controls.
-- Left-click with Flightmaster's Talisman performs an upward flap. If avatar flight is not already active, the flap starts avatar flight first.
+- Mounted flight starts only from a charged launch release, left-click flap, or Q boost from Flightmaster's Talisman. Normal jumps, double jumps, and walking off short ledges remain native grounded/falling movement until the player explicitly enters flight with those controls.
+- Left-click with Flightmaster's Talisman performs an upward flap. If mounted flight is not already active, the flap starts mounted flight first.
 - Right-click with Flightmaster's Talisman applies the airbrake.
-- Q with Flightmaster's Talisman performs a forward boost. If avatar flight is not already active, the boost starts avatar flight before applying the boost impulse.
-- Flightmaster's Talisman binds `Ability2` and `Ability3` to optional configured combat roots. In Hytale's default layout those slots are E and R, respectively. They are slot names, not literal-key listeners: players who remap either native ability binding still activate the matching configured root. On Update 7, Tamework binds the two slots on the player's own interactions during avatar flight and removes the bindings on dismount or item switch. The player's runes stay in their slots. Update 6 keeps the direct item controls.
-- Flightmaster's Talisman must already be selected before mounting or enabling avatar flight. Activation fails before changing the player model when another hotbar item is held.
-- While avatar flight is active, the lower-right ability HUD shows a complete custom row for crouch launch, forward boost, upward flap, airbrake, and any configured combat abilities. The row sits inside Hytale's right-side shortcut hints. Flightmaster's Talisman keeps its dedicated flight controls, active utility equipment is temporarily deselected, and hotbar selection stays locked to the talisman. The previous utility selection is restored on dismount. Combat glyph labels identify the default E/R layout; the native ability binding itself remains remappable.
+- Q with Flightmaster's Talisman performs a forward boost. If mounted flight is not already active, the boost starts mounted flight before applying the boost impulse.
+- Flightmaster's Talisman binds `Ability2` and `Ability3` to optional configured combat roots. In Hytale's default layout those slots are E and R, respectively. They are slot names, not literal-key listeners: players who remap either native ability binding still activate the matching configured root. On Update 7, Tamework binds the two slots on the player's own interactions during mounted flight and removes the bindings on dismount or item switch. The player's runes stay in their slots. Update 6 keeps the direct item controls.
+- Flightmaster's Talisman must already be selected before mounting or enabling mounted flight. Activation fails before changing the player model when another hotbar item is held.
+- While mounted flight is active, the lower-right ability HUD shows a complete custom row for crouch launch, forward boost, upward flap, airbrake, and any configured combat abilities. The row sits inside Hytale's right-side shortcut hints. Flightmaster's Talisman keeps its dedicated flight controls, active utility equipment is temporarily deselected, and hotbar selection stays locked to the talisman. The previous utility selection is restored on dismount. Combat glyph labels identify the default E/R layout; the native ability binding itself remains remappable.
 - Crouch applies direct downward movement while airborne unless it began as a grounded launch charge.
 - Entering liquid exits custom flight velocity and returns control to native swimming until the player leaves the liquid.
-- Press F to immediately dismount from an NPC-backed avatar-flight session, including while airborne. An airborne normal dismount restores the companion at the current flight position. Grounded back + crouch remains an alternate hold-to-dismount input; the default hold is `750ms`, and back intent suppresses launch charging while the hold is active.
+- Press F to immediately dismount from an NPC-backed mounted-flight session, including while airborne. An airborne normal dismount restores the companion at the current flight position. Grounded back + crouch remains an alternate hold-to-dismount input; the default hold is `750ms`, and back intent suppresses launch charging while the hold is active.
 - Forward boost uses the configured boost input/action and spends Vigour. Q is the default reliable input path because airborne sprint is not consistently detectable.
 
 While transformed but not actively using Tamework's custom flight velocity, grounded movement-state ownership stays with the base player client. Tamework still reads packet input for launch and talisman actions and suppresses unsafe item/action overlay animation slots, but it does not rewrite grounded walk/run/sprint movement state. When custom flight ends, Tamework sends one cleanup pass for flight-owned movement and pose animation overrides, then native grounded animation selection resumes.
 
 ## Vigour
 
-Vigour is a charge resource for avatar-flight movement abilities. Successful charged launches, upward flaps, and forward boosts spend charges. When Vigour reaches zero, those movement abilities stop applying until charges recover.
+Vigour is a charge resource for mounted-flight movement abilities. Successful charged launches, upward flaps, and forward boosts spend charges. When Vigour reaches zero, those movement abilities stop applying until charges recover.
 
-Server owners can turn Vigour off for every flight with **Unlimited Flight Vigour** in `/tw settings` (`avatarFlight.unlimitedVigour` in `tamework-settings.json`, default `false`). While it is on, launches, flaps, and boosts are never refused or charged, the HUD hides the Vigour pips, and cooldowns still apply. It has the same effect as `Vigour.Enabled: false` on every flight config, and the change applies to flights already in progress.
+Server owners can turn Vigour off for every flight with **Unlimited Flight Vigour** in `/tw settings` (`mountedFlight.unlimitedVigour` in `tamework-settings.json`, default `false`). While it is on, launches, flaps, and boosts are never refused or charged, the HUD hides the Vigour pips, and cooldowns still apply. It has the same effect as `Vigour.Enabled: false` on every flight config, and the change applies to flights already in progress.
 
 Default balance:
 
@@ -76,7 +76,7 @@ The recharge delay means a spent charge requires the delay plus the recharge cad
 
 ## Companion Flight Progression
 
-Avatar flight can award ordinary companion XP to the parked source companion through `CompanionXpSource.AVATAR_FLIGHT`. Configure it on the source role's `TwLevelingConfig.XpSources.Flight` object:
+Mounted flight can award ordinary companion XP to the parked source companion through `CompanionXpSource.MOUNTED_FLIGHT`. Configure it on the source role's `TwLevelingConfig.XpSources.Flight` object:
 
 ```json
 "XpSources": {
@@ -93,18 +93,18 @@ All four fields are required for awards to occur. The default is inert: `Enabled
 
 The player never receives this XP. Tamework validates the active player/source session, runtime epoch, rider UUID, source world, and reverse rider link before resolving the original parked source companion and its role-specific leveling config. A stale, missing, or otherwise invalid session is a safe no-award path.
 
-Purchased companion talents can also tune the active avatar flight. These effect keys resolve from the same valid parked source companion; their neutral value is `1.0` and invalid sessions use neutral tuning:
+Purchased companion talents can also tune the active mounted flight. These effect keys resolve from the same valid parked source companion; their neutral value is `1.0` and invalid sessions use neutral tuning:
 
-- `AvatarFlightVigourCapacityMultiplier`: increases maximum Vigour capacity; runtime range `1.0..1.35`.
-- `AvatarFlightVigourRechargeRateMultiplier`: increases Vigour recharge rate; runtime range `1.0..1.35`.
-- `AvatarFlightForwardBoostCostMultiplier`: reduces forward-boost Vigour cost; runtime range `0.70..1.0`.
-- `AvatarFlightForwardBoostImpulseMultiplier`: increases forward-boost impulse; runtime range `1.0..1.25`.
-- `AvatarFlightGlideSinkMultiplier`: reduces passive glide sink; runtime range `0.70..1.0`.
-- `AvatarFlightClimbLiftMultiplier`: increases climb lift; runtime range `1.0..1.25`.
+- `MountedFlightVigourCapacityMultiplier`: increases maximum Vigour capacity; runtime range `1.0..1.35`.
+- `MountedFlightVigourRechargeRateMultiplier`: increases Vigour recharge rate; runtime range `1.0..1.35`.
+- `MountedFlightForwardBoostCostMultiplier`: reduces forward-boost Vigour cost; runtime range `0.70..1.0`.
+- `MountedFlightForwardBoostImpulseMultiplier`: increases forward-boost impulse; runtime range `1.0..1.25`.
+- `MountedFlightGlideSinkMultiplier`: reduces passive glide sink; runtime range `0.70..1.0`.
+- `MountedFlightClimbLiftMultiplier`: increases climb lift; runtime range `1.0..1.25`.
 
 ## Launch
 
-Charged launch is the default takeoff path for avatar flight. With `Launch.PreferredInput` set to `CrouchHold`, holding crouch while grounded starts charging instead of feeding crouch into descent. Releasing before `Launch.MinChargeMs` cancels the launch, while releasing after the minimum applies a charge-scaled upward and forward impulse. If the player leaves the ground during the hold, the release can still apply the launch that began on the ground. Airborne crouch without an active grounded launch charge remains direct downward movement.
+Charged launch is the default takeoff path for mounted flight. With `Launch.PreferredInput` set to `CrouchHold`, holding crouch while grounded starts charging instead of feeding crouch into descent. Releasing before `Launch.MinChargeMs` cancels the launch, while releasing after the minimum applies a charge-scaled upward and forward impulse. If the player leaves the ground during the hold, the release can still apply the launch that began on the ground. Airborne crouch without an active grounded launch charge remains direct downward movement.
 
 While the avatar remains grounded during that charge, Tamework temporarily locks native directional movement so the player cannot scoot away from the charge position. Mouse look and charge release are unaffected, and Tamework does not cancel knockback or other physics-driven motion.
 
@@ -114,7 +114,7 @@ Launch presentation uses short world-space particle and positional audio cues. G
 
 ## Trails
 
-Avatar-flight trails use Hytale's dedicated model-trail system, not particle systems. A species profile supplies RootInteraction assets whose `Effects.Trails` entries attach trail assets to model nodes such as wingtip or outer-wing joints. Tamework reads those trail definitions and synchronizes them onto the transformed player model only while their movement condition is active. Launch, flap, and boost trails remain for the authored interaction runtime; fast-glide trails remain until speed falls below their stop threshold. Replacing the model state at each transition gives both one-shot and sustained trails an explicit cleanup path.
+Mounted-flight trails use Hytale's dedicated model-trail system, not particle systems. A species profile supplies RootInteraction assets whose `Effects.Trails` entries attach trail assets to model nodes such as wingtip or outer-wing joints. Tamework reads those trail definitions and synchronizes them onto the transformed player model only while their movement condition is active. Launch, flap, and boost trails remain for the authored interaction runtime; fast-glide trails remain until speed falls below their stop threshold. Replacing the model state at each transition gives both one-shot and sustained trails an explicit cleanup path.
 
 Fast glide starts at `Trails.FastGlideStartSpeedRatio * Movement.MaxGlideSpeed` and stops at the lower `Trails.FastGlideStopSpeedRatio` threshold. The default `0.92`/`0.86` pair avoids flicker when speed hovers near the boundary. With the default maximum glide speed of `15`, those thresholds are `13.8` and `12.9`.
 
@@ -128,41 +128,41 @@ The default maneuver curve is tuned so a clean unboosted steep dive followed by 
 
 ## HUD
 
-The compact avatar-flight HUD appears above the hotbar while avatar flight is active. The upper label shows current pitch relative to flat, such as `-30°` while diving or `+30°` while climbing. The speed bar shows current horizontal speed relative to boosted max speed, and the thin red marker shows the target horizontal speed the controller is trending toward at the current pitch, airbrake, or boost state. The pips show Vigour charges, including partial recharge progress. The HUD keeps a transparent root and renders only the label, bar, marker, and charge pip backgrounds so it does not draw a modal panel or missing-texture backdrop over the hotbar.
+The compact mounted-flight HUD appears above the hotbar while mounted flight is active. The upper label shows current pitch relative to flat, such as `-30°` while diving or `+30°` while climbing. The speed bar shows current horizontal speed relative to boosted max speed, and the thin red marker shows the target horizontal speed the controller is trending toward at the current pitch, airbrake, or boost state. The pips show Vigour charges, including partial recharge progress. The HUD keeps a transparent root and renders only the label, bar, marker, and charge pip backgrounds so it does not draw a modal panel or missing-texture backdrop over the hotbar.
 
-While grounded and holding the charged launch input, the compact avatar-flight HUD shows an amber launch-charge bar above the pitch readout. The bar fills from `0%` at hold start to `100%` at `Launch.MaxChargeMs`, and a small marker shows the minimum valid release threshold from `Launch.MinChargeMs`. The launch bar hides as soon as the charge is released, cancelled, or the player is airborne.
+While grounded and holding the charged launch input, the compact mounted-flight HUD shows an amber launch-charge bar above the pitch readout. The bar fills from `0%` at hold start to `100%` at `Launch.MaxChargeMs`, and a small marker shows the minimum valid release threshold from `Launch.MinChargeMs`. The launch bar hides as soon as the charge is released, cancelled, or the player is airborne.
 
 ## Debugging
 
 Use `/tw debug avatar dragon-flight inputprobe on` or `/tw debug avatar input on` for input logs without changing player movement capability. `/tw debug avatar dragon-flight flightprobe on` is a separate client-flight capability probe and can change native movement states, so it should not be used for normal launch tuning unless client flight behavior is the thing being tested.
 
-Avatar-flight logs use `TameworkAvatarFlight debug` only when the active `TwDebugConfig.DebugCommands.AvatarFlight` toggle and the avatar-flight asset's `Debug.LogControllerTicks` setting are enabled. The global toggle is disabled by default. These lines include controller input/output, raw packet sprint and input staleness, movement-state flags, client flying sync, forced movement/pose animation IDs, visual-override ownership, VFX emission, rider attachment state, and overlay-suppression state. For grounded sprint or stuck-animation issues, enable the global avatar-flight debug toggle and capture both `TameworkInput debug` and `TameworkAvatarFlight debug` lines from the same reproduction.
+Mounted-flight logs use `TameworkMountedFlight debug` only when the active `TwDebugConfig.DebugCommands.MountedFlight` toggle and the mounted-flight asset's `Debug.LogControllerTicks` setting are enabled. The global toggle is disabled by default. These lines include controller input/output, raw packet sprint and input staleness, movement-state flags, client flying sync, forced movement/pose animation IDs, visual-override ownership, VFX emission, rider attachment state, and overlay-suppression state. For grounded sprint or stuck-animation issues, enable the global mounted-flight debug toggle and capture both `TameworkInput debug` and `TameworkMountedFlight debug` lines from the same reproduction.
 
-Normal avatar flight does not enable the client's native `canFly` movement setting. The standalone `/tw debug avatar dragon-flight flightprobe` command remains available when client flight behavior itself needs investigation, but default avatar-flight activation avoids the native double-jump flight path entirely.
+Normal mounted flight does not enable the client's native `canFly` movement setting. The standalone `/tw debug avatar dragon-flight flightprobe` command remains available when client flight behavior itself needs investigation, but default mounted-flight activation avoids the native double-jump flight path entirely.
 
 ## Fake Rider Model Variants
 
-When `RiderVisual.ShowRider` is enabled, the fake rider is attached to the transformed model. If the transformed model's animation tracks use player-like node names such as `Origin`, `Pelvis`, `Chest`, `Head`, `L-Arm`, or `R-Arm`, those animations can also affect the fake rider and its equipment. Use the AvatarFlight namespace generator to create a model variant whose rider-colliding rig nodes are prefixed while `MountAnchor` remains unchanged. The transformed model's root becomes `AF_Origin`, and Tamework's injected pitch/bank clips target that dedicated root so the rider can retain the standard player skeleton required by skin, cosmetic, and armor attachments.
+When `RiderVisual.ShowRider` is enabled, the fake rider is attached to the transformed model. If the transformed model's animation tracks use player-like node names such as `Origin`, `Pelvis`, `Chest`, `Head`, `L-Arm`, or `R-Arm`, those animations can also affect the fake rider and its equipment. Use the MountedFlight namespace generator to create a model variant whose rider-colliding rig nodes are prefixed while `MountAnchor` remains unchanged. The transformed model's root becomes `AF_Origin`, and Tamework's injected pitch/bank clips target that dedicated root so the rider can retain the standard player skeleton required by skin, cosmetic, and armor attachments.
 
 Tamework attaches the reconstructed rider in the same model update as the transformed dragon. Skin, cosmetic, and equipment attachments are included by default, and equipment changes refresh the rider while flight remains active.
 
 `RiderVisual.IncludeAppearanceAttachments` controls whether the rider receives those reconstructed skin, cosmetic, and equipment model attachments in addition to its body model. It defaults to `true`; set it to `false` only when an integration intentionally needs a body-only rider.
 
 ```powershell
-python scripts/tools/avatarflight_namespace_assets.py --mod-root "C:\Path\To\Mod" --model-id MyDragon
+python scripts/tools/mountedflight_namespace_assets.py --mod-root "C:\Path\To\Mod" --model-id MyDragon
 ```
 
-The script creates a `<ModelId>_AvatarFlight` server model, a copied `.blockymodel`, and copied `.blockyanim` files with matching node names. By default it renames `Origin` to the fixed `AF_Origin` pose root and prefixes other nodes that collide with Tamework's fake-rider/player rig. Pass `--rename-mode all` only when a fully namespaced model is intentionally needed. The `--prefix` option does not change `AF_Origin`, because Tamework's standard pose clips use that stable name. The script rewrites animation paths in the generated server model, but leaves server-model enum fields such as camera targets unchanged. Use the generated model id from `Model.ModelId` in the AvatarFlight config.
+The script creates a `<ModelId>_MountedFlight` server model, a copied `.blockymodel`, and copied `.blockyanim` files with matching node names. By default it renames `Origin` to the fixed `AF_Origin` pose root and prefixes other nodes that collide with Tamework's fake-rider/player rig. Pass `--rename-mode all` only when a fully namespaced model is intentionally needed. The `--prefix` option does not change `AF_Origin`, because Tamework's standard pose clips use that stable name. The script rewrites animation paths in the generated server model, but leaves server-model enum fields such as camera targets unchanged. Use the generated model id from `Model.ModelId` in the MountedFlight config.
 
 The generator warns when player-style locomotion sets that the native transformed-player client can request while grounded are missing: `Sprint`, `JumpSprint`, and `StepSprint`. Keep real asset-level keys for these aliases in static avatar models, usually by mapping them to the model's `Run`, `JumpRun`, and `StepRun` sets when no dedicated sprint variants exist. The generator does not add them automatically because animation choice belongs to the model author. Runtime animation injection adds only forced flight pose clips and preserves every model-authored grounded locomotion set unchanged; native grounded walk/run/sprint selection can consult those declared animation set ids before Tamework sends any custom movement animation.
 
-Do not define nonempty `FootstepIntervals` arrays on transformed-player model animations. The current client retains its footstep interval index across model and movement-animation swaps without checking it against the new array length, so changing from an ordinary player animation to a shorter AvatarFlight interval array can crash the client on the next grounded step. The namespace generator strips these arrays from generated model variants and reports each correction. Use the AvatarFlight audio fields for timed wing sounds instead of model-animation footsteps.
+Do not define nonempty `FootstepIntervals` arrays on transformed-player model animations. The current client retains its footstep interval index across model and movement-animation swaps without checking it against the new array length, so changing from an ordinary player animation to a shorter MountedFlight interval array can crash the client on the next grounded step. The namespace generator strips these arrays from generated model variants and reports each correction. Use the MountedFlight audio fields for timed wing sounds instead of model-animation footsteps.
 
 ## Hybrid mode (beta, Hytale 0.8)
 
-Hybrid mode is a second kind of avatar flight. The server flies the real NPC and the player rides it as a passenger with a follow camera. The rider's own client hides their player model because of the camera. When the config has a flight model variant with `Model.ApplyModel` and `RiderVisual.ShowRider` on, a stand-in rider is drawn on the NPC's model and the real player is hidden from other viewers. Without a variant, other players see the real player on the passenger seat, placed by `RiderVisual.SeatOffsetX/Y/Z` from the creature's origin, and the rider sees an empty mount.
+Hybrid mode is a second kind of mounted flight. The server flies the real NPC and the player rides it as a passenger with a follow camera. The rider's own client hides their player model because of the camera. When the config has a flight model variant with `Model.ApplyModel` and `RiderVisual.ShowRider` on, a stand-in rider is drawn on the NPC's model and the real player is hidden from other viewers. Without a variant, other players see the real player on the passenger seat, placed by `RiderVisual.SeatOffsetX/Y/Z` from the creature's origin, and the rider sees an empty mount.
 
-Enable it on a `TwAvatarFlightConfig` with `"Mode": "Hybrid"` (the default is `"Avatar"`). The role wiring is the same as for avatar flight: `MountMode=TameworkAvatarFlight` and an `AvatarFlightConfig` id. Tune it with the `Hybrid` section. Defaults are in brackets.
+Enable it on a `TwMountedFlightConfig` with `"Mode": "Handling"` (the default is `"Avatar"`). The role wiring is the same as for mounted flight: `MountMode=TameworkMountedFlight` and an `MountedFlightConfig` id. Tune it with the `Hybrid` section. Defaults are in brackets.
 
 - `CameraDistance` (10.0): distance of the follow camera behind the creature, in blocks.
 - `RiderViewHeight` (0.0): height of the rider's-eye view above the creature's origin, in blocks, for a flight that draws no stand-in rider. `0` uses `RiderVisual.SeatOffsetY` plus 1.5. With a stand-in rider the view sits at its head and this key is not used.
@@ -183,7 +183,7 @@ On the ground the ascend key does two things. A short press makes the creature h
 
 The switch view key changes between the follow camera and a rider's-eye view. That view sits at the head of the stand-in rider drawn on the flight model and stays there as the creature turns, pitches and banks, so the rider sees the creature's neck, head and wings from its back, and steers the same way. It follows the creature's body, not its animation: a wing beat that lifts the chest does not move the view, and the picture stays level when the creature banks. A flight that draws no stand-in rider (`RiderVisual.ShowRider` or `Model.ApplyModel` off) puts the view over the seat instead, at `SeatOffsetX` and `SeatOffsetZ` and `RiderViewHeight` above the creature's origin, turning with the body in the same way. Each flight starts on the follow camera.
 
-The view finds the stand-in rider's head by its node name, `Head`. The AvatarFlight model variant tool prefixes a creature's own node names, so a flight model made with it has no `Head` of its own. On a flight model that does, the view goes to that node.
+The view finds the stand-in rider's head by its node name, `Head`. The MountedFlight model variant tool prefixes a creature's own node names, so a flight model made with it has no `Head` of its own. On a flight model that does, the view goes to that node.
 
 While the freelook key is held the camera orbits the creature and the creature keeps the heading it had on the press. On release the camera returns behind the creature.
 
@@ -193,7 +193,7 @@ The descend key sinks the creature only while it is held; on release the creatur
 
 The `Vfx`, `Audio` and `Trails` sections work as in avatar mode, with particles and sounds at the creature. Trails are drawn only on a swapped-in flight model (`Model.ApplyModel` with `RiderVisual.ShowRider`), because the end of the flight rebuilds that model. The creature earns flight XP, launch, flap, boost and airbrake publish their activity events, and the stand-in rider's armour follows what the rider wears within about half a second. A world transfer ends the flight. A singleplayer pause does not: the engine takes a moving rider off their seat while the world is paused, and Tamework seats a rider who is still on the creature again.
 
-The example pack has a ready role, `Tamework_Hybrid_Flight_Example`, that uses `Tamework_Hybrid_Flight_Example` as its config. See the example pack README.
+The example pack has a ready role, `Tamework_Mounted_Flight_Example`, that uses `Tamework_Mounted_Flight_Example` as its config. See the example pack README.
 
 ## Config Fields
 
@@ -206,7 +206,7 @@ The camera override preserves the ModelAsset's existing yaw and pitch target set
 
 ### Grounded Movement
 
-- `Movement.GroundedMoveSpeed`: native player base speed used while the transformed avatar is genuinely grounded. It defaults to `8.0`, matching the base game's `Mount` movement configuration. Tamework restores the player's previous base speed while airborne, swimming, and when avatar flight ends.
+- `Movement.GroundedMoveSpeed`: native player base speed used while the transformed avatar is genuinely grounded. It defaults to `8.0`, matching the base game's `Mount` movement configuration. Tamework restores the player's previous base speed while airborne, swimming, and when mounted flight ends.
 
 ### Mounting
 
@@ -231,7 +231,7 @@ Omitting `Animation` inherits the complete parent section. An explicit `Animatio
 - `IntentTimeoutMs`: milliseconds before packet-derived movement intent decays to neutral.
 - `ForwardDeadzone`: absolute forward-axis threshold for W/S intent.
 - `StrafeDeadzone`: absolute strafe-axis threshold for future A/D tuning.
-- `AirborneJumpActivationDelayMs`: legacy input setting retained for config compatibility. Default avatar flight no longer uses jump or double-jump as an entry path.
+- `AirborneJumpActivationDelayMs`: legacy input setting retained for config compatibility. Default mounted flight no longer uses jump or double-jump as an entry path.
 
 ### Movement
 
@@ -276,7 +276,7 @@ Omitting `Animation` inherits the complete parent section. An explicit `Animatio
   "Ability2": {
     "RootInteraction": "Root_NPC_NordicDrake_Avatar_Fire_Ball",
     "Glyph": "FIRE",
-    "GlyphTexturePath": "MyDragon/AvatarFlightIcons/Fireball.png",
+    "GlyphTexturePath": "MyDragon/MountedFlightIcons/Fireball.png",
     "CooldownSeconds": 15.0
   },
   "Ability3": {
@@ -288,7 +288,7 @@ Omitting `Animation` inherits the complete parent section. An explicit `Animatio
 
 - `RootInteraction`: ID of the downstream root interaction. Omit it or set it blank to disable that slot.
 - `Glyph`: optional fallback text when no custom glyph texture is configured. A configured root with both `Glyph` and `GlyphTexturePath` blank still runs, but its HUD control is hidden.
-- `GlyphTexturePath`: optional custom UI texture path for the glyph, relative to the mod's `Common/UI/Custom` directory. It replaces Tamework's built-in artwork for that ability while keeping the standard avatar-flight frame and layout. Leave it blank to use a built-in texture for known glyphs or the `Glyph` text fallback.
+- `GlyphTexturePath`: optional custom UI texture path for the glyph, relative to the mod's `Common/UI/Custom` directory. It replaces Tamework's built-in artwork for that ability while keeping the standard mounted-flight frame and layout. Leave it blank to use a built-in texture for known glyphs or the `Glyph` text fallback.
 - `CooldownSeconds`: optional real-time cooldown for this slot. It defaults to `0`; each transformed player's Ability2 and Ability3 timers are independent and begin only after the server accepts the configured root. During cooldown, the matching HUD control is dimmed and shows a whole-second countdown; it refreshes at least once per second regardless of the regular HUD resend setting.
 
 The Flightmaster's Talisman maps its native `Ability2` and `Ability3` item interactions to this map. E and R are the default Hytale bindings for those slots, not hard-coded input keys. A player can remap native ability bindings and the same slot still resolves; custom roots must not depend on literal E/R input events.
@@ -355,7 +355,7 @@ Omitting `Trails` inherits the complete parent section. An explicit `Trails` obj
 
 ### Vfx
 
-- `Enabled`: enables avatar-flight particle presentation without changing movement behavior.
+- `Enabled`: enables mounted-flight particle presentation without changing movement behavior.
 - `GroundOffsetY`: vertical offset from the avatar foot position for launch effects.
 - `MaxDurationSeconds`: defensive client-side lifetime cap for each spawned system.
 - `ForwardBoostEnabled`, `ForwardBoostParticleSystem`, `ForwardBoostScale`: successful forward-boost burst and whole-system scale.
@@ -376,7 +376,7 @@ Omitting `Vfx` inherits the complete parent section. An explicit `Vfx` object ov
 
 ### Audio
 
-- `Enabled`: enables positional avatar-flight audio without changing movement behavior.
+- `Enabled`: enables positional mounted-flight audio without changing movement behavior.
 - `LaunchChargeSoundEvent`: short wind cue emitted repeatedly while grounded charge builds. Blank disables charge pulses.
 - `LaunchChargeEarlyIntervalMs` / `LaunchChargeFullIntervalMs`: sound-pulse cadence at the start and end of charging.
 - `LaunchChargeMinVolume` / `LaunchChargeMaxVolume`: linear volume modifiers interpolated across charge progress.
@@ -390,4 +390,4 @@ Omitting `Vfx` inherits the complete parent section. An explicit `Vfx` object ov
 - `IdleFlightFlapSoundEvent` / `IdleFlightFlapIntervalMs`: one-shot wing cue and cadence while hovering. Blank or zero disables it.
 - `FlightFlapSoundEvent` / `FlightFlapIntervalMs`: one-shot wing cue and cadence during normal forward flight. Blank or zero disables it; fast flight is excluded.
 
-Omitting `Audio` inherits the complete parent section. An explicit `Audio` object overrides only its explicit nested keys and inherits the remaining values. Avatar-flight sounds are positional mono events routed through Hytale's dragon NPC audio category.
+Omitting `Audio` inherits the complete parent section. An explicit `Audio` object overrides only its explicit nested keys and inherits the remaining values. Mounted-flight sounds are positional mono events routed through Hytale's dragon NPC audio category.

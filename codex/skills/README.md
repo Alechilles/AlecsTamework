@@ -31,7 +31,7 @@ not scan for or remove stale names.
 | `tamework-companion-progression` | Progression state, time, save, restore, and coupling |
 | `tamework-api-evolution` | Public API compatibility and downstream contracts |
 | `tamework-runtime-safety` | ECS, threading, tick cost, cadence, and shutdown |
-| `tamework-avatar-flight` | Avatar flight session, input, visuals, and recovery |
+| `tamework-mounted-flight` | Mounted flight session, input, visuals, and recovery |
 | `tamework-test-authoring` | Focused behavior regression tests |
 
 Shared Hytale, integration, documentation, and release skills remain outside

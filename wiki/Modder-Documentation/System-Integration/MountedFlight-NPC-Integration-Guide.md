@@ -1,16 +1,16 @@
 ---
 
 Native prototype status (Hytale 0.6.8): live testing receives jump input, but crouch and Q did not reach the observed handlers while mounted. The trace also omitted forward wish input, so custom W acceleration is unverified. Native swimming still introduces passive sinking. The configured controls below describe the intended behavior, not a verified working control scheme.
-title: "AvatarFlight NPC Integration Guide"
+title: "MountedFlight NPC Integration Guide"
 order: 10
 published: true
 draft: false
 ---
-# AvatarFlight NPC Integration Guide
+# MountedFlight NPC Integration Guide
 
 Parent: [System Integration](/mod/alecs-tamework/system-integration) | [Modder Documentation](/mod/alecs-tamework/modder-documentation)
 
-AvatarFlight lets an ordinary Tamework NPC start a transformed-player flight
+MountedFlight lets an ordinary Tamework NPC start a transformed-player flight
 session. The original NPC is not replaced: Tamework parks and hides that same
 entity while the rider uses the configured flight model, then restores it on
 dismount or recovery. This preserves the NPC's owner, name, health, inventory,
@@ -26,7 +26,7 @@ should be controlled as the player rather than as a conventional mounted NPC.
 ## Underwater Mounts
 
 For an underwater mount, use the same integration steps with `Underwater: true`
-in its `TwAvatarFlightConfig`. W accelerates along the view direction, Space
+in its `TwMountedFlightConfig`. W accelerates along the view direction, Space
 and crouch rise and descend, right-click brakes, Q gives a temporary forward
 boost, and F dismounts. Launch charging and upward flaps are disabled. Pitch
 steers without trading height for speed.
@@ -54,7 +54,7 @@ client before using a new profile in a published pack.
 - Tamework installed as a dependency for the server and clients.
 - A tamed, owner-mountable NPC role that already uses the optimized
   `TameworkInteract` path. See [Interaction Paths and Role Wiring](/mod/alecs-tamework/interaction-paths-and-role-wiring).
-- A `TwAvatarFlightConfig` asset under `Server/Tamework/AvatarFlight/`.
+- A `TwMountedFlightConfig` asset under `Server/Tamework/MountedFlight/`.
 - A valid server model asset for the transformed flight form when
   `Model.ApplyModel` is enabled.
 - The player's selected hotbar item must be Tamework's
@@ -63,7 +63,7 @@ client before using a new profile in a published pack.
 
 ## 1. Add the Mount Interaction
 
-AvatarFlight starts from the normal optimized `Mount` interaction; it does not
+MountedFlight starts from the normal optimized `Mount` interaction; it does not
 need a species-specific Java action. Give the role a `TwInteractionConfig` with
 a `Mount` entry. This minimal config keeps the usual tamed, owner, mountable,
 and crouching gates explicit:
@@ -90,38 +90,38 @@ contains the interaction instruction and prompt wiring. If your role uses a
 custom template, add `TameworkInteractPrompt` for prompt updates and invoke
 `TameworkInteract` after locking the interaction target.
 
-## 2. Enable AvatarFlight on the NPC Role
+## 2. Enable MountedFlight on the NPC Role
 
 On the tamed/rideable role, set these parameters:
 
 ```json
 "IsMountable": { "Value": true },
-"MountMode": { "Value": "TameworkAvatarFlight" },
-"AvatarFlightConfig": { "Value": "MyMod_Dragon_AvatarFlight" }
+"MountMode": { "Value": "TameworkMountedFlight" },
+"MountedFlightConfig": { "Value": "MyMod_Dragon_MountedFlight" }
 ```
 
-`AvatarFlightConfig` is the asset id of the config in the next step. Keep this
+`MountedFlightConfig` is the asset id of the config in the next step. Keep this
 id explicit. A blank or unresolved id falls back to Tamework's active profile,
 which can make one NPC unintentionally inherit another pack's flight tuning.
 
-The source role must still be a normal mountable Tamework NPC. AvatarFlight
+The source role must still be a normal mountable Tamework NPC. MountedFlight
 performs its own preflight validation and refuses to start when the resolved
 profile is disabled, its configured model is missing, either participant is
 dead, or either entity already has a native, ride, mounted-glide, or
-AvatarFlight mount session.
+MountedFlight mount session.
 
 ## 3. Create a Flight Profile
 
-Create `Server/Tamework/AvatarFlight/MyMod_Dragon_AvatarFlight.json` in your
+Create `Server/Tamework/MountedFlight/MyMod_Dragon_MountedFlight.json` in your
 mod. A child of the shipped default profile is the safest starting point:
 
 ```json
 {
-  "Parent": "Tamework_Avatar_Flight_Default",
+  "Parent": "Tamework_Mounted_Flight_Default",
   "Enabled": true,
   "Model": {
     "ApplyModel": true,
-    "ModelId": "MyMod_Dragon_AvatarFlight",
+    "ModelId": "MyMod_Dragon_MountedFlight",
     "Scale": 1.0
   },
   "Animation": {
@@ -138,8 +138,8 @@ mod. A child of the shipped default profile is the safest starting point:
 ```
 
 The filename becomes the config id, so the example above resolves as
-`MyMod_Dragon_AvatarFlight`. Omitted sections and nested fields inherit from
-`Tamework_Avatar_Flight_Default`; author only the model, animation, movement,
+`MyMod_Dragon_MountedFlight`. Omitted sections and nested fields inherit from
+`Tamework_Mounted_Flight_Default`; author only the model, animation, movement,
 Vigour, launch, sound, VFX, trail, rider, or dismount settings that need to
 differ.
 
@@ -150,7 +150,7 @@ the ordinary player model; non-player models have client-side compatibility
 requirements and should be tested before release.
 
 For the complete setting descriptions and default balance, see the repository's
-[Avatar Flight reference](https://github.com/Alechilles/AlecsTamework/blob/main/docs/Avatar-Flight.md).
+[Mounted Flight reference](https://github.com/Alechilles/AlecsTamework/blob/main/docs/Mounted-Flight.md).
 
 ## 4. Prepare a Custom Model and Rider
 
@@ -163,10 +163,10 @@ Run the generator from the Tamework repository, substituting your mod root and
 source server-model id:
 
 ```text
-python scripts/tools/avatarflight_namespace_assets.py --mod-root "C:\Path\To\MyMod" --model-id MyMod_Dragon
+python scripts/tools/mountedflight_namespace_assets.py --mod-root "C:\Path\To\MyMod" --model-id MyMod_Dragon
 ```
 
-It creates a `MyMod_Dragon_AvatarFlight` server-model variant and matching
+It creates a `MyMod_Dragon_MountedFlight` server-model variant and matching
 model/animation copies. By default, it preserves `MountAnchor`, changes the
 transformed root to `AF_Origin`, and namespaces rider-colliding nodes. Point
 `Model.ModelId` at the generated model id.
@@ -210,10 +210,10 @@ transfer ends the session.
 | --- | --- |
 | The NPC does not offer a mount prompt. | Confirm `TameworkInteractPrompt`, the matching `Mount` config, `IsMountable`, and the interaction requirements. |
 | Mounting is refused. | Select `Tamework_Flightmasters_Talisman`, then confirm an enabled resolved profile, a valid model id, and no existing mount state. |
-| The NPC uses the wrong flight profile. | Check the exact `AvatarFlightConfig` id. A blank or unresolved id intentionally falls back to the active profile. |
+| The NPC uses the wrong flight profile. | Check the exact `MountedFlightConfig` id. A blank or unresolved id intentionally falls back to the active profile. |
 | The player transforms but has no expected flight animation. | Confirm the transformed server model declares the exact `IdleAnimation`, `FlightAnimation`, and `FastFlightAnimation` ids. |
-| The fake rider deforms or animates with the dragon. | Generate and use the namespaced AvatarFlight model variant, keeping `MountAnchor` unchanged. |
-| A player cannot remain mounted through a world change. | This is expected; AvatarFlight intentionally ends the session on cross-world travel. |
+| The fake rider deforms or animates with the dragon. | Generate and use the namespaced MountedFlight model variant, keeping `MountAnchor` unchanged. |
+| A player cannot remain mounted through a world change. | This is expected; MountedFlight intentionally ends the session on cross-world travel. |
 
 ## Related Pages
 
