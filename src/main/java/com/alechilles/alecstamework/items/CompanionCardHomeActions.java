@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.items;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.config.TameworkMetadataKeys;
 import com.alechilles.alecstamework.npc.components.TameworkCommandLinksComponent;
 import com.hypixel.hytale.codec.Codec;
@@ -12,7 +13,7 @@ import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import org.joml.Vector3d;
 
 /**
@@ -39,9 +40,9 @@ final class CompanionCardHomeActions {
     }
 
     void setHome(Player player, Ref<EntityStore> npcRef, Store<EntityStore> store) {
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         TransformComponent transform = store.getComponent(npcRef, TransformComponent.getComponentType());
-        if (npc == null || npc.getUuid() == null || transform == null) {
+        if (npc == null || HytaleNpcIdentity.getUuid(npcRef) == null || transform == null) {
             feedback.showWarningKey(player, "tamework.ui.notifications.command.setHome.positionUnavailable");
             return;
         }
@@ -66,7 +67,7 @@ final class CompanionCardHomeActions {
     }
 
     void returnHome(Player player, Ref<EntityStore> playerRef, Ref<EntityStore> npcRef, Store<EntityStore> store) {
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         if (npc != null) {
             moves.returnHomeLoaded(player, playerRef, store, npcRef, npc, CompanionCardPageService.CARD_SOURCE_ID);
         }
@@ -74,7 +75,7 @@ final class CompanionCardHomeActions {
 
     /** Updates the cached home on hotbar command items that already link this companion; links nothing new. */
     private void refreshLinkedItems(Player player, Ref<EntityStore> npcRef, Store<EntityStore> store,
-                                    NPCEntity npc, Vector3d home) {
+                                    NPCComponent npc, Vector3d home) {
         Inventory inventory = player.getInventory();
         ItemContainer hotbar = inventory == null ? null : inventory.getHotbar();
         World world = player.getWorld();
@@ -85,10 +86,10 @@ final class CompanionCardHomeActions {
             ItemStack stack = hotbar.getItemStack(slot);
             if (stack == null || stack.isEmpty()
                     || stack.getFromMetadataOrNull(TameworkMetadataKeys.COMMAND_TOOL_ID, Codec.STRING) == null
-                    || links.findLinkedNpcRecord(links.readLinkedNpcRecords(stack), npc.getUuid()) == null) {
+                    || links.findLinkedNpcRecord(links.readLinkedNpcRecords(stack), HytaleNpcIdentity.getUuid(npcRef)) == null) {
                 continue;
             }
-            hotbar.setItemStackForSlot(slot, links.upsertLinkedNpcRecord(stack, npc.getUuid(), home,
+            hotbar.setItemStackForSlot(slot, links.upsertLinkedNpcRecord(stack, HytaleNpcIdentity.getUuid(npcRef), home,
                     world.getName(), home, names.resolveNpcDisplayNameFromComponents(npcRef, store),
                     names.resolveNpcNameKey(npc), names.resolveNpcRoleId(npc)));
         }

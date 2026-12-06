@@ -43,37 +43,37 @@ public final class HytaleBlockStateAccess {
     }
 
     @Nullable
-    public static BlockType blockTypeAt(@Nullable WorldChunk chunk, int x, int y, int z) {
-        int blockId = blockIdAt(chunk, x, y, z);
+    public static BlockType blockTypeAt(@Nullable Store<ChunkStore> store, @Nullable WorldChunk chunk, int x, int y, int z) {
+        int blockId = blockIdAt(store, chunk, x, y, z);
         return blockId < 0 ? null : BlockType.getAssetMap().getAsset(blockId);
     }
 
     /** Returns -1 when the requested block section is unavailable. */
-    public static int blockIdAt(@Nullable WorldChunk chunk, int x, int y, int z) {
+    public static int blockIdAt(@Nullable Store<ChunkStore> store, @Nullable WorldChunk chunk, int x, int y, int z) {
         if (chunk == null || !sameColumn(chunk, x, z)) {
             return -1;
         }
-        BlockSection section = blockSectionAt(chunk, x, y, z);
+        BlockSection section = blockSectionAt(store, chunk, x, y, z);
         return section == null ? -1 : section.get(x, y, z);
     }
 
     /** Returns 0 (no fluid) when the requested section is unavailable. Call on the world thread. */
-    public static int fluidIdAt(@Nullable WorldChunk chunk, int x, int y, int z) {
+    public static int fluidIdAt(@Nullable Store<ChunkStore> store, @Nullable WorldChunk chunk, int x, int y, int z) {
         if (chunk == null || !sameColumn(chunk, x, z)) {
             return 0;
         }
-        ChunkStore chunkStore = chunkStore(chunk);
+        ChunkStore chunkStore = store == null ? null : store.getExternalData();
         Ref<ChunkStore> sectionRef = sectionRefAt(chunkStore, x, y, z);
         FluidSection section = sectionRef == null ? null
                 : chunkStore.getStore().getComponent(sectionRef, FluidSection.getComponentType());
         return section == null ? 0 : section.getFluidId(x, y, z);
     }
 
-    public static int rotationAt(@Nullable WorldChunk chunk, int x, int y, int z) {
+    public static int rotationAt(@Nullable Store<ChunkStore> store, @Nullable WorldChunk chunk, int x, int y, int z) {
         if (chunk == null || !sameColumn(chunk, x, z)) {
             return 0;
         }
-        BlockSection section = blockSectionAt(chunk, x, y, z);
+        BlockSection section = blockSectionAt(store, chunk, x, y, z);
         return section == null ? 0 : section.getRotationIndex(x, y, z);
     }
 
@@ -82,35 +82,35 @@ public final class HytaleBlockStateAccess {
      * section is not loaded. The reference may be invalid. Call on the world thread.
      */
     @Nullable
-    public static Ref<ChunkStore> blockEntityRefAt(@Nullable WorldChunk chunk, int x, int y, int z) {
+    public static Ref<ChunkStore> blockEntityRefAt(@Nullable Store<ChunkStore> store, @Nullable WorldChunk chunk, int x, int y, int z) {
         if (chunk == null || !sameColumn(chunk, x, z)) {
             return null;
         }
-        ChunkStore chunkStore = chunkStore(chunk);
+        ChunkStore chunkStore = store == null ? null : store.getExternalData();
         Ref<ChunkStore> sectionRef = sectionRefAt(chunkStore, x, y, z);
         BlockComponentSection section = sectionRef == null ? null
                 : chunkStore.getStore().getComponent(sectionRef, BlockComponentSection.getComponentType());
         return section == null ? null : section.getBlockReference(ChunkUtil.indexBlock(x, y, z));
     }
 
-    public static boolean setBlock(@Nullable WorldChunk chunk, int x, int y, int z,
+    public static boolean setBlock(@Nullable Store<ChunkStore> store, @Nullable WorldChunk chunk, int x, int y, int z,
                                    int id, @Nonnull BlockType type, int rotation,
                                    int filler, int settings) {
         if (chunk == null || !sameColumn(chunk, x, z)) {
             return false;
         }
-        ChunkStore chunkStore = chunkStore(chunk);
+        ChunkStore chunkStore = store == null ? null : store.getExternalData();
         Ref<ChunkStore> sectionRef = sectionRefAt(chunkStore, x, y, z);
         return sectionRef != null && BlockOperations.setBlock(
                 chunkStore, sectionRef, x, y, z, id, type, rotation, filler, settings);
     }
 
-    public static void setInteractionState(@Nullable WorldChunk chunk, int x, int y, int z,
+    public static void setInteractionState(@Nullable Store<ChunkStore> store, @Nullable WorldChunk chunk, int x, int y, int z,
                                            @Nonnull BlockType type, @Nonnull String state) {
         if (chunk == null || !sameColumn(chunk, x, z)) {
             return;
         }
-        ChunkStore chunkStore = chunkStore(chunk);
+        ChunkStore chunkStore = store == null ? null : store.getExternalData();
         Ref<ChunkStore> sectionRef = sectionRefAt(chunkStore, x, y, z);
         if (sectionRef != null) {
             BlockOperations.setBlockInteractionState(chunkStore, sectionRef,
@@ -120,19 +120,6 @@ public final class HytaleBlockStateAccess {
 
     private static boolean sameColumn(@Nonnull WorldChunk chunk, int x, int z) {
         return chunk.getIndex() == ChunkUtil.indexChunkFromBlock(x, z);
-    }
-
-    @Nullable
-    private static ChunkStore chunkStore(@Nonnull WorldChunk chunk) {
-        Ref<ChunkStore> ref;
-        try {
-            ref = chunk.getReference();
-        } catch (LinkageError unsupportedEngine) {
-            // Hytale 0.8.0 pre-releases removed WorldChunk.getReference. Callers run inside world
-            // ticks and chunk-load callbacks, where a throw removes the whole world.
-            return null;
-        }
-        return ref != null && ref.isValid() ? ref.getStore().getExternalData() : null;
     }
 
     @Nullable
@@ -146,8 +133,8 @@ public final class HytaleBlockStateAccess {
     }
 
     @Nullable
-    private static BlockSection blockSectionAt(@Nonnull WorldChunk chunk, int x, int y, int z) {
-        ChunkStore chunkStore = chunkStore(chunk);
+    private static BlockSection blockSectionAt(@Nullable Store<ChunkStore> store, @Nonnull WorldChunk chunk, int x, int y, int z) {
+        ChunkStore chunkStore = store == null ? null : store.getExternalData();
         Ref<ChunkStore> sectionRef = sectionRefAt(chunkStore, x, y, z);
         return sectionRef == null ? null
                 : chunkStore.getStore().getComponent(sectionRef, BlockSection.getComponentType());

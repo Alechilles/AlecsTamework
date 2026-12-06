@@ -14,7 +14,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.TestEntityComponentStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -33,7 +33,7 @@ class BondedCompanionPanelFlightProjectionTest {
         try (TestEntityComponentStore store =
                      new TestEntityComponentStore(null)) {
             Ref<EntityStore> reference = store.createReference();
-            NPCEntity npc = new NPCEntity();
+            NPCComponent npc = new NPCComponent();
             BondedCompanionProfileView profile = activeProfile(
                     UUID.fromString("71000000-0000-0000-0000-000000000009"));
             TwCompanionFlightToggleSettings settings = configuredSettings();
@@ -52,7 +52,7 @@ class BondedCompanionPanelFlightProjectionTest {
         try (TestEntityComponentStore store =
                      new TestEntityComponentStore(null)) {
             Ref<EntityStore> reference = store.createReference();
-            NPCEntity npc = new NPCEntity();
+            NPCComponent npc = new NPCComponent();
             TwCompanionFlightToggleSettings settings = configuredSettings();
             BondedCompanionPanelFlightProjection projection = projection(true);
 
@@ -81,7 +81,7 @@ class BondedCompanionPanelFlightProjectionTest {
                     UUID.randomUUID());
             TwCompanionFlightToggleSettings settings = configuredSettings();
             BondedCompanionPanelFlightProjection projection = projection(true);
-            NPCEntity npc = new NPCEntity();
+            NPCComponent npc = new NPCComponent();
             Ref<EntityStore> valid = store.createReference();
             Ref<EntityStore> invalid = new Ref<>(store);
 
@@ -112,7 +112,7 @@ class BondedCompanionPanelFlightProjectionTest {
 
             assertEquals(Optional.of(true), projection(true).read(
                     profile, WORLD, reference, store,
-                    resolver(new NPCEntity(), "Bonded_Miniwyvern_Void",
+                    resolver(new NPCComponent(), "Bonded_Miniwyvern_Void",
                             configuredSettings())));
         }
     }
@@ -123,7 +123,7 @@ class BondedCompanionPanelFlightProjectionTest {
         try (TestEntityComponentStore store =
                      new TestEntityComponentStore(null)) {
             Ref<EntityStore> reference = store.createReference();
-            NPCEntity npc = new NPCEntity();
+            NPCComponent npc = new NPCComponent();
             BondedCompanionProfileView profile = activeProfile(
                     UUID.randomUUID());
             AtomicBoolean read = new AtomicBoolean();
@@ -154,7 +154,7 @@ class BondedCompanionPanelFlightProjectionTest {
             Optional<Boolean> result = new BondedCompanionPanelFlightProjection(
                     (npc, settings) -> Optional.empty()).read(
                     activeProfile(UUID.randomUUID()), WORLD, reference, store,
-                    resolver(new NPCEntity(), ROLE_ID, configuredSettings()));
+                    resolver(new NPCComponent(), ROLE_ID, configuredSettings()));
 
             assertTrue(result.isEmpty());
         }
@@ -173,7 +173,7 @@ class BondedCompanionPanelFlightProjectionTest {
             String world,
             Ref<EntityStore> reference,
             Store<EntityStore> store,
-            NPCEntity npc,
+            NPCComponent npc,
             String liveRoleId,
             TwCompanionFlightToggleSettings settings
     ) {
@@ -182,7 +182,7 @@ class BondedCompanionPanelFlightProjectionTest {
     }
 
     private static BondedCompanionPanelFlightProjection.LiveResolver resolver(
-            NPCEntity npc,
+            NPCComponent npc,
             String roleId,
             TwCompanionFlightToggleSettings settings
     ) {
@@ -190,14 +190,14 @@ class BondedCompanionPanelFlightProjectionTest {
     }
 
     private static BondedCompanionPanelFlightProjection.LiveResolver resolver(
-            NPCEntity npc,
+            NPCComponent npc,
             String roleId,
             TwCompanionFlightToggleSettings settings,
             AtomicBoolean invoked
     ) {
         return new BondedCompanionPanelFlightProjection.LiveResolver() {
             @Override
-            public NPCEntity npc(Ref<EntityStore> reference,
+            public NPCComponent npc(Ref<EntityStore> reference,
                                  Store<EntityStore> store) {
                 mark(invoked);
                 return npc;

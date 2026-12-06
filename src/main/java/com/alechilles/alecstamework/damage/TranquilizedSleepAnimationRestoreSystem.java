@@ -21,7 +21,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DamageEventSystem;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageModule;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageSystems;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 
 import javax.annotation.Nonnull;
 import java.util.Set;
@@ -46,7 +46,7 @@ public final class TranquilizedSleepAnimationRestoreSystem extends DamageEventSy
 
     public TranquilizedSleepAnimationRestoreSystem() {
         this(
-                NPCEntity.getComponentType(),
+                NPCComponent.getComponentType(),
                 EffectControllerComponent.getComponentType(),
                 ActiveAnimationComponent.getComponentType(),
                 TranquilizedSleepAnimationRestoreSystem::resolveTranquilizerEffectIndex,
@@ -62,7 +62,7 @@ public final class TranquilizedSleepAnimationRestoreSystem extends DamageEventSy
     }
 
     TranquilizedSleepAnimationRestoreSystem(
-            ComponentType<EntityStore, NPCEntity> npcType,
+            ComponentType<EntityStore, NPCComponent> npcType,
             ComponentType<EntityStore, EffectControllerComponent> effectType,
             ComponentType<EntityStore, ActiveAnimationComponent> animationType,
             IntSupplier tranquilizerEffectIndex,

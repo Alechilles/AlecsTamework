@@ -98,7 +98,7 @@ public final class FeedTroughContainerCompat {
         if (componentType == null) {
             return null;
         }
-        Ref<ChunkStore> blockRef = HytaleBlockStateAccess.blockEntityRefAt(chunk, x, y, z);
+        Ref<ChunkStore> blockRef = HytaleBlockStateAccess.blockEntityRefAt(chunkStore, chunk, x, y, z);
         if (blockRef == null || !blockRef.isValid()) {
             return null;
         }

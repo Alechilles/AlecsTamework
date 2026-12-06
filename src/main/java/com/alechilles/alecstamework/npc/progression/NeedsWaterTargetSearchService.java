@@ -6,7 +6,6 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.math.util.ChunkUtil;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.universe.world.World;
-import com.hypixel.hytale.server.core.universe.world.chunk.ChunkColumn;
 import com.hypixel.hytale.server.core.universe.world.chunk.WorldChunk;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.FluidSection;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
@@ -240,7 +239,7 @@ public final class NeedsWaterTargetSearchService {
                                               int x,
                                               int y,
                                               int z) {
-        int blockId = HytaleBlockStateAccess.blockIdAt(chunk, x, y, z);
+        int blockId = HytaleBlockStateAccess.blockIdAt(chunkStore, chunk, x, y, z);
         if (blockId <= 0 || !WATER_TROUGH_BLOCK_ID_CACHE.computeIfAbsent(
                 blockId,
                 NeedsWaterTargetSearchService::resolveWaterTroughBlock
@@ -361,16 +360,7 @@ public final class NeedsWaterTargetSearchService {
             if (chunk == null) {
                 return null;
             }
-            Ref<ChunkStore> chunkRef = chunk.getReference();
-            if (chunkRef == null || !chunkRef.isValid()) {
-                return null;
-            }
-            ChunkColumn column = chunkStoreStore.getComponent(chunkRef, ChunkColumn.getComponentType());
-            if (column == null) {
-                return null;
-            }
-            int sectionY = ChunkUtil.chunkCoordinate(y);
-            Ref<ChunkStore> sectionRef = column.getSection(sectionY);
+            Ref<ChunkStore> sectionRef = chunkStore.getChunkSectionReferenceAtBlock(x, y, z);
             if (sectionRef == null || !sectionRef.isValid()) {
                 return null;
             }

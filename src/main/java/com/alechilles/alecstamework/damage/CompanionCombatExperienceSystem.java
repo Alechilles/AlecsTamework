@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.damage;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.activity.ActivityRuntime;
 import com.alechilles.alecstamework.api.ActivityIds;
 import com.alechilles.alecstamework.api.CombatParticipantView;
@@ -24,7 +25,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DamageEventSystem;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageModule;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.universe.world.World;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.UUID;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -272,8 +273,8 @@ public final class CompanionCombatExperienceSystem extends DamageEventSystem {
         if (player != null && player.getUuid() != null) {
             return player.getUuid();
         }
-        NPCEntity npc = store.getComponent(ref, NPCEntity.getComponentType());
-        return npc == null ? null : npc.getUuid();
+        NPCComponent npc = store.getComponent(ref, NPCComponent.getComponentType());
+        return npc == null ? null : HytaleNpcIdentity.getUuid(ref);
     }
 
     @Nonnull

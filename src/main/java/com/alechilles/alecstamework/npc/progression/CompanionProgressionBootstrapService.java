@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.npc.progression;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.config.assets.TwBreedingConfig;
 import com.alechilles.alecstamework.config.assets.TwHappinessConfig;
 import com.alechilles.alecstamework.config.assets.TwTraitConfig;
@@ -11,7 +12,7 @@ import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.UUID;
 import javax.annotation.Nullable;
 
@@ -108,12 +109,12 @@ public final class CompanionProgressionBootstrapService {
         );
         CompanionLifeStageService.refreshLifeStage(
                 npcRef,
-                store.getComponent(npcRef, NPCEntity.getComponentType()),
+                store.getComponent(npcRef, NPCComponent.getComponentType()),
                 store
         );
         CompanionLifeStageService.ensureGrowthTickScheduled(
                 npcRef,
-                store.getComponent(npcRef, NPCEntity.getComponentType()),
+                store.getComponent(npcRef, NPCComponent.getComponentType()),
                 store
         );
     }
@@ -126,7 +127,7 @@ public final class CompanionProgressionBootstrapService {
             return;
         }
         CompanionLifeStageService.ensureLifeStageComponent(npcRef, store, roleId);
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         CompanionLifeStageService.refreshLifeStage(npcRef, npc, store);
         CompanionLifeStageService.ensureGrowthTickScheduled(npcRef, npc, store);
     }
@@ -361,9 +362,9 @@ public final class CompanionProgressionBootstrapService {
     }
 
     private static long resolveRollSeed(Ref<EntityStore> npcRef, Store<EntityStore> store) {
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
-        if (npc != null && npc.getUuid() != null) {
-            UUID uuid = npc.getUuid();
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
+        if (npc != null && HytaleNpcIdentity.getUuid(npcRef) != null) {
+            UUID uuid = HytaleNpcIdentity.getUuid(npcRef);
             long seed = uuid.getMostSignificantBits() ^ uuid.getLeastSignificantBits();
             if (seed != 0L) {
                 return seed;

@@ -14,7 +14,7 @@ import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.AnimationSlot;
-import com.hypixel.hytale.protocol.MountController;
+import com.hypixel.hytale.protocol.MovementControllerType;
 import com.hypixel.hytale.protocol.MovementStates;
 import com.hypixel.hytale.server.core.entity.Frozen;
 import com.hypixel.hytale.server.core.entity.entities.Player;
@@ -26,7 +26,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.Invulnerable;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.UUID;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -225,15 +225,19 @@ final class BondedCompanionShoulderRideActionService {
                 return;
             }
             if (settings == null || !settings.isConfigured()) return;
+            MountedByComponent mountedBy = liveStore.getComponent(livePlayer, MountedByComponent.getComponentType());
+            int seatIndex = mountedBy == null ? MountedComponent.DRIVER_SEAT_INDEX
+                    : mountedBy.getAvailableSeatIndex(1, liveStore);
+            if (seatIndex == MountedByComponent.NO_SEAT_AVAILABLE) return;
             if (marker != null) {
                 if (marker.hasCapturedState()
                         && ownerUuid.equals(marker.getOwnerUuid())) {
-                    mount(liveNpc, livePlayer, liveStore, mountedType, settings);
+                    mount(liveNpc, livePlayer, liveStore, mountedType, settings, seatIndex);
                 }
                 return;
             }
-            NPCEntity npc = liveStore.getComponent(liveNpc,
-                    NPCEntity.getComponentType());
+            NPCComponent npc = liveStore.getComponent(liveNpc,
+                    NPCComponent.getComponentType());
             if (npc == null || npc.getRole() == null
                     || liveStore.getComponent(liveNpc,
                     DeathComponent.getComponentType()) != null) return;
@@ -259,7 +263,7 @@ final class BondedCompanionShoulderRideActionService {
                     Interactable.getComponentType());
             npc.playAnimation(liveNpc, AnimationSlot.Movement, null,
                     liveStore);
-            mount(liveNpc, livePlayer, liveStore, mountedType, settings);
+            mount(liveNpc, livePlayer, liveStore, mountedType, settings, seatIndex);
         }
 
         private boolean ownsRide(TameworkShoulderRideComponent marker,
@@ -274,7 +278,7 @@ final class BondedCompanionShoulderRideActionService {
                            Ref<EntityStore> playerRef,
                            Store<EntityStore> store,
                            ComponentType<EntityStore, MountedComponent> mountedType,
-                           TwCompanionShoulderRideSettings settings) {
+                           TwCompanionShoulderRideSettings settings, int seatIndex) {
             TameworkShoulderRideComponent marker = store.getComponent(npcRef,
                     TameworkShoulderRideComponent.getComponentType());
             if (marker != null) {
@@ -287,13 +291,13 @@ final class BondedCompanionShoulderRideActionService {
                     + (isCrouching(playerRef, store)
                     ? settings.getCrouchOffsetY() : 0D);
             store.putComponent(npcRef, mountedType,
-                    new MountedComponent(
-                            playerRef,
+                    MountedComponent.forEntity(
+                            playerRef, seatIndex, null,
                             new Vector3f(
                                     (float) settings.getOffsetX(),
                                     (float) offsetY,
                                     (float) settings.getOffsetZ()),
-                            MountController.Minecart));
+                            MovementControllerType.Minecart));
         }
 
         private boolean isCrouching(Ref<EntityStore> playerRef,

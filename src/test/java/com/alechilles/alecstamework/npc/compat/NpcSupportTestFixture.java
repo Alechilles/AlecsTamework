@@ -3,7 +3,7 @@ package com.alechilles.alecstamework.npc.compat;
 import com.hypixel.hytale.server.npc.instructions.ExecutionSupport;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.EntitySupport;
-import com.hypixel.hytale.server.npc.util.expression.StdScope;
+import com.hypixel.hytale.server.npc.role.support.EntityScope;
 import java.lang.reflect.Field;
 import sun.misc.Unsafe;
 
@@ -12,7 +12,7 @@ public final class NpcSupportTestFixture {
     private NpcSupportTestFixture() {
     }
 
-    public static Role bindRoleWithSensorScope(StdScope scope) throws ReflectiveOperationException {
+    public static Role bindRoleWithSensorScope(EntityScope scope) throws ReflectiveOperationException {
         Role role = (Role) unsafe().allocateInstance(Role.class);
         EntitySupport entitySupport = new EntitySupport();
         setField(EntitySupport.class, entitySupport, "sensorScope", scope);

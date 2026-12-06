@@ -19,7 +19,7 @@ import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
@@ -582,7 +582,7 @@ final class CommandTalentPageService {
                 || !CompanionAccess.allows(npcRef, store, player.getUuid(), AccessAction.OWNER_ONLY)) {
             return null;
         }
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         if (npc == null) {
             return null;
         }

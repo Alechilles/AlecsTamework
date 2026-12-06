@@ -19,7 +19,7 @@ import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.RefChangeSystem;
 import com.hypixel.hytale.component.system.RefSystem;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Objects;
 import java.util.Set;
 import javax.annotation.Nonnull;
@@ -43,7 +43,7 @@ public final class CompanionOwnershipSystems {
      */
     @Nonnull
     static Query<EntityStore> unstamped(
-            @Nonnull ComponentType<EntityStore, NPCEntity> npc,
+            @Nonnull ComponentType<EntityStore, NPCComponent> npc,
             @Nonnull ComponentType<EntityStore, TameworkOwnerComponent> owner,
             @Nonnull ComponentType<EntityStore, TameworkTamedComponent> tamed,
             @Nonnull ComponentType<EntityStore, TameworkCompanionComponent> stamp,
@@ -118,8 +118,8 @@ public final class CompanionOwnershipSystems {
         @Override
         @Nonnull
         public Query<EntityStore> getQuery() {
-            // NPCEntity's type can be unavailable while runtime participants are preflighted.
-            return unstamped(NPCEntity.getComponentType(), ownerType, tamedType, stampType, projectionType);
+            // NPCComponent's type can be unavailable while runtime participants are preflighted.
+            return unstamped(NPCComponent.getComponentType(), ownerType, tamedType, stampType, projectionType);
         }
 
         @Override
@@ -171,8 +171,8 @@ public final class CompanionOwnershipSystems {
         @Override
         @Nonnull
         public Query<EntityStore> getQuery() {
-            // NPCEntity's type can be unavailable while runtime participants are preflighted.
-            return Query.and(NPCEntity.getComponentType(), ownerType);
+            // NPCComponent's type can be unavailable while runtime participants are preflighted.
+            return Query.and(NPCComponent.getComponentType(), ownerType);
         }
 
         private void changed(Ref<EntityStore> ref, TameworkOwnerComponent owner, Store<EntityStore> store,
@@ -227,8 +227,8 @@ public final class CompanionOwnershipSystems {
         @Override
         @Nonnull
         public Query<EntityStore> getQuery() {
-            // NPCEntity's type can be unavailable while runtime participants are preflighted.
-            return Query.and(NPCEntity.getComponentType(), linksType, stampType);
+            // NPCComponent's type can be unavailable while runtime participants are preflighted.
+            return Query.and(NPCComponent.getComponentType(), linksType, stampType);
         }
     }
 
@@ -274,8 +274,8 @@ public final class CompanionOwnershipSystems {
         @Override
         @Nonnull
         public Query<EntityStore> getQuery() {
-            // NPCEntity's type can be unavailable while runtime participants are preflighted.
-            return Query.and(NPCEntity.getComponentType(), nameType, stampType);
+            // NPCComponent's type can be unavailable while runtime participants are preflighted.
+            return Query.and(NPCComponent.getComponentType(), nameType, stampType);
         }
     }
 
@@ -324,8 +324,8 @@ public final class CompanionOwnershipSystems {
         @Override
         @Nonnull
         public Query<EntityStore> getQuery() {
-            // NPCEntity's type can be unavailable while runtime participants are preflighted.
-            return Query.and(NPCEntity.getComponentType(), ownerType, tamedType);
+            // NPCComponent's type can be unavailable while runtime participants are preflighted.
+            return Query.and(NPCComponent.getComponentType(), ownerType, tamedType);
         }
     }
 

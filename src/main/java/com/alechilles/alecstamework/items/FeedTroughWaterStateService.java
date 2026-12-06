@@ -75,14 +75,14 @@ public final class FeedTroughWaterStateService {
         if (chunk == null) {
             return false;
         }
-        BlockType currentType = HytaleBlockStateAccess.blockTypeAt(chunk, x, y, z);
+        BlockType currentType = HytaleBlockStateAccess.blockTypeAt(chunkStore, chunk, x, y, z);
         String currentBlockId = normalizeId(currentType != null ? currentType.getId() : null);
         if (!isWaterTroughBlockId(currentBlockId)) {
             return false;
         }
         Object state = FeedTroughContainerCompat.resolveContainerState(chunk, chunkStore, x, y, z);
         TroughVariant variant = resolveVariant(chunk, chunkStore, x, y, z, currentBlockId);
-        if (state == null || variant == null || !setBlockType(chunk, x, y, z, variant.baseBlockId())) {
+        if (state == null || variant == null || !setBlockType(chunkStore, chunk, x, y, z, variant.baseBlockId())) {
             return false;
         }
         Object updatedState = FeedTroughContainerCompat.resolveContainerState(chunk, chunkStore, x, y, z);
@@ -102,7 +102,7 @@ public final class FeedTroughWaterStateService {
             return false;
         }
         Object state = FeedTroughContainerCompat.resolveContainerState(chunk, chunkStore, x, y, z);
-        BlockType currentType = HytaleBlockStateAccess.blockTypeAt(chunk, x, y, z);
+        BlockType currentType = HytaleBlockStateAccess.blockTypeAt(chunkStore, chunk, x, y, z);
         String currentBlockId = normalizeId(currentType != null ? currentType.getId() : null);
         if (state == null || !isWaterTroughBlockId(currentBlockId)) {
             return false;
@@ -121,7 +121,7 @@ public final class FeedTroughWaterStateService {
         String targetBlockId = resolveCanonicalWaterBlockIdForCharges(
                 remainingCharges, variant.baseBlockId(), variant.maxWaterCharges()
         );
-        if (!currentBlockId.equals(normalizeId(targetBlockId)) && !setBlockType(chunk, x, y, z, targetBlockId)) {
+        if (!currentBlockId.equals(normalizeId(targetBlockId)) && !setBlockType(chunkStore, chunk, x, y, z, targetBlockId)) {
             return false;
         }
         Object updatedState = FeedTroughContainerCompat.resolveContainerState(chunk, chunkStore, x, y, z);
@@ -275,7 +275,7 @@ public final class FeedTroughWaterStateService {
         return true;
     }
 
-    private static boolean setBlockType(@Nonnull WorldChunk chunk, int x, int y, int z, @Nonnull String blockId) {
+    private static boolean setBlockType(@Nullable Store<ChunkStore> chunkStore, @Nonnull WorldChunk chunk, int x, int y, int z, @Nonnull String blockId) {
         BlockType targetType = resolveVariantBlockType(blockId);
         if (targetType == null) {
             return false;
@@ -284,8 +284,8 @@ public final class FeedTroughWaterStateService {
         if (targetIndex == Integer.MIN_VALUE) {
             return false;
         }
-        int rotation = HytaleBlockStateAccess.rotationAt(chunk, x, y, z);
-        HytaleBlockStateAccess.setBlock(chunk, x, y, z, targetIndex, targetType,
+        int rotation = HytaleBlockStateAccess.rotationAt(chunkStore, chunk, x, y, z);
+        HytaleBlockStateAccess.setBlock(chunkStore, chunk, x, y, z, targetIndex, targetType,
                 rotation, 0, 198);
         return true;
     }

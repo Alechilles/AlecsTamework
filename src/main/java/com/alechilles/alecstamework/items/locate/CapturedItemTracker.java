@@ -138,7 +138,7 @@ public final class CapturedItemTracker implements AutoCloseable {
     private static boolean editLoaded(World world, Holder holder, UnaryOperator<ItemStack> edit) {
         if (holder.kind() == Kind.CONTAINER) {
             var chunk = HytaleChunkAccess.chunkIfInMemory(world, ChunkUtil.indexChunkFromBlock((int) holder.x(), (int) holder.z()));
-            var ref = chunk == null ? null : HytaleBlockStateAccess.blockEntityRefAt(chunk, (int) holder.x(), (int) holder.y(), (int) holder.z());
+            var ref = chunk == null ? null : HytaleBlockStateAccess.blockEntityRefAt(world.getChunkStore().getStore(), chunk, (int) holder.x(), (int) holder.y(), (int) holder.z());
             var block = ref == null || !ref.isValid() ? null : world.getChunkStore().getStore()
                     .getComponent(ref, ItemContainerBlock.getComponentType());
             ItemContainer container = block == null ? null : block.getItemContainer();
@@ -165,12 +165,12 @@ public final class CapturedItemTracker implements AutoCloseable {
         if (holder.kind() == Kind.CONTAINER) {
             var chunk = HytaleChunkAccess.chunkIfInMemory(world, ChunkUtil.indexChunkFromBlock((int) holder.x(), (int) holder.z()));
             if (chunk == null) { index.unload(holder); return; }
-            var ref = HytaleBlockStateAccess.blockEntityRefAt(chunk, (int) holder.x(), (int) holder.y(), (int) holder.z());
+            var ref = HytaleBlockStateAccess.blockEntityRefAt(world.getChunkStore().getStore(), chunk, (int) holder.x(), (int) holder.y(), (int) holder.z());
             var block = ref == null || !ref.isValid() ? null : world.getChunkStore().getStore()
                     .getComponent(ref, ItemContainerBlock.getComponentType());
             if (block == null) index.observe(holder, List.of(), System.currentTimeMillis());
             else {
-                var type = HytaleBlockStateAccess.blockTypeAt(chunk,
+                var type = HytaleBlockStateAccess.blockTypeAt(world.getChunkStore().getStore(), chunk,
                         (int) holder.x(), (int) holder.y(), (int) holder.z());
                 Holder current = new Holder(holder.kind(), holder.worldName(), holder.id(),
                         type == null ? "" : type.getId(), holder.x(), holder.y(), holder.z());

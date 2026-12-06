@@ -22,7 +22,7 @@ import com.hypixel.hytale.protocol.ServerCameraSettings;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 import com.hypixel.hytale.protocol.packets.camera.SetServerCamera;
-import com.hypixel.hytale.protocol.packets.interaction.DismountNPC;
+import com.hypixel.hytale.protocol.packets.interaction.Dismount;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.entity.player.PlayerInput;
@@ -214,8 +214,9 @@ public final class MountedRideClientAttachment {
         Player player = store.getComponent(riderRef, Player.getComponentType());
         if (player != null && player.getPlayerRef() != null && player.getPlayerRef().getPacketHandler() != null) {
             if (player.getMountEntityId() != 0) {
+                int mountEntityId = player.getMountEntityId();
                 player.setMountEntityId(0);
-                player.getPlayerRef().getPacketHandler().write(new DismountNPC());
+                player.getPlayerRef().getPacketHandler().write(new Dismount(mountEntityId));
             }
             player.getPlayerRef().getPacketHandler().writeNoCache(new SetServerCamera(
                     ClientCameraView.FirstPerson,

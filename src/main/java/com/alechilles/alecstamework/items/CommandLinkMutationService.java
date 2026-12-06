@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.items;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.access.CompanionAccess;
 import com.alechilles.alecstamework.api.access.AccessAction;
 import com.alechilles.alecstamework.companion.index.CompanionRecord;
@@ -21,7 +22,7 @@ import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
 import java.util.ArrayList;
 import java.util.List;
@@ -90,7 +91,7 @@ final class CommandLinkMutationService {
                 targetRef, store)) {
             return LinkToggleResult.notToggled();
         }
-        NPCEntity npc = store.getComponent(targetRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(targetRef, NPCComponent.getComponentType());
         if (npc == null) {
             return LinkToggleResult.notToggled();
         }
@@ -132,7 +133,7 @@ final class CommandLinkMutationService {
         if (!linkPolicyService.isRoleAllowed(linkPolicyService.resolveRoleId(npc), config, tamed)) {
             return LinkToggleResult.roleNotAllowed();
         }
-        UUID npcUuid = npc.getUuid();
+        UUID npcUuid = HytaleNpcIdentity.getUuid(targetRef);
         if (npcUuid == null || workingItem == null || workingItem.isEmpty()) {
             return LinkToggleResult.notToggled();
         }
@@ -274,7 +275,7 @@ final class CommandLinkMutationService {
         ItemStack updated = stack;
         List<LinkedNpcRecord> known = linkedNpcRecordStore.read(stack);
         for (Candidate candidate : recipients) {
-            if (candidate == null || candidate.ref == null || candidate.npc == null || candidate.npc.getUuid() == null) {
+            if (candidate == null || candidate.ref == null || candidate.npc == null || HytaleNpcIdentity.getUuid(candidate.ref) == null) {
                 continue;
             }
             if (!CommandGenericTargetAuthority.allowsGenericTargetMutation(
@@ -286,12 +287,12 @@ final class CommandLinkMutationService {
             String worldName = resolveWorldName(store, null);
             TameworkCommandLinksComponent links = store.getComponent(candidate.ref, TameworkCommandLinksComponent.getComponentType());
             Vector3d homePosition = links != null && links.hasHome() ? links.getHomePosition() : null;
-            String commandState = stateOverrides.get(candidate.npc.getUuid());
+            String commandState = stateOverrides.get(HytaleNpcIdentity.getUuid(candidate.ref));
             updated = linkedNpcRecordStore.upsert(
                     updated,
-                    missingProfileId(known, candidate.npc.getUuid())
-                            ? resolveProfileId(candidate.ref, store, candidate.npc.getUuid()) : null,
-                    candidate.npc.getUuid(),
+                    missingProfileId(known, HytaleNpcIdentity.getUuid(candidate.ref))
+                            ? resolveProfileId(candidate.ref, store, HytaleNpcIdentity.getUuid(candidate.ref)) : null,
+                    HytaleNpcIdentity.getUuid(candidate.ref),
                     position,
                     worldName,
                     homePosition,
@@ -320,7 +321,7 @@ final class CommandLinkMutationService {
         return world.getName();
     }
 
-    private String resolveCachedRoleId(NPCEntity npc) {
+    private String resolveCachedRoleId(NPCComponent npc) {
         String roleId = linkPolicyService.resolveRoleId(npc);
         if (roleId != null && !roleId.isBlank()) {
             return roleId;
@@ -329,7 +330,7 @@ final class CommandLinkMutationService {
     }
 
     private String resolveCachedCommandState(Ref<EntityStore> npcRef,
-                                             NPCEntity npc,
+                                             NPCComponent npc,
                                              Store<EntityStore> store) {
         if (npc == null || npc.getRole() == null) {
             return null;

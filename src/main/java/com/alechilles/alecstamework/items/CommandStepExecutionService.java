@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.items;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.access.CompanionAccess;
 import com.alechilles.alecstamework.api.access.AccessLevel;
 import com.alechilles.alecstamework.config.assets.TwCommandItemConfig.ClearCombatStep;
@@ -30,7 +31,7 @@ import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
@@ -119,7 +120,7 @@ final class CommandStepExecutionService {
     }
 
     boolean applyState(Ref<EntityStore> npcRef,
-                       NPCEntity npc,
+                       NPCComponent npc,
                        Store<EntityStore> store,
                        String state,
                        String subState) {
@@ -371,7 +372,7 @@ final class CommandStepExecutionService {
                 RelocationState postRelocationState = resolveRelocationState(context.command, true, false);
                 World world = context.player != null ? context.player.getWorld() : null;
                 UUID ownerUuid = context.player != null ? context.player.getUuid() : null;
-                UUID npcUuid = candidate.npc != null ? candidate.npc.getUuid() : null;
+                UUID npcUuid = candidate.npc != null ? HytaleNpcIdentity.getUuid(candidate.ref) : null;
                 if (world != null && npcUuid != null && relocationService != null) {
                     relocationService.queueRelocation(
                             world,
@@ -445,12 +446,12 @@ final class CommandStepExecutionService {
 
         if (!context.config.usesBondedCompanionRoster()
                 && context.workingItem != null && !context.workingItem.isEmpty()
-                && candidate.npc.getUuid() != null) {
+                && HytaleNpcIdentity.getUuid(candidate.ref) != null) {
             TransformComponent transform = context.store.getComponent(candidate.ref, TransformComponent.getComponentType());
             Vector3d currentPosition = transform != null ? new Vector3d(transform.getPosition()) : null;
             ItemStack updated = linkedNpcRecordStore.upsert(
                     context.workingItem,
-                    candidate.npc.getUuid(),
+                    HytaleNpcIdentity.getUuid(candidate.ref),
                     currentPosition,
                     resolveWorldName(context),
                     home,

@@ -5,7 +5,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Map;
@@ -65,7 +65,7 @@ final class CommandNpcExistenceService {
             if (store == null) {
                 continue;
             }
-            NPCEntity npc = store.getComponent(reference, NPCEntity.getComponentType());
+            NPCComponent npc = store.getComponent(reference, NPCComponent.getComponentType());
             if (npc == null) {
                 continue;
             }
@@ -83,7 +83,7 @@ final class CommandNpcExistenceService {
         return true;
     }
 
-    record LiveNpcMatch(World world, Ref<EntityStore> reference, NPCEntity npc) {
+    record LiveNpcMatch(World world, Ref<EntityStore> reference, NPCComponent npc) {
         String worldName() {
             return world != null ? world.getName() : "unknown";
         }

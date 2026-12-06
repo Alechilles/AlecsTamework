@@ -3,7 +3,7 @@ package com.alechilles.alecstamework.npc.actions;
 import com.alechilles.alecstamework.config.assets.TwInteractionConfig.InteractionContextRequirement;
 import com.alechilles.alecstamework.npc.compat.NpcSupportTestFixture;
 import com.hypixel.hytale.server.npc.role.Role;
-import com.hypixel.hytale.server.npc.util.expression.StdScope;
+import com.hypixel.hytale.server.npc.role.support.EntityScope;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import org.junit.jupiter.api.AfterEach;
@@ -33,10 +33,10 @@ class InteractionContextMatchTest {
         setField(requirement, "context", "DefaultContext");
         setField(requirement, "contextParam", "CtxParam");
 
-        StdScope scope = new StdScope(null);
+        EntityScope scope = new EntityScope();
         scope.addConst("CtxParam", "ParamContext");
         Role role = newRoleWithScope(scope);
-        InteractionContextSnapshot ctx = InteractionContextSnapshot.from(null, new StdScope[] { scope });
+        InteractionContextSnapshot ctx = InteractionContextSnapshot.from(null, new EntityScope[] { scope });
 
         Method method = InteractionMatchHelpers.class.getDeclaredMethod(
                 "resolveInteractionContextParam",
@@ -79,7 +79,7 @@ class InteractionContextMatchTest {
         return (ActionTameworkInteract) unsafe.allocateInstance(ActionTameworkInteract.class);
     }
 
-    private static Role newRoleWithScope(StdScope scope) throws Exception {
+    private static Role newRoleWithScope(EntityScope scope) throws Exception {
         return NpcSupportTestFixture.bindRoleWithSensorScope(scope);
     }
 

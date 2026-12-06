@@ -8,7 +8,7 @@ import com.hypixel.hytale.server.core.asset.type.model.config.Model;
 import com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset;
 import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Locale;
@@ -41,7 +41,7 @@ public final class CompanionModelScaleService {
     }
 
     public static boolean applyScale(@Nullable Ref<EntityStore> npcRef,
-                                     @Nullable NPCEntity npc,
+                                     @Nullable NPCComponent npc,
                                      @Nullable Store<EntityStore> store,
                                      double targetScale) {
         if (npcRef == null || !npcRef.isValid() || store == null) {

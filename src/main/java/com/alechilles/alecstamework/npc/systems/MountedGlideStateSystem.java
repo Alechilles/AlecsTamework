@@ -15,7 +15,7 @@ import com.hypixel.hytale.component.dependency.SystemDependency;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionController;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
@@ -31,7 +31,7 @@ import javax.annotation.Nonnull;
  */
 public final class MountedGlideStateSystem extends EntityTickingSystem<EntityStore> {
     private final ComponentType<EntityStore, TameworkMountedGlideComponent> mountComponentType;
-    private final ComponentType<EntityStore, NPCEntity> npcEntityComponentType;
+    private final ComponentType<EntityStore, NPCComponent> npcEntityComponentType;
     private final Query<EntityStore> query;
     private final Set<Dependency<EntityStore>> dependencies = Set.of(
             new SystemDependency<>(Order.AFTER, AvoidanceSystem.class),
@@ -42,7 +42,7 @@ public final class MountedGlideStateSystem extends EntityTickingSystem<EntitySto
 
     public MountedGlideStateSystem(
             @Nonnull ComponentType<EntityStore, TameworkMountedGlideComponent> mountComponentType,
-            @Nonnull ComponentType<EntityStore, NPCEntity> npcEntityComponentType) {
+            @Nonnull ComponentType<EntityStore, NPCComponent> npcEntityComponentType) {
         this.mountComponentType = mountComponentType;
         this.npcEntityComponentType = npcEntityComponentType;
         this.query = Query.and(mountComponentType, npcEntityComponentType);
@@ -55,7 +55,7 @@ public final class MountedGlideStateSystem extends EntityTickingSystem<EntitySto
                      @Nonnull Store<EntityStore> store,
                      @Nonnull CommandBuffer<EntityStore> commandBuffer) {
         TameworkMountedGlideComponent mount = archetypeChunk.getComponent(index, mountComponentType);
-        NPCEntity npc = archetypeChunk.getComponent(index, npcEntityComponentType);
+        NPCComponent npc = archetypeChunk.getComponent(index, npcEntityComponentType);
         if (mount == null || npc == null || npc.getRole() == null || mount.getRiderUuid().isBlank()) {
             return;
         }
@@ -101,7 +101,7 @@ public final class MountedGlideStateSystem extends EntityTickingSystem<EntitySto
     }
 
     private void ensureGlideController(@Nonnull Ref<EntityStore> mountRef,
-                                       @Nonnull NPCEntity npc,
+                                       @Nonnull NPCComponent npc,
                                        @Nonnull Role role,
                                        @Nonnull String controller,
                                        @Nonnull CommandBuffer<EntityStore> commandBuffer) {

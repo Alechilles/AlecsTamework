@@ -22,7 +22,7 @@ import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.WorldConfig;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.nio.file.Path;
@@ -51,7 +51,8 @@ public final class SimpleClaimsDamageHytaleFixture {
     public static final class HytaleModuleScope implements AutoCloseable {
         private final Object oldEntityModule;
         private final Object oldTamework;
-        private final ComponentType<EntityStore, NPCEntity> npcType = new ComponentType<>();
+        private final ComponentType<EntityStore, NPCComponent> npcType = new ComponentType<>();
+        private com.alechilles.alecstamework.damage.TestNpcComponentScope npcScope;
         private final ComponentType<EntityStore, Player> playerType = new ComponentType<>();
         private final ComponentType<EntityStore, TransformComponent> transformType = new ComponentType<>();
         private final ComponentType<EntityStore, TameworkOwnerComponent> ownerType = new ComponentType<>();
@@ -73,7 +74,7 @@ public final class SimpleClaimsDamageHytaleFixture {
             );
             EntityModule module = (EntityModule) unsafe().allocateInstance(EntityModule.class);
             Map<Class<?>, ComponentType<EntityStore, ?>> types = new HashMap<>();
-            types.put(NPCEntity.class, scope.npcType);
+            scope.npcScope = new com.alechilles.alecstamework.damage.TestNpcComponentScope(scope.npcType);
             setObjectField(module, EntityModule.class, "classToComponentType", types);
             setObjectField(module, EntityModule.class, "playerComponentType", scope.playerType);
             setObjectField(module, EntityModule.class, "transformComponentType", scope.transformType);
@@ -89,6 +90,7 @@ public final class SimpleClaimsDamageHytaleFixture {
 
         @Override
         public void close() throws Exception {
+            npcScope.close();
             staticField(EntityModule.class, "instance").set(null, oldEntityModule);
             staticField(Tamework.class, "instance").set(null, oldTamework);
         }
@@ -124,14 +126,14 @@ public final class SimpleClaimsDamageHytaleFixture {
             projectileRef = store.createReference();
             world.initialize(WORLD_NAME, targetUuid, targetRef, entityStore);
 
-            NPCEntity npc = new NPCEntity();
-            npc.setLegacyUUID(targetUuid);
+            NPCComponent npc = new NPCComponent();
+            store.putNpcIdentity(targetRef, targetUuid);
             npc.setRoleName(scenario.targetTamed() ? "Tamed_DamageAdapter" : "Wild_DamageAdapter");
             targetTransform = new TransformComponent();
             targetTransform.setPosition(TARGET_POSITION);
             Player attacker = (Player) unsafe().allocateInstance(Player.class);
             attacker.setLegacyUUID(ATTACKER);
-            store.put(targetRef, NPCEntity.getComponentType(), npc);
+            store.put(targetRef, NPCComponent.getComponentType(), npc);
             store.put(targetRef, TransformComponent.getComponentType(), targetTransform);
             store.put(attackerRef, Player.getComponentType(), attacker);
             TameworkOwnerComponent owner = ownerComponent();

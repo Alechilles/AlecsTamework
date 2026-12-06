@@ -78,7 +78,7 @@ public final class ActionTameworkDenyInteract extends TameworkActionBase {
             OwnershipPolicy policy = resolveOwnershipPolicy(player);
             UUID ownerUuid = resolveOwnerUuid(npcRef, store);
             String ownerName = resolveOwnerName(npcRef, store);
-            String npcName = resolveNpcName(resolveNpcEntity(npcRef, store));
+            String npcName = resolveNpcName(npcRef, resolveNpcEntity(npcRef, store));
             OwnerMessageUtil.sendDenied(player, npcName, ownerName, ownerUuid, policy.verb);
         }
         return true;

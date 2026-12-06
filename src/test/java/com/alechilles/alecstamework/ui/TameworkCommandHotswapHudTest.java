@@ -21,7 +21,7 @@ class TameworkCommandHotswapHudTest {
     @Test
     void hideNowClearsHudWithoutTargetingRemovedElements() {
         CapturingPacketHandler packets = new CapturingPacketHandler();
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, UUID.randomUUID(), "HudTester", "en-US", packets, null);
         TameworkCommandHotswapHud hud = new TameworkCommandHotswapHud(
                 playerRef, hiddenModel());

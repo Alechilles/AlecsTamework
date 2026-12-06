@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.items;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.access.CompanionAccess;
 import com.alechilles.alecstamework.api.access.AccessAction;
 import com.alechilles.alecstamework.config.assets.TwGlobalConfig;
@@ -15,7 +16,7 @@ import org.joml.Vector3d;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -113,7 +114,7 @@ final class CommandRecipientService {
 
         context.store.forEachChunk(Query.any(), (ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> commandBuffer) -> {
             for (int i = 0; i < chunk.size(); i++) {
-                NPCEntity npc = chunk.getComponent(i, NPCEntity.getComponentType());
+                NPCComponent npc = chunk.getComponent(i, NPCComponent.getComponentType());
                 if (npc == null) {
                     continue;
                 }
@@ -125,7 +126,7 @@ final class CommandRecipientService {
                         npcRef, context.store)) {
                     continue;
                 }
-                UUID npcUuid = npc.getUuid();
+                UUID npcUuid = HytaleNpcIdentity.getUuid(chunk.getReferenceTo(i));
                 LinkedNpcRecord linkedRecord = linkedRecordByUuid.get(npcUuid);
                 if (itemMetadataSelection && !preservesMasterTargetMembership) {
                     if (linkedRecord == null || !linkedRecord.active) {
@@ -211,10 +212,10 @@ final class CommandRecipientService {
         Set<UUID> loadedUuids = new HashSet<>();
         if (loadedRecipients != null) {
             for (Candidate recipient : loadedRecipients) {
-                if (recipient == null || recipient.npc == null || recipient.npc.getUuid() == null) {
+                if (recipient == null || recipient.npc == null || HytaleNpcIdentity.getUuid(recipient.ref) == null) {
                     continue;
                 }
-                loadedUuids.add(recipient.npc.getUuid());
+                loadedUuids.add(HytaleNpcIdentity.getUuid(recipient.ref));
             }
         }
         int remaining = Math.max(0, Math.max(1, context.config.getMaxTargets()) - loadedUuids.size());
@@ -254,7 +255,7 @@ final class CommandRecipientService {
             }
             Ref<EntityStore> ref = world.getEntityRef(record.npcUuid);
             if (ref != null && ref.isValid()) {
-                NPCEntity npc = context.store.getComponent(ref, NPCEntity.getComponentType());
+                NPCComponent npc = context.store.getComponent(ref, NPCComponent.getComponentType());
                 if (npc != null) {
                     continue;
                 }
@@ -354,10 +355,10 @@ final class CommandRecipientService {
         }
         int count = 0;
         for (Candidate recipient : loadedRecipients) {
-            if (recipient == null || recipient.npc == null || recipient.npc.getUuid() == null) {
+            if (recipient == null || recipient.npc == null || HytaleNpcIdentity.getUuid(recipient.ref) == null) {
                 continue;
             }
-            LinkedNpcRecord record = linkedRecordByUuid.get(recipient.npc.getUuid());
+            LinkedNpcRecord record = linkedRecordByUuid.get(HytaleNpcIdentity.getUuid(recipient.ref));
             if (record != null && record.active) {
                 count++;
             }

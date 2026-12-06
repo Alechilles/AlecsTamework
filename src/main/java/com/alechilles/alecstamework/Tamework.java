@@ -272,7 +272,7 @@ import com.alechilles.alecstamework.companion.flow.CompanionWorldRemovalListener
 import com.alechilles.alecstamework.companion.live.CompanionBodySystem;
 import com.alechilles.alecstamework.settings.TameworkDataPathLayout;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.alechilles.alecstamework.companion.flow.ReleaseFlow;
 import com.alechilles.alecstamework.companion.live.CompanionSnapshots;
 import com.alechilles.alecstamework.companion.live.CompanionSummaries;
@@ -525,6 +525,7 @@ public class Tamework extends JavaPlugin {
     }
 
     private void setupInternal() {
+        getLogger().atWarning().log("NPC mounts with numeric rider offsets are not available on Hytale 0.8 yet");
         companionProgressionSignalBus = new CompanionProgressionSignalBus();
         if (!CompanionProgressionSignalBus.installForTamework(
                 this, companionProgressionSignalToken, companionProgressionSignalBus)) {
@@ -2129,11 +2130,11 @@ public class Tamework extends JavaPlugin {
     }
 
     /**
-     * Fails start when NPCEntity's type is missing. Every companion system queries it; without it
+     * Fails start when NPCComponent's type is missing. Every companion system queries it; without it
      * they fail later with an unexplained null query.
      */
     private static void requireNpcComponentType(String when) {
-        if (NPCEntity.getComponentType() != null) {
+        if (NPCComponent.getComponentType() != null) {
             return;
         }
         NPCPlugin npcPlugin = NPCPlugin.get();

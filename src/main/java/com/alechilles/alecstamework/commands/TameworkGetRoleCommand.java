@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.commands;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.npc.TamedStateResolver;
 import com.alechilles.alecstamework.npc.components.TameworkOwnerComponent;
 import com.alechilles.alecstamework.npc.progression.CompanionRoleIdResolver;
@@ -10,7 +11,7 @@ import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.UUID;
 import javax.annotation.Nonnull;
 
@@ -28,7 +29,7 @@ public final class TameworkGetRoleCommand extends AbstractTameworkNpcTargetComma
 
     @Override
     protected void execute(@Nonnull CommandContext commandContext,
-                           @Nonnull NPCEntity npc,
+                           @Nonnull NPCComponent npc,
                            @Nonnull World world,
                            @Nonnull Store<EntityStore> store,
                            @Nonnull Ref<EntityStore> npcRef) {
@@ -47,7 +48,7 @@ public final class TameworkGetRoleCommand extends AbstractTameworkNpcTargetComma
         }
 
         commandContext.sender().sendMessage(Message.translation("server.tamework.commands.getRole.role.for.npc.is")
-                .param("0", String.valueOf(npc.getUuid()))
+                .param("0", String.valueOf(HytaleNpcIdentity.getUuid(npcRef)))
                 .param("1", roleId == null || roleId.isBlank() ? "?" : roleId)
                 .param("2", String.valueOf(tamed))
                 .param("3", ownerText));

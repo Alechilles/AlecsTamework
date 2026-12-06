@@ -197,7 +197,7 @@ class CommandTargetHudPresentationCoordinatorTest {
 
     private static TargetHudClient player() {
         CapturingPacketHandler packets = new CapturingPacketHandler();
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, PLAYER_UUID, "TargetHudTester", "en-US",
                 packets, null);
         return new TargetHudClient(playerRef, new HudManager(), packets);

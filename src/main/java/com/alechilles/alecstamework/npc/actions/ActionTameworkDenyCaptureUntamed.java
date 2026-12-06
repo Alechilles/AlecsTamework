@@ -44,7 +44,7 @@ public final class ActionTameworkDenyCaptureUntamed extends TameworkActionBase {
             return false;
         }
         // Provide a helpful list of valid foods if configured.
-        String npcName = resolveNpcName(resolveNpcEntity(npcRef, store));
+        String npcName = resolveNpcName(npcRef, resolveNpcEntity(npcRef, store));
         String foodList = resolveFoodList(player);
         if (foodList != null && !foodList.isBlank()) {
             OwnerMessageUtil.sendUntamed(player, npcName, foodList);

@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderManager;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderParameters;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderSupport;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.RoleStats;
 import com.hypixel.hytale.server.npc.util.expression.ExecutionContext;
 import com.hypixel.hytale.server.npc.util.expression.StdScope;
@@ -26,7 +26,7 @@ class InteractionTameRoleParameterTest {
         StdScope global = new StdScope(null);
         global.addConst("HarvestInteractionContext", "Shear");
         BuilderSupport support = new BuilderSupport(
-                new BuilderManager(), new NPCEntity(), null,
+                new BuilderManager(), new NPCComponent(), null,
                 new ExecutionContext(), builder, new RoleStats());
         support.setGlobalScope(global);
 

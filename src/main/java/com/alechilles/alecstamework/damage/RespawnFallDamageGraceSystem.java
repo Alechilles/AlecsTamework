@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.damage;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.items.RecentRespawnTraceService;
 import com.alechilles.alecstamework.items.RespawnTraceLogSupport;
 import com.hypixel.hytale.component.ArchetypeChunk;
@@ -12,7 +13,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageEventSystem;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageModule;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.logging.Logger;
@@ -107,7 +108,7 @@ public final class RespawnFallDamageGraceSystem extends DamageEventSystem {
 
     @Nullable
     private UUID resolveNpcUuid(@Nonnull Ref<EntityStore> targetRef, @Nonnull Store<EntityStore> store) {
-        NPCEntity npc = store.getComponent(targetRef, NPCEntity.getComponentType());
-        return npc != null ? npc.getUuid() : null;
+        NPCComponent npc = store.getComponent(targetRef, NPCComponent.getComponentType());
+        return npc != null ? HytaleNpcIdentity.getUuid(targetRef) : null;
     }
 }

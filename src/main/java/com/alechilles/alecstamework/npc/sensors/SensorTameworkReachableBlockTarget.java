@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.npc.sensors;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.compat.HytaleBlockStateAccess;
 import com.alechilles.alecstamework.Tamework;
 import com.alechilles.alecstamework.npc.progression.NeedsResourcePathPreflightService;
@@ -21,7 +22,7 @@ import com.hypixel.hytale.server.core.universe.world.chunk.WorldChunk;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderSupport;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.sensorinfo.InfoProvider;
 import java.util.HashMap;
@@ -489,7 +490,7 @@ public final class SensorTameworkReachableBlockTarget extends TameworkSensorBase
         return CandidateResult.pending(target);
     }
 
-    static boolean matchesConfiguredBlock(@Nonnull WorldChunk worldChunk,
+    static boolean matchesConfiguredBlock(@Nonnull Store<ChunkStore> chunkStoreStore, @Nonnull WorldChunk worldChunk,
                                           int x,
                                           int y,
                                           int z,
@@ -498,14 +499,14 @@ public final class SensorTameworkReachableBlockTarget extends TameworkSensorBase
                                           @Nullable BlockSetMembership blockSetMembership) {
         if (!blockTypes.isEmpty()
                 && matchesExactBlockType(
-                        HytaleBlockStateAccess.blockTypeAt(worldChunk, x, y, z), blockTypes)) {
+                        HytaleBlockStateAccess.blockTypeAt(chunkStoreStore, worldChunk, x, y, z), blockTypes)) {
             return true;
         }
         if (blockSetIndex == Integer.MIN_VALUE || blockSetMembership == null) {
             return false;
         }
         return blockSetMembership.blockInSet(blockSetIndex,
-                HytaleBlockStateAccess.blockIdAt(worldChunk, x, y, z));
+                HytaleBlockStateAccess.blockIdAt(chunkStoreStore, worldChunk, x, y, z));
     }
 
     static boolean matchesConfiguredBlock(@Nullable BlockType blockType,
@@ -707,8 +708,8 @@ public final class SensorTameworkReachableBlockTarget extends TameworkSensorBase
 
     @Nullable
     private static UUID resolveNpcUuid(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
-        NPCEntity npc = store.getComponent(ref, NPCEntity.getComponentType());
-        return npc != null ? npc.getUuid() : null;
+        NPCComponent npc = store.getComponent(ref, NPCComponent.getComponentType());
+        return npc != null ? HytaleNpcIdentity.getUuid(ref) : null;
     }
 
     static int maxSourceCandidatesPerScanForTests() {

@@ -9,6 +9,7 @@ import com.hypixel.hytale.server.core.entity.reference.PersistentRefCount;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.components.SpawnMarkerReference;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.entities.NPCEntity;
 import java.util.List;
 import java.util.UUID;
@@ -28,16 +29,19 @@ class CompanionRespawnTest {
     void preparedHolderHasAFreshIdentityTheNewStampAndTheDestination() {
         ComponentRegistry<EntityStore> registry = new ComponentRegistry<>();
         ComponentType<EntityStore, UUIDComponent> uuidType = registry.registerComponent(UUIDComponent.class, () -> new UUIDComponent(OLD));
-        ComponentType<EntityStore, NPCEntity> npcType = registry.registerComponent(NPCEntity.class, NPCEntity::new);
+        ComponentType<EntityStore, NPCComponent> npcType = registry.registerComponent(NPCComponent.class, NPCComponent::new);
         ComponentType<EntityStore, TransformComponent> transformType = registry.registerComponent(TransformComponent.class, TransformComponent::new);
         ComponentType<EntityStore, PersistentRefCount> refCountType = registry.registerComponent(PersistentRefCount.class, PersistentRefCount::new);
         ComponentType<EntityStore, SpawnMarkerReference> markerType = registry.registerComponent(SpawnMarkerReference.class, SpawnMarkerReference::new);
         ComponentType<EntityStore, TameworkCompanionComponent> stampType = registry.registerComponent(TameworkCompanionComponent.class, TameworkCompanionComponent::new);
 
+        ComponentType<EntityStore, NPCEntity> identityType = registry.registerComponent(NPCEntity.class, NPCEntity::new);
         Holder<EntityStore> holder = registry.newHolder();
         holder.addComponent(uuidType, new UUIDComponent(OLD));
-        NPCEntity npc = new NPCEntity();
-        npc.setLegacyUUID(OLD);
+        NPCComponent npc = new NPCComponent();
+        NPCEntity identity = new NPCEntity();
+        identity.setLegacyUUID(OLD);
+        holder.addComponent(identityType, identity);
         npc.setDespawning(true);
         holder.addComponent(npcType, npc);
         holder.addComponent(transformType, new TransformComponent(new Vector3d(1, 2, 3), new Rotation3f(0, 0, 0)));
@@ -45,7 +49,7 @@ class CompanionRespawnTest {
         holder.addComponent(markerType, new SpawnMarkerReference());
         holder.addComponent(stampType, new TameworkCompanionComponent(UUID.randomUUID(), 2));
 
-        CompanionRespawn.Types types = new CompanionRespawn.Types(uuidType, npcType, transformType, refCountType,
+        CompanionRespawn.Types types = new CompanionRespawn.Types(uuidType, npcType, identityType, transformType, refCountType,
                 null, null, null, stampType, List.of(markerType));
         UUID fresh = UUID.randomUUID();
         UUID profile = UUID.randomUUID();
@@ -54,6 +58,7 @@ class CompanionRespawnTest {
         new CompanionRespawn(types).prepare(holder, new Vector3d(100, 64, -50), new Rotation3f(0, 90, 0), fresh, profile, 3);
 
         assertEquals(fresh, holder.getComponent(uuidType).getUuid());
+        assertEquals(fresh, holder.getComponent(identityType).getUuid());
         assertEquals(new Vector3d(100, 64, -50), holder.getComponent(transformType).getPosition());
         assertEquals(new Vector3d(100, 64, -50), holder.getComponent(npcType).getLeashPoint());
         assertNull(holder.getComponent(markerType));

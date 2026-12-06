@@ -16,7 +16,7 @@ import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.UUID;
 import java.util.function.LongSupplier;
 import java.util.function.Predicate;
@@ -77,8 +77,8 @@ public final class SummonedCompanionExperienceSystem extends EntityTickingSystem
 
     @Override
     public Query<EntityStore> getQuery() {
-        // NPCEntity's type can be unavailable while runtime participants are preflighted.
-        return Query.and(NPCEntity.getComponentType(), stampType);
+        // NPCComponent's type can be unavailable while runtime participants are preflighted.
+        return Query.and(NPCComponent.getComponentType(), stampType);
     }
 
     @Override

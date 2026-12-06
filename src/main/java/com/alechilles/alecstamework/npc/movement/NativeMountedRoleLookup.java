@@ -18,6 +18,6 @@ final class NativeMountedRoleLookup {
         if (mount == null || npcPlugin == null) {
             return null;
         }
-        return npcPlugin.getName(mount.getOriginalRoleIndex());
+        return mount.getOriginalRoleName();
     }
 }

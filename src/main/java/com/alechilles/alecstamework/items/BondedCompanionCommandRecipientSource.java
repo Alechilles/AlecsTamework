@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.items;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.api.BondedCompanionApi;
 import com.alechilles.alecstamework.api.BondedCompanionLeaseView;
 import com.alechilles.alecstamework.api.BondedCompanionProfileView;
@@ -12,7 +13,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -113,7 +114,7 @@ final class BondedCompanionCommandRecipientSource {
         }
         selected.sort(Comparator.comparingDouble(Selected::distanceSq)
                 .thenComparing(Selected::profileId)
-                .thenComparing(value -> value.projection().npc().getUuid()));
+                .thenComparing(value -> HytaleNpcIdentity.getUuid(value.projection().ref())));
         int count = Math.min(request.maxTargets(), selected.size());
         ArrayList<Candidate> recipients = new ArrayList<>(count);
         for (int index = 0; index < count; index++) {
@@ -176,7 +177,7 @@ final class BondedCompanionCommandRecipientSource {
             Authority authority, @Nullable LoadedProjection projection) {
         return projection != null
                 && projection.ref().isValid()
-                && authority.liveNpcUuid().equals(projection.npc().getUuid())
+                && authority.liveNpcUuid().equals(HytaleNpcIdentity.getUuid(projection.ref()))
                 && projection.stampProfileId() != null
                 && authority.profileId().equals(projection.stampProfileId().toString())
                 && authority.leaseToken().equals(Long.toString(projection.stampGeneration()));
@@ -199,7 +200,7 @@ final class BondedCompanionCommandRecipientSource {
         ComponentType<EntityStore, TameworkCompanionComponent> stampType =
                 TameworkCompanionComponent.getComponentType();
         if (stampType == null) return null;
-        NPCEntity npc = context.store.getComponent(ref, NPCEntity.getComponentType());
+        NPCComponent npc = context.store.getComponent(ref, NPCComponent.getComponentType());
         TameworkCompanionComponent stamp = context.store.getComponent(ref, stampType);
         if (npc == null || stamp == null) return null;
         TransformComponent transform = context.store.getComponent(
@@ -262,7 +263,7 @@ final class BondedCompanionCommandRecipientSource {
     /** A loaded body with the profile id and generation of its companion stamp. */
     record LoadedProjection(
             @Nonnull Ref<EntityStore> ref,
-            @Nonnull NPCEntity npc,
+            @Nonnull NPCComponent npc,
             @Nullable UUID stampProfileId,
             long stampGeneration,
             @Nullable Vector3d position,

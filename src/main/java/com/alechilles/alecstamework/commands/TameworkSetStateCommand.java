@@ -8,7 +8,7 @@ import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractWorldCommand;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
 import java.util.UUID;
 import javax.annotation.Nonnull;
@@ -35,7 +35,7 @@ public final class TameworkSetStateCommand extends AbstractWorldCommand {
         }
         String state = args[1];
         Ref<EntityStore> ref = world.getEntityRef(uuid);
-        NPCEntity npc = ref != null && ref.isValid() ? store.getComponent(ref, NPCEntity.getComponentType()) : null;
+        NPCComponent npc = ref != null && ref.isValid() ? store.getComponent(ref, NPCComponent.getComponentType()) : null;
         if (npc == null) {
             commandContext.sender().sendMessage(Message.translation("server.tamework.commands.setState.npc.not.found")
                     .param("0", uuid.toString()));

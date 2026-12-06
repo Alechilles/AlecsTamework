@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.npc.actions;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.npc.compat.NpcAlarmAccess;
 import com.alechilles.alecstamework.items.CommandAutoLinkService;
 import com.alechilles.alecstamework.config.assets.TwAttachmentMigrationConfig;
@@ -34,7 +35,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.util.Alarm;
 import java.time.Instant;
 import java.util.Map;
@@ -59,7 +60,7 @@ final class BreedingOffspringProgressionService {
     }
 
     void applyOffspringState(Ref<EntityStore> childRef,
-                             NPCEntity childNpc,
+                             NPCComponent childNpc,
                              @Nullable Ref<EntityStore> parentARef,
                              @Nullable Ref<EntityStore> parentBRef,
                              String childRoleId,
@@ -134,7 +135,7 @@ final class BreedingOffspringProgressionService {
     }
 
     private void applyOffspringAttachments(@Nullable Ref<EntityStore> childRef,
-                                           @Nullable NPCEntity childNpc,
+                                           @Nullable NPCComponent childNpc,
                                            @Nullable Ref<EntityStore> parentARef,
                                            @Nullable Ref<EntityStore> parentBRef,
                                            @Nullable TwBreedingConfig breedingConfig,
@@ -166,7 +167,7 @@ final class BreedingOffspringProgressionService {
             return;
         }
 
-        long seed = resolveOffspringSeed(childNpc, parentARef, parentBRef, store);
+        long seed = resolveOffspringSeed(childRef, parentARef, parentBRef, store);
         Map<String, String> inheritedSelections = CompanionAttachmentInheritanceService.resolveInheritedSelections(
                 CompanionModelAttachmentService.resolveCurrentAttachments(parentARef, store),
                 CompanionModelAttachmentService.resolveCurrentAttachments(parentBRef, store),
@@ -316,7 +317,7 @@ final class BreedingOffspringProgressionService {
                                       OwnerSnapshot parentAOwner,
                                       OwnerSnapshot parentBOwner,
                                       String childRoleId,
-                                      @Nullable NPCEntity childNpc,
+                                      @Nullable NPCComponent childNpc,
                                       @Nullable String breedingConfigId,
                                       Store<EntityStore> store) {
         ComponentType<EntityStore, TameworkTraitsComponent> traitsType = TameworkTraitsComponent.getComponentType();
@@ -335,7 +336,7 @@ final class BreedingOffspringProgressionService {
                 : null;
         TameworkTraitsComponent existingTraits = store.getComponent(childRef, traitsType);
 
-        long seed = resolveOffspringSeed(childNpc, parentARef, parentBRef, store);
+        long seed = resolveOffspringSeed(childRef, parentARef, parentBRef, store);
         TwBreedingConfig breedingConfig = resolveBreedingConfig(breedingConfigId);
         boolean inheritTraits = breedingConfig != null && breedingConfig.resolveInheritance(childRoleId).isInheritTraits();
         double previousSizeMultiplier = TraitModifierService.resolveMultiplier(
@@ -421,7 +422,7 @@ final class BreedingOffspringProgressionService {
     }
 
     private void applyOffspringBreedingLock(Ref<EntityStore> childRef,
-                                            @Nullable NPCEntity childNpc,
+                                            @Nullable NPCComponent childNpc,
                                             @Nullable String childRoleId,
                                             long childCooldownMs,
                                             Store<EntityStore> store) {
@@ -457,7 +458,7 @@ final class BreedingOffspringProgressionService {
     }
 
     private void applyCooldownAlarm(@Nullable Ref<EntityStore> npcRef,
-                                    @Nullable NPCEntity npc,
+                                    @Nullable NPCComponent npc,
                                     long cooldownUntilMs,
                                     @Nullable Store<EntityStore> store) {
         if (npcRef == null || !npcRef.isValid() || npc == null || store == null || cooldownUntilMs == 0L) {
@@ -478,12 +479,12 @@ final class BreedingOffspringProgressionService {
         return TwBreedingConfig.resolveById(configId);
     }
 
-    private long resolveOffspringSeed(@Nullable NPCEntity childNpc,
+    private long resolveOffspringSeed(@Nullable Ref<EntityStore> childRef,
                                       @Nullable Ref<EntityStore> parentARef,
                                       @Nullable Ref<EntityStore> parentBRef,
                                       Store<EntityStore> store) {
-        if (childNpc != null && childNpc.getUuid() != null) {
-            UUID uuid = childNpc.getUuid();
+        if (childRef != null && HytaleNpcIdentity.getUuid(childRef) != null) {
+            UUID uuid = HytaleNpcIdentity.getUuid(childRef);
             long seed = uuid.getMostSignificantBits() ^ uuid.getLeastSignificantBits();
             if (seed != 0L) {
                 return seed;
@@ -499,11 +500,11 @@ final class BreedingOffspringProgressionService {
         if (npcRef == null || !npcRef.isValid() || store == null) {
             return 0L;
         }
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
-        if (npc == null || npc.getUuid() == null) {
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
+        if (npc == null || HytaleNpcIdentity.getUuid(npcRef) == null) {
             return 0L;
         }
-        UUID uuid = npc.getUuid();
+        UUID uuid = HytaleNpcIdentity.getUuid(npcRef);
         return uuid.getMostSignificantBits() ^ uuid.getLeastSignificantBits();
     }
 

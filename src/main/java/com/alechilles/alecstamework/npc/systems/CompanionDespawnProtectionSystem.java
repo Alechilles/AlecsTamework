@@ -11,7 +11,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.tick.TickingSystem;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nonnull;
@@ -37,7 +37,7 @@ public final class CompanionDespawnProtectionSystem extends TickingSystem<Entity
         }
         tickState.nextSweepAtMs = nowMs + SWEEP_INTERVAL_MS;
 
-        ComponentType<EntityStore, NPCEntity> npcType = NPCEntity.getComponentType();
+        ComponentType<EntityStore, NPCComponent> npcType = NPCComponent.getComponentType();
         if (npcType == null) {
             return;
         }
@@ -54,7 +54,7 @@ public final class CompanionDespawnProtectionSystem extends TickingSystem<Entity
                 (ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> commandBuffer) -> {
                     int size = chunk.size();
                     for (int i = 0; i < size; i++) {
-                        NPCEntity npc = chunk.getComponent(i, npcType);
+                        NPCComponent npc = chunk.getComponent(i, npcType);
                         if (npc == null || npc.getSpawnConfiguration() == DISABLE_DESPAWN_SPAWN_CONFIGURATION) {
                             continue;
                         }
@@ -78,7 +78,7 @@ public final class CompanionDespawnProtectionSystem extends TickingSystem<Entity
             if (ref == null || !ref.isValid()) {
                 continue;
             }
-            NPCEntity npc = store.getComponent(ref, npcType);
+            NPCComponent npc = store.getComponent(ref, npcType);
             if (npc == null || npc.getSpawnConfiguration() == DISABLE_DESPAWN_SPAWN_CONFIGURATION) {
                 continue;
             }

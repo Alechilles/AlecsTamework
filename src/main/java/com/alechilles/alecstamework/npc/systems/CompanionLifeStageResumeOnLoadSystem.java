@@ -12,7 +12,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.RefSystem;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import javax.annotation.Nonnull;
 
 /**
@@ -23,10 +23,10 @@ import javax.annotation.Nonnull;
  * when they are not covered by those other bootstrap gates.
  */
 public final class CompanionLifeStageResumeOnLoadSystem extends RefSystem<EntityStore> {
-    private final ComponentType<EntityStore, NPCEntity> npcType;
+    private final ComponentType<EntityStore, NPCComponent> npcType;
     private final ComponentType<EntityStore, TameworkLifeStageComponent> lifeStageType;
 
-    public CompanionLifeStageResumeOnLoadSystem(ComponentType<EntityStore, NPCEntity> npcType,
+    public CompanionLifeStageResumeOnLoadSystem(ComponentType<EntityStore, NPCComponent> npcType,
                                                 ComponentType<EntityStore, TameworkLifeStageComponent> lifeStageType) {
         this.npcType = npcType;
         this.lifeStageType = lifeStageType;
@@ -58,7 +58,7 @@ public final class CompanionLifeStageResumeOnLoadSystem extends RefSystem<Entity
             if (!resumes(reference, bufferStore, latestStage)) {
                 return;
             }
-            NPCEntity npc = bufferStore.getComponent(reference, npcType);
+            NPCComponent npc = bufferStore.getComponent(reference, npcType);
             CompanionLifeStageService.refreshLifeStage(reference, npc, bufferStore);
             CompanionLifeStageService.ensureGrowthTickScheduled(reference, npc, bufferStore);
         });

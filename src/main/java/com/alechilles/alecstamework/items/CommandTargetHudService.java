@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.items;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.Tamework;
 import com.alechilles.alecstamework.api.TameworkApi;
 import com.alechilles.alecstamework.api.internal.CommandHudRegistry;
@@ -27,7 +28,7 @@ import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -252,11 +253,11 @@ public final class CommandTargetHudService extends TickingSystem<EntityStore> {
             return null;
         }
         Ref<EntityStore> npcRef = target.reference();
-        NPCEntity npc = target.npc();
-        if (npc == null || npc.getUuid() == null || !isSupportedTarget(npcRef, npc, player, config, store)) {
+        NPCComponent npc = target.npc();
+        if (npc == null || HytaleNpcIdentity.getUuid(npcRef) == null || !isSupportedTarget(npcRef, npc, player, config, store)) {
             return null;
         }
-        return new TargetCandidate(buildTargetKey(npc.getUuid(), activeCommand.itemId()), npcRef, npc);
+        return new TargetCandidate(buildTargetKey(HytaleNpcIdentity.getUuid(npcRef), activeCommand.itemId()), npcRef, npc);
     }
 
     @Nullable
@@ -276,7 +277,7 @@ public final class CommandTargetHudService extends TickingSystem<EntityStore> {
     }
 
     private boolean isSupportedTarget(@Nonnull Ref<EntityStore> npcRef,
-                                      @Nonnull NPCEntity npc,
+                                      @Nonnull NPCComponent npc,
                                       @Nonnull Player player,
                                       @Nonnull TwCommandItemConfig config,
                                       @Nonnull Store<EntityStore> store) {
@@ -299,7 +300,7 @@ public final class CommandTargetHudService extends TickingSystem<EntityStore> {
     private CommandTargetHudViewModel buildModel(@Nonnull Player player,
                                                  @Nullable Ref<EntityStore> playerRef,
                                                  @Nonnull Ref<EntityStore> npcRef,
-                                                 @Nonnull NPCEntity npc,
+                                                 @Nonnull NPCComponent npc,
                                                  @Nonnull Store<EntityStore> store,
                                                  long nowMs) {
         String roleId = linkPolicyService.resolveRoleId(npc);
@@ -308,7 +309,7 @@ public final class CommandTargetHudService extends TickingSystem<EntityStore> {
                 npcRef,
                 store,
                 new CommandLoadedNpcStatusSnapshotService.NpcStatusContext(
-                        npc.getUuid(),
+                        HytaleNpcIdentity.getUuid(npcRef),
                         null,
                         false,
                         true,
@@ -341,13 +342,13 @@ public final class CommandTargetHudService extends TickingSystem<EntityStore> {
     @Nonnull
     private StaticTargetDisplay resolveStaticTargetDisplay(@Nonnull Player player,
                                                            @Nonnull Ref<EntityStore> npcRef,
-                                                           @Nonnull NPCEntity npc,
+                                                           @Nonnull NPCComponent npc,
                                                            @Nullable String roleId,
                                                            boolean tamed,
                                                            @Nonnull Store<EntityStore> store,
                                                            long nowMs) {
         StaticTargetCacheKey key = new StaticTargetCacheKey(
-                npc.getUuid(),
+                HytaleNpcIdentity.getUuid(npcRef),
                 resolveLanguage(player),
                 roleId,
                 tamed
@@ -367,7 +368,7 @@ public final class CommandTargetHudService extends TickingSystem<EntityStore> {
     @Nonnull
     private StaticTargetDisplay buildStaticTargetDisplay(@Nonnull Player player,
                                                          @Nonnull Ref<EntityStore> npcRef,
-                                                         @Nonnull NPCEntity npc,
+                                                         @Nonnull NPCComponent npc,
                                                          @Nullable String roleId,
                                                          boolean tamed,
                                                          @Nonnull Store<EntityStore> store,
@@ -790,6 +791,6 @@ public final class CommandTargetHudService extends TickingSystem<EntityStore> {
 
     private record TargetCandidate(@Nonnull String key,
                                    @Nonnull Ref<EntityStore> npcRef,
-                                   @Nonnull NPCEntity npc) {
+                                   @Nonnull NPCComponent npc) {
     }
 }

@@ -20,7 +20,7 @@ import org.joml.Vector3d;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
 import java.util.ArrayList;
@@ -60,7 +60,7 @@ public final class PassiveBreedingSweepService {
         if (store == null) {
             return;
         }
-        ComponentType<EntityStore, NPCEntity> npcType = NPCEntity.getComponentType();
+        ComponentType<EntityStore, NPCComponent> npcType = NPCComponent.getComponentType();
         ComponentType<EntityStore, TransformComponent> transformType = TransformComponent.getComponentType();
         ComponentType<EntityStore, TameworkBreedingComponent> breedingType = TameworkBreedingComponent.getComponentType();
         if (npcType == null || transformType == null || breedingType == null) {
@@ -92,7 +92,7 @@ public final class PassiveBreedingSweepService {
 
     private void processChunk(@Nonnull ArchetypeChunk<EntityStore> chunk,
                               @Nonnull CommandBuffer<EntityStore> commandBuffer,
-                              @Nonnull ComponentType<EntityStore, NPCEntity> npcType,
+                              @Nonnull ComponentType<EntityStore, NPCComponent> npcType,
                               @Nonnull ComponentType<EntityStore, TransformComponent> transformType,
                               @Nonnull ComponentType<EntityStore, TameworkBreedingComponent> breedingType,
                               @Nonnull Store<EntityStore> store,
@@ -105,7 +105,7 @@ public final class PassiveBreedingSweepService {
         int size = chunk.size();
         for (int i = 0; i < size; i++) {
             Ref<EntityStore> ref = chunk.getReferenceTo(i);
-            NPCEntity npc = chunk.getComponent(i, npcType);
+            NPCComponent npc = chunk.getComponent(i, npcType);
             TransformComponent transform = chunk.getComponent(i, transformType);
             TameworkBreedingComponent breeding = chunk.getComponent(i, breedingType);
             if (ref == null || !ref.isValid() || npc == null || transform == null || breeding == null) {
@@ -271,7 +271,7 @@ public final class PassiveBreedingSweepService {
     }
 
     @Nullable
-    private static String resolveRoleId(@Nullable NPCEntity npc) {
+    private static String resolveRoleId(@Nullable NPCComponent npc) {
         if (npc == null) {
             return null;
         }
@@ -313,7 +313,7 @@ public final class PassiveBreedingSweepService {
 }
 
 record PassiveBreedingSweepCandidate(Ref<EntityStore> ref,
-                                     NPCEntity npc,
+                                     NPCComponent npc,
                                      String roleId,
                                      Vector3d position,
                                      TwBreedingConfig config) {

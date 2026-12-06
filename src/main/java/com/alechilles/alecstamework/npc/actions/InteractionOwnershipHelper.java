@@ -105,7 +105,7 @@ final class InteractionOwnershipHelper {
                 && CompanionAccess.level(ownerUuid, playerUuid, npcRef, store) != AccessLevel.NONE) {
             return;
         }
-        String npcName = owner.resolveNpcName(owner.resolveNpcEntity(npcRef, store));
+        String npcName = owner.resolveNpcName(npcRef, owner.resolveNpcEntity(npcRef, store));
         String ownerName = ownerInfo.getOwnerName();
         OwnerMessageUtil.sendDenied(player, npcName, ownerName, ownerUuid, "interact with");
     }

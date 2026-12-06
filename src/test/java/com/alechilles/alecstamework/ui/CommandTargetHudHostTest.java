@@ -29,7 +29,7 @@ class CommandTargetHudHostTest {
     @Test
     void delegatesInitialAndPartialUpdatesToOneFixedHud() {
         CapturingPacketHandler packets = new CapturingPacketHandler();
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, UUID.randomUUID(), "HudTester", "en-US", packets, null);
         RecordingController controller = new RecordingController();
         CommandTargetHudHost host = new CommandTargetHudHost(
@@ -59,7 +59,7 @@ class CommandTargetHudHostTest {
     @Test
     void rejectedInitialGateDoesNotBuildOrSendAndReportsFailureOnce() {
         CapturingPacketHandler packets = new CapturingPacketHandler();
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, UUID.randomUUID(), "HudTester", "en-US", packets, null);
         RecordingController controller = new RecordingController();
         AtomicInteger failures = new AtomicInteger();
@@ -82,7 +82,7 @@ class CommandTargetHudHostTest {
     @Test
     void rejectedUpdateGateDoesNotSendRenderedUpdate() {
         CapturingPacketHandler packets = new CapturingPacketHandler();
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, UUID.randomUUID(), "HudTester", "en-US", packets, null);
         RecordingController controller = new RecordingController();
         CommandTargetHudHost host = new CommandTargetHudHost(
@@ -105,7 +105,7 @@ class CommandTargetHudHostTest {
     @Test
     void buildFailureClosesHostAndReportsFailureOnce() {
         AtomicInteger failures = new AtomicInteger();
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, UUID.randomUUID(), "HudTester", "en-US", null, null);
         RecordingController controller = new RecordingController();
         controller.failInitial = true;
@@ -131,7 +131,7 @@ class CommandTargetHudHostTest {
     @Test
     void hideNowClearsFixedHudWithoutTargetingRemovedElements() {
         CapturingPacketHandler packets = new CapturingPacketHandler();
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, UUID.randomUUID(), "HudTester", "en-US", packets, null);
         CommandTargetHudHost host = new CommandTargetHudHost(
                 playerRef,

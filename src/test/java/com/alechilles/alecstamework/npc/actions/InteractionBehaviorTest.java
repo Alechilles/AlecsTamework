@@ -7,6 +7,7 @@ import com.alechilles.alecstamework.config.assets.TwInteractionConfig.NpcHealthP
 import com.alechilles.alecstamework.config.assets.TwInteractionConfig.ParamRequirement;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
+import com.hypixel.hytale.server.npc.role.support.EntityScope;
 import com.hypixel.hytale.server.npc.util.expression.StdScope;
 import com.hypixel.hytale.codec.ExtraInfo;
 import java.lang.reflect.Constructor;
@@ -32,8 +33,8 @@ class InteractionBehaviorTest {
     @Test
     void roleParamResolutionUsesFirstScopeWithValue() throws Exception {
         ActionTameworkInteract interact = newInteract();
-        StdScope primary = new StdScope(null);
-        StdScope secondary = new StdScope(null);
+        EntityScope primary = new EntityScope();
+        EntityScope secondary = new EntityScope();
         primary.addConst("TestParam", "Primary");
         secondary.addConst("TestParam", "Secondary");
 
@@ -45,8 +46,8 @@ class InteractionBehaviorTest {
     @Test
     void roleParamResolutionFallsBackToLaterScopes() throws Exception {
         ActionTameworkInteract interact = newInteract();
-        StdScope primary = new StdScope(null);
-        StdScope secondary = new StdScope(null);
+        EntityScope primary = new EntityScope();
+        EntityScope secondary = new EntityScope();
         secondary.addConst("TestParam", "Secondary");
 
         InteractionContextSnapshot ctx = InteractionContextSnapshot.from(null, new StdScope[] { primary, secondary });
@@ -120,7 +121,7 @@ class InteractionBehaviorTest {
     @Test
     void paramMatchTypeAnyVsAll() throws Exception {
         ActionTameworkInteract interact = newInteract();
-        StdScope scope = new StdScope(null);
+        EntityScope scope = new EntityScope();
         scope.addConst("Mood", "Happy");
         Role role = newRoleWithScope(scope);
 
@@ -140,7 +141,7 @@ class InteractionBehaviorTest {
 
     @Test
     void paramRequirementFallsBackToGlobalScopeWhenRoleScopeMissing() throws Exception {
-        StdScope globalScope = new StdScope(null);
+        EntityScope globalScope = new EntityScope();
         globalScope.addConst("IsPettable", true);
 
         InteractionParamResolver resolver = new InteractionParamResolver(globalScope, null, null);
@@ -324,7 +325,7 @@ class InteractionBehaviorTest {
         return ctor.newInstance();
     }
 
-    private static Role newRoleWithScope(StdScope scope) throws Exception {
+    private static Role newRoleWithScope(EntityScope scope) throws Exception {
         return NpcSupportTestFixture.bindRoleWithSensorScope(scope);
     }
 

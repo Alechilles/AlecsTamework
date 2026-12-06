@@ -14,7 +14,7 @@ import com.hypixel.hytale.server.npc.movement.Steering;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionControllerWalk;
 import com.hypixel.hytale.server.npc.movement.controllers.ProbeMoveData;
 import com.hypixel.hytale.server.npc.role.Role;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.sensorinfo.InfoProvider;
 import java.util.List;
 import java.util.UUID;
@@ -121,7 +121,7 @@ public final class BodyMotionTameworkGroundFormation extends TameworkBodyMotionB
             if (travelHeading.lengthSquared() < EPSILON) {
                 BodyMotionTameworkFlightFormation.resolveHeadingFromYaw(self.getRotation().yaw(), travelHeading);
                 if (homeRange > 0) {
-                    NPCEntity npc = componentAccessor.getComponent(ref, NPCEntity.getComponentType());
+                    NPCComponent npc = componentAccessor.getComponent(ref, NPCComponent.getComponentType());
                     if (npc != null) biasHeadingTowardHome(self.getPosition(), npc.getLeashPoint(), homeRange, travelHeading);
                 }
             }

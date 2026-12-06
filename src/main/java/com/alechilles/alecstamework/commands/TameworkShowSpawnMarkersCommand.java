@@ -229,7 +229,8 @@ public final class TameworkShowSpawnMarkersCommand extends AbstractPlayerCommand
                 durationSeconds,
                 (byte) SHAPE_FLAGS,
                 null,
-                alpha
+                alpha,
+                null
         );
         playerRef.getPacketHandler().write((ToClientPacket) packet);
     }

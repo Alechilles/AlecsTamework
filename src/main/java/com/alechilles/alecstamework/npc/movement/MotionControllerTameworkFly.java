@@ -10,7 +10,7 @@ import com.hypixel.hytale.protocol.AnimationSlot;
 import com.hypixel.hytale.protocol.MovementStates;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderSupport;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.movement.MotionKind;
 import com.hypixel.hytale.server.npc.movement.Steering;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionControllerFly;
@@ -298,7 +298,7 @@ public final class MotionControllerTameworkFly extends MotionControllerFly {
         if (NO_FORCED_MOVEMENT_ANIMATION.equals(lastFlightMovementAnimation)) {
             return;
         }
-        NPCEntity npc = componentAccessor.getComponent(ref, NPCEntity.getComponentType());
+        NPCComponent npc = componentAccessor.getComponent(ref, NPCComponent.getComponentType());
         if (npc != null) {
             npc.playAnimation(ref, AnimationSlot.Movement, null, componentAccessor);
         }
@@ -309,7 +309,7 @@ public final class MotionControllerTameworkFly extends MotionControllerFly {
                                              boolean horizontalIdle,
                                              boolean fast,
                                              @Nonnull ComponentAccessor<EntityStore> componentAccessor) {
-        NPCEntity npc = componentAccessor.getComponent(ref, NPCEntity.getComponentType());
+        NPCComponent npc = componentAccessor.getComponent(ref, NPCComponent.getComponentType());
         if (npc == null) {
             return;
         }

@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.items;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.access.CompanionAccess;
 import com.alechilles.alecstamework.api.access.AccessAction;
 import com.alechilles.alecstamework.companion.index.CompanionRecord;
@@ -276,9 +277,9 @@ final class CommandRelocationDispatchService {
         }
         World world = context.player == null ? null : context.player.getWorld();
         UUID ownerUuid = context.player == null ? null : context.player.getUuid();
-        if (world != null && ownerUuid != null && candidate.npc.getUuid() != null) {
+        if (world != null && ownerUuid != null && HytaleNpcIdentity.getUuid(candidate.ref) != null) {
             relocationService.queueRelocation(
-                    world, candidate.npc.getUuid(), safePosition, ownerUuid,
+                    world, HytaleNpcIdentity.getUuid(candidate.ref), safePosition, ownerUuid,
                     true, true, null, null, 0L, new Vector3d(npcPos), null
             );
         }

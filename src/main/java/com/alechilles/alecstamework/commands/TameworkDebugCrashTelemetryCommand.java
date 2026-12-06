@@ -4,7 +4,6 @@ import com.alechilles.alecstamework.Tamework;
 import com.alechilles.alecstamework.metrics.CrashTelemetryDiagnostics;
 import com.alechilles.alecstamework.metrics.CrashTelemetryService;
 import com.alechilles.alecstamework.metrics.TameworkTelemetryEvents;
-import com.hypixel.hytale.server.core.HytaleServer;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.command.system.CommandContext;
 
@@ -14,6 +13,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.RejectedExecutionException;
 
 /**
  * Shows crash telemetry diagnostics and can trigger manual flushes.
@@ -107,12 +107,14 @@ public final class TameworkDebugCrashTelemetryCommand extends AbstractTameworkSe
                 thread.setDaemon(true);
                 thread.start();
                 commandContext.sender().sendMessage(Message.translation("server.tamework.commands.debugCrashTelemetry.simulated.uncaught.tamework.crash.dispatched.token").param("0", String.valueOf(token)));
-                if (HytaleServer.SCHEDULED_EXECUTOR != null) {
-                    HytaleServer.SCHEDULED_EXECUTOR.schedule(
+                try {
+                    plugin.getTaskRegistry().schedule(
                             crashTelemetryService::triggerFlushAsync,
                             1L,
                             TimeUnit.SECONDS
                     );
+                } catch (RejectedExecutionException ignored) {
+                    // The plugin may be shutting down.
                 }
             }
         } else if (action != null) {

@@ -2,11 +2,12 @@ package com.alechilles.alecstamework.avatarflight;
 
 import com.alechilles.alecstamework.npc.compat.NpcSupportAccess;
 import com.hypixel.hytale.builtin.mounts.MountedComponent;
+import com.hypixel.hytale.builtin.mounts.MountedByComponent;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.AnimationSlot;
-import com.hypixel.hytale.protocol.MountController;
+import com.hypixel.hytale.protocol.MovementControllerType;
 import com.hypixel.hytale.server.core.entity.Frozen;
 import com.hypixel.hytale.server.core.modules.entity.component.Intangible;
 import com.hypixel.hytale.server.core.modules.entity.component.Interactable;
@@ -14,7 +15,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.Invulnerable;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.entity.tracker.EntityTrackerSystems;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionController;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
@@ -32,7 +33,7 @@ public final class AvatarFlightNpcParkingService {
                                                @Nonnull Role role,
                                                @Nonnull String riderUuid,
                                                int originalRoleIndex) {
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         TransformComponent transform = store.getComponent(npcRef, TransformComponent.getComponentType());
         if (npc == null || transform == null || transform.getPosition() == null || transform.getRotation() == null) {
             return null;
@@ -69,6 +70,12 @@ public final class AvatarFlightNpcParkingService {
         if (!npcRef.isValid() || !riderRef.isValid() || emptyRoleIndex < 0) {
             return false;
         }
+        MountedByComponent mountedBy = store.getComponent(riderRef, MountedByComponent.getComponentType());
+        int seatIndex = mountedBy == null ? MountedComponent.DRIVER_SEAT_INDEX
+                : mountedBy.getAvailableSeatIndex(1, store);
+        if (seatIndex == MountedByComponent.NO_SEAT_AVAILABLE) {
+            return false;
+        }
         // Empty_Role has no persistent population ownership. Detach the parked
         // companion so the world-spawn despawner cannot remove it before the
         // avatar-flight teardown restores its original role.
@@ -80,7 +87,7 @@ public final class AvatarFlightNpcParkingService {
         removeIfPresent(store, npcRef, Interactable.getComponentType());
         removeIfPresent(store, npcRef, EntityTrackerSystems.Visible.getComponentType());
         store.putComponent(npcRef, MountedComponent.getComponentType(),
-                new MountedComponent(riderRef, new Vector3f(), MountController.Minecart));
+                MountedComponent.forEntity(riderRef, seatIndex, null, new Vector3f(), MovementControllerType.Minecart));
         source.setPhase(AvatarFlightMountPhase.ACTIVE);
         return true;
     }
@@ -97,7 +104,7 @@ public final class AvatarFlightNpcParkingService {
         }
         removeIfPresent(store, npcRef, MountedComponent.getComponentType());
         moveNpc(store, npcRef, x, y, z, yaw, 0.0f, 0.0f);
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         if (npc != null && npc.getRole() != null && source.getOriginalRoleIndex() >= 0) {
             npc.playAnimation(npcRef, AnimationSlot.Movement, null, store);
             RoleChangeSystem.requestRoleChange(

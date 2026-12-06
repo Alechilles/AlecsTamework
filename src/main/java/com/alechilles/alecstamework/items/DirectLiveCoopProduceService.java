@@ -180,7 +180,7 @@ public final class DirectLiveCoopProduceService {
         if (chunk == null) {
             return;
         }
-        BlockType block = HytaleBlockStateAccess.blockTypeAt(chunk,
+        BlockType block = HytaleBlockStateAccess.blockTypeAt(world.getChunkStore().getStore(), chunk,
                 coop.block().x, coop.block().y, coop.block().z
         );
         if (block == null) {
@@ -190,7 +190,7 @@ public final class DirectLiveCoopProduceService {
                 ? DEFAULT_INTERACTION_STATE
                 : PRODUCE_READY_INTERACTION_STATE;
         try {
-            HytaleBlockStateAccess.setInteractionState(chunk,
+            HytaleBlockStateAccess.setInteractionState(world.getChunkStore().getStore(), chunk,
                     coop.block().x, coop.block().y, coop.block().z, block, state);
         } catch (RuntimeException ignored) {
             // Optional presentation can race a chunk state update.

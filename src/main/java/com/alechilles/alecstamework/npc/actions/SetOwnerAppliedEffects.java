@@ -14,7 +14,7 @@ import com.hypixel.hytale.server.core.universe.world.ParticleUtil;
 import com.hypixel.hytale.server.core.universe.world.SoundUtil;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderSupport;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
 import java.util.UUID;
@@ -138,7 +138,7 @@ final class SetOwnerAppliedEffects {
 
     @Nullable
     private static Role resolveRole(Ref<EntityStore> npcRef, Store<EntityStore> store) {
-        NPCEntity npc = component(npcRef, store, NPCEntity.getComponentType());
+        NPCComponent npc = component(npcRef, store, NPCComponent.getComponentType());
         return npc == null ? null : npc.getRole();
     }
 

@@ -6,7 +6,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.flock.FlockMembership;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.util.expression.StdScope;
 import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
@@ -21,7 +21,7 @@ final class CompanionAdultFlockService {
     }
 
     static boolean removeIfConfigured(@Nullable Ref<EntityStore> npcRef,
-                                      @Nullable NPCEntity npc,
+                                      @Nullable NPCComponent npc,
                                       @Nullable Store<EntityStore> store) {
         if (npc == null || npcRef == null || store == null || !npcRef.isValid()) {
             return false;

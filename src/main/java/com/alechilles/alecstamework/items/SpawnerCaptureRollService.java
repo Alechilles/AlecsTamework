@@ -17,7 +17,7 @@ import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Objects;
 import java.util.UUID;
 import javax.annotation.Nonnull;
@@ -99,9 +99,9 @@ final class SpawnerCaptureRollService {
                 || world.getEntityStore() == null
                 ? null
                 : world.getEntityStore().getStore();
-        NPCEntity npc = store == null || targetRef == null
+        NPCComponent npc = store == null || targetRef == null
                 ? null
-                : store.getComponent(targetRef, NPCEntity.getComponentType());
+                : store.getComponent(targetRef, NPCComponent.getComponentType());
         UUID targetUuid = componentUuid(store, targetRef);
         String roleId = roles.resolveRoleIdFromNpc(npc);
         if (player == null || source == null || source.isEmpty()

@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.companion.live;
 
+import com.hypixel.hytale.server.npc.entities.NPCEntity;
 import com.alechilles.alecstamework.npc.components.TameworkHookComponent;
 import com.alechilles.alecstamework.npc.components.TameworkMountedGlideComponent;
 import com.alechilles.alecstamework.npc.components.TameworkProjectionIdentityComponent;
@@ -14,7 +15,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.HeadRotation;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.physics.component.Velocity;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,7 +40,8 @@ public final class CompanionRespawn {
      */
     public record Types(
             @Nonnull ComponentType<EntityStore, UUIDComponent> uuid,
-            @Nonnull ComponentType<EntityStore, NPCEntity> npc,
+            @Nonnull ComponentType<EntityStore, NPCComponent> npc,
+            @Nonnull ComponentType<EntityStore, NPCEntity> identity,
             @Nonnull ComponentType<EntityStore, TransformComponent> transform,
             @Nullable ComponentType<EntityStore, PersistentRefCount> refCount,
             @Nullable ComponentType<EntityStore, Velocity> velocity,
@@ -79,7 +81,7 @@ public final class CompanionRespawn {
             // TameworkAvatarFlightSource restore this body's own state once it is not mounted.
             // The respawn caller must re-point AvatarFlightSource's origin at the destination:
             // its recovery moves the body there when it unparks it.
-            return new Types(UUIDComponent.getComponentType(), NPCEntity.getComponentType(),
+            return new Types(UUIDComponent.getComponentType(), NPCComponent.getComponentType(), NPCEntity.getComponentType(),
                     TransformComponent.getComponentType(), PersistentRefCount.getComponentType(),
                     Velocity.getComponentType(), HeadRotation.getComponentType(),
                     MarkedEntitySupport.getComponentType(), stampType, strip);
@@ -144,9 +146,12 @@ public final class CompanionRespawn {
                                        @Nonnull UUID profileId, long generation) {
         // Always PUT a new UUID: removing it lets LegacyUUIDSystem restore the old one.
         holder.putComponent(types.uuid(), new UUIDComponent(newNpcUuid));
-        NPCEntity npc = holder.getComponent(types.npc());
+        NPCComponent npc = holder.getComponent(types.npc());
         if (npc != null) {
-            npc.setLegacyUUID(newNpcUuid);
+            NPCEntity identity = holder.getComponent(types.identity());
+            if (identity != null) {
+                identity.setLegacyUUID(newNpcUuid);
+            }
             npc.setSpawnConfiguration(AssetMapWithIndexes.NOT_FOUND);
             npc.setDespawning(false);
             npc.setPlayingDespawnAnim(false);

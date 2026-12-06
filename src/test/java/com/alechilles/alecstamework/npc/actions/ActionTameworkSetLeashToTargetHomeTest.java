@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import org.joml.Vector3d;
 import org.junit.jupiter.api.Test;
 
@@ -13,8 +13,8 @@ class ActionTameworkSetLeashToTargetHomeTest {
 
     @Test
     void copiesTargetHomePointAndOrientationInsteadOfItsLiveTransform() {
-        NPCEntity follower = new NPCEntity();
-        NPCEntity leader = new NPCEntity();
+        NPCComponent follower = new NPCComponent();
+        NPCComponent leader = new NPCComponent();
         leader.setLeashPoint(new Vector3d(24.5, 86.0, -13.25));
         leader.setLeashHeading(1.2F);
         leader.setLeashPitch(-0.35F);
@@ -33,7 +33,7 @@ class ActionTameworkSetLeashToTargetHomeTest {
 
     @Test
     void refusesMissingNpcComponents() {
-        assertFalse(ActionTameworkSetLeashToTargetHome.copyTargetHome(null, new NPCEntity()));
-        assertFalse(ActionTameworkSetLeashToTargetHome.copyTargetHome(new NPCEntity(), null));
+        assertFalse(ActionTameworkSetLeashToTargetHome.copyTargetHome(null, new NPCComponent()));
+        assertFalse(ActionTameworkSetLeashToTargetHome.copyTargetHome(new NPCComponent(), null));
     }
 }

@@ -21,7 +21,7 @@ import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.systems.RoleChangeSystem;
 import java.util.logging.Level;
@@ -54,7 +54,7 @@ final class NativeMountMovementApplication {
         if (store.getComponent(npcRef, mountType) != null) {
             return fail(role, "npc_already_has_mount_component");
         }
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         Player rider = store.getComponent(riderRef, Player.getComponentType());
         PlayerRef riderPlayerRef = store.getComponent(riderRef, PlayerRef.getComponentType());
         if (npc == null) {
@@ -79,13 +79,16 @@ final class NativeMountMovementApplication {
         float anchorX = (float) owner.getRoleNumberParam(role, DEFAULT_MOUNT_ANCHOR_X_PARAM, 0.0);
         float anchorY = (float) owner.getRoleNumberParam(role, DEFAULT_MOUNT_ANCHOR_Y_PARAM, 0.0);
         float anchorZ = (float) owner.getRoleNumberParam(role, DEFAULT_MOUNT_ANCHOR_Z_PARAM, 0.0);
+        // NPCMountComponent now accepts named anchors only.
+        if (anchorX != 0.0f || anchorY != 0.0f || anchorZ != 0.0f) {
+            return false;
+        }
         NPCMountComponent mount = store.ensureAndGetComponent(npcRef, mountType);
         if (mount == null) {
             return fail(role, "ensure_npc_mount_failed");
         }
-        mount.setOriginalRoleIndex(originalRoleIndex);
+        mount.setOriginalRoleName(sourceRoleId);
         mount.setOwnerPlayerRef(riderPlayerRef);
-        mount.setAnchor(anchorX, anchorY, anchorZ);
         npc.playAnimation(npcRef, AnimationSlot.Status, null, store);
         movementSettings.rememberLiveRoleProfile(sourceRoleId, owner.resolveRoleScopes(role));
         boolean riderSettingsApplied = movementSettings.applyScaledSettings(

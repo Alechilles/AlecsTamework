@@ -47,13 +47,13 @@ public final class HytaleManagedCoopItemTargetResolver {
         if (chunk == null) {
             return null;
         }
-        BlockType blockType = HytaleBlockStateAccess.blockTypeAt(chunk,
+        BlockType blockType = HytaleBlockStateAccess.blockTypeAt(world.getChunkStore().getStore(), chunk,
                 targetBlock.x, targetBlock.y, targetBlock.z
         );
         String blockTypeId = normalizeBlockType(
                 blockType == null ? null : blockType.getId()
         );
-        Ref<ChunkStore> blockRef = HytaleBlockStateAccess.blockEntityRefAt(chunk, targetBlock.x, targetBlock.y, targetBlock.z);
+        Ref<ChunkStore> blockRef = HytaleBlockStateAccess.blockEntityRefAt(world.getChunkStore().getStore(), chunk, targetBlock.x, targetBlock.y, targetBlock.z);
         if (blockRef == null || !blockRef.isValid()) {
             return null;
         }

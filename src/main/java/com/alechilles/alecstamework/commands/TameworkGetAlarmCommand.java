@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.commands;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.items.CommandLinkedPanelCooldownSnapshotService;
 import com.alechilles.alecstamework.npc.actions.HarvestAlarmTimeBasis;
 import com.alechilles.alecstamework.npc.alarms.TameworkAlarmService;
@@ -12,7 +13,7 @@ import com.hypixel.hytale.server.core.command.system.basecommands.AbstractWorldC
 import com.hypixel.hytale.server.core.modules.time.WorldTimeResource;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.util.Alarm;
 import java.lang.reflect.Field;
 import java.time.Instant;
@@ -43,7 +44,7 @@ public final class TameworkGetAlarmCommand extends AbstractWorldCommand {
             return;
         }
 
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         if (npc == null) {
             commandContext.sender().sendMessage(Message.translation("server.tamework.commands.getAlarm.target.is.not.an.npc"));
             return;
@@ -52,7 +53,7 @@ public final class TameworkGetAlarmCommand extends AbstractWorldCommand {
         String alarmName = args.alarmName != null && !args.alarmName.isBlank()
                 ? args.alarmName
                 : CommandLinkedPanelCooldownSnapshotService.resolveHarvestAlarmName();
-        String prefix = "ok entity=" + npc.getUuid() + " alarm=" + alarmName;
+        String prefix = "ok entity=" + HytaleNpcIdentity.getUuid(npcRef) + " alarm=" + alarmName;
         TameworkAlarmService.Snapshot tamework = TameworkAlarmService.snapshot(npcRef, store, alarmName);
         Alarm alarm = NpcAlarmAccess.resolveAlarm(npcRef, store, alarmName);
         // Harvest readiness is Tamework's alarm alone; other names use Tamework's when it has one.

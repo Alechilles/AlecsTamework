@@ -1,4 +1,13 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+import java.lang.classfile.ClassHierarchyResolver
+import java.lang.classfile.ClassFile
+import java.lang.classfile.ClassTransform
+import java.lang.classfile.CodeTransform
+import java.lang.classfile.Opcode
+import java.lang.classfile.instruction.FieldInstruction
+import java.lang.classfile.instruction.InvokeInstruction
+import java.lang.constant.ClassDesc
+import java.lang.constant.MethodTypeDesc
 
 plugins {
     id 'java'
@@ -139,9 +148,90 @@ tasks.named('jar') {
     enabled = false
 }
 
+def telemetryCompatibilityClasspath = configurations.compileClasspath
+
 tasks.named('shadowJar', ShadowJar) {
     archiveFileName = "Alecs-Tamework-v${project.version}.jar"
     archiveClassifier = ''
+    inputs.files(telemetryCompatibilityClasspath)
+    // The disabled Azuredoom bridge still arrives transitively and links to a removed pack API.
+    exclude 'com/azuredoom/hytale/asseteditor/runtime/**'
+    // Beacon 2.0.5 embeds the scheduler removed in Hytale 0.8; patch only our shaded copy.
+    doLast {
+        def jarFile = archiveFile.get().asFile
+        def patchedJar = new File(temporaryDir, 'hytale08.jar')
+        def oldScheduler = 'java/util/concurrent/ScheduledExecutorService'
+        def taskRegistry = 'com/hypixel/hytale/server/core/task/TaskRegistry'
+        def beacon = 'com/alechilles/alecstamework/shadow/beacon/'
+        int schedulerFields = 0
+        int scheduledCalls = 0
+        def urls = ([jarFile] + telemetryCompatibilityClasspath.files).collect { it.toURI().toURL() } as URL[]
+        new URLClassLoader(urls, ClassLoader.platformClassLoader).withCloseable { loader ->
+            def hierarchy = ClassHierarchyResolver.ofResourceParsing(loader).cached()
+            new java.util.zip.ZipFile(jarFile).withCloseable { input ->
+                new java.util.zip.ZipOutputStream(new FileOutputStream(patchedJar)).withCloseable { output ->
+                    input.entries().each { entry ->
+                        byte[] bytes = input.getInputStream(entry).withCloseable { it.readAllBytes() }
+                        if (entry.name.startsWith(beacon) && entry.name.endsWith('.class')
+                                && new String(bytes, java.nio.charset.StandardCharsets.ISO_8859_1).contains(oldScheduler)) {
+                            // Remap scheduler descriptors, including fields, frames and constructor signatures.
+                            def source = new DataInputStream(new ByteArrayInputStream(bytes))
+                            def buffer = new ByteArrayOutputStream()
+                            def target = new DataOutputStream(buffer)
+                            target.writeLong(source.readLong())
+                            int count = source.readUnsignedShort()
+                            target.writeShort(count)
+                            for (int index = 1; index < count; index++) {
+                                int tag = source.readUnsignedByte()
+                                target.writeByte(tag)
+                                if (tag == 1) {
+                                    target.writeUTF(source.readUTF().replace(oldScheduler, taskRegistry))
+                                } else {
+                                    int size = [3:4, 4:4, 5:8, 6:8, 7:2, 8:2, 9:4, 10:4, 11:4,
+                                                12:4, 15:3, 16:2, 17:4, 18:4, 19:2, 20:2][tag]
+                                    target.write(source.readNBytes(size))
+                                    if (tag == 5 || tag == 6) index++
+                                }
+                            }
+                            target.write(source.readAllBytes())
+                            def classFile = ClassFile.of(ClassFile.ConstantPoolSharingOption.NEW_POOL,
+                                    ClassFile.ClassHierarchyResolverOption.of(hierarchy))
+                            def model = classFile.parse(buffer.toByteArray())
+                            bytes = classFile.transformClass(model, ClassTransform.transformingMethodBodies({ code, element ->
+                                if (element instanceof FieldInstruction
+                                        && element.owner().asInternalName() == 'com/hypixel/hytale/server/core/HytaleServer'
+                                        && element.field().nameAndType().name().stringValue() == 'SCHEDULED_EXECUTOR') {
+                                    assert entry.name == beacon + 'runtime/host/TelemetryRuntimeProviderHandle.class'
+                                    assert element.opcode() == Opcode.GETSTATIC
+                                    schedulerFields++
+                                    code.aload(0)
+                                    code.invokevirtual(ClassDesc.ofInternalName(beacon + 'runtime/host/TelemetryRuntimeBootstrapRequest'),
+                                            'plugin', MethodTypeDesc.ofDescriptor('()Lcom/hypixel/hytale/server/core/plugin/JavaPlugin;'))
+                                    code.invokevirtual(ClassDesc.of('com.hypixel.hytale.server.core.plugin.JavaPlugin'),
+                                            'getTaskRegistry', MethodTypeDesc.ofDescriptor('()L' + taskRegistry + ';'))
+                                } else if (element instanceof InvokeInstruction && element.owner().asInternalName() == taskRegistry) {
+                                    def method = element.method().nameAndType().name().stringValue()
+                                    assert method in ['schedule', 'scheduleWithFixedDelay']
+                                    scheduledCalls++
+                                    code.invokestatic(ClassDesc.of('com.alechilles.alecstamework.compat.HytaleTelemetryTasks'), method,
+                                            element.typeSymbol().insertParameterTypes(0, ClassDesc.ofInternalName(taskRegistry)))
+                                } else {
+                                    code.with(element)
+                                }
+                            } as CodeTransform))
+                        }
+                        def replacement = new java.util.zip.ZipEntry(entry.name)
+                        replacement.time = entry.time
+                        output.putNextEntry(replacement)
+                        output.write(bytes)
+                        output.closeEntry()
+                    }
+                }
+            }
+        }
+        assert schedulerFields == 1 && scheduledCalls == 4
+        java.nio.file.Files.move(patchedJar.toPath(), jarFile.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+    }
     // Beacon is embedded implementation detail. Keep its runtime classes private to Tamework so
     // another mod's Beacon copy cannot supply an incompatible nested command-runtime class.
     // Registry property keys remain literal strings so isolated copies still coordinate through

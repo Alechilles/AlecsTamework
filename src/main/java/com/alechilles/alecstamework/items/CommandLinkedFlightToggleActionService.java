@@ -9,7 +9,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiFunction;
@@ -19,7 +19,7 @@ import javax.annotation.Nullable;
 final class CommandLinkedFlightToggleActionService {
     private final LiveResolver resolver;
     private final HookDispatcher hooks;
-    private final BiFunction<NPCEntity, TwCompanionFlightToggleSettings,
+    private final BiFunction<NPCComponent, TwCompanionFlightToggleSettings,
             Optional<Boolean>> modes;
 
     CommandLinkedFlightToggleActionService() {
@@ -30,7 +30,7 @@ final class CommandLinkedFlightToggleActionService {
     CommandLinkedFlightToggleActionService(
             LiveResolver resolver,
             HookDispatcher hooks,
-            BiFunction<NPCEntity, TwCompanionFlightToggleSettings,
+            BiFunction<NPCComponent, TwCompanionFlightToggleSettings,
                     Optional<Boolean>> modes
     ) {
         this.resolver = resolver;
@@ -48,7 +48,7 @@ final class CommandLinkedFlightToggleActionService {
             Ref<EntityStore> npcRef = resolver.reference(player, npcUuid);
             if (npcRef == null || !npcRef.isValid() || npcRef.getStore() != eventStore
                     || !resolver.linked(npcRef, ownerUuid, itemId, eventStore)) return false;
-            NPCEntity npc = resolver.npc(npcRef, eventStore);
+            NPCComponent npc = resolver.npc(npcRef, eventStore);
             String roleId = resolver.roleId(npcRef, eventStore);
             if (npc == null || roleId == null) return false;
             TwCompanionFlightToggleSettings settings = resolver.settings(roleId);
@@ -68,7 +68,7 @@ final class CommandLinkedFlightToggleActionService {
         @Nullable Ref<EntityStore> reference(Player player, UUID npcUuid);
         boolean linked(Ref<EntityStore> npcRef, UUID ownerUuid, String itemId,
                        Store<EntityStore> store);
-        @Nullable NPCEntity npc(Ref<EntityStore> npcRef, Store<EntityStore> store);
+        @Nullable NPCComponent npc(Ref<EntityStore> npcRef, Store<EntityStore> store);
         @Nullable String roleId(Ref<EntityStore> npcRef, Store<EntityStore> store);
         @Nullable TwCompanionFlightToggleSettings settings(String roleId);
     }
@@ -101,9 +101,9 @@ final class CommandLinkedFlightToggleActionService {
                             npcRef, store, AccessAction.MOUNT);
         }
 
-        @Override public NPCEntity npc(Ref<EntityStore> npcRef, Store<EntityStore> store) {
-            return NPCEntity.getComponentType() == null ? null
-                    : store.getComponent(npcRef, NPCEntity.getComponentType());
+        @Override public NPCComponent npc(Ref<EntityStore> npcRef, Store<EntityStore> store) {
+            return NPCComponent.getComponentType() == null ? null
+                    : store.getComponent(npcRef, NPCComponent.getComponentType());
         }
 
         @Override public String roleId(Ref<EntityStore> npcRef, Store<EntityStore> store) {

@@ -59,10 +59,10 @@ public final class ScarecrowPlacementService {
         if (chunk == null) {
             return new Preparation(Status.UNAVAILABLE, null);
         }
-        if (!isSolid(chunk, blockX, blockY, blockZ)) {
+        if (!isSolid(world, chunk, blockX, blockY, blockZ)) {
             return new Preparation(Status.INVALID_SURFACE, null);
         }
-        if (!isOpen(chunk, blockX, blockY + 1, blockZ)) {
+        if (!isOpen(world, chunk, blockX, blockY + 1, blockZ)) {
             return new Preparation(Status.OCCUPIED, null);
         }
         Placement placement = plan(blockX, blockY, blockZ, actorPosition);
@@ -135,13 +135,13 @@ public final class ScarecrowPlacementService {
                 : null;
     }
 
-    private static boolean isOpen(WorldChunk chunk, int blockX, int blockY, int blockZ) {
-        return HytaleBlockStateAccess.blockIdAt(chunk, blockX, blockY, blockZ) == 0
-                && HytaleBlockStateAccess.fluidIdAt(chunk, blockX, blockY, blockZ) == 0;
+    private static boolean isOpen(World world, WorldChunk chunk, int blockX, int blockY, int blockZ) {
+        return HytaleBlockStateAccess.blockIdAt(world.getChunkStore().getStore(), chunk, blockX, blockY, blockZ) == 0
+                && HytaleBlockStateAccess.fluidIdAt(world.getChunkStore().getStore(), chunk, blockX, blockY, blockZ) == 0;
     }
 
-    private static boolean isSolid(WorldChunk chunk, int blockX, int blockY, int blockZ) {
-        int blockId = HytaleBlockStateAccess.blockIdAt(chunk, blockX, blockY, blockZ);
+    private static boolean isSolid(World world, WorldChunk chunk, int blockX, int blockY, int blockZ) {
+        int blockId = HytaleBlockStateAccess.blockIdAt(world.getChunkStore().getStore(), chunk, blockX, blockY, blockZ);
         if (blockId <= 0) {
             return false;
         }
@@ -149,7 +149,7 @@ public final class ScarecrowPlacementService {
         return blockType != null
                 && blockType != BlockType.UNKNOWN
                 && WorldUtil.isSolidOnlyBlock(blockType,
-                        HytaleBlockStateAccess.fluidIdAt(chunk, blockX, blockY, blockZ));
+                        HytaleBlockStateAccess.fluidIdAt(world.getChunkStore().getStore(), chunk, blockX, blockY, blockZ));
     }
 
     private static boolean hasScarecrowAt(@Nonnull World world, @Nonnull Vector3d position) {

@@ -10,6 +10,7 @@ import com.hypixel.hytale.server.core.entity.InteractionContext;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.CooldownHandler;
 import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkGrid;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -65,6 +66,7 @@ public final class TameworkManagedCoopCaptureCrateInteraction
             @Nonnull InteractionType type,
             @Nonnull InteractionContext context,
             @Nullable ItemStack itemInHand,
+            @Nonnull ChunkGrid chunkGrid,
             @Nonnull Vector3i targetBlock,
             @Nonnull CooldownHandler cooldownHandler
     ) {
@@ -73,7 +75,7 @@ public final class TameworkManagedCoopCaptureCrateInteraction
         switch (result) {
             case NOT_MANAGED -> delegate(
                     world, commandBuffer, type, context, itemInHand,
-                    targetBlock, cooldownHandler
+                    chunkGrid, targetBlock, cooldownHandler
             );
             case STARTED ->
                     context.getState().state = InteractionState.Finished;
@@ -87,6 +89,7 @@ public final class TameworkManagedCoopCaptureCrateInteraction
             InteractionType type,
             InteractionContext context,
             @Nullable ItemStack itemInHand,
+            ChunkGrid chunkGrid,
             Vector3i targetBlock,
             CooldownHandler cooldownHandler
     ) {
@@ -96,6 +99,7 @@ public final class TameworkManagedCoopCaptureCrateInteraction
                 type,
                 context,
                 itemInHand,
+                chunkGrid,
                 targetBlock,
                 cooldownHandler
         );

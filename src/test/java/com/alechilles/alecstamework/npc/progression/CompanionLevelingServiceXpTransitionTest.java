@@ -19,7 +19,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.TestEntityComponentStore;
 import com.hypixel.hytale.event.IEventBus;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.util.Map;
@@ -84,10 +84,10 @@ class CompanionLevelingServiceXpTransitionTest {
             store.put(npcRef, levelingType,
                     new TameworkLevelingComponent("test-leveling", 1, 0.0, 0.0));
             if (withNpcIdentity) {
-                NPCEntity npc = new NPCEntity();
-                npc.setLegacyUUID(NPC_UUID);
+                NPCComponent npc = new NPCComponent();
+                store.putNpcIdentity(npcRef, NPC_UUID);
                 npc.setRoleName(ROLE_ID);
-                store.put(npcRef, NPCEntity.getComponentType(), npc);
+                store.put(npcRef, NPCComponent.getComponentType(), npc);
             }
         }
 

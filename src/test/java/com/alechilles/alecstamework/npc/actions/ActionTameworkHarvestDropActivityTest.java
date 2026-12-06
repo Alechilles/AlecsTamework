@@ -6,11 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import com.alechilles.alecstamework.npc.compat.NpcSupportTestFixture;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderManager;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderSupport;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.RoleStats;
 import com.hypixel.hytale.server.npc.util.expression.ExecutionContext;
-import com.hypixel.hytale.server.npc.util.expression.StdScope;
+import com.hypixel.hytale.server.npc.role.support.EntityScope;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -23,8 +23,8 @@ class ActionTameworkHarvestDropActivityTest {
 
     @Test
     void manualHarvestUsesCapturedRoleParametersWhenLiveScopeHasNoContext() throws Exception {
-        StdScope liveScope = new StdScope(null);
-        StdScope roleParameters = new StdScope(null);
+        EntityScope liveScope = new EntityScope();
+        EntityScope roleParameters = new EntityScope();
         roleParameters.addConst("HarvestInteractionContext", "Shear");
         Role role = NpcSupportTestFixture.bindRoleWithSensorScope(liveScope);
 
@@ -37,19 +37,19 @@ class ActionTameworkHarvestDropActivityTest {
 
     @Test
     void manualHarvestUsesEffectiveVariantScope() throws Exception {
-        StdScope effectiveScope = new StdScope(null);
+        EntityScope effectiveScope = new EntityScope();
         effectiveScope.addConst("HarvestInteractionContext", "Shear");
         BuilderActionTameworkHarvestDrop builder = new BuilderActionTameworkHarvestDrop();
         BuilderSupport support = new BuilderSupport(
                 new BuilderManager(),
-                new NPCEntity(),
+                new NPCComponent(),
                 null,
                 new ExecutionContext(),
                 builder,
                 new RoleStats()
         );
         support.setGlobalScope(effectiveScope);
-        Role role = NpcSupportTestFixture.bindRoleWithSensorScope(new StdScope(null));
+        Role role = NpcSupportTestFixture.bindRoleWithSensorScope(new EntityScope());
 
         assertEquals(
                 "Shear",

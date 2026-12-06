@@ -6,7 +6,7 @@ import com.alechilles.alecstamework.config.assets.TwInteractionConfig.Interactio
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.util.Alarm;
 import java.time.Instant;
 
@@ -51,7 +51,7 @@ final class InteractionCooldowns {
         if (interaction.cooldownAlarmName == null || interaction.cooldownAlarmName.isBlank()) {
             return;
         }
-        NPCEntity npc = owner.resolveNpcEntity(npcRef, store);
+        NPCComponent npc = owner.resolveNpcEntity(npcRef, store);
         if (npc == null) {
             return;
         }
@@ -64,7 +64,7 @@ final class InteractionCooldowns {
 
     // Checks whether a cooldown alarm is ready to allow another interaction.
     boolean isCooldownReady(Ref<EntityStore> npcRef, Store<EntityStore> store, String alarmName) {
-        NPCEntity npc = owner.resolveNpcEntity(npcRef, store);
+        NPCComponent npc = owner.resolveNpcEntity(npcRef, store);
         if (npc == null || alarmName == null || alarmName.isBlank()) {
             return false;
         }

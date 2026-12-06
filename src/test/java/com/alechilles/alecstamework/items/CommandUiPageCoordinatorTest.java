@@ -56,7 +56,7 @@ class CommandUiPageCoordinatorTest {
         CommandUiPageCoordinator coordinator = new CommandUiPageCoordinator(
                 registry, new CommandSelectionPageService(
                         null, null, null, null, null));
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, UUID.randomUUID(), "CoordinatorTester", "en-US", null,
                 null);
         CommandUiOpenContext context = new CommandUiOpenContext(
@@ -117,7 +117,7 @@ class CommandUiPageCoordinatorTest {
         CommandUiPageCoordinator coordinator = new CommandUiPageCoordinator(
                 registry, new CommandSelectionPageService(
                         null, null, null, null, null));
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, UUID.randomUUID(), "CoordinatorTester", "en-US", null, null);
         CommandUiOpenContext context = new CommandUiOpenContext(
                 playerRef.getUuid(), "en-US", "tool-1", "config-1",
@@ -177,7 +177,7 @@ class CommandUiPageCoordinatorTest {
         CommandUiPageCoordinator coordinator = new CommandUiPageCoordinator(
                 registry, new CommandSelectionPageService(
                         null, null, null, null, null));
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, UUID.randomUUID(), "CoordinatorTester", "en-US", null, null);
         CommandUiOpenContext context = new CommandUiOpenContext(
                 playerRef.getUuid(), "en-US", "tool-1", "config-1",
@@ -238,7 +238,7 @@ class CommandUiPageCoordinatorTest {
         CommandUiPageCoordinator coordinator = new CommandUiPageCoordinator(
                 registry, new CommandSelectionPageService(
                         null, null, null, null, null));
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, UUID.randomUUID(), "CoordinatorTester", "en-US", null, null);
         CommandUiOpenContext context = new CommandUiOpenContext(
                 playerRef.getUuid(), "en-US", "tool-1", "config-1",
@@ -293,7 +293,7 @@ class CommandUiPageCoordinatorTest {
         CommandUiPageCoordinator coordinator = new CommandUiPageCoordinator(
                 registry, new CommandSelectionPageService(
                         null, null, null, null, null));
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, UUID.randomUUID(), "CoordinatorTester", "en-US", null, null);
         CommandUiOpenContext context = new CommandUiOpenContext(
                 playerRef.getUuid(), "en-US", "tool-1", "config-1",
@@ -335,7 +335,7 @@ class CommandUiPageCoordinatorTest {
         CommandUiPageCoordinator coordinator = new CommandUiPageCoordinator(
                 registry, new CommandSelectionPageService(
                         null, null, null, null, null));
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, UUID.randomUUID(), "CoordinatorTester", "en-US", null, null);
         CommandUiOpenContext context = new CommandUiOpenContext(
                 playerRef.getUuid(), "en-US", "tool-1", "config-1",
@@ -372,7 +372,7 @@ class CommandUiPageCoordinatorTest {
                 new CommandSelectionPageService(null, null, null, null, null);
         CommandUiPageCoordinator coordinator = new CommandUiPageCoordinator(
                 registry, actionService);
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, UUID.randomUUID(), "CoordinatorTester", "en-US", null, null);
         CommandUiSnapshot base = snapshot();
         CommandUiOpenContext context = new CommandUiOpenContext(
@@ -424,7 +424,7 @@ class CommandUiPageCoordinatorTest {
         CommandUiPageCoordinator coordinator = new CommandUiPageCoordinator(
                 registry, new CommandSelectionPageService(
                         null, null, null, null, null));
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, UUID.randomUUID(), "CoordinatorTester", "en-US", null, null);
         CommandUiOpenContext context = new CommandUiOpenContext(
                 playerRef.getUuid(), "en-US", "tool-1", "config-1",
@@ -467,7 +467,7 @@ class CommandUiPageCoordinatorTest {
         CommandUiPageCoordinator coordinator = new CommandUiPageCoordinator(
                 registry, new CommandSelectionPageService(
                         null, null, null, null, null));
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, UUID.randomUUID(), "CoordinatorTester", "en-US", null, null);
         CommandUiOpenContext context = new CommandUiOpenContext(
                 playerRef.getUuid(), "en-US", "tool-1", "config-1",
@@ -506,7 +506,7 @@ class CommandUiPageCoordinatorTest {
         CommandUiPageCoordinator coordinator = new CommandUiPageCoordinator(
                 registry, new CommandSelectionPageService(
                         null, null, null, null, null));
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, UUID.randomUUID(), "CoordinatorTester", "en-US", null, null);
         CommandUiOpenContext context = new CommandUiOpenContext(
                 playerRef.getUuid(), "en-US", "tool-1", "config-1",
@@ -530,7 +530,7 @@ class CommandUiPageCoordinatorTest {
         CommandUiPageCoordinator coordinator = new CommandUiPageCoordinator(
                 registry, new CommandSelectionPageService(
                         null, null, null, null, null));
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, UUID.randomUUID(), "CoordinatorTester", "en-US", null, null);
         CommandUiOpenContext context = new CommandUiOpenContext(
                 playerRef.getUuid(), "en-US", "tool-1", "config-1",
@@ -558,7 +558,7 @@ class CommandUiPageCoordinatorTest {
         CommandUiPageCoordinator coordinator = new CommandUiPageCoordinator(
                 registry, new CommandSelectionPageService(
                         null, null, null, null, null));
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, UUID.randomUUID(), "CoordinatorTester", "en-US", null, null);
         CommandUiOpenContext context = new CommandUiOpenContext(
                 playerRef.getUuid(), "en-US", "tool-1", "config-1",
@@ -589,7 +589,7 @@ class CommandUiPageCoordinatorTest {
         CommandUiPageCoordinator coordinator = new CommandUiPageCoordinator(
                 registry, new CommandSelectionPageService(
                         null, null, null, null, null));
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, UUID.randomUUID(), "CoordinatorTester", "en-US", null, null);
         CommandUiOpenContext context = new CommandUiOpenContext(
                 playerRef.getUuid(), "en-US", "tool-1", "config-1",

@@ -27,7 +27,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.spawning.SpawningPlugin;
 import com.hypixel.hytale.server.spawning.assets.spawns.config.BeaconNPCSpawn;
-import com.hypixel.hytale.server.spawning.beacons.LegacySpawnBeaconEntity;
+import com.hypixel.hytale.server.spawning.beacons.LegacySpawnBeaconComponent;
 import org.joml.Vector3d;
 
 import javax.annotation.Nonnull;
@@ -308,8 +308,8 @@ public final class SpawnBeaconVisualizationService implements AutoCloseable {
 
     private List<BeaconSnapshot> collectLoadedBeacons(@Nonnull Store<EntityStore> store) {
         List<BeaconSnapshot> beacons = new ArrayList<>();
-        ComponentType<EntityStore, LegacySpawnBeaconEntity> beaconType =
-                LegacySpawnBeaconEntity.getComponentType();
+        ComponentType<EntityStore, LegacySpawnBeaconComponent> beaconType =
+                LegacySpawnBeaconComponent.getComponentType();
         if (beaconType == null) {
             return beacons;
         }
@@ -321,7 +321,7 @@ public final class SpawnBeaconVisualizationService implements AutoCloseable {
         store.forEachChunk(query, (ArchetypeChunk<EntityStore> chunk,
                                    CommandBuffer<EntityStore> commandBuffer) -> {
             for (int index = 0; index < chunk.size(); index++) {
-                LegacySpawnBeaconEntity beacon = chunk.getComponent(index, beaconType);
+                LegacySpawnBeaconComponent beacon = chunk.getComponent(index, beaconType);
                 TransformComponent transform = chunk.getComponent(
                         index, TransformComponent.getComponentType()
                 );
@@ -392,7 +392,7 @@ public final class SpawnBeaconVisualizationService implements AutoCloseable {
         }
     }
 
-    private Model resolveModel(@Nonnull LegacySpawnBeaconEntity beacon) {
+    private Model resolveModel(@Nonnull LegacySpawnBeaconComponent beacon) {
         if (beacon.getSpawnWrapper() == null || beacon.getSpawnWrapper().getSpawn() == null) {
             return null;
         }
@@ -473,7 +473,7 @@ public final class SpawnBeaconVisualizationService implements AutoCloseable {
                                   String configId,
                                   Vector3d position,
                                   Rotation3f rotation,
-                                  LegacySpawnBeaconEntity beacon) {
+                                  LegacySpawnBeaconComponent beacon) {
     }
 
     private record RefreshResult(List<BeaconSnapshot> loadedBeacons, boolean stateActive) {

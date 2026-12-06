@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.npc.actions;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.Tamework;
 import com.alechilles.alecstamework.config.ItemFeatureConfig;
 import com.alechilles.alecstamework.config.ItemFeatureRegistry;
@@ -16,7 +17,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.hypixel.hytale.server.npc.corecomponents.ActionBase;
 import com.hypixel.hytale.server.npc.corecomponents.builders.BuilderActionBase;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.instructions.ExecutionSupport;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
@@ -195,19 +196,19 @@ public abstract class TameworkActionBase extends ActionBase {
     }
 
     // Resolve the NPC entity component from the ref.
-    protected NPCEntity resolveNpcEntity(Ref<EntityStore> npcRef, Store<EntityStore> store) {
+    protected NPCComponent resolveNpcEntity(Ref<EntityStore> npcRef, Store<EntityStore> store) {
         if (npcRef == null || !npcRef.isValid()) {
             return null;
         }
-        return store.getComponent(npcRef, NPCEntity.getComponentType());
+        return store.getComponent(npcRef, NPCComponent.getComponentType());
     }
 
     // Resolve a player-facing NPC name with translation fallbacks.
-    protected String resolveNpcName(NPCEntity npc) {
+    protected String resolveNpcName(Ref<EntityStore> npcRef, NPCComponent npc) {
         if (npc == null) {
             return null;
         }
-        String displayName = npc.getLegacyDisplayName();
+        String displayName = HytaleNpcIdentity.getLegacyDisplayName(npcRef);
         if (displayName != null && !displayName.isBlank()) {
             return displayName;
         }

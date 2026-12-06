@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.npc.progression;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.api.HusbandryOutcomeKind;
 import com.alechilles.alecstamework.api.HusbandryOutcomeModifiers;
 import com.alechilles.alecstamework.api.internal.HusbandryOutcomeRuntime;
@@ -14,7 +15,7 @@ import org.joml.Vector3d;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nonnull;
@@ -158,12 +159,12 @@ public final class CompanionHappinessModifierService {
         if (bands.length == 0) {
             return BandResolution.none();
         }
-        ComponentType<EntityStore, NPCEntity> npcType = NPCEntity.getComponentType();
+        ComponentType<EntityStore, NPCComponent> npcType = NPCComponent.getComponentType();
         ComponentType<EntityStore, TransformComponent> transformType = TransformComponent.getComponentType();
         if (npcType == null || transformType == null) {
             return BandResolution.none();
         }
-        NPCEntity sourceNpc = store.getComponent(npcRef, npcType);
+        NPCComponent sourceNpc = store.getComponent(npcRef, npcType);
         TransformComponent sourceTransform = store.getComponent(npcRef, transformType);
         if (sourceNpc == null || sourceTransform == null) {
             return BandResolution.none();
@@ -179,7 +180,7 @@ public final class CompanionHappinessModifierService {
         }
         int nearbyCount = resolveNearbyPopulationCount(
                 store,
-                sourceNpc,
+                npcRef,
                 sourceTransform.getPosition(),
                 radius,
                 sourceTypeKey,
@@ -211,14 +212,14 @@ public final class CompanionHappinessModifierService {
     }
 
     private static int resolveNearbyPopulationCount(@Nonnull Store<EntityStore> store,
-                                                    @Nonnull NPCEntity sourceNpc,
+                                                    @Nonnull Ref<EntityStore> sourceRef,
                                                     @Nonnull Vector3d sourcePosition,
                                                     double radius,
                                                     @Nonnull String sourceTypeKey,
                                                     @Nullable TwBreedingConfig breedingConfig) {
         return CompanionPopulationSpatialIndex.shared().countNearby(
                 store,
-                sourceNpc.getUuid(),
+                HytaleNpcIdentity.getUuid(sourceRef),
                 sourcePosition,
                 radius,
                 sourceTypeKey,
@@ -405,7 +406,7 @@ public final class CompanionHappinessModifierService {
     }
 
     @Nullable
-    private static String resolveRoleId(@Nullable NPCEntity npc) {
+    private static String resolveRoleId(@Nullable NPCComponent npc) {
         if (npc == null) {
             return null;
         }
