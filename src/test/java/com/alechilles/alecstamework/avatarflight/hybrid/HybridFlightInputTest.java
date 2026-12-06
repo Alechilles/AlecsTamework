@@ -191,4 +191,14 @@ class HybridFlightInputTest {
         assertEquals(null, HybridFlightInput.abilityRequest(
                 HybridFlightInput.BOOST_ACTION, InputActionTrigger.Started));
     }
+
+    @Test
+    void descentStopsSinkingWhenItsKeyIsReleased() {
+        // Released: the sink from the descent is dropped.
+        assertEquals(0.0, HybridFlightInput.verticalSpeedAfterDescent(true, false, -7.0));
+        // Still held: the descent carries on.
+        assertEquals(-7.0, HybridFlightInput.verticalSpeedAfterDescent(true, true, -7.0));
+        // A glide or dive that was never a key descent keeps its own sink.
+        assertEquals(-3.0, HybridFlightInput.verticalSpeedAfterDescent(false, false, -3.0));
+    }
 }

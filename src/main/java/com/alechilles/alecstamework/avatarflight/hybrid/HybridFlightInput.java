@@ -119,6 +119,16 @@ public final class HybridFlightInput {
                 && now - mountedAtMs >= DISMOUNT_GRACE_MS;
     }
 
+    /**
+     * Vertical speed to carry into the next flight step. The flight controller sinks at the
+     * descend speed while the descend key is held and then lets that sink decay like any other
+     * momentum, which reads as a descent that only a flap ends. A released descent drops its sink
+     * here, so the mount levels off and glides on from there.
+     */
+    static double verticalSpeedAfterDescent(boolean wasDescending, boolean descendHeld, double verticalSpeed) {
+        return wasDescending && !descendHeld && verticalSpeed < 0.0 ? 0.0 : verticalSpeed;
+    }
+
     /** Positive is right. Left and right cancel out when both are held. */
     static double strafeAxis(int held) {
         boolean left = (held & LEFT) != 0;

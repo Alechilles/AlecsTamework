@@ -341,6 +341,8 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
 
         long now = System.currentTimeMillis();
         HybridFlightInput.applyHeld(input, config, body.onGround, now);
+        flight.setVelocityY(HybridFlightInput.verticalSpeedAfterDescent(
+                flight.getMode() == AvatarFlightMode.DESCENDING, input.isCrouching(), flight.getVelocityY()));
         // Avatar mode reads forward intent from the player's own motion, so a glide carries on
         // without a key. The rider here does not move themselves, so read it from the flight.
         double forwardSpeed = -Math.sin(body.yaw) * flight.getVelocityX()

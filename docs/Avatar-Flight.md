@@ -180,7 +180,7 @@ While the freelook key is held the camera orbits the creature and the creature k
 
 Combat abilities run on the creature, not on the rider, as a `Primary` interaction chain like the creature's own attacks. They aim along the rider's camera, or along the heading the creature holds while the freelook key is down, use the same `CooldownSeconds` and show on the flight HUD. A root written for avatar mode works when it does not need player-only state. Particles that name nodes of the flight model need the flight model variant (`Model.ApplyModel` with `RiderVisual.ShowRider`). Damage counts as the creature's, so the rider gets no player kill credit.
 
-In the air the creature keeps gliding forward with no key held, trading speed and height with the look pitch as in avatar mode. It hovers once it has stopped. On the ground W, S, A and D walk relative to the camera. The creature turns to face the way it walks, so strafing does not turn the camera, and it backs up slower than it walks forward.
+The descend key sinks the creature only while it is held; on release the creature levels off and glides on. In the air the creature keeps gliding forward with no key held, trading speed and height with the look pitch as in avatar mode. It hovers once it has stopped. On the ground W, S, A and D walk relative to the camera. The creature turns to face the way it walks, so strafing does not turn the camera, and it backs up slower than it walks forward.
 
 The beta does not include flight XP, launch and boost VFX, audio, trails, or live refresh of the rider's armour. A world transfer ends the flight. A singleplayer pause does not: the engine takes a moving rider off their seat while the world is paused, and Tamework seats a rider who is still on the creature again.
 
