@@ -14,6 +14,12 @@
 
 ### Fixed
 
+- A world no longer stops with "Store is currently processing" when an animal turns in place on a server where
+  another mod leaves an entity spawn pending in the game's shared command buffers. The turn animation now plays
+  after Tamework's turning step instead of during it.
+- A world no longer stops with the same error when another mod changes a player's selected hotbar slot from inside
+  its own tick, for example a hoverboard mod switching the held slot. Tamework's E/R input for the held item now
+  updates on the next tick.
 - API: culling an animal that has passed its old-age death, before it dies, reports `ageStage` `SENIOR` in
   `tamework:cull_success` instead of `JUVENILE`. Mods that pay only for raised animals no longer treat it as a baby.
 
