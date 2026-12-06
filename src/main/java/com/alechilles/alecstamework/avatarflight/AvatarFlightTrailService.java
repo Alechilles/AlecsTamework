@@ -69,25 +69,6 @@ public final class AvatarFlightTrailService {
         render(flight, definitions, desired, ref, commandBuffer);
     }
 
-    /** Removes every avatar-flight trail before the flight model is restored. */
-    public static void stopFastGlideTrail(@Nullable AvatarFlightComponent flight,
-                                          @Nonnull Ref<EntityStore> ref,
-                                          @Nonnull Store<EntityStore> store) {
-        if (flight == null) return;
-        TwAvatarFlightConfig config = TwAvatarFlightConfig.resolve(flight.getConfigId());
-        AvatarFlightTrailService service = new AvatarFlightTrailService();
-        TrailDefinitions definitions = service.resolveDefinitions(config.getTrails());
-        ModelComponent modelComponent = store.getComponent(ref, ModelComponent.getComponentType());
-        if (modelComponent != null && modelComponent.getModel() != null) {
-            Model updated = AvatarFlightModelTrailComposer.withTrails(
-                    modelComponent.getModel(), definitions.managedGroups(), null);
-            store.putComponent(ref, ModelComponent.getComponentType(), new ModelComponent(updated));
-        }
-        flight.setFastGlideTrailChainId(0);
-        flight.setBurstTrailUntilMs(0L);
-        flight.setActiveTrailRootInteraction("");
-    }
-
     @Nonnull
     private static Definition triggeredBurst(@Nonnull AvatarFlightController.Output output,
                                                @Nonnull TrailDefinitions definitions) {

@@ -8,15 +8,14 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Covers who can see a hybrid rider. */
+/** Covers who can see a flying rider. */
 class HybridRiderVisibilityFilterTest {
     private final Ref<EntityStore> rider = new Ref<>(null, 1);
     private final Ref<EntityStore> otherPlayer = new Ref<>(null, 2);
 
     @Test
-    void hybridRiderWithStandInIsHiddenFromOthersButNotFromThemselves() {
+    void riderWithStandInIsHiddenFromOthersButNotFromThemselves() {
         AvatarFlightComponent flight = new AvatarFlightComponent();
-        flight.setHybrid(true);
         flight.setHybridStandInShown(true);
 
         assertTrue(HybridRiderVisibilityFilter.hides(otherPlayer, rider, flight));
@@ -24,16 +23,14 @@ class HybridRiderVisibilityFilterTest {
     }
 
     @Test
-    void hybridRiderWithoutStandInStaysVisible() {
+    void riderWithoutStandInStaysVisible() {
         AvatarFlightComponent flight = new AvatarFlightComponent();
-        flight.setHybrid(true);
 
         assertFalse(HybridRiderVisibilityFilter.hides(otherPlayer, rider, flight));
     }
 
     @Test
-    void avatarRiderAndPlayersWithoutFlightStayVisible() {
-        assertFalse(HybridRiderVisibilityFilter.hides(otherPlayer, rider, new AvatarFlightComponent()));
+    void playerWithoutFlightStaysVisible() {
         assertFalse(HybridRiderVisibilityFilter.hides(otherPlayer, rider, null));
     }
 }

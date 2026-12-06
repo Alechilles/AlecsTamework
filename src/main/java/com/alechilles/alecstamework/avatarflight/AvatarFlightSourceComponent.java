@@ -78,9 +78,6 @@ public final class AvatarFlightSourceComponent implements Component<EntityStore>
             .append(new KeyedCodec<>("SchemaVersion", Codec.INTEGER),
                     AvatarFlightSourceComponent::setSchemaVersion,
                     AvatarFlightSourceComponent::getSchemaVersion).add()
-            .append(new KeyedCodec<>("Hybrid", Codec.BOOLEAN),
-                    AvatarFlightSourceComponent::setHybrid,
-                    AvatarFlightSourceComponent::isHybrid).add()
             .append(new KeyedCodec<>("OriginalModelId", Codec.STRING),
                     AvatarFlightSourceComponent::setOriginalModelId,
                     AvatarFlightSourceComponent::getOriginalModelId).add()
@@ -109,7 +106,6 @@ public final class AvatarFlightSourceComponent implements Component<EntityStore>
     private boolean wasInvulnerable;
     private AvatarFlightMountPhase phase = AvatarFlightMountPhase.PREPARING;
     private int schemaVersion = 2;
-    private boolean hybrid;
     private String originalModelId = "";
     private float originalModelScale;
     /** Not persisted: after a restart the source is restored by recovery, never resumed. */
@@ -184,9 +180,6 @@ public final class AvatarFlightSourceComponent implements Component<EntityStore>
     public void setPhaseName(@Nullable String value) { phase = AvatarFlightMountPhase.parse(value); }
     public int getSchemaVersion() { return schemaVersion; }
     public void setSchemaVersion(int value) { schemaVersion = Math.max(1, value); }
-    /** True when the player rides this NPC as a passenger instead of taking its model. */
-    public boolean isHybrid() { return hybrid; }
-    public void setHybrid(@Nullable Boolean value) { hybrid = Boolean.TRUE.equals(value); }
     /** The NPC's model asset id before hybrid flight swapped it, or empty when no swap happened. */
     @Nonnull public String getOriginalModelId() { return clean(originalModelId); }
     public void setOriginalModelId(@Nullable String value) { originalModelId = clean(value); }
@@ -212,7 +205,6 @@ public final class AvatarFlightSourceComponent implements Component<EntityStore>
         copy.wasInvulnerable = wasInvulnerable;
         copy.phase = getPhase();
         copy.schemaVersion = schemaVersion;
-        copy.hybrid = hybrid;
         copy.originalModelId = originalModelId;
         copy.originalModelScale = originalModelScale;
         hybridBody.copyInto(copy.hybridBody);

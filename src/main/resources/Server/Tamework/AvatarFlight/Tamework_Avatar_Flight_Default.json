@@ -3,14 +3,12 @@
   "Priority": 0,
   "Model": {
     "ApplyModel": true,
-    "ModelId": "NordicDrake",
-    "Scale": 1.0
+    "ModelId": "NordicDrake"
   },
   "Input": {
     "IntentTimeoutMs": 750.0,
     "ForwardDeadzone": 0.25,
-    "StrafeDeadzone": 0.25,
-    "AirborneJumpActivationDelayMs": 250.0
+    "StrafeDeadzone": 0.25
   },
   "Movement": {
     "GroundedMoveSpeed": 8.0,
@@ -20,7 +18,6 @@
     "NeutralGlideAcceleration": 4.0,
     "NeutralGlideDeceleration": 0.15,
     "GlideStartKickSpeed": 1.5,
-    "ForwardAcceleration": 18.0,
     "MaxBackwardSpeed": 3.0,
     "BackwardAcceleration": 8.0,
     "AirbrakeDeceleration": 18.0,
@@ -61,8 +58,6 @@
   },
   "Launch": {
     "Enabled": true,
-    "PreferredInput": "CrouchHold",
-    "FallbackInput": "CrouchHold",
     "MinChargeMs": 500.0,
     "MaxChargeMs": 3000.0,
     "ChargeExponent": 0.65,
@@ -140,52 +135,12 @@
     "HudEnabled": true,
     "HudResendIntervalMs": 100.0
   },
-  "Animation": {
-    "IdleAnimation": "FlyIdle",
-    "FlightAnimation": "Fly",
-    "FastFlightAnimation": "FlyFast",
-    "ResendIntervalMs": 250.0,
-    "SuppressNonMovementAnimations": true,
-    "SuppressActionAnimation": true,
-    "SuppressStatusAnimation": true,
-    "SuppressEmoteAnimation": true,
-    "SuppressFaceAnimation": false,
-    "SuppressionIntervalMs": 100.0,
-    "PoseAnimationsEnabled": false,
-    "PitchPoseSlot": "Status",
-    "RollPoseSlot": "Emote",
-    "PitchUpPoseAnimation": "",
-    "PitchDownPoseAnimation": "",
-    "BankLeftPoseAnimation": "",
-    "BankRightPoseAnimation": "",
-    "PitchUpBankLeftPoseAnimation": "",
-    "PitchUpBankRightPoseAnimation": "",
-    "PitchDownBankLeftPoseAnimation": "",
-    "PitchDownBankRightPoseAnimation": "",
-    "PitchPoseThresholdDegrees": 8.0,
-    "RollPoseThresholdDegrees": 5.0,
-    "PoseResendIntervalMs": 250.0
-  },
-  "AbilityAnimation": {
-    "Enabled": true,
-    "Slot": "Action",
-    "UpwardBoostAnimation": "",
-    "UpwardBoostDurationMs": 650.0,
-    "ForwardBoostAnimation": "",
-    "ForwardBoostDurationMs": 700.0,
-    "AirbrakeAnimation": "",
-    "AirbrakeDurationMs": 500.0
-  },
   "RiderVisual": {
-    "HideOwnerEquipment": true,
-    "HideOwnerArmor": true,
-    "HideOwnerHands": true,
     "ShowRider": false,
     "IncludeAppearanceAttachments": true,
     "SeatOffsetX": 0.0,
     "SeatOffsetY": 1.35,
-    "SeatOffsetZ": -0.25,
-    "EquipmentResendIntervalMs": 250.0
+    "SeatOffsetZ": -0.25
   },
   "Mounting": {
     "DismountHoldMs": 750.0,
@@ -194,7 +149,6 @@
     "PlayerDismountOffset": 1.75
   },
   "Debug": {
-    "LogControllerTicks": true,
-    "LogInputTransitions": false
+    "LogControllerTicks": true
   }
 }

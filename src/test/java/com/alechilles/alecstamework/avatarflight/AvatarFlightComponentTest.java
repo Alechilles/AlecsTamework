@@ -109,28 +109,6 @@ class AvatarFlightComponentTest {
     }
 
     @Test
-    void cloneAndClearPreserveAbilityAnimationStateContract() {
-        AvatarFlightComponent component = new AvatarFlightComponent("default", 1000L);
-        component.setAbilityAnimationId("Dragon_Flap");
-        component.setAbilityAnimationSlot("Movement");
-        component.setAbilityAnimationKind("UPWARD_BOOST");
-        component.setAbilityAnimationUntilMs(-250L);
-
-        AvatarFlightComponent clone = component.clone();
-
-        assertEquals("Dragon_Flap", clone.getAbilityAnimationId());
-        assertEquals("Movement", clone.getAbilityAnimationSlot());
-        assertEquals("UPWARD_BOOST", clone.getAbilityAnimationKind());
-        assertEquals(-250L, clone.getAbilityAnimationUntilMs());
-
-        clone.clearAbilityAnimationState();
-        assertEquals("", clone.getAbilityAnimationId());
-        assertEquals("Action", clone.getAbilityAnimationSlot());
-        assertEquals("", clone.getAbilityAnimationKind());
-        assertEquals(0L, clone.getAbilityAnimationUntilMs());
-    }
-
-    @Test
     void clonePreservesInventoryGuardState() {
         AvatarFlightComponent component = new AvatarFlightComponent("default", 1000L);
         component.setLockedHotbarSlot(3);
@@ -140,21 +118,6 @@ class AvatarFlightComponentTest {
 
         assertEquals(3, clone.getLockedHotbarSlot());
         assertEquals(0, clone.getPreviousUtilitySlot());
-    }
-
-    @Test
-    void cloneAndClearPreserveGroundedMovementOverrideState() {
-        AvatarFlightComponent component = new AvatarFlightComponent("default", 1000L);
-        component.captureGroundedBaseSpeed(5.5);
-
-        AvatarFlightComponent clone = component.clone();
-
-        assertTrue(clone.isGroundedMoveSpeedApplied());
-        assertEquals(5.5, clone.getOriginalGroundedBaseSpeed(), EPSILON);
-
-        clone.clearGroundedBaseSpeed();
-        assertFalse(clone.isGroundedMoveSpeedApplied());
-        assertEquals(0.0, clone.getOriginalGroundedBaseSpeed(), EPSILON);
     }
 
     @Test

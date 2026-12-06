@@ -80,9 +80,7 @@ public final class AvatarFlightSourceRecoverySystem extends EntityTickingSystem<
             if (!sourceRef.isValid()) return;
             AvatarFlightSourceComponent current = bufferStore.getComponent(sourceRef, sourceType);
             if (current == null) return;
-            if (current.isHybrid()) {
-                releaseOrphanedHybridRider(bufferStore, sourceRef, current);
-            }
+            releaseOrphanedHybridRider(bufferStore, sourceRef, current);
             parking.restore(bufferStore, sourceRef, current,
                     current.getOriginX(), current.getOriginY(), current.getOriginZ(), current.getOriginYaw());
             bufferStore.tryRemoveComponent(sourceRef, sourceType);

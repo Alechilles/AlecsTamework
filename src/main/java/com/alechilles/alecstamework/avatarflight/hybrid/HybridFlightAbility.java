@@ -1,12 +1,13 @@
 package com.alechilles.alecstamework.avatarflight.hybrid;
 
+import com.alechilles.alecstamework.activity.ActivityRuntime;
+import com.alechilles.alecstamework.api.ActivityIds;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightCombatAbilityResolver;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightComponent;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightMountSessionComponent;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightSourceComponent;
 import com.alechilles.alecstamework.config.assets.AvatarFlightCombatAbilitySlot;
 import com.alechilles.alecstamework.config.assets.TwAvatarFlightConfig;
-import com.alechilles.alecstamework.interactions.TameworkAvatarFlightCombatAbilityInteraction;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
@@ -69,8 +70,8 @@ final class HybridFlightAbility {
         InteractionContext context = InteractionContext.forInteraction(manager, npcRef, InteractionType.Primary, store);
         manager.queueExecuteChain(manager.initChain(InteractionType.Primary, context, root, false));
         UUIDComponent identity = store.getComponent(riderRef, UUIDComponent.getComponentType());
-        TameworkAvatarFlightCombatAbilityInteraction.publishAcceptedAbility(
-                identity == null ? null : identity.getUuid(), flight.getConfigId(), slot,
+        ActivityRuntime.publishAvatarFlight(ActivityIds.FLIGHT_COMBAT_ABILITY,
+                identity == null ? null : identity.getUuid(), flight.getConfigId(), slot.getSerializedKey(),
                 ability.rootInteractionId());
     }
 

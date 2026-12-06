@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class AvatarFlightMovementSystemTest {
+class AvatarFlightSimulationTest {
     private static final double EPSILON = 0.00001;
     private static final UUID PLAYER = UUID.fromString(
             "10000000-0000-0000-0000-000000000701");
@@ -40,7 +40,7 @@ class AvatarFlightMovementSystemTest {
                 new ManagedActivityConfigRegistry(
                         new PopulationGroupConfigRegistry()));
 
-        AvatarFlightMovementSystem.publishAcceptedActions(
+        AvatarFlightTickEffects.publishAcceptedActions(
                 activityOutput(true, true, true, true),
                 PLAYER,
                 "NordicDrakeFlight");
@@ -70,7 +70,7 @@ class AvatarFlightMovementSystemTest {
                 new ManagedActivityConfigRegistry(
                         new PopulationGroupConfigRegistry()));
 
-        AvatarFlightMovementSystem.publishAcceptedActions(
+        AvatarFlightTickEffects.publishAcceptedActions(
                 activityOutput(false, false, false, false),
                 PLAYER,
                 "NordicDrakeFlight");
@@ -188,22 +188,6 @@ class AvatarFlightMovementSystemTest {
     }
 
     @Test
-    void groundedMovementIntentRequiresGroundedInputBeyondDeadzone() {
-        TwAvatarFlightConfig config = TwAvatarFlightConfig.defaultConfig();
-
-        assertFalse(AvatarFlightMovementSystem.hasGroundedMovementIntent(
-                movementInput(0.0, 0.0, true), config));
-        assertFalse(AvatarFlightMovementSystem.hasGroundedMovementIntent(
-                movementInput(config.getInput().getForwardDeadzone(), 0.0, true), config));
-        assertTrue(AvatarFlightMovementSystem.hasGroundedMovementIntent(
-                movementInput(config.getInput().getForwardDeadzone() + 0.01, 0.0, true), config));
-        assertTrue(AvatarFlightMovementSystem.hasGroundedMovementIntent(
-                movementInput(0.0, -config.getInput().getStrafeDeadzone() - 0.01, true), config));
-        assertFalse(AvatarFlightMovementSystem.hasGroundedMovementIntent(
-                movementInput(1.0, 0.0, false), config));
-    }
-
-    @Test
     void boostCostMultiplierChangesOnlyForwardBoostSpend() throws Exception {
         TwAvatarFlightConfig config = TwAvatarFlightConfig.defaultConfig();
         AvatarFlightProgressionTuning tuning = new AvatarFlightProgressionTuning(1.0, 1.0, 0.88, 1.0, 1.0, 1.0);
@@ -226,15 +210,15 @@ class AvatarFlightMovementSystemTest {
         AvatarFlightSourceComponent validSource = new AvatarFlightSourceComponent("player-uuid", "Original_Role", 4);
         validSource.setPhase(AvatarFlightMountPhase.ACTIVE);
 
-        assertTrue(AvatarFlightMovementSystem.hasValidFlightXpSource(
+        assertTrue(AvatarFlightTickEffects.hasValidFlightXpSource(
                 validSession, validSource, "player-uuid", "world-a", true));
-        assertFalse(AvatarFlightMovementSystem.hasValidFlightXpSource(
+        assertFalse(AvatarFlightTickEffects.hasValidFlightXpSource(
                 null, validSource, "player-uuid", "world-a", true));
-        assertFalse(AvatarFlightMovementSystem.hasValidFlightXpSource(
+        assertFalse(AvatarFlightTickEffects.hasValidFlightXpSource(
                 validSession, validSource, "player-uuid", "world-b", true));
-        assertFalse(AvatarFlightMovementSystem.hasValidFlightXpSource(
+        assertFalse(AvatarFlightTickEffects.hasValidFlightXpSource(
                 validSession, validSource, "other-player", "world-a", true));
-        assertFalse(AvatarFlightMovementSystem.hasValidFlightXpSource(
+        assertFalse(AvatarFlightTickEffects.hasValidFlightXpSource(
                 validSession, validSource, "player-uuid", "world-a", false));
     }
 
@@ -247,17 +231,17 @@ class AvatarFlightMovementSystemTest {
         source.setPhase(AvatarFlightMountPhase.ACTIVE);
 
         session.setRuntimeEpoch("stale-runtime");
-        assertFalse(AvatarFlightMovementSystem.hasValidFlightXpSource(
+        assertFalse(AvatarFlightTickEffects.hasValidFlightXpSource(
                 session, source, "player-uuid", "world-a", true));
 
         session.setRuntimeEpoch(AvatarFlightRuntimeEpoch.current());
         source.setRuntimeEpoch("stale-runtime");
-        assertFalse(AvatarFlightMovementSystem.hasValidFlightXpSource(
+        assertFalse(AvatarFlightTickEffects.hasValidFlightXpSource(
                 session, source, "player-uuid", "world-a", true));
 
         source.setRuntimeEpoch(AvatarFlightRuntimeEpoch.current());
         source.setPhase(AvatarFlightMountPhase.RESTORING);
-        assertFalse(AvatarFlightMovementSystem.hasValidFlightXpSource(
+        assertFalse(AvatarFlightTickEffects.hasValidFlightXpSource(
                 session, source, "player-uuid", "world-a", true));
     }
 
@@ -269,15 +253,15 @@ class AvatarFlightMovementSystemTest {
         session.setPhase(AvatarFlightMountPhase.ACTIVE);
         AvatarFlightSourceComponent source = new AvatarFlightSourceComponent("player-uuid", "Original_Role", 4);
         source.setPhase(AvatarFlightMountPhase.ACTIVE);
-        AvatarFlightMovementSystem.FlightXpSourceResolution resolved =
-                AvatarFlightMovementSystem.resolveValidatedFlightXpSource(
+        AvatarFlightTickEffects.FlightXpSourceResolution resolved =
+                AvatarFlightTickEffects.resolveValidatedFlightXpSource(
                         session, sourceRef, source, "player-uuid", "world-a");
         AtomicReference<Ref<com.hypixel.hytale.server.core.universe.world.storage.EntityStore>> awardedRef =
                 new AtomicReference<>();
         AtomicReference<String> awardedRole = new AtomicReference<>();
         AtomicReference<CompanionXpSource> awardedSource = new AtomicReference<>();
 
-        AvatarFlightMovementSystem.awardQualifiedFlightXp(
+        AvatarFlightTickEffects.awardQualifiedFlightXp(
                 resolved.recipient(),
                 resolved.originalRoleId(),
                 2.5d,
@@ -301,39 +285,33 @@ class AvatarFlightMovementSystemTest {
                 AvatarFlightMode.FORWARD_FLIGHT, 0.0, 0.0, 0.0, 0L, 0L,
                 true, false, false, false, false, 0.0, 0.0);
 
-        assertTrue(AvatarFlightMovementSystem.qualifiesForFlightXp(fastOutput, true));
-        assertFalse(AvatarFlightMovementSystem.qualifiesForFlightXp(slowOutput, true));
-        assertFalse(AvatarFlightMovementSystem.qualifiesForFlightXp(fastOutput, false));
+        assertTrue(AvatarFlightTickEffects.qualifiesForFlightXp(fastOutput, true));
+        assertFalse(AvatarFlightTickEffects.qualifiesForFlightXp(slowOutput, true));
+        assertFalse(AvatarFlightTickEffects.qualifiesForFlightXp(fastOutput, false));
     }
 
     private static AvatarFlightController.Input authorizeVigour(AvatarFlightController.Input input,
                                                                AvatarFlightComponent flight,
                                                                TwAvatarFlightConfig config,
                                                                long now) throws Exception {
-        Method method = AvatarFlightMovementSystem.class.getDeclaredMethod(
+        Method method = AvatarFlightSimulation.class.getDeclaredMethod(
                 "authorizeVigour",
                 AvatarFlightController.Input.class,
                 AvatarFlightComponent.class,
                 TwAvatarFlightConfig.class,
+                AvatarFlightProgressionTuning.class,
                 long.class
         );
         method.setAccessible(true);
-        return (AvatarFlightController.Input) method.invoke(null, input, flight, config, now);
+        return (AvatarFlightController.Input) method.invoke(
+                null, input, flight, config, AvatarFlightProgressionTuning.neutral(), now);
     }
 
     private static void spendAppliedVigour(AvatarFlightComponent flight,
                                            TwAvatarFlightConfig config,
                                            AvatarFlightController.Output output,
                                            long now) throws Exception {
-        Method method = AvatarFlightMovementSystem.class.getDeclaredMethod(
-                "spendAppliedVigour",
-                AvatarFlightComponent.class,
-                TwAvatarFlightConfig.class,
-                AvatarFlightController.Output.class,
-                long.class
-        );
-        method.setAccessible(true);
-        method.invoke(null, flight, config, output, now);
+        spendAppliedVigour(flight, config, AvatarFlightProgressionTuning.neutral(), output, now);
     }
 
     private static void spendAppliedVigour(AvatarFlightComponent flight,
@@ -341,7 +319,7 @@ class AvatarFlightMovementSystemTest {
                                            AvatarFlightProgressionTuning tuning,
                                            AvatarFlightController.Output output,
                                            long now) throws Exception {
-        Method method = AvatarFlightMovementSystem.class.getDeclaredMethod(
+        Method method = AvatarFlightSimulation.class.getDeclaredMethod(
                 "spendAppliedVigour",
                 AvatarFlightComponent.class,
                 TwAvatarFlightConfig.class,
@@ -363,25 +341,6 @@ class AvatarFlightMovementSystemTest {
                 sprint,
                 airbrake,
                 false,
-                0.0,
-                0.0,
-                true,
-                true
-        );
-    }
-
-    private static AvatarFlightController.Input movementInput(double forwardAxis,
-                                                               double strafeAxis,
-                                                               boolean onGround) {
-        return new AvatarFlightController.Input(
-                forwardAxis,
-                strafeAxis,
-                0.0,
-                false,
-                false,
-                false,
-                false,
-                onGround,
                 0.0,
                 0.0,
                 true,

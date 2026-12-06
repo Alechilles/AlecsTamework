@@ -18,9 +18,7 @@ final class TwAvatarFlightConfigInheritance {
                                    @Nonnull Set<String> top,
                                    @Nullable Map<String, Set<String>> nestedByTop) {
         if (!top.contains("Enabled")) target.enabled = parent.enabled;
-        if (!top.contains("Underwater")) target.underwater = parent.underwater;
         if (!top.contains("Priority")) target.priority = parent.priority;
-        if (!top.contains("Mode")) target.mode = parent.mode;
         inheritModel(target, parent, nested(nestedByTop, "Model"), top);
         inheritInput(target, parent, nested(nestedByTop, "Input"), top);
         inheritMovement(target, parent, nested(nestedByTop, "Movement"), top);
@@ -32,8 +30,6 @@ final class TwAvatarFlightConfigInheritance {
         inheritAudio(target, parent, nested(nestedByTop, "Audio"), top);
         inheritTrails(target, parent, nested(nestedByTop, "Trails"), top);
         inheritVigour(target, parent, nested(nestedByTop, "Vigour"), top);
-        inheritAnimation(target, parent, nested(nestedByTop, "Animation"), top);
-        inheritAbilityAnimation(target, parent, nested(nestedByTop, "AbilityAnimation"), top);
         inheritRiderVisual(target, parent, nested(nestedByTop, "RiderVisual"), top);
         inheritMounting(target, parent, nested(nestedByTop, "Mounting"), top);
         inheritHybrid(target, parent, nested(nestedByTop, "Hybrid"), top);
@@ -47,11 +43,6 @@ final class TwAvatarFlightConfigInheritance {
         else if (keys != null && target.model != null && parent.model != null) {
             if (!keys.contains("ApplyModel")) target.model.applyModel = parent.model.applyModel;
             if (!keys.contains("ModelId")) target.model.modelId = parent.model.modelId;
-            if (!keys.contains("Scale")) target.model.scale = parent.model.scale;
-            if (!keys.contains("CameraPositionOffset")) {
-                target.model.cameraPositionOffset = parent.model.cameraPositionOffset;
-            }
-            if (!keys.contains("EyeHeight")) target.model.eyeHeight = parent.model.eyeHeight;
         }
     }
 
@@ -62,9 +53,6 @@ final class TwAvatarFlightConfigInheritance {
             if (!keys.contains("IntentTimeoutMs")) target.input.intentTimeoutMs = parent.input.intentTimeoutMs;
             if (!keys.contains("ForwardDeadzone")) target.input.forwardDeadzone = parent.input.forwardDeadzone;
             if (!keys.contains("StrafeDeadzone")) target.input.strafeDeadzone = parent.input.strafeDeadzone;
-            if (!keys.contains("AirborneJumpActivationDelayMs")) {
-                target.input.airborneJumpActivationDelayMs = parent.input.airborneJumpActivationDelayMs;
-            }
         }
     }
 
@@ -79,7 +67,6 @@ final class TwAvatarFlightConfigInheritance {
             if (!keys.contains("NeutralGlideAcceleration")) target.movement.neutralGlideAcceleration = parent.movement.neutralGlideAcceleration;
             if (!keys.contains("NeutralGlideDeceleration")) target.movement.neutralGlideDeceleration = parent.movement.neutralGlideDeceleration;
             if (!keys.contains("GlideStartKickSpeed")) target.movement.glideStartKickSpeed = parent.movement.glideStartKickSpeed;
-            if (!keys.contains("ForwardAcceleration")) target.movement.forwardAcceleration = parent.movement.forwardAcceleration;
             if (!keys.contains("MaxBackwardSpeed")) target.movement.maxBackwardSpeed = parent.movement.maxBackwardSpeed;
             if (!keys.contains("BackwardAcceleration")) target.movement.backwardAcceleration = parent.movement.backwardAcceleration;
             if (!keys.contains("AirbrakeDeceleration")) target.movement.airbrakeDeceleration = parent.movement.airbrakeDeceleration;
@@ -184,46 +171,10 @@ final class TwAvatarFlightConfigInheritance {
         }
     }
 
-    private static void inheritAnimation(TwAvatarFlightConfig target, TwAvatarFlightConfig parent,
-                                         @Nullable Set<String> keys, Set<String> top) {
-        if (!top.contains("Animation")) target.animation = parent.animation;
-        else if (keys != null && target.animation != null && parent.animation != null) {
-            TwAvatarFlightConfig.AnimationSettings child = target.animation;
-            TwAvatarFlightConfig.AnimationSettings inherited = parent.animation;
-            if (!keys.contains("IdleAnimation")) child.idleAnimation = inherited.idleAnimation;
-            if (!keys.contains("FlightAnimation")) child.flightAnimation = inherited.flightAnimation;
-            if (!keys.contains("FastFlightAnimation")) child.fastFlightAnimation = inherited.fastFlightAnimation;
-            if (!keys.contains("ResendIntervalMs")) child.resendIntervalMs = inherited.resendIntervalMs;
-            if (!keys.contains("SuppressNonMovementAnimations")) child.suppressNonMovementAnimations = inherited.suppressNonMovementAnimations;
-            if (!keys.contains("SuppressActionAnimation")) child.suppressActionAnimation = inherited.suppressActionAnimation;
-            if (!keys.contains("SuppressStatusAnimation")) child.suppressStatusAnimation = inherited.suppressStatusAnimation;
-            if (!keys.contains("SuppressEmoteAnimation")) child.suppressEmoteAnimation = inherited.suppressEmoteAnimation;
-            if (!keys.contains("SuppressFaceAnimation")) child.suppressFaceAnimation = inherited.suppressFaceAnimation;
-            if (!keys.contains("SuppressionIntervalMs")) child.suppressionIntervalMs = inherited.suppressionIntervalMs;
-            if (!keys.contains("PoseAnimationsEnabled")) child.poseAnimationsEnabled = inherited.poseAnimationsEnabled;
-            if (!keys.contains("PitchPoseSlot")) child.pitchPoseSlot = inherited.pitchPoseSlot;
-            if (!keys.contains("RollPoseSlot")) child.rollPoseSlot = inherited.rollPoseSlot;
-            if (!keys.contains("PitchUpPoseAnimation")) child.pitchUpPoseAnimation = inherited.pitchUpPoseAnimation;
-            if (!keys.contains("PitchDownPoseAnimation")) child.pitchDownPoseAnimation = inherited.pitchDownPoseAnimation;
-            if (!keys.contains("BankLeftPoseAnimation")) child.bankLeftPoseAnimation = inherited.bankLeftPoseAnimation;
-            if (!keys.contains("BankRightPoseAnimation")) child.bankRightPoseAnimation = inherited.bankRightPoseAnimation;
-            if (!keys.contains("PitchUpBankLeftPoseAnimation")) child.pitchUpBankLeftPoseAnimation = inherited.pitchUpBankLeftPoseAnimation;
-            if (!keys.contains("PitchUpBankRightPoseAnimation")) child.pitchUpBankRightPoseAnimation = inherited.pitchUpBankRightPoseAnimation;
-            if (!keys.contains("PitchDownBankLeftPoseAnimation")) child.pitchDownBankLeftPoseAnimation = inherited.pitchDownBankLeftPoseAnimation;
-            if (!keys.contains("PitchDownBankRightPoseAnimation")) child.pitchDownBankRightPoseAnimation = inherited.pitchDownBankRightPoseAnimation;
-            if (!keys.contains("PitchPoseThresholdDegrees")) child.pitchPoseThresholdDegrees = inherited.pitchPoseThresholdDegrees;
-            if (!keys.contains("RollPoseThresholdDegrees")) child.rollPoseThresholdDegrees = inherited.rollPoseThresholdDegrees;
-            if (!keys.contains("PoseResendIntervalMs")) child.poseResendIntervalMs = inherited.poseResendIntervalMs;
-        }
-    }
-
     private static void inheritRiderVisual(TwAvatarFlightConfig target, TwAvatarFlightConfig parent,
                                            @Nullable Set<String> keys, Set<String> top) {
         if (!top.contains("RiderVisual")) target.riderVisual = parent.riderVisual;
         else if (keys != null && target.riderVisual != null && parent.riderVisual != null) {
-            if (!keys.contains("HideOwnerEquipment")) target.riderVisual.hideOwnerEquipment = parent.riderVisual.hideOwnerEquipment;
-            if (!keys.contains("HideOwnerArmor")) target.riderVisual.hideOwnerArmor = parent.riderVisual.hideOwnerArmor;
-            if (!keys.contains("HideOwnerHands")) target.riderVisual.hideOwnerHands = parent.riderVisual.hideOwnerHands;
             if (!keys.contains("ShowRider")) target.riderVisual.showRider = parent.riderVisual.showRider;
             if (!keys.contains("IncludeAppearanceAttachments")) {
                 target.riderVisual.includeAppearanceAttachments = parent.riderVisual.includeAppearanceAttachments;
@@ -231,18 +182,6 @@ final class TwAvatarFlightConfigInheritance {
             if (!keys.contains("SeatOffsetX")) target.riderVisual.seatOffsetX = parent.riderVisual.seatOffsetX;
             if (!keys.contains("SeatOffsetY")) target.riderVisual.seatOffsetY = parent.riderVisual.seatOffsetY;
             if (!keys.contains("SeatOffsetZ")) target.riderVisual.seatOffsetZ = parent.riderVisual.seatOffsetZ;
-            if (!keys.contains("EquipmentResendIntervalMs")) target.riderVisual.equipmentResendIntervalMs = parent.riderVisual.equipmentResendIntervalMs;
-        }
-    }
-
-    private static void inheritAbilityAnimation(TwAvatarFlightConfig target,
-                                                TwAvatarFlightConfig parent,
-                                                @Nullable Set<String> keys,
-                                                Set<String> top) {
-        if (!top.contains("AbilityAnimation")) target.abilityAnimation = parent.abilityAnimation;
-        else if (keys != null && parent.abilityAnimation != null) {
-            if (target.abilityAnimation == null) target.abilityAnimation = parent.abilityAnimation;
-            else target.abilityAnimation.inheritMissingFrom(parent.abilityAnimation, keys);
         }
     }
 
@@ -273,7 +212,6 @@ final class TwAvatarFlightConfigInheritance {
         if (!top.contains("Debug")) target.debug = parent.debug;
         else if (keys != null && target.debug != null && parent.debug != null) {
             if (!keys.contains("LogControllerTicks")) target.debug.logControllerTicks = parent.debug.logControllerTicks;
-            if (!keys.contains("LogInputTransitions")) target.debug.logInputTransitions = parent.debug.logInputTransitions;
         }
     }
 

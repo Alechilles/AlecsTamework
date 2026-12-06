@@ -36,14 +36,11 @@ import com.alechilles.alecstamework.avatarflight.AvatarFlightComponent;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightDisconnectRecoveryService;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightInputComponent;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightMountSessionComponent;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightRiderVisualComponent;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightSourceComponent;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightSourceRecoverySystem;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightStaleOwnerRecoveryRegistry;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightSourceVisibilitySystem;
 import com.alechilles.alecstamework.avatarflight.hybrid.HybridFlightInput;
 import com.alechilles.alecstamework.avatarflight.hybrid.HybridFlightInputListener;
-import com.alechilles.alecstamework.avatarflight.hybrid.HybridFlightSystem;
 import com.alechilles.alecstamework.avatarflight.hybrid.HybridRiderDamageSystem;
 import com.alechilles.alecstamework.avatarflight.hybrid.HybridRiderVisibilityFilter;
 import com.alechilles.alecstamework.commands.SpawnBeaconVisualizationService;
@@ -238,7 +235,6 @@ import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
-import com.hypixel.hytale.server.core.modules.entity.tracker.EntityTrackerSystems;
 import java.util.function.Supplier;
 import com.hypixel.hytale.server.core.permissions.PermissionsModule;
 import com.hypixel.hytale.server.core.permissions.provider.HytalePermissionsProvider;
@@ -470,7 +466,6 @@ public class Tamework extends JavaPlugin {
     private ComponentType<EntityStore, TameworkMountedGlideRiderComponent> mountedGlideRiderComponentType;
     private ComponentType<EntityStore, AvatarFlightComponent> avatarFlightComponentType;
     private ComponentType<EntityStore, AvatarFlightInputComponent> avatarFlightInputComponentType;
-    private ComponentType<EntityStore, AvatarFlightRiderVisualComponent> avatarFlightRiderVisualComponentType;
     private ComponentType<EntityStore, AvatarFlightMountSessionComponent> avatarFlightMountSessionComponentType;
     private ComponentType<EntityStore, AvatarFlightSourceComponent> avatarFlightSourceComponentType;
     private ComponentType<EntityStore, TameworkLevelingComponent> levelingComponentType;
@@ -693,7 +688,6 @@ public class Tamework extends JavaPlugin {
         mountedGlideRiderComponentType = components.mountedGlideRider();
         avatarFlightComponentType = components.avatarFlight();
         avatarFlightInputComponentType = components.avatarFlightInput();
-        avatarFlightRiderVisualComponentType = components.avatarFlightRiderVisual();
         avatarFlightMountSessionComponentType = components.avatarFlightMountSession();
         avatarFlightSourceComponentType = components.avatarFlightSource();
         levelingComponentType = components.leveling();
@@ -1306,19 +1300,6 @@ public class Tamework extends JavaPlugin {
                         avatarFlightMountSessionComponentType,
                         UUIDComponent.getComponentType(),
                         DeathComponent.getComponentType()
-                ));
-        deferEntitySystem(TameworkRuntimeModule.AVATAR_FLIGHT,
-                "avatar-flight-source-visibility", () -> new AvatarFlightSourceVisibilitySystem(
-                        avatarFlightSourceComponentType,
-                        EntityTrackerSystems.EntityViewer.getComponentType()
-                ));
-        deferEntitySystem(TameworkRuntimeModule.AVATAR_FLIGHT,
-                "avatar-flight-hybrid-flight", () -> new HybridFlightSystem(
-                        avatarFlightSourceComponentType,
-                        avatarFlightMountSessionComponentType,
-                        avatarFlightComponentType,
-                        avatarFlightInputComponentType,
-                        TransformComponent.getComponentType()
                 ));
         deferEntitySystem(TameworkRuntimeModule.AVATAR_FLIGHT,
                 "avatar-flight-hybrid-rider-damage",
@@ -4191,10 +4172,6 @@ public class Tamework extends JavaPlugin {
 
     public ComponentType<EntityStore, AvatarFlightInputComponent> getAvatarFlightInputComponentType() {
         return avatarFlightInputComponentType;
-    }
-
-    public ComponentType<EntityStore, AvatarFlightRiderVisualComponent> getAvatarFlightRiderVisualComponentType() {
-        return avatarFlightRiderVisualComponentType;
     }
 
     public ComponentType<EntityStore, AvatarFlightMountSessionComponent> getAvatarFlightMountSessionComponentType() {

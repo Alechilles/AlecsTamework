@@ -88,13 +88,7 @@ public final class AvatarFlightNpcParkingService {
         ensure(store, npcRef, Intangible.getComponentType());
         ensure(store, npcRef, Invulnerable.getComponentType());
         removeIfPresent(store, npcRef, Interactable.getComponentType());
-        // A hybrid source stays visible and free: the rider sits on it instead of the reverse.
-        if (!source.isHybrid()) {
-            removeIfPresent(store, npcRef, EntityTrackerSystems.Visible.getComponentType());
-            store.putComponent(npcRef, MountedComponent.getComponentType(),
-                    MountedComponent.forEntity(riderRef, passengerSeatIndex(store, riderRef), null,
-                            new Vector3f(), MovementControllerType.Minecart));
-        }
+        // The source stays visible and free: the rider sits on it.
         source.setPhase(AvatarFlightMountPhase.ACTIVE);
         return true;
     }
@@ -124,11 +118,7 @@ public final class AvatarFlightNpcParkingService {
         if (!npcRef.isValid()) {
             return;
         }
-        if (source.isHybrid()) {
-            restoreHybridModel(store, npcRef, source);
-        } else {
-            removeIfPresent(store, npcRef, MountedComponent.getComponentType());
-        }
+        restoreHybridModel(store, npcRef, source);
         moveNpc(store, npcRef, x, y, z, yaw, 0.0f, 0.0f);
         NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         if (npc != null && npc.getRole() != null && source.getOriginalRoleIndex() >= 0) {

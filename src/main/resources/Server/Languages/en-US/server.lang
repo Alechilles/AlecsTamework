@@ -50,7 +50,7 @@ tamework.ui.settingsAnnouncement.openUnavailable=Unable to open Tamework news ri
 tamework.ui.talents.openUnavailable=Talent page is unavailable right now.
 tamework.ui.talents.noUsableData=This companion has no usable talent data.
 tamework.ui.linkedPanel.removal.confirmTitle={0} {1}
-tamework.ui.flight.crouch=CROUCH
+tamework.ui.flight.space=SPACE
 tamework.ui.notifications.command.respawn.incompatibleSetup=Companion revival is unavailable because its persistence setup is incompatible.
 tamework.ui.notifications.command.respawn.workflowStartFailed=Companion revival failed before its workflow could start.
 tamework.ui.notifications.command.respawn.savedStateInvalid=Companion revival could not validate its saved state.
@@ -1333,14 +1333,12 @@ tamework.commands.debugDespawn.tamework.plugin.not.available=Tamework plugin not
 tamework.commands.debugDespawn.tamework.despawn.diagnostics.logging.role.filter=Tamework despawn diagnostics logging: {0} (role filter: {1})
 tamework.commands.debugDespawn.description=Toggle Tamework companion despawn diagnostics logging (optional role filter).
 tamework.commands.debugDragonFlight.player.uuid.is.not.available=Player UUID is not available.
-tamework.commands.debugDragonFlight.usage.tw.debugdragonflight.on.configid.off.toggle=Usage: /tw debug avatar dragon-flight [on [configId] | off | toggle | status | inputprobe [on|off|toggle|status] | flightprobe [on|off|toggle|status]]
-tamework.commands.debugDragonFlight.client.flight.probe.active.inputlog=Client flight probe: active={0} inputLog={1}
-tamework.commands.debugDragonFlight.usage.tw.debugdragonflight.flightprobe.on.off.toggle=Usage: /tw debug avatar dragon-flight flightprobe [on|off|toggle|status]
+tamework.commands.debugDragonFlight.usage.tw.debugdragonflight.on.configid.off.toggle=Usage: /tw debug avatar dragon-flight [off | status | inputprobe [on|off|toggle|status]]
 tamework.commands.debugDragonFlight.input.probe.active=Input probe: active={0}
 tamework.commands.debugDragonFlight.input.probe.disabled=Input probe disabled.
 tamework.commands.debugDragonFlight.input.probe.enabled=Input probe enabled.
 tamework.commands.debugDragonFlight.usage.tw.debugdragonflight.inputprobe.on.off.toggle=Usage: /tw debug avatar dragon-flight inputprobe [on|off|toggle|status]
-tamework.commands.debugDragonFlight.description=Toggle transformed-player dragon flight testing.
+tamework.commands.debugDragonFlight.description=Inspect or end the current flight for testing.
 tamework.commands.debugFlyingCompanion.tamework.plugin.not.available=Tamework plugin not available.
 tamework.commands.debugFlyingCompanion.tamework.flying.companion.diagnostics.logging=Tamework flying companion diagnostics logging: {0}
 tamework.commands.debugFlyingCompanion.description=Toggle Tamework flying companion diagnostics logging.
@@ -1733,29 +1731,8 @@ tamework.commands.setLevel.result=Set level for NPC {0}: requested={1}, previous
 tamework.commands.setLevel.result.clamped=Set level for NPC {0}: requested={1}, previous={2}, applied={3}/{4}, totalXp={5} (clamped).
 
 
-tamework.commands.debugDragonFlight.result.avatar.flight.component.types.are.not.registered=Avatar flight component types are not registered.
-tamework.commands.debugDragonFlight.result.avatar.flight.is.already.active=Avatar flight is already active.
-tamework.commands.debugDragonFlight.result.hold.flightmaster.s.talisman.before.starting.avatar.flight=Hold Flightmaster's Talisman before starting avatar flight.
-tamework.commands.debugDragonFlight.result.avatar.flight.disabled.but.no.saved.model.or.skin=Avatar flight disabled, but no saved model or skin fallback was available.
-tamework.commands.debugDragonFlight.result.client.flight.probe.failed.movementmanager.is.unavailable=Client flight probe failed: MovementManager is unavailable.
-tamework.commands.debugDragonFlight.result.client.flight.probe.failed.movementstatescomponent.is.unavailable=Client flight probe failed: MovementStatesComponent is unavailable.
-tamework.commands.debugDragonFlight.result.client.flight.probe.failed.player.packet.handler.is.unavailable=Client flight probe failed: Player packet handler is unavailable.
-tamework.commands.debugDragonFlight.result.client.flight.probe.enabled.and.input.logging.enabled=Client flight probe enabled and input logging enabled.
-tamework.commands.debugDragonFlight.result.client.flight.probe.was.not.active=Client flight probe was not active.
-tamework.commands.debugDragonFlight.result.client.flight.probe.disabled.and.movement.settings.restored=Client flight probe disabled and movement settings restored.
-tamework.commands.debugDragonFlight.result.avatar.flight.mount.rejected.source.snapshot.failed=Avatar-flight mount rejected: source_snapshot_failed
-tamework.commands.debugDragonFlight.result.avatar.flight.mount.rejected.session.snapshot.failed=Avatar-flight mount rejected: session_snapshot_failed
-tamework.commands.debugDragonFlight.result.avatar.flight.mount.rejected.component.type.unavailable=Avatar-flight mount rejected: component_type_unavailable
-tamework.commands.debugDragonFlight.result.avatar.flight.mount.failed.while.parking.source.npc=Avatar-flight mount failed while parking source NPC.
 tamework.commands.debugDragonFlight.result.avatar.flight.mount.cleanup.already.in.progress=Avatar-flight mount cleanup already in progress.
 tamework.commands.debugDragonFlight.result.avatar.flight.disabled=Avatar flight disabled.
-tamework.commands.debugDragonFlight.result.avatar.flight.disabled.and.model.restored=Avatar flight disabled and model restored.
-tamework.commands.debugDragonFlight.result.configDisabled=Avatar flight config is disabled: {0}
-tamework.commands.debugDragonFlight.result.modelMissing=Avatar flight model asset not found: {0}
-tamework.commands.debugDragonFlight.result.enabled=Avatar flight enabled with {0}
-tamework.commands.debugDragonFlight.result.mounted=Avatar flight mounted with {0}
-tamework.commands.debugDragonFlight.result.mountRejected=Avatar-flight mount rejected: {0}
-tamework.commands.debugDragonFlight.result.mountRestored=Avatar-flight mount restored; player flight state was already absent. {0}
 tamework.commands.debugDragonFlight.result.unavailable=The flight action could not be completed.
 tamework.commands.debugDragonFlight.statusHeading=Avatar flight:
 tamework.commands.getFlockDebug.heading=Flock debug for NPC

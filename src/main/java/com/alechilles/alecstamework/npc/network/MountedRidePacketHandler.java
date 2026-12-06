@@ -3,7 +3,6 @@ package com.alechilles.alecstamework.npc.network;
 import com.alechilles.alecstamework.Tamework;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightMountLifecycleService;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightMountSessionComponent;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightPacketInputCapture;
 import com.alechilles.alecstamework.debug.PlayerInputDebugProbe;
 import com.alechilles.alecstamework.npc.components.TameworkMountedGlideComponent;
 import com.alechilles.alecstamework.npc.components.TameworkMountedGlideRiderComponent;
@@ -65,7 +64,6 @@ public final class MountedRidePacketHandler implements SubPacketHandler {
     private Consumer<ToServerPacket> interactionChainsDelegate;
     private final AvatarFlightMountLifecycleService avatarFlightMountLifecycle =
             new AvatarFlightMountLifecycleService();
-    private final AvatarFlightPacketInputCapture avatarFlightPacketInputCapture = new AvatarFlightPacketInputCapture();
     private final MountedGlidePacketInputCapture glidePacketInputCapture = new MountedGlidePacketInputCapture();
     private final MountedRideInputApplier inputApplier = new MountedRideInputApplier();
     private long lastInputFailureLogMs;
@@ -207,7 +205,6 @@ public final class MountedRidePacketHandler implements SubPacketHandler {
     private void handleClientMovement(@Nonnull ClientMovement packet) {
         swimInputCapture.capture(packet, packetHandler);
         PlayerInputDebugProbe.logClientMovement(packetHandler.getPlayerRef(), packet);
-        avatarFlightPacketInputCapture.capture(packet, packetHandler);
         glidePacketInputCapture.capture(packet, packetHandler);
         if (!tryHandleTameworkClientMovement(packet)) {
             delegate(clientMovementDelegate, packet);

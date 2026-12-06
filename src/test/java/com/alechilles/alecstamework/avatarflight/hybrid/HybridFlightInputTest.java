@@ -33,7 +33,7 @@ class HybridFlightInputTest {
     @Test
     void ascendJumpsAndSprintQueuesOneBoostPerPress() {
         AvatarFlightInputComponent input = new AvatarFlightInputComponent();
-        input.setOnGround(false, 900L);
+        input.setOnGround(false);
 
         press(input, HybridFlightInput.ASCEND_ACTION, 1_000L);
         press(input, HybridFlightInput.SPRINT_ACTION, 1_000L);
@@ -48,7 +48,7 @@ class HybridFlightInputTest {
     @Test
     void airborneDescendCrouches() {
         AvatarFlightInputComponent input = new AvatarFlightInputComponent();
-        input.setOnGround(false, 900L);
+        input.setOnGround(false);
 
         press(input, HybridFlightInput.DESCEND_ACTION, 1_000L);
 
@@ -59,7 +59,7 @@ class HybridFlightInputTest {
     @Test
     void groundedAscendHoldChargesLaunchAndReleaseQueuesItWithoutAHop() {
         AvatarFlightInputComponent input = new AvatarFlightInputComponent();
-        input.setOnGround(true, 900L);
+        input.setOnGround(true);
 
         // The descend key no longer charges the launch, whatever the config names for avatar mode.
         press(input, HybridFlightInput.DESCEND_ACTION, 950L);
@@ -86,7 +86,7 @@ class HybridFlightInputTest {
     @Test
     void shortGroundedAscendPressHopsOnce() {
         AvatarFlightInputComponent input = new AvatarFlightInputComponent();
-        input.setOnGround(true, 900L);
+        input.setOnGround(true);
 
         press(input, HybridFlightInput.ASCEND_ACTION, 1_000L);
         assertFalse(input.consumeHybridHop(1_000L, 250L));
@@ -99,7 +99,7 @@ class HybridFlightInputTest {
     @Test
     void airborneAscendPressDoesNotHop() {
         AvatarFlightInputComponent input = new AvatarFlightInputComponent();
-        input.setOnGround(false, 900L);
+        input.setOnGround(false);
 
         press(input, HybridFlightInput.ASCEND_ACTION, 1_000L);
         release(input, HybridFlightInput.ASCEND_ACTION, 1_120L);

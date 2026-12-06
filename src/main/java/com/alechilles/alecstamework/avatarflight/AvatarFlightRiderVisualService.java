@@ -1,139 +1,22 @@
 package com.alechilles.alecstamework.avatarflight;
 
-import com.alechilles.alecstamework.Tamework;
-import com.alechilles.alecstamework.config.assets.TwAvatarFlightConfig;
-import com.hypixel.hytale.component.CommandBuffer;
-import com.hypixel.hytale.component.ComponentType;
-import com.hypixel.hytale.component.Ref;
-import com.hypixel.hytale.component.RemoveReason;
-import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.asset.type.model.config.Model;
 import com.hypixel.hytale.server.core.asset.type.model.config.ModelAttachment;
-import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
 import com.hypixel.hytale.server.core.modules.entity.player.PlayerSkinComponent;
-import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import java.util.Arrays;
-import java.util.UUID;
-import java.util.logging.Level;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 /**
- * Applies and removes avatar-flight rider visuals from the transformed player model.
+ * Builds the model attachments that draw a stand-in rider on a flight model, and strips them.
  */
 public final class AvatarFlightRiderVisualService {
+    private AvatarFlightRiderVisualService() {
+    }
+
     private static final String PLAYER_MODEL = "Characters/Player.blockymodel";
     private static final String PLAYER_MOUNT_ANCHOR_MODEL =
             "Tamework/AvatarFlight/Rider/Player_MountAnchor.blockymodel";
-
-    public boolean spawn(@Nonnull Store<EntityStore> store,
-                         @Nonnull Ref<EntityStore> ownerRef,
-                         @Nonnull UUID ownerUuid,
-                         @Nonnull TwAvatarFlightConfig config,
-                         @Nullable Model savedModel) {
-        TwAvatarFlightConfig.RiderVisualSettings settings = config.getRiderVisual();
-        ComponentType<EntityStore, AvatarFlightRiderVisualComponent> visualType =
-                AvatarFlightRiderVisualComponent.getComponentType();
-        if (visualType == null) {
-            return false;
-        }
-        remove(store, ownerRef);
-        AvatarFlightEquipmentAttachmentResolver.EquipmentSnapshot equipment =
-                AvatarFlightEquipmentAttachmentResolver.resolveSnapshot(ownerRef, store);
-        store.putComponent(ownerRef, visualType, marker(ownerUuid, null, false, equipment.armorSignature()));
-        if (!settings.isShowRider()) {
-            logRiderAttachmentSkipped("show_rider_disabled", null, null);
-            return false;
-        }
-        if (savedModel == null) {
-            logRiderAttachmentSkipped("missing_saved_model", null, null);
-            return false;
-        }
-        PlayerSkinComponent skin = store.getComponent(ownerRef, PlayerSkinComponent.getComponentType());
-        return appendRiderAttachment(
-                store,
-                ownerRef,
-                savedModel,
-                skin,
-                equipment,
-                settings.isIncludeAppearanceAttachments()
-        );
-    }
-
-    public boolean refresh(@Nonnull CommandBuffer<EntityStore> commandBuffer,
-                           @Nonnull Ref<EntityStore> ownerRef,
-                           @Nonnull Model savedModel,
-                           @Nonnull AvatarFlightEquipmentAttachmentResolver.EquipmentSnapshot equipment,
-                           boolean includeAppearanceAttachments) {
-        ModelComponent component = commandBuffer.getComponent(ownerRef, ModelComponent.getComponentType());
-        if (component == null || component.getModel() == null) {
-            logRiderAttachmentSkipped("missing_owner_model", null, savedModel);
-            return false;
-        }
-        PlayerSkinComponent skin = commandBuffer.getComponent(ownerRef, PlayerSkinComponent.getComponentType());
-        Model strippedModel = modelWithoutRiderAttachments(component.getModel());
-        Model withRider = modelWithRiderAttachment(
-                strippedModel,
-                savedModel,
-                skin,
-                equipment,
-                includeAppearanceAttachments
-        );
-        if (withRider == null) {
-            logRiderAttachmentSkipped("missing_rider_model_texture", strippedModel, savedModel);
-            return false;
-        }
-        commandBuffer.putComponent(ownerRef, ModelComponent.getComponentType(), new ModelComponent(withRider));
-        logRiderAttachment(strippedModel, savedModel, skin, equipment, includeAppearanceAttachments);
-        return true;
-    }
-
-    public void remove(@Nonnull Store<EntityStore> store,
-                       @Nonnull Ref<EntityStore> ownerRef) {
-        ComponentType<EntityStore, AvatarFlightRiderVisualComponent> visualType =
-                AvatarFlightRiderVisualComponent.getComponentType();
-        if (visualType == null) {
-            return;
-        }
-        AvatarFlightRiderVisualComponent visual = store.getComponent(ownerRef, visualType);
-        if (visual == null) {
-            return;
-        }
-        Ref<EntityStore> riderRef = resolveRiderRef(store, visual);
-        if (riderRef != null && riderRef.isValid()) {
-            store.removeEntity(riderRef, RemoveReason.REMOVE);
-        }
-        store.tryRemoveComponent(ownerRef, visualType);
-    }
-
-    private static boolean appendRiderAttachment(
-            @Nonnull Store<EntityStore> store,
-            @Nonnull Ref<EntityStore> ownerRef,
-            @Nonnull Model savedModel,
-            @Nullable PlayerSkinComponent skin,
-            @Nonnull AvatarFlightEquipmentAttachmentResolver.EquipmentSnapshot equipment,
-            boolean includeAppearanceAttachments) {
-        ModelComponent component = store.getComponent(ownerRef, ModelComponent.getComponentType());
-        if (component == null || component.getModel() == null) {
-            logRiderAttachmentSkipped("missing_owner_model", null, savedModel);
-            return false;
-        }
-        Model strippedModel = modelWithoutRiderAttachments(component.getModel());
-        Model withRider = modelWithRiderAttachment(
-                strippedModel,
-                savedModel,
-                skin,
-                equipment,
-                includeAppearanceAttachments
-        );
-        if (withRider == null) {
-            logRiderAttachmentSkipped("missing_rider_model_texture", strippedModel, savedModel);
-            return false;
-        }
-        store.putComponent(ownerRef, ModelComponent.getComponentType(), new ModelComponent(withRider));
-        logRiderAttachment(strippedModel, savedModel, skin, equipment, includeAppearanceAttachments);
-        return true;
-    }
 
     /**
      * Returns {@code baseModel} without old rider attachments and with new ones drawn from the
@@ -355,91 +238,4 @@ public final class AvatarFlightRiderVisualService {
         return attachment != null && PLAYER_MOUNT_ANCHOR_MODEL.equals(attachment.getModel());
     }
 
-    private static void logRiderAttachment(@Nonnull Model baseModel,
-                                           @Nonnull Model savedModel,
-                                           @Nullable PlayerSkinComponent skin,
-                                           @Nonnull AvatarFlightEquipmentAttachmentResolver.EquipmentSnapshot equipment,
-                                           boolean includeAppearanceAttachments) {
-        Tamework instance = Tamework.getInstance();
-        if (instance == null || !instance.isDebugAvatarFlightEnabled() || instance.getLogger() == null) {
-            return;
-        }
-        int savedAttachmentCount = savedModel.getAttachments() == null ? 0 : savedModel.getAttachments().length;
-        AvatarFlightPlayerSkinAttachmentResolver.ResolvedAppearance resolvedAppearance =
-                AvatarFlightPlayerSkinAttachmentResolver.resolve(
-                        skin == null ? null : skin.getPlayerSkin(),
-                        riderAttachmentModel(savedModel.getModel()),
-                        savedModel.getTexture(),
-                        savedModel.getGradientSet(),
-                        savedModel.getGradientId(),
-                        equipment.hiddenCosmetics()
-                );
-        instance.getLogger().at(Level.INFO).log(String.format(
-                "TameworkAvatarFlight debug: riderAttachment baseModelAsset=%s riderModelAsset=%s "
-                        + "riderModel=%s attachmentModel=%s riderTexture=%s riderGradientSet=%s riderGradientId=%s "
-                        + "riderAppearanceAttachmentCount=%s riderSkinAttachmentCount=%s "
-                        + "riderEquipmentAttachmentCount=%s riderHiddenCosmeticCount=%s "
-                        + "includeAppearanceAttachments=%s includedAttachmentCount=%s",
-                baseModel.getModelAssetId(),
-                savedModel.getModelAssetId(),
-                savedModel.getModel(),
-                riderAttachmentModel(savedModel.getModel()),
-                savedModel.getTexture(),
-                savedModel.getGradientSet(),
-                savedModel.getGradientId(),
-                savedAttachmentCount,
-                resolvedAppearance == null ? 0 : resolvedAppearance.attachments().length,
-                equipment.attachments().length,
-                equipment.hiddenCosmetics().size(),
-                includeAppearanceAttachments,
-                includeAppearanceAttachments
-                        ? 1 + (resolvedAppearance == null ? savedAttachmentCount : resolvedAppearance.attachments().length)
-                                + equipment.attachments().length
-                        : 1
-        ));
-    }
-
-    private static void logRiderAttachmentSkipped(@Nonnull String reason,
-                                                  @Nullable Model baseModel,
-                                                  @Nullable Model savedModel) {
-        Tamework instance = Tamework.getInstance();
-        if (instance == null || !instance.isDebugAvatarFlightEnabled() || instance.getLogger() == null) {
-            return;
-        }
-        instance.getLogger().at(Level.INFO).log(String.format(
-                "TameworkAvatarFlight debug: riderAttachmentSkipped reason=%s baseModelAsset=%s "
-                        + "riderModelAsset=%s riderModel=%s riderTexture=%s",
-                reason,
-                baseModel == null ? "<null>" : baseModel.getModelAssetId(),
-                savedModel == null ? "<null>" : savedModel.getModelAssetId(),
-                savedModel == null ? "<null>" : savedModel.getModel(),
-                savedModel == null ? "<null>" : savedModel.getTexture()
-        ));
-    }
-
-    @Nullable
-    public static Ref<EntityStore> resolveRiderRef(@Nonnull Store<EntityStore> store,
-                                                   @Nonnull AvatarFlightRiderVisualComponent visual) {
-        if (visual.getRiderEntityUuid().isBlank()) {
-            return null;
-        }
-        try {
-            return store.getExternalData().getWorld().getEntityRef(UUID.fromString(visual.getRiderEntityUuid()));
-        } catch (IllegalArgumentException ignored) {
-            return null;
-        }
-    }
-
-    @Nonnull
-    private static AvatarFlightRiderVisualComponent marker(@Nonnull UUID ownerUuid,
-                                                          @Nullable UUID riderUuid,
-                                                          boolean riderEntity,
-                                                          @Nonnull String equipmentSignature) {
-        AvatarFlightRiderVisualComponent visual = new AvatarFlightRiderVisualComponent();
-        visual.setOwnerUuid(ownerUuid.toString());
-        visual.setRiderEntityUuid(riderUuid == null ? "" : riderUuid.toString());
-        visual.setRiderEntity(riderEntity);
-        visual.setEquipmentSignature(equipmentSignature);
-        return visual;
-    }
 }

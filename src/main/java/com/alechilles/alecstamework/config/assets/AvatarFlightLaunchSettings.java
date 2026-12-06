@@ -11,9 +11,6 @@ import javax.annotation.Nullable;
  * Charged launch input, impulse, and vigour-cost tuning for avatar flight.
  */
 public final class AvatarFlightLaunchSettings {
-    public static final String INPUT_JUMP_HOLD = "JumpHold";
-    public static final String INPUT_CROUCH_HOLD = "CrouchHold";
-    public static final String INPUT_REINS_PRIMARY_HOLD = "ReinsPrimaryHold";
 
     private static final double DEFAULT_MIN_CHARGE_MS = 500.0;
     private static final double DEFAULT_MAX_CHARGE_MS = 3000.0;
@@ -33,17 +30,7 @@ public final class AvatarFlightLaunchSettings {
             .<Boolean>append(new KeyedCodec<>("Enabled", Codec.BOOLEAN),
                     (settings, value) -> settings.enabled = value == null || value,
                     settings -> settings.enabled)
-            .documentation("Whether charged avatar launch is enabled. Inheritance: missing nested key inherits parent value.")
-            .add()
-            .<String>append(new KeyedCodec<>("PreferredInput", Codec.STRING),
-                    (settings, value) -> settings.preferredInput = inputOrDefault(value, INPUT_CROUCH_HOLD),
-                    settings -> settings.preferredInput)
-            .documentation("Preferred charged-launch input. Valid values: CrouchHold, JumpHold, ReinsPrimaryHold. Inheritance: missing nested key inherits parent value.")
-            .add()
-            .<String>append(new KeyedCodec<>("FallbackInput", Codec.STRING),
-                    (settings, value) -> settings.fallbackInput = inputOrDefault(value, INPUT_CROUCH_HOLD),
-                    settings -> settings.fallbackInput)
-            .documentation("Fallback charged-launch input. CrouchHold and JumpHold are built-in packet paths; ReinsPrimaryHold is reserved for future/custom item hold integrations. Inheritance: missing nested key inherits parent value.")
+            .documentation("Whether the charged launch is enabled. Inheritance: missing nested key inherits parent value.")
             .add()
             .<Double>append(new KeyedCodec<>("MinChargeMs", Codec.DOUBLE),
                     (settings, value) -> settings.minChargeMs = nonNegativeOrDefault(value, DEFAULT_MIN_CHARGE_MS),
@@ -102,8 +89,6 @@ public final class AvatarFlightLaunchSettings {
             .build();
 
     private boolean enabled = true;
-    private String preferredInput = INPUT_CROUCH_HOLD;
-    private String fallbackInput = INPUT_CROUCH_HOLD;
     private double minChargeMs = DEFAULT_MIN_CHARGE_MS;
     private double maxChargeMs = DEFAULT_MAX_CHARGE_MS;
     private double chargeExponent = DEFAULT_CHARGE_EXPONENT;
@@ -120,8 +105,6 @@ public final class AvatarFlightLaunchSettings {
             return;
         }
         if (!keys.contains("Enabled")) enabled = parent.enabled;
-        if (!keys.contains("PreferredInput")) preferredInput = parent.preferredInput;
-        if (!keys.contains("FallbackInput")) fallbackInput = parent.fallbackInput;
         if (!keys.contains("MinChargeMs")) minChargeMs = parent.minChargeMs;
         if (!keys.contains("MaxChargeMs")) maxChargeMs = parent.maxChargeMs;
         if (!keys.contains("ChargeExponent")) chargeExponent = parent.chargeExponent;
@@ -136,14 +119,6 @@ public final class AvatarFlightLaunchSettings {
 
     public boolean isEnabled() {
         return enabled;
-    }
-
-    public String getPreferredInput() {
-        return inputOrDefault(preferredInput, INPUT_CROUCH_HOLD);
-    }
-
-    public String getFallbackInput() {
-        return inputOrDefault(fallbackInput, INPUT_CROUCH_HOLD);
     }
 
     public long getMinChargeMs() {
@@ -184,19 +159,6 @@ public final class AvatarFlightLaunchSettings {
 
     public double getFullChargeCostThreshold() {
         return clamp01(fullChargeCostThreshold, DEFAULT_FULL_CHARGE_COST_THRESHOLD);
-    }
-
-    private static String inputOrDefault(@Nullable String value, @Nonnull String fallback) {
-        if (value == null || value.isBlank()) {
-            return fallback;
-        }
-        String normalized = value.trim();
-        if (INPUT_CROUCH_HOLD.equals(normalized)
-                || INPUT_JUMP_HOLD.equals(normalized)
-                || INPUT_REINS_PRIMARY_HOLD.equals(normalized)) {
-            return normalized;
-        }
-        return fallback;
     }
 
     private static double positiveOrDefault(@Nullable Double value, double fallback) {

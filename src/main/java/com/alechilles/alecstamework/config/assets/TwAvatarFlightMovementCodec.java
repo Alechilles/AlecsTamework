@@ -54,11 +54,6 @@ final class TwAvatarFlightMovementCodec {
                         settings -> settings.glideStartKickSpeed)
                 .documentation("Small forward speed seed applied when forward glide starts from hover or stall. Inheritance: missing nested key inherits parent value.")
                 .add()
-                .<Double>append(new KeyedCodec<>("ForwardAcceleration", Codec.DOUBLE),
-                        (settings, value) -> settings.forwardAcceleration = nonNegativeOrDefault(value, 18.0),
-                        settings -> settings.forwardAcceleration)
-                .documentation("Legacy forward acceleration setting; neutral level glide uses NeutralGlideAcceleration and NeutralGlideDeceleration. Inheritance: missing nested key inherits parent value.")
-                .add()
                 .<Double>append(new KeyedCodec<>("MaxBackwardSpeed", Codec.DOUBLE),
                         (settings, value) -> settings.maxBackwardSpeed = positiveOrDefault(value, 3.0),
                         settings -> settings.maxBackwardSpeed)

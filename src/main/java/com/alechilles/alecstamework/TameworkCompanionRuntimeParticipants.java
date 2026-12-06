@@ -12,6 +12,7 @@ import com.hypixel.hytale.builtin.encountermanager.EncounterMembers;
 import com.hypixel.hytale.builtin.encountermanager.EncounterBossBarState;
 
 import com.alechilles.alecstamework.avatarflight.*;
+import com.alechilles.alecstamework.avatarflight.hybrid.HybridFlightSystem;
 import com.alechilles.alecstamework.debug.PlayerInputDebugSystem;
 import com.alechilles.alecstamework.lifecycle.TameworkEventRegistrationSupport;
 import com.alechilles.alecstamework.items.OwnerKillCullSystem;
@@ -40,7 +41,6 @@ import com.hypixel.hytale.server.core.modules.entity.component.*;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.modules.entity.teleport.Teleport;
-import com.hypixel.hytale.server.core.modules.entity.tracker.EntityTrackerSystems;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.modules.entity.player.PlayerInput;
 import com.hypixel.hytale.server.core.modules.physics.component.Velocity;
@@ -140,17 +140,16 @@ public final class TameworkCompanionRuntimeParticipants {
             Tamework plugin,
             TameworkRuntimeParticipantRegistry participants
     ) {
-        participants.entitySystem(TameworkRuntimeModule.AVATAR_FLIGHT, "avatarflightmovementsystem",
-                () -> new AvatarFlightMovementSystem(plugin.getAvatarFlightComponentType(),
-                        plugin.getAvatarFlightInputComponentType(), plugin.getAvatarFlightMountSessionComponentType(),
-                        plugin.getAvatarFlightSourceComponentType(), UUIDComponent.getComponentType(),
-                        Velocity.getComponentType(), MovementStatesComponent.getComponentType(),
-                        HeadRotation.getComponentType(), TransformComponent.getComponentType()));
         participants.entitySystem(TameworkRuntimeModule.AVATAR_FLIGHT, "avatarflightmountsessionsystem",
                 () -> new AvatarFlightMountSessionSystem(plugin.getAvatarFlightMountSessionComponentType(),
                         plugin.getAvatarFlightSourceComponentType(), plugin.getAvatarFlightInputComponentType(),
                         UUIDComponent.getComponentType(), TransformComponent.getComponentType(),
                         DeathComponent.getComponentType()));
+        // Registered before the HUD system, which orders itself after this one.
+        participants.entitySystem(TameworkRuntimeModule.AVATAR_FLIGHT, "avatar-flight-hybrid-flight",
+                () -> new HybridFlightSystem(plugin.getAvatarFlightSourceComponentType(),
+                        plugin.getAvatarFlightMountSessionComponentType(), plugin.getAvatarFlightComponentType(),
+                        plugin.getAvatarFlightInputComponentType(), TransformComponent.getComponentType()));
         participants.entitySystem(TameworkRuntimeModule.AVATAR_FLIGHT, "avatarflighthudsystem",
                 () -> new AvatarFlightHudSystem(plugin.getAvatarFlightComponentType(),
                         plugin.getAvatarFlightInputComponentType(), plugin.getAvatarFlightMountSessionComponentType(),
@@ -160,13 +159,6 @@ public final class TameworkCompanionRuntimeParticipants {
                 () -> new AvatarFlightInventoryGuardSystem(plugin.getAvatarFlightComponentType()));
         participants.entitySystem(TameworkRuntimeModule.AVATAR_FLIGHT, "avatarflighthotbarguardsystem",
                 () -> new AvatarFlightHotbarGuardSystem(plugin.getAvatarFlightComponentType()));
-        participants.entitySystem(TameworkRuntimeModule.AVATAR_FLIGHT, "avatarflightequipmentvisualsystem",
-                () -> new AvatarFlightEquipmentVisualSystem(plugin.getAvatarFlightComponentType(),
-                        plugin.getAvatarFlightRiderVisualComponentType(),
-                        EntityTrackerSystems.Visible.getComponentType()));
-        participants.entitySystem(TameworkRuntimeModule.AVATAR_FLIGHT, "avatarflightridervisualcleanupsystem",
-                () -> new AvatarFlightRiderVisualCleanupSystem(plugin.getAvatarFlightRiderVisualComponentType(),
-                        plugin.getAvatarFlightComponentType()));
     }
 
     private static void addMounts(Tamework plugin, TameworkRuntimeParticipantRegistry participants) {

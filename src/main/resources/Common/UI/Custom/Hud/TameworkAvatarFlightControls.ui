@@ -133,7 +133,7 @@ Group #TameworkAvatarFlightControls {
         Label #LaunchBinding {
             Anchor: (Top: 50, Left: 1, Width: 56, Height: 18);
             Background: @FlightControlSlot;
-            Text: %server.tamework.ui.flight.crouch;
+            Text: %server.tamework.ui.flight.space;
             Style: @FlightControlBindingStyle;
         }
     }
@@ -173,9 +173,9 @@ Group #TameworkAvatarFlightControls {
         }
 
         Label #UpwardFlapBinding {
-            Anchor: (Top: 50, Left: 12, Width: 34, Height: 18);
+            Anchor: (Top: 50, Left: 1, Width: 56, Height: 18);
             Background: @FlightControlSlot;
-            Text: "LMB";
+            Text: %server.tamework.ui.flight.space;
             Style: @FlightControlBindingStyle;
         }
     }
@@ -194,9 +194,9 @@ Group #TameworkAvatarFlightControls {
         }
 
         Label #AirbrakeBinding {
-            Anchor: (Top: 50, Left: 12, Width: 34, Height: 18);
+            Anchor: (Top: 50, Left: 17, Width: 24, Height: 18);
             Background: @FlightControlSlot;
-            Text: "RMB";
+            Text: "S";
             Style: @FlightControlBindingStyle;
         }
     }

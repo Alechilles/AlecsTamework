@@ -5,7 +5,6 @@ import java.lang.reflect.Field;
 import java.util.Map;
 import java.util.Set;
 import org.bson.BsonDocument;
-import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -53,7 +52,7 @@ class TwAvatarFlightConfigTest {
     }
 
     @Test
-    void combatAbilityCodecRoundTripPreservesKnownSlotsAndRejectsUnknownSlotLookup() {
+    void combatAbilityCodecRoundTripPreservesKnownSlots() {
         TwAvatarFlightConfig decoded = combatAbilityConfig("""
                 {
                   "CombatAbilities": {
@@ -80,7 +79,6 @@ class TwAvatarFlightConfigTest {
         assertEquals("Root_NPC_NordicDrake_Avatar_Flying_Flame_Breath",
                 roundTripped.getCombatAbility(AvatarFlightCombatAbilitySlot.ABILITY_3).getRootInteraction());
         assertEquals("BREATH", roundTripped.getCombatAbility(AvatarFlightCombatAbilitySlot.ABILITY_3).getGlyph());
-        assertNull(AvatarFlightCombatAbilitySlot.fromSerializedKey("Unknown"));
     }
 
     @Test
@@ -119,25 +117,6 @@ class TwAvatarFlightConfigTest {
     }
 
     @Test
-    void defaultAnimationsSelectMovementCuesAndDisablePoseCues() {
-        TwAvatarFlightConfig config = TwAvatarFlightConfig.defaultConfig();
-        assertEquals("FlyIdle", config.getAnimation().animationFor(true, false));
-        assertEquals("Fly", config.getAnimation().animationFor(false, false));
-        assertEquals("FlyFast", config.getAnimation().animationFor(false, true));
-        assertEquals("", config.getAnimation().pitchPoseAnimationFor(80.0));
-        assertEquals("", config.getAnimation().rollPoseAnimationFor(20.0));
-        assertEquals("", config.getAnimation().sharedPoseAnimationFor(80.0, 20.0));
-    }
-
-    @Test
-    void animationResendCanBeDisabledForModelAuthoredSoundTiming() throws Exception {
-        TwAvatarFlightConfig config = TwAvatarFlightConfig.defaultConfig();
-        setNestedField(config, "animation", "resendIntervalMs", 0.0);
-
-        assertEquals(0L, config.getAnimation().getResendIntervalMs());
-    }
-
-    @Test
     void omittedTopLevelSectionsInheritFromParent() throws Exception {
         TwAvatarFlightConfig parent = TwAvatarFlightConfig.defaultConfig();
         TwAvatarFlightConfig child = TwAvatarFlightConfig.defaultConfig();
@@ -146,8 +125,6 @@ class TwAvatarFlightConfigTest {
         setNestedField(parent, "jump", "upwardImpulse", 9.0);
         setNestedField(parent, "vfx", "launchChargeEarlyIntervalMs", 725.0);
         setNestedField(parent, "audio", "launchChargeEarlyIntervalMs", 710.0);
-        setNestedField(parent, "abilityAnimation", "upwardBoostAnimation", "ParentFlap");
-        setNestedField(parent, "abilityAnimation", "slot", "Movement");
 
         child.inheritMissingTopLevelFrom(parent, Set.of());
 
@@ -156,50 +133,6 @@ class TwAvatarFlightConfigTest {
         assertEquals(9.0, child.getJump().getUpwardImpulse(), 0.00001);
         assertEquals(725L, child.getVfx().getLaunchChargeEarlyIntervalMs());
         assertEquals(710L, child.getAudio().getLaunchChargeEarlyIntervalMs());
-        assertEquals("ParentFlap", child.getAbilityAnimation().getUpwardBoostAnimation());
-        assertEquals("Movement", child.getAbilityAnimation().getSlot());
-    }
-
-    @Test
-    void explicitAbilityAnimationSectionInheritsMissingNestedKeys() throws Exception {
-        TwAvatarFlightConfig parent = TwAvatarFlightConfig.defaultConfig();
-        TwAvatarFlightConfig child = TwAvatarFlightConfig.defaultConfig();
-        setNestedField(parent, "abilityAnimation", "upwardBoostAnimation", "ParentFlap");
-        setNestedField(parent, "abilityAnimation", "forwardBoostAnimation", "ParentBoost");
-        setNestedField(parent, "abilityAnimation", "airbrakeAnimation", "ParentBrake");
-        setNestedField(parent, "abilityAnimation", "airbrakeDurationMs", 900.0);
-        setNestedField(parent, "abilityAnimation", "slot", "Movement");
-        setNestedField(child, "abilityAnimation", "forwardBoostAnimation", "ChildBoost");
-
-        child.inheritMissingTopLevelFrom(
-                parent,
-                Set.of("AbilityAnimation"),
-                Map.of("AbilityAnimation", Set.of("ForwardBoostAnimation"))
-        );
-
-        assertEquals("ParentFlap", child.getAbilityAnimation().getUpwardBoostAnimation());
-        assertEquals("ChildBoost", child.getAbilityAnimation().getForwardBoostAnimation());
-        assertEquals("ParentBrake", child.getAbilityAnimation().getAirbrakeAnimation());
-        assertEquals(900L, child.getAbilityAnimation().getAirbrakeDurationMs());
-        assertEquals("Movement", child.getAbilityAnimation().getSlot());
-    }
-
-    @Test
-    void explicitBlankAbilityAnimationDisablesOnlyThatCue() throws Exception {
-        TwAvatarFlightConfig parent = TwAvatarFlightConfig.defaultConfig();
-        TwAvatarFlightConfig child = TwAvatarFlightConfig.defaultConfig();
-        setNestedField(parent, "abilityAnimation", "upwardBoostAnimation", "ParentFlap");
-        setNestedField(parent, "abilityAnimation", "forwardBoostAnimation", "ParentBoost");
-        setNestedField(child, "abilityAnimation", "upwardBoostAnimation", "");
-
-        child.inheritMissingTopLevelFrom(
-                parent,
-                Set.of("AbilityAnimation"),
-                Map.of("AbilityAnimation", Set.of("UpwardBoostAnimation"))
-        );
-
-        assertEquals("", child.getAbilityAnimation().getUpwardBoostAnimation());
-        assertEquals("ParentBoost", child.getAbilityAnimation().getForwardBoostAnimation());
     }
 
     @Test
@@ -306,7 +239,6 @@ class TwAvatarFlightConfigTest {
         setNestedField(parent, "movement", "neutralGlideAcceleration", 7.0);
         setNestedField(parent, "movement", "neutralGlideDeceleration", 3.0);
         setNestedField(parent, "movement", "glideStartKickSpeed", 2.5);
-        setNestedField(parent, "movement", "forwardAcceleration", 40.0);
         setNestedField(parent, "movement", "stallSpeedThreshold", 11.0);
         setNestedField(parent, "movement", "stallSinkSpeed", 6.0);
         setNestedField(child, "movement", "maxForwardSpeed", 12.0);
@@ -315,7 +247,6 @@ class TwAvatarFlightConfigTest {
         setNestedField(child, "movement", "neutralGlideAcceleration", 2.0);
         setNestedField(child, "movement", "neutralGlideDeceleration", 1.0);
         setNestedField(child, "movement", "glideStartKickSpeed", 0.5);
-        setNestedField(child, "movement", "forwardAcceleration", 5.0);
         setNestedField(child, "movement", "stallSpeedThreshold", 5.0);
         setNestedField(child, "movement", "stallSinkSpeed", 4.0);
 
@@ -332,7 +263,6 @@ class TwAvatarFlightConfigTest {
         assertEquals(7.0, child.getMovement().getNeutralGlideAcceleration(), 0.00001);
         assertEquals(3.0, child.getMovement().getNeutralGlideDeceleration(), 0.00001);
         assertEquals(2.5, child.getMovement().getGlideStartKickSpeed(), 0.00001);
-        assertEquals(40.0, child.getMovement().getForwardAcceleration(), 0.00001);
         assertEquals(11.0, child.getMovement().getStallSpeedThreshold(), 0.00001);
         assertEquals(6.0, child.getMovement().getStallSinkSpeed(), 0.00001);
     }
@@ -356,50 +286,13 @@ class TwAvatarFlightConfigTest {
     }
 
     @Test
-    void explicitNestedModelSectionInheritsMissingCameraOverrides() throws Exception {
-        TwAvatarFlightConfig parent = TwAvatarFlightConfig.defaultConfig();
-        TwAvatarFlightConfig child = TwAvatarFlightConfig.defaultConfig();
-        setNestedField(parent, "model", "cameraPositionOffset", new Vector3f(1.0f, 2.0f, 8.0f));
-        setNestedField(parent, "model", "eyeHeight", 4.65);
-        setNestedField(child, "model", "scale", 1.2);
-
-        child.inheritMissingTopLevelFrom(
-                parent,
-                Set.of("Model"),
-                Map.of("Model", Set.of("Scale"))
-        );
-
-        assertEquals(new Vector3f(1.0f, 2.0f, 8.0f), child.getModel().getCameraPositionOffset());
-        assertEquals(4.65, child.getModel().getEyeHeight(), 0.00001);
-        assertEquals(1.2, child.getModel().getScale(), 0.00001);
-    }
-
-    @Test
-    void decodesOptionalModelCameraOverrides() {
-        TwAvatarFlightConfig config = TwAvatarFlightConfig.CODEC.decode(
-                BsonDocument.parse("""
-                        {
-                          "Model": {
-                            "CameraPositionOffset": { "X": 1.0, "Y": 0.5, "Z": 8.0 },
-                            "EyeHeight": 4.65
-                          }
-                        }
-                        """),
-                new ExtraInfo()
-        );
-
-        assertEquals(new Vector3f(1.0f, 0.5f, 8.0f), config.getModel().getCameraPositionOffset());
-        assertEquals(4.65, config.getModel().getEyeHeight(), 0.00001);
-    }
-
-    @Test
-    void explicitInputSectionInheritsMissingAirborneJumpDelay() throws Exception {
+    void explicitInputSectionInheritsMissingDeadzone() throws Exception {
         TwAvatarFlightConfig parent = TwAvatarFlightConfig.defaultConfig();
         TwAvatarFlightConfig child = TwAvatarFlightConfig.defaultConfig();
         setNestedField(parent, "input", "intentTimeoutMs", 900.0);
-        setNestedField(parent, "input", "airborneJumpActivationDelayMs", 400.0);
+        setNestedField(parent, "input", "forwardDeadzone", 0.4);
         setNestedField(child, "input", "intentTimeoutMs", 300.0);
-        setNestedField(child, "input", "airborneJumpActivationDelayMs", 50.0);
+        setNestedField(child, "input", "forwardDeadzone", 0.05);
 
         child.inheritMissingTopLevelFrom(
                 parent,
@@ -408,26 +301,23 @@ class TwAvatarFlightConfigTest {
         );
 
         assertEquals(300L, child.getInput().getIntentTimeoutMs());
-        assertEquals(400L, child.getInput().getAirborneJumpActivationDelayMs());
+        assertEquals(0.4, child.getInput().getForwardDeadzone(), 0.00001);
     }
 
     @Test
-    void explicitDebugSectionInheritsMissingBooleans() throws Exception {
+    void explicitDebugSectionInheritsMissingBoolean() throws Exception {
         TwAvatarFlightConfig parent = TwAvatarFlightConfig.defaultConfig();
         TwAvatarFlightConfig child = TwAvatarFlightConfig.defaultConfig();
         setNestedField(parent, "debug", "logControllerTicks", true);
-        setNestedField(parent, "debug", "logInputTransitions", true);
         setNestedField(child, "debug", "logControllerTicks", false);
-        setNestedField(child, "debug", "logInputTransitions", false);
 
         child.inheritMissingTopLevelFrom(
                 parent,
                 Set.of("Debug"),
-                Map.of("Debug", Set.of("LogControllerTicks"))
+                Map.of("Debug", Set.of())
         );
 
-        assertFalse(child.getDebug().isLogControllerTicks());
-        assertTrue(child.getDebug().isLogInputTransitions());
+        assertTrue(child.getDebug().isLogControllerTicks());
     }
 
     @Test
@@ -528,108 +418,6 @@ class TwAvatarFlightConfigTest {
 
         assertEquals(0.2, child.getMovement().getGlideSinkSpeed(), 0.00001);
         assertEquals(3.0, child.getMovement().getGlideSinkAcceleration(), 0.00001);
-    }
-
-    @Test
-    void explicitAnimationSectionInheritsMissingNames() throws Exception {
-        TwAvatarFlightConfig parent = TwAvatarFlightConfig.defaultConfig();
-        TwAvatarFlightConfig child = TwAvatarFlightConfig.defaultConfig();
-        setNestedField(parent, "animation", "idleAnimation", "ParentIdle");
-        setNestedField(parent, "animation", "flightAnimation", "ParentFly");
-        setNestedField(parent, "animation", "fastFlightAnimation", "ParentFast");
-        setNestedField(parent, "animation", "resendIntervalMs", 400.0);
-        setNestedField(child, "animation", "idleAnimation", "ChildIdle");
-        setNestedField(child, "animation", "flightAnimation", "ChildFly");
-        setNestedField(child, "animation", "fastFlightAnimation", "ChildFast");
-        setNestedField(child, "animation", "resendIntervalMs", 100.0);
-
-        child.inheritMissingTopLevelFrom(
-                parent,
-                Set.of("Animation"),
-                Map.of("Animation", Set.of("IdleAnimation"))
-        );
-
-        assertEquals("ChildIdle", child.getAnimation().getIdleAnimation());
-        assertEquals("ParentFly", child.getAnimation().getFlightAnimation());
-        assertEquals("ParentFast", child.getAnimation().getFastFlightAnimation());
-        assertEquals(400L, child.getAnimation().getResendIntervalMs());
-    }
-
-    @Test
-    void explicitAnimationSectionInheritsMissingSuppressionKeys() throws Exception {
-        TwAvatarFlightConfig parent = TwAvatarFlightConfig.defaultConfig();
-        TwAvatarFlightConfig child = TwAvatarFlightConfig.defaultConfig();
-        setNestedField(parent, "animation", "suppressNonMovementAnimations", true);
-        setNestedField(parent, "animation", "suppressActionAnimation", true);
-        setNestedField(parent, "animation", "suppressStatusAnimation", true);
-        setNestedField(parent, "animation", "suppressEmoteAnimation", true);
-        setNestedField(parent, "animation", "suppressFaceAnimation", true);
-        setNestedField(parent, "animation", "suppressionIntervalMs", 125.0);
-        setNestedField(parent, "animation", "poseAnimationsEnabled", true);
-        setNestedField(parent, "animation", "pitchPoseSlot", "Status");
-        setNestedField(parent, "animation", "rollPoseSlot", "Emote");
-        setNestedField(parent, "animation", "pitchUpPoseAnimation", "ParentPitchUp");
-        setNestedField(parent, "animation", "pitchDownPoseAnimation", "ParentPitchDown");
-        setNestedField(parent, "animation", "bankLeftPoseAnimation", "ParentBankLeft");
-        setNestedField(parent, "animation", "bankRightPoseAnimation", "ParentBankRight");
-        setNestedField(parent, "animation", "pitchUpBankLeftPoseAnimation", "ParentPitchUpBankLeft");
-        setNestedField(parent, "animation", "pitchUpBankRightPoseAnimation", "ParentPitchUpBankRight");
-        setNestedField(parent, "animation", "pitchDownBankLeftPoseAnimation", "ParentPitchDownBankLeft");
-        setNestedField(parent, "animation", "pitchDownBankRightPoseAnimation", "ParentPitchDownBankRight");
-        setNestedField(parent, "animation", "pitchPoseThresholdDegrees", 12.0);
-        setNestedField(parent, "animation", "rollPoseThresholdDegrees", 9.0);
-        setNestedField(parent, "animation", "poseResendIntervalMs", 333.0);
-        setNestedField(child, "animation", "suppressNonMovementAnimations", false);
-        setNestedField(child, "animation", "suppressActionAnimation", false);
-        setNestedField(child, "animation", "suppressStatusAnimation", false);
-        setNestedField(child, "animation", "suppressEmoteAnimation", false);
-        setNestedField(child, "animation", "suppressFaceAnimation", false);
-        setNestedField(child, "animation", "suppressionIntervalMs", 500.0);
-        setNestedField(child, "animation", "poseAnimationsEnabled", false);
-        setNestedField(child, "animation", "pitchPoseSlot", "Action");
-        setNestedField(child, "animation", "rollPoseSlot", "Face");
-        setNestedField(child, "animation", "pitchUpPoseAnimation", "ChildPitchUp");
-        setNestedField(child, "animation", "pitchDownPoseAnimation", "ChildPitchDown");
-        setNestedField(child, "animation", "bankLeftPoseAnimation", "ChildBankLeft");
-        setNestedField(child, "animation", "bankRightPoseAnimation", "ChildBankRight");
-        setNestedField(child, "animation", "pitchUpBankLeftPoseAnimation", "ChildPitchUpBankLeft");
-        setNestedField(child, "animation", "pitchUpBankRightPoseAnimation", "ChildPitchUpBankRight");
-        setNestedField(child, "animation", "pitchDownBankLeftPoseAnimation", "ChildPitchDownBankLeft");
-        setNestedField(child, "animation", "pitchDownBankRightPoseAnimation", "ChildPitchDownBankRight");
-        setNestedField(child, "animation", "pitchPoseThresholdDegrees", 1.0);
-        setNestedField(child, "animation", "rollPoseThresholdDegrees", 2.0);
-        setNestedField(child, "animation", "poseResendIntervalMs", 50.0);
-
-        child.inheritMissingTopLevelFrom(
-                parent,
-                Set.of("Animation"),
-                Map.of("Animation", Set.of("SuppressActionAnimation", "PitchPoseSlot", "PitchUpPoseAnimation"))
-        );
-
-        assertTrue(child.getAnimation().isSuppressNonMovementAnimations());
-        assertFalse(child.getAnimation().isSuppressActionAnimation());
-        assertTrue(child.getAnimation().isSuppressStatusAnimation());
-        assertTrue(child.getAnimation().isSuppressEmoteAnimation());
-        assertTrue(child.getAnimation().isSuppressFaceAnimation());
-        assertEquals(125L, child.getAnimation().getSuppressionIntervalMs());
-        assertTrue(child.getAnimation().isPoseAnimationsEnabled());
-        assertEquals("Action", child.getAnimation().getPitchPoseSlot());
-        assertEquals("Emote", child.getAnimation().getRollPoseSlot());
-        assertEquals("ChildPitchUp", child.getAnimation().getPitchUpPoseAnimation());
-        assertEquals("ParentPitchDown", child.getAnimation().getPitchDownPoseAnimation());
-        assertEquals("ParentBankLeft", child.getAnimation().getBankLeftPoseAnimation());
-        assertEquals("ParentBankRight", child.getAnimation().getBankRightPoseAnimation());
-        assertEquals("ParentPitchUpBankLeft", child.getAnimation().getPitchUpBankLeftPoseAnimation());
-        assertEquals("ParentPitchUpBankRight", child.getAnimation().getPitchUpBankRightPoseAnimation());
-        assertEquals("ParentPitchDownBankLeft", child.getAnimation().getPitchDownBankLeftPoseAnimation());
-        assertEquals("ParentPitchDownBankRight", child.getAnimation().getPitchDownBankRightPoseAnimation());
-        assertEquals(12.0, child.getAnimation().getPitchPoseThresholdDegrees(), 0.00001);
-        assertEquals(9.0, child.getAnimation().getRollPoseThresholdDegrees(), 0.00001);
-        assertEquals(333L, child.getAnimation().getPoseResendIntervalMs());
-        assertEquals("ChildPitchUp", child.getAnimation().pitchPoseAnimationFor(80.0));
-        assertEquals("ParentBankLeft", child.getAnimation().rollPoseAnimationFor(-20.0));
-        assertEquals("ParentPitchUpBankLeft", child.getAnimation().sharedPoseAnimationFor(80.0, -20.0));
-        assertEquals("ParentBankRight", child.getAnimation().sharedPoseAnimationFor(0.0, 20.0));
     }
 
     private static void setNestedField(Object target, String nestedFieldName, String fieldName, Object value)

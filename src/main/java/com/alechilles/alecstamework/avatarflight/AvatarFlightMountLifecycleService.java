@@ -3,7 +3,6 @@ package com.alechilles.alecstamework.avatarflight;
 import com.alechilles.alecstamework.Tamework;
 import com.alechilles.alecstamework.config.assets.AvatarFlightMountingSettings;
 import com.alechilles.alecstamework.config.assets.TwAvatarFlightConfig;
-import com.alechilles.alecstamework.npc.progression.CompanionModelAttachmentService;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
@@ -17,7 +16,6 @@ import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
-import java.util.Map;
 import java.util.UUID;
 import java.util.logging.Level;
 import javax.annotation.Nonnull;
@@ -71,20 +69,10 @@ public final class AvatarFlightMountLifecycleService {
         if (sessionType == null || sourceType == null) {
             return Result.fail("Avatar-flight mount rejected: component_type_unavailable");
         }
-        // Hybrid seats the rider on this NPC once the parked role lands; the hybrid tick does that.
-        boolean hybrid = prepared.config().isHybrid();
-        session.setHybrid(hybrid);
-        source.setHybrid(hybrid);
+        // The flight system seats the rider on this NPC once the parked role lands.
         store.putComponent(playerRef, sessionType, session);
         store.putComponent(npcRef, sourceType, source);
-        if (!hybrid) {
-            movePlayerToSource(store, playerRef, npcRef);
-        }
-        Map<String, String> sourceAttachmentIds =
-                CompanionModelAttachmentService.resolveCurrentAttachments(npcRef, store);
-        AvatarFlightActivator.Result enabled = activator.enable(
-                store, playerRef, UUID.fromString(prepared.playerUuid()),
-                prepared.config().getId(), sourceAttachmentIds);
+        AvatarFlightActivator.Result enabled = activator.enable(store, playerRef, prepared.config().getId());
         if (!enabled.ok()) {
             rollback(store, npcRef, playerRef, sessionType, sourceType, source, prepared.playerUuid());
             return Result.fail(enabled.message());
@@ -116,20 +104,14 @@ public final class AvatarFlightMountLifecycleService {
             return Result.ok("Avatar-flight mount cleanup already in progress.");
         }
         session.setPhase(AvatarFlightMountPhase.RESTORING);
-        if (session.isHybrid()) {
-            releaseHybridRider(store, playerRef, session, reason);
-        }
+        releaseHybridRider(store, playerRef, session, reason);
         AvatarFlightRestorationPolicy.Position restoration = selectRestorationPosition(
                 store, playerRef, session, reason);
         AvatarFlightActivator.Result disabled = activator.disable(store, playerRef, playerUuid);
         restoreSourceAndPlacePlayer(store, playerRef, session, restoration, reason);
         store.tryRemoveComponent(playerRef, sessionType);
         log(reason == EndReason.NORMAL ? Level.INFO : Level.WARNING, "ended", session, reason);
-        if (disabled.ok()) {
-            return Result.ok(disabled.message());
-        }
-        return Result.ok("Avatar-flight mount restored; player flight state was already absent. "
-                + disabled.message());
+        return Result.ok(disabled.message());
     }
 
     public boolean hasMountSession(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> playerRef) {
@@ -228,10 +210,7 @@ public final class AvatarFlightMountLifecycleService {
         }
         AvatarFlightRestorationPolicy.Position playerPosition =
                 AvatarFlightRestorationPolicy.selectPlayerPosition(restoration, settings, reason);
-        if (session.isHybrid()) {
-            playerPosition = onStandableGround(store, playerPosition);
-        }
-        placePlayer(store, playerRef, playerPosition);
+        placePlayer(store, playerRef, onStandableGround(store, playerPosition));
     }
 
     /**
@@ -275,26 +254,17 @@ public final class AvatarFlightMountLifecycleService {
         AvatarFlightMountingSettings settings = config == null
                 ? new AvatarFlightMountingSettings()
                 : config.getMounting();
-        if (session.isHybrid()) {
-            Ref<EntityStore> sourceRef = resolve(store, session.getSourceNpcUuid());
-            ComponentType<EntityStore, AvatarFlightSourceComponent> sourceType =
-                    AvatarFlightSourceComponent.getComponentType();
-            AvatarFlightSourceComponent source = sourceRef == null || !sourceRef.isValid() || sourceType == null
-                    ? null : store.getComponent(sourceRef, sourceType);
-            TransformComponent npcTransform = source == null
-                    ? null : store.getComponent(sourceRef, TransformComponent.getComponentType());
-            Boolean grounded = source == null || !source.getHybridBody().initialized
-                    ? null : source.getHybridBody().onGround;
-            return AvatarFlightRestorationPolicy.select(
-                    session, settings, reason, currentPosition(npcTransform), grounded);
-        }
-        ComponentType<EntityStore, AvatarFlightInputComponent> inputType =
-                AvatarFlightInputComponent.getComponentType();
-        AvatarFlightInputComponent input = inputType == null ? null : store.getComponent(playerRef, inputType);
-        TransformComponent transform = store.getComponent(playerRef, TransformComponent.getComponentType());
-        AvatarFlightRestorationPolicy.Position current = currentPosition(transform);
-        Boolean grounded = input == null ? null : input.isOnGround();
-        return AvatarFlightRestorationPolicy.select(session, settings, reason, current, grounded);
+        Ref<EntityStore> sourceRef = resolve(store, session.getSourceNpcUuid());
+        ComponentType<EntityStore, AvatarFlightSourceComponent> sourceType =
+                AvatarFlightSourceComponent.getComponentType();
+        AvatarFlightSourceComponent source = sourceRef == null || !sourceRef.isValid() || sourceType == null
+                ? null : store.getComponent(sourceRef, sourceType);
+        TransformComponent npcTransform = source == null
+                ? null : store.getComponent(sourceRef, TransformComponent.getComponentType());
+        Boolean grounded = source == null || !source.getHybridBody().initialized
+                ? null : source.getHybridBody().onGround;
+        return AvatarFlightRestorationPolicy.select(
+                session, settings, reason, currentPosition(npcTransform), grounded);
     }
 
     @Nullable
@@ -308,15 +278,6 @@ public final class AvatarFlightMountLifecycleService {
                 transform.getPosition().z,
                 transform.getRotation().yaw()
         );
-    }
-
-    private static void movePlayerToSource(Store<EntityStore> store,
-                                           Ref<EntityStore> playerRef,
-                                           Ref<EntityStore> sourceRef) {
-        Player player = store.getComponent(playerRef, Player.getComponentType());
-        TransformComponent source = store.getComponent(sourceRef, TransformComponent.getComponentType());
-        if (player == null || source == null || source.getPosition() == null) return;
-        player.moveTo(playerRef, source.getPosition().x, source.getPosition().y, source.getPosition().z, store);
     }
 
     private static void placePlayer(Store<EntityStore> store,

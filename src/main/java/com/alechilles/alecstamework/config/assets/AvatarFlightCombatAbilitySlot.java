@@ -17,12 +17,4 @@ public enum AvatarFlightCombatAbilitySlot {
         return serializedKey;
     }
 
-    @Nullable
-    public static AvatarFlightCombatAbilitySlot fromSerializedKey(@Nullable String serializedKey) {
-        if (serializedKey == null) return null;
-        for (AvatarFlightCombatAbilitySlot slot : values()) {
-            if (slot.serializedKey.equals(serializedKey)) return slot;
-        }
-        return null;
-    }
 }

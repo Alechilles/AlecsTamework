@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.avatarflight;
 
+import com.alechilles.alecstamework.avatarflight.hybrid.HybridFlightSystem;
 import com.alechilles.alecstamework.config.assets.TwAvatarFlightConfig;
 import com.alechilles.alecstamework.config.assets.AvatarFlightCombatAbilitySlot;
 import com.alechilles.alecstamework.ui.TameworkAvatarFlightHud;
@@ -39,7 +40,7 @@ public final class AvatarFlightHudSystem extends EntityTickingSystem<EntityStore
     // this system plus the disconnect event thread, so it must be a concurrent map.
     private static final Map<UUID, HudState> STATE_BY_PLAYER = new ConcurrentHashMap<>();
     private final Set<Dependency<EntityStore>> dependencies = Set.of(
-            new SystemDependency<>(Order.AFTER, AvatarFlightMovementSystem.class)
+            new SystemDependency<>(Order.AFTER, HybridFlightSystem.class)
     );
 
     public AvatarFlightHudSystem(@Nonnull ComponentType<EntityStore, AvatarFlightComponent> flightType,
@@ -92,10 +93,10 @@ public final class AvatarFlightHudSystem extends EntityTickingSystem<EntityStore
                                                @Nonnull TwAvatarFlightConfig config,
                                                @Nonnull AvatarFlightProgressionTuning tuning,
                                                long nowMs) {
-        double horizontalSpeed = AvatarFlightSpeedMetrics.movementSpeed(
+        double horizontalSpeed = AvatarFlightSpeedMetrics.horizontalSpeed(
                 flight.getVelocityX(),
                 flight.getVelocityY(),
-                flight.getVelocityZ(), config
+                flight.getVelocityZ()
         );
         double speedRatio = AvatarFlightSpeedMetrics.speedRatio(horizontalSpeed, config);
         // No pips while Vigour does not limit the flight.
@@ -106,7 +107,7 @@ public final class AvatarFlightHudSystem extends EntityTickingSystem<EntityStore
         boolean groundedAtFull = flight.getMode() == AvatarFlightMode.GROUNDED
                 && (!vigourEnabled || fullVigour(flight.getVigourCharges(), maxCharges));
         long maxChargeMs = config.getLaunch().getMaxChargeMs();
-        boolean launchChargeVisible = !config.isUnderwater() && config.getLaunch().isEnabled()
+        boolean launchChargeVisible = config.getLaunch().isEnabled()
                 && maxChargeMs > 0L
                 && input.isLaunchCharging()
                 && input.isOnGround();
@@ -137,7 +138,7 @@ public final class AvatarFlightHudSystem extends EntityTickingSystem<EntityStore
                         AvatarFlightCombatAbilitySlot.ABILITY_3,
                         nowMs,
                         flight.getNextAbility3CombatAtMs())
-        ).withUnderwater(config.isUnderwater());
+        );
     }
 
     @Nonnull
@@ -149,8 +150,8 @@ public final class AvatarFlightHudSystem extends EntityTickingSystem<EntityStore
         Ref<EntityStore> sourceRef = resolveSourceRef(store, session);
         AvatarFlightSourceComponent source = sourceRef == null ? null : store.getComponent(sourceRef, mountSourceType);
         UUIDComponent playerUuid = commandBuffer.getComponent(playerRef, uuidType);
-        AvatarFlightMovementSystem.FlightXpSourceResolution sourceResolution = sourceRef == null || !sourceRef.isValid()
-                ? null : AvatarFlightMovementSystem.resolveValidatedFlightXpSource(
+        AvatarFlightTickEffects.FlightXpSourceResolution sourceResolution = sourceRef == null || !sourceRef.isValid()
+                ? null : AvatarFlightTickEffects.resolveValidatedFlightXpSource(
                 session,
                 sourceRef,
                 source,

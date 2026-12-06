@@ -7,6 +7,9 @@ import com.hypixel.hytale.protocol.EquipmentUpdate;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
 import com.hypixel.hytale.server.core.asset.type.model.config.ModelAttachment;
+import com.hypixel.hytale.server.core.inventory.InventoryComponent;
+import com.hypixel.hytale.server.core.inventory.InventoryUtils;
+import com.hypixel.hytale.server.core.modules.entity.player.PlayerSettings;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -31,7 +34,10 @@ public final class AvatarFlightEquipmentAttachmentResolver {
     @Nonnull
     public static EquipmentSnapshot resolveSnapshot(@Nonnull Ref<EntityStore> ref,
                                                     @Nonnull ComponentAccessor<EntityStore> accessor) {
-        EquipmentUpdate update = AvatarFlightEquipmentPacketService.createCurrentEquipmentUpdate(ref, accessor);
+        EquipmentUpdate update = InventoryUtils.createEquipmentUpdate(ref, accessor,
+                accessor.getComponent(ref, PlayerSettings.getComponentType()),
+                accessor.getComponent(ref, InventoryComponent.Armor.getComponentType()),
+                accessor.getComponent(ref, InventoryComponent.Utility.getComponentType()));
         ArrayList<ModelAttachment> attachments = new ArrayList<>();
         EnumSet<Cosmetic> hiddenCosmetics = EnumSet.noneOf(Cosmetic.class);
         if (update.armorIds != null) {

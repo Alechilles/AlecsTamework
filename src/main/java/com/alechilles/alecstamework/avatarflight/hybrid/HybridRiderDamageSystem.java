@@ -66,7 +66,7 @@ public final class HybridRiderDamageSystem extends DamageEventSystem {
             return;
         }
         AvatarFlightSourceComponent source = commandBuffer.getComponent(mountRef, sourceType);
-        if (source == null || !source.isHybrid() || source.getPhase() != AvatarFlightMountPhase.ACTIVE
+        if (source == null || source.getPhase() != AvatarFlightMountPhase.ACTIVE
                 || !source.getHybridBody().mounted) {
             return;
         }

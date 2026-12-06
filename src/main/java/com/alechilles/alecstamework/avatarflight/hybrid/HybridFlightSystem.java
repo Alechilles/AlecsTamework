@@ -11,10 +11,10 @@ import com.alechilles.alecstamework.avatarflight.AvatarFlightMountLifecycleServi
 import com.alechilles.alecstamework.avatarflight.AvatarFlightMountPhase;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightMountSessionComponent;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightMountSessionSystem;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightMovementSystem;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightProgressionTuning;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightRiderVisualService;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightRuntimeEpoch;
+import com.alechilles.alecstamework.avatarflight.AvatarFlightSimulation;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightSourceComponent;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightTickEffects;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightViewAnchor;
@@ -141,7 +141,7 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
         Ref<EntityStore> npcRef = chunk.getReferenceTo(index);
         AvatarFlightSourceComponent source = chunk.getComponent(index, sourceType);
         TransformComponent transform = chunk.getComponent(index, transformType);
-        if (npcRef == null || source == null || !source.isHybrid() || transform == null
+        if (npcRef == null || source == null || transform == null
                 || transform.getPosition() == null || transform.getRotation() == null
                 || source.getPhase() != AvatarFlightMountPhase.ACTIVE
                 || !AvatarFlightRuntimeEpoch.isCurrent(source.getRuntimeEpoch())) {
@@ -158,7 +158,7 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
         AvatarFlightMountSessionComponent session = commandBuffer.getComponent(riderRef, sessionType);
         AvatarFlightComponent flight = commandBuffer.getComponent(riderRef, flightType);
         AvatarFlightInputComponent input = commandBuffer.getComponent(riderRef, inputType);
-        if (session == null || !session.isHybrid() || session.getPhase() != AvatarFlightMountPhase.ACTIVE
+        if (session == null || session.getPhase() != AvatarFlightMountPhase.ACTIVE
                 || flight == null || input == null) {
             return;
         }
@@ -376,19 +376,13 @@ public final class HybridFlightSystem extends EntityTickingSystem<EntityStore> {
         double forwardSpeed = -Math.sin(body.yaw) * flight.getVelocityX()
                 - Math.cos(body.yaw) * flight.getVelocityZ();
         input.setForwardAxis(HybridFlightInput.flightForwardAxis(heldKeys, wasFlying, forwardSpeed));
-        input.setOnGround(body.onGround, now);
+        input.setOnGround(body.onGround);
         input.setYawRadians((double) body.yaw);
         input.setPitchRadians((double) body.pitch);
-        // Building the controller input clears jump and crouch for avatar packet capture; the
-        // dismount check reads them before the next tick, so keep what the held keys set.
-        boolean jumping = input.isJumping();
-        boolean crouching = input.isCrouching();
         // Held keys are re-applied every tick, so this input never goes stale between packets.
-        AvatarFlightController.Input controllerInput = AvatarFlightMovementSystem.buildControllerInput(
+        AvatarFlightController.Input controllerInput = AvatarFlightSimulation.buildControllerInput(
                 input, flight, config, false, body.yaw, body.pitch, body.onGround, body.inFluid, now);
-        input.setJumping(jumping);
-        input.setCrouching(crouching);
-        AvatarFlightController.Output output = AvatarFlightMovementSystem.simulate(
+        AvatarFlightController.Output output = AvatarFlightSimulation.simulate(
                 flight, config, AvatarFlightProgressionTuning.resolve(npcRef, store), controllerInput, dt, now);
         // Trails go on the swapped-in flight model only: the end of the flight rebuilds that
         // model, which drops them. An NPC flying in its own model would keep them.

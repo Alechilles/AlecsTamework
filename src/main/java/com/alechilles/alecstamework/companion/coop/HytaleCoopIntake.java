@@ -2,7 +2,6 @@ package com.alechilles.alecstamework.companion.coop;
 
 import com.alechilles.alecstamework.compat.HytaleBlockStateAccess;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightComponent;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightRiderVisualComponent;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightSourceComponent;
 import com.alechilles.alecstamework.compat.HytaleChunkAccess;
 import com.alechilles.alecstamework.companion.admission.CompanionAdmissionGate;
@@ -253,7 +252,6 @@ public final class HytaleCoopIntake implements CoopIntakeFlow.Coop<Ref<EntitySto
                 || has(store, body, TameworkMountedGlideRiderComponent::getComponentType)
                 || has(store, body, AvatarFlightSourceComponent::getComponentType)
                 || has(store, body, AvatarFlightComponent::getComponentType)
-                || has(store, body, AvatarFlightRiderVisualComponent::getComponentType)
                 || has(store, body, MountedComponent::getComponentType)
                 || has(store, body, MountedByComponent::getComponentType)
                 || has(store, body, NPCMountComponent::getComponentType);

@@ -12,7 +12,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 /**
- * Marks a transformed player as controlled by the avatar-flight prototype.
+ * Flight state of a rider: velocity, cooldowns, Vigour and effect timers.
  */
 public final class AvatarFlightComponent implements Component<EntityStore> {
     public static final BuilderCodec<AvatarFlightComponent> CODEC = BuilderCodec.builder(
@@ -111,18 +111,6 @@ public final class AvatarFlightComponent implements Component<EntityStore> {
                     AvatarFlightComponent::setVigourRechargeMode,
                     AvatarFlightComponent::getVigourRechargeMode)
             .add()
-            .<Boolean>append(new KeyedCodec<>("ClientFlyingSynced", Codec.BOOLEAN),
-                    AvatarFlightComponent::setClientFlyingSynced,
-                    AvatarFlightComponent::isClientFlyingSynced)
-            .add()
-            .<String>append(new KeyedCodec<>("MovementAnimationId", Codec.STRING),
-                    AvatarFlightComponent::setMovementAnimationId,
-                    AvatarFlightComponent::getMovementAnimationId)
-            .add()
-            .<Long>append(new KeyedCodec<>("NextMovementAnimationAtMs", Codec.LONG),
-                    AvatarFlightComponent::setNextMovementAnimationAtMs,
-                    AvatarFlightComponent::getNextMovementAnimationAtMs)
-            .add()
             .<String>append(new KeyedCodec<>("FlightFlapAudioMode", Codec.STRING),
                     AvatarFlightComponent::setFlightFlapAudioMode,
                     AvatarFlightComponent::getFlightFlapAudioMode)
@@ -130,42 +118,6 @@ public final class AvatarFlightComponent implements Component<EntityStore> {
             .<Long>append(new KeyedCodec<>("NextFlightFlapAudioAtMs", Codec.LONG),
                     AvatarFlightComponent::setNextFlightFlapAudioAtMs,
                     AvatarFlightComponent::getNextFlightFlapAudioAtMs)
-            .add()
-            .<Long>append(new KeyedCodec<>("NextSuppressedAnimationAtMs", Codec.LONG),
-                    AvatarFlightComponent::setNextSuppressedAnimationAtMs,
-                    AvatarFlightComponent::getNextSuppressedAnimationAtMs)
-            .add()
-            .<String>append(new KeyedCodec<>("AbilityAnimationId", Codec.STRING),
-                    AvatarFlightComponent::setAbilityAnimationId,
-                    AvatarFlightComponent::getAbilityAnimationId)
-            .add()
-            .<String>append(new KeyedCodec<>("AbilityAnimationSlot", Codec.STRING),
-                    AvatarFlightComponent::setAbilityAnimationSlot,
-                    AvatarFlightComponent::getAbilityAnimationSlot)
-            .add()
-            .<String>append(new KeyedCodec<>("AbilityAnimationKind", Codec.STRING),
-                    AvatarFlightComponent::setAbilityAnimationKind,
-                    AvatarFlightComponent::getAbilityAnimationKind)
-            .add()
-            .<Long>append(new KeyedCodec<>("AbilityAnimationUntilMs", Codec.LONG),
-                    AvatarFlightComponent::setAbilityAnimationUntilMs,
-                    AvatarFlightComponent::getAbilityAnimationUntilMs)
-            .add()
-            .<String>append(new KeyedCodec<>("PitchPoseAnimationId", Codec.STRING),
-                    AvatarFlightComponent::setPitchPoseAnimationId,
-                    AvatarFlightComponent::getPitchPoseAnimationId)
-            .add()
-            .<Long>append(new KeyedCodec<>("NextPitchPoseAnimationAtMs", Codec.LONG),
-                    AvatarFlightComponent::setNextPitchPoseAnimationAtMs,
-                    AvatarFlightComponent::getNextPitchPoseAnimationAtMs)
-            .add()
-            .<String>append(new KeyedCodec<>("RollPoseAnimationId", Codec.STRING),
-                    AvatarFlightComponent::setRollPoseAnimationId,
-                    AvatarFlightComponent::getRollPoseAnimationId)
-            .add()
-            .<Long>append(new KeyedCodec<>("NextRollPoseAnimationAtMs", Codec.LONG),
-                    AvatarFlightComponent::setNextRollPoseAnimationAtMs,
-                    AvatarFlightComponent::getNextRollPoseAnimationAtMs)
             .add()
             .<Boolean>append(new KeyedCodec<>("LaunchVfxOriginValid", Codec.BOOLEAN),
                     AvatarFlightComponent::setLaunchVfxOriginValid,
@@ -219,18 +171,6 @@ public final class AvatarFlightComponent implements Component<EntityStore> {
                     AvatarFlightComponent::setPreviousUtilitySlot,
                     AvatarFlightComponent::getPreviousUtilitySlot)
             .add()
-            .<Boolean>append(new KeyedCodec<>("GroundedMoveSpeedApplied", Codec.BOOLEAN),
-                    AvatarFlightComponent::setGroundedMoveSpeedApplied,
-                    AvatarFlightComponent::isGroundedMoveSpeedApplied)
-            .add()
-            .<Double>append(new KeyedCodec<>("OriginalGroundedBaseSpeed", Codec.DOUBLE),
-                    AvatarFlightComponent::setOriginalGroundedBaseSpeed,
-                    AvatarFlightComponent::getOriginalGroundedBaseSpeed)
-            .add()
-            .<Boolean>append(new KeyedCodec<>("Hybrid", Codec.BOOLEAN),
-                    AvatarFlightComponent::setHybrid,
-                    AvatarFlightComponent::isHybrid)
-            .add()
             .build();
 
     private String configId = "";
@@ -256,20 +196,8 @@ public final class AvatarFlightComponent implements Component<EntityStore> {
     private long lastVigourUpdateAtMs;
     private long vigourRechargeBlockedUntilMs;
     private String vigourRechargeMode = AvatarFlightVigourService.RechargeMode.NONE.name();
-    private boolean clientFlyingSynced;
-    private String movementAnimationId = "";
-    private long nextMovementAnimationAtMs;
     private String flightFlapAudioMode = "";
     private long nextFlightFlapAudioAtMs;
-    private long nextSuppressedAnimationAtMs;
-    private String abilityAnimationId = "";
-    private String abilityAnimationSlot = "Action";
-    private String abilityAnimationKind = "";
-    private long abilityAnimationUntilMs;
-    private String pitchPoseAnimationId = "";
-    private long nextPitchPoseAnimationAtMs;
-    private String rollPoseAnimationId = "";
-    private long nextRollPoseAnimationAtMs;
     private boolean launchVfxOriginValid;
     private double launchVfxOriginX;
     private double launchVfxOriginY;
@@ -283,9 +211,6 @@ public final class AvatarFlightComponent implements Component<EntityStore> {
     private long burstTrailUntilMs;
     private int lockedHotbarSlot = AvatarFlightInventoryGuardService.NO_SLOT_CAPTURED;
     private int previousUtilitySlot = AvatarFlightInventoryGuardService.NO_SLOT_CAPTURED;
-    private boolean groundedMoveSpeedApplied;
-    private double originalGroundedBaseSpeed;
-    private boolean hybrid;
     private boolean hybridStandInShown;
 
     public AvatarFlightComponent() {
@@ -509,31 +434,6 @@ public final class AvatarFlightComponent implements Component<EntityStore> {
         this.vigourRechargeMode = AvatarFlightVigourService.RechargeMode.NONE.name();
     }
 
-    public boolean isClientFlyingSynced() {
-        return clientFlyingSynced;
-    }
-
-    public void setClientFlyingSynced(@Nullable Boolean clientFlyingSynced) {
-        this.clientFlyingSynced = clientFlyingSynced != null && clientFlyingSynced;
-    }
-
-    @Nonnull
-    public String getMovementAnimationId() {
-        return movementAnimationId == null ? "" : movementAnimationId;
-    }
-
-    public void setMovementAnimationId(@Nullable String movementAnimationId) {
-        this.movementAnimationId = movementAnimationId == null ? "" : movementAnimationId.trim();
-    }
-
-    public long getNextMovementAnimationAtMs() {
-        return nextMovementAnimationAtMs;
-    }
-
-    public void setNextMovementAnimationAtMs(@Nullable Long nextMovementAnimationAtMs) {
-        this.nextMovementAnimationAtMs = nextMovementAnimationAtMs == null ? 0L : nextMovementAnimationAtMs;
-    }
-
     @Nonnull
     public String getFlightFlapAudioMode() {
         return flightFlapAudioMode == null ? "" : flightFlapAudioMode;
@@ -549,92 +449,6 @@ public final class AvatarFlightComponent implements Component<EntityStore> {
 
     public void setNextFlightFlapAudioAtMs(@Nullable Long nextFlightFlapAudioAtMs) {
         this.nextFlightFlapAudioAtMs = nextFlightFlapAudioAtMs == null ? 0L : nextFlightFlapAudioAtMs;
-    }
-
-    public long getNextSuppressedAnimationAtMs() {
-        return nextSuppressedAnimationAtMs;
-    }
-
-    public void setNextSuppressedAnimationAtMs(@Nullable Long nextSuppressedAnimationAtMs) {
-        this.nextSuppressedAnimationAtMs = nextSuppressedAnimationAtMs == null ? 0L : nextSuppressedAnimationAtMs;
-    }
-
-    @Nonnull
-    public String getAbilityAnimationId() {
-        return abilityAnimationId == null ? "" : abilityAnimationId;
-    }
-
-    public void setAbilityAnimationId(@Nullable String abilityAnimationId) {
-        this.abilityAnimationId = abilityAnimationId == null ? "" : abilityAnimationId.trim();
-    }
-
-    @Nonnull
-    public String getAbilityAnimationSlot() {
-        return abilityAnimationSlot != null && abilityAnimationSlot.equalsIgnoreCase("Movement")
-                ? "Movement" : "Action";
-    }
-
-    public void setAbilityAnimationSlot(@Nullable String abilityAnimationSlot) {
-        this.abilityAnimationSlot = abilityAnimationSlot != null
-                && abilityAnimationSlot.trim().equalsIgnoreCase("Movement") ? "Movement" : "Action";
-    }
-
-    @Nonnull
-    public String getAbilityAnimationKind() {
-        return abilityAnimationKind == null ? "" : abilityAnimationKind;
-    }
-
-    public void setAbilityAnimationKind(@Nullable String abilityAnimationKind) {
-        this.abilityAnimationKind = abilityAnimationKind == null ? "" : abilityAnimationKind.trim();
-    }
-
-    public long getAbilityAnimationUntilMs() {
-        return abilityAnimationUntilMs;
-    }
-
-    public void setAbilityAnimationUntilMs(@Nullable Long abilityAnimationUntilMs) {
-        this.abilityAnimationUntilMs = abilityAnimationUntilMs == null ? 0L : abilityAnimationUntilMs;
-    }
-
-    public void clearAbilityAnimationState() {
-        abilityAnimationId = "";
-        abilityAnimationSlot = "Action";
-        abilityAnimationKind = "";
-        abilityAnimationUntilMs = 0L;
-    }
-
-    @Nonnull
-    public String getPitchPoseAnimationId() {
-        return pitchPoseAnimationId == null ? "" : pitchPoseAnimationId;
-    }
-
-    public void setPitchPoseAnimationId(@Nullable String pitchPoseAnimationId) {
-        this.pitchPoseAnimationId = pitchPoseAnimationId == null ? "" : pitchPoseAnimationId.trim();
-    }
-
-    public long getNextPitchPoseAnimationAtMs() {
-        return nextPitchPoseAnimationAtMs;
-    }
-
-    public void setNextPitchPoseAnimationAtMs(@Nullable Long nextPitchPoseAnimationAtMs) {
-        this.nextPitchPoseAnimationAtMs = nextPitchPoseAnimationAtMs == null ? 0L : nextPitchPoseAnimationAtMs;
-    }
-
-    @Nonnull
-    public String getRollPoseAnimationId() {
-        return rollPoseAnimationId == null ? "" : rollPoseAnimationId;
-    }
-
-    public void setRollPoseAnimationId(@Nullable String rollPoseAnimationId) {
-        this.rollPoseAnimationId = rollPoseAnimationId == null ? "" : rollPoseAnimationId.trim();
-    }
-
-    public long getNextRollPoseAnimationAtMs() {
-        return nextRollPoseAnimationAtMs;
-    }
-
-    public void setNextRollPoseAnimationAtMs(@Nullable Long nextRollPoseAnimationAtMs) {
-        this.nextRollPoseAnimationAtMs = nextRollPoseAnimationAtMs == null ? 0L : nextRollPoseAnimationAtMs;
     }
 
     public boolean isLaunchVfxOriginValid() { return launchVfxOriginValid; }
@@ -672,21 +486,6 @@ public final class AvatarFlightComponent implements Component<EntityStore> {
     public void setPreviousUtilitySlot(@Nullable Integer value) {
         previousUtilitySlot = value == null ? AvatarFlightInventoryGuardService.NO_SLOT_CAPTURED : value;
     }
-    public boolean isGroundedMoveSpeedApplied() { return groundedMoveSpeedApplied; }
-    public void setGroundedMoveSpeedApplied(@Nullable Boolean value) {
-        groundedMoveSpeedApplied = value != null && value;
-    }
-    public double getOriginalGroundedBaseSpeed() { return Math.max(0.0, originalGroundedBaseSpeed); }
-    public void setOriginalGroundedBaseSpeed(@Nullable Double value) {
-        originalGroundedBaseSpeed = finiteOrZero(value);
-    }
-    public void captureGroundedBaseSpeed(double value) {
-        originalGroundedBaseSpeed = Math.max(0.0, finiteOrZero(value));
-        groundedMoveSpeedApplied = true;
-    }
-    /** True when the player rides the source NPC and the hybrid tick owns movement. */
-    public boolean isHybrid() { return hybrid; }
-    public void setHybrid(@Nullable Boolean value) { hybrid = Boolean.TRUE.equals(value); }
     /**
      * True while the source NPC's model draws a stand-in for this hybrid rider, so the real
      * rider is hidden from other viewers. Not saved: after a restart the rider is visible until
@@ -694,11 +493,6 @@ public final class AvatarFlightComponent implements Component<EntityStore> {
      */
     public boolean isHybridStandInShown() { return hybridStandInShown; }
     public void setHybridStandInShown(boolean value) { hybridStandInShown = value; }
-    public void clearGroundedBaseSpeed() {
-        groundedMoveSpeedApplied = false;
-        originalGroundedBaseSpeed = 0.0;
-    }
-
     public void captureLaunchVfxOrigin(double x, double y, double z, double yawRadians) {
         launchVfxOriginValid = true;
         launchVfxOriginX = finiteOrZero(x);
@@ -751,20 +545,8 @@ public final class AvatarFlightComponent implements Component<EntityStore> {
         clone.lastVigourUpdateAtMs = lastVigourUpdateAtMs;
         clone.vigourRechargeBlockedUntilMs = vigourRechargeBlockedUntilMs;
         clone.vigourRechargeMode = getVigourRechargeMode();
-        clone.clientFlyingSynced = clientFlyingSynced;
-        clone.movementAnimationId = getMovementAnimationId();
-        clone.nextMovementAnimationAtMs = nextMovementAnimationAtMs;
         clone.flightFlapAudioMode = getFlightFlapAudioMode();
         clone.nextFlightFlapAudioAtMs = nextFlightFlapAudioAtMs;
-        clone.nextSuppressedAnimationAtMs = nextSuppressedAnimationAtMs;
-        clone.abilityAnimationId = getAbilityAnimationId();
-        clone.abilityAnimationSlot = getAbilityAnimationSlot();
-        clone.abilityAnimationKind = getAbilityAnimationKind();
-        clone.abilityAnimationUntilMs = abilityAnimationUntilMs;
-        clone.pitchPoseAnimationId = getPitchPoseAnimationId();
-        clone.nextPitchPoseAnimationAtMs = nextPitchPoseAnimationAtMs;
-        clone.rollPoseAnimationId = getRollPoseAnimationId();
-        clone.nextRollPoseAnimationAtMs = nextRollPoseAnimationAtMs;
         clone.launchVfxOriginValid = launchVfxOriginValid;
         clone.launchVfxOriginX = getLaunchVfxOriginX();
         clone.launchVfxOriginY = getLaunchVfxOriginY();
@@ -778,9 +560,6 @@ public final class AvatarFlightComponent implements Component<EntityStore> {
         clone.burstTrailUntilMs = burstTrailUntilMs;
         clone.lockedHotbarSlot = lockedHotbarSlot;
         clone.previousUtilitySlot = previousUtilitySlot;
-        clone.groundedMoveSpeedApplied = groundedMoveSpeedApplied;
-        clone.originalGroundedBaseSpeed = originalGroundedBaseSpeed;
-        clone.hybrid = hybrid;
         clone.hybridStandInShown = hybridStandInShown;
         return clone;
     }

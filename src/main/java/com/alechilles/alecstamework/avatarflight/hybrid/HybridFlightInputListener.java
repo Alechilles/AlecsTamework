@@ -39,7 +39,7 @@ public final class HybridFlightInputListener {
         ComponentType<EntityStore, AvatarFlightInputComponent> inputType = AvatarFlightInputComponent.getComponentType();
         AvatarFlightComponent flight = flightType == null ? null : store.getComponent(ref, flightType);
         AvatarFlightInputComponent input = inputType == null ? null : store.getComponent(ref, inputType);
-        if (flight == null || input == null || !flight.isHybrid()) {
+        if (flight == null || input == null) {
             return;
         }
         long now = System.currentTimeMillis();

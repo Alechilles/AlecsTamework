@@ -378,7 +378,7 @@ tamework.ui.configEditor.valuePlaceholder=Valor
 tamework.ui.configEditor.warning.applyFailed=No se pudieron aplicar los borradores de configuración.
 tamework.ui.configEditor.warning.applyInProgress=Aplicar ya en curso.
 tamework.ui.configEditor.warning.unknownOverrideKeys=Claves de anulación desconocidas: {0}
-tamework.ui.flight.crouch=Agacharse
+tamework.ui.flight.space=ESPACIO
 tamework.ui.groupManager.emptyState=Aún no hay grupos. Ingrese un nombre y color, luego haga clic en Crear.
 tamework.ui.groupManager.subtitle.default=Cree, edite, cambie el color o elimine grupos.
 tamework.ui.groupManager.subtitle.editing=Grupo de edición: {0}
@@ -1280,14 +1280,12 @@ tamework.commands.debugDespawn.tamework.plugin.not.available=El complemento Tame
 tamework.commands.debugDespawn.tamework.despawn.diagnostics.logging.role.filter=Registro de diagnóstico de desaparición de Tamework: {0} (filtro de función: {1})
 tamework.commands.debugDespawn.description=Alternar el registro de diagnóstico de desaparición del compañero de Tamework (filtro de función opcional).
 tamework.commands.debugDragonFlight.player.uuid.is.not.available=El UUID del jugador no está disponible.
-tamework.commands.debugDragonFlight.usage.tw.debugdragonflight.on.configid.off.toggle=Uso: /tw debug avatar dragon-flight [on [configId] | off | toggle | status | inputprobe [on|off|toggle|status] | flightprobe [on|off|toggle|status]]
-tamework.commands.debugDragonFlight.client.flight.probe.active.inputlog=Sonda de vuelo del cliente: active={0} inputLog={1}
-tamework.commands.debugDragonFlight.usage.tw.debugdragonflight.flightprobe.on.off.toggle=Uso: /tw debug avatar dragon-flight flightprobe [on|off|toggle|status]
+tamework.commands.debugDragonFlight.usage.tw.debugdragonflight.on.configid.off.toggle=Uso: /tw debug avatar dragon-flight [off | status | inputprobe [on|off|toggle|status]]
 tamework.commands.debugDragonFlight.input.probe.active=Sonda de entrada: activa={0}
 tamework.commands.debugDragonFlight.input.probe.disabled=Sonda de entrada deshabilitada.
 tamework.commands.debugDragonFlight.input.probe.enabled=Sonda de entrada habilitada.
 tamework.commands.debugDragonFlight.usage.tw.debugdragonflight.inputprobe.on.off.toggle=Uso: /tw debug avatar dragon-flight inputprobe [on|off|toggle|status]
-tamework.commands.debugDragonFlight.description=Alternar las pruebas de vuelo del dragón del jugador transformado.
+tamework.commands.debugDragonFlight.description=Inspecciona o termina el vuelo actual para pruebas.
 tamework.commands.debugFlyingCompanion.tamework.plugin.not.available=El complemento Tamework no está disponible.
 tamework.commands.debugFlyingCompanion.tamework.flying.companion.diagnostics.logging=Registro de diagnóstico del compañero volador de Tamework: {0}
 tamework.commands.debugFlyingCompanion.description=Alternar el registro de diagnóstico del compañero volador de Tamework.
@@ -1670,29 +1668,8 @@ tamework.commands.setLevel.unavailable=No se pudo establecer el nivel para NPC {
 tamework.commands.setLevel.result=Establezca el nivel para NPC {0}: solicitado={1}, anterior={2}, aplicado={3}/{4}, totalXp={5}.
 tamework.commands.setLevel.result.clamped=Establecer nivel para NPC {0}: solicitado={1}, anterior={2}, aplicado={3}/{4}, totalXp={5} (fijado).
 
-tamework.commands.debugDragonFlight.result.avatar.flight.component.types.are.not.registered=Los tipos de componente de vuelo de avatar no están registrados.
-tamework.commands.debugDragonFlight.result.avatar.flight.is.already.active=El vuelo de avatar ya está activo.
-tamework.commands.debugDragonFlight.result.hold.flightmaster.s.talisman.before.starting.avatar.flight=Sostén el talismán del maestro de vuelo antes de iniciar el vuelo de avatar.
-tamework.commands.debugDragonFlight.result.avatar.flight.disabled.but.no.saved.model.or.skin=El vuelo de avatar está desactivado, pero no había un modelo guardado ni una apariencia de respaldo disponibles.
-tamework.commands.debugDragonFlight.result.client.flight.probe.failed.movementmanager.is.unavailable=La sonda de vuelo del cliente falló: MovementManager no está disponible.
-tamework.commands.debugDragonFlight.result.client.flight.probe.failed.movementstatescomponent.is.unavailable=La sonda de vuelo del cliente falló: MovementStatesComponent no está disponible.
-tamework.commands.debugDragonFlight.result.client.flight.probe.failed.player.packet.handler.is.unavailable=La sonda de vuelo del cliente falló: el controlador de paquetes del jugador no está disponible.
-tamework.commands.debugDragonFlight.result.client.flight.probe.enabled.and.input.logging.enabled=La sonda de vuelo del cliente y el registro de entrada están activados.
-tamework.commands.debugDragonFlight.result.client.flight.probe.was.not.active=La sonda de vuelo del cliente no estaba activa.
-tamework.commands.debugDragonFlight.result.client.flight.probe.disabled.and.movement.settings.restored=La sonda de vuelo del cliente está desactivada y se restauraron los ajustes de movimiento.
-tamework.commands.debugDragonFlight.result.avatar.flight.mount.rejected.source.snapshot.failed=Montura de vuelo de avatar rechazada: source_snapshot_failed
-tamework.commands.debugDragonFlight.result.avatar.flight.mount.rejected.session.snapshot.failed=Montura de vuelo de avatar rechazada: session_snapshot_failed
-tamework.commands.debugDragonFlight.result.avatar.flight.mount.rejected.component.type.unavailable=Montura de vuelo de avatar rechazada: component_type_unavailable
-tamework.commands.debugDragonFlight.result.avatar.flight.mount.failed.while.parking.source.npc=La montura de vuelo de avatar falló al estacionar el PNJ de origen.
 tamework.commands.debugDragonFlight.result.avatar.flight.mount.cleanup.already.in.progress=La limpieza de la montura de vuelo de avatar ya está en curso.
 tamework.commands.debugDragonFlight.result.avatar.flight.disabled=Vuelo de avatar desactivado.
-tamework.commands.debugDragonFlight.result.avatar.flight.disabled.and.model.restored=Vuelo de avatar desactivado y modelo restaurado.
-tamework.commands.debugDragonFlight.result.configDisabled=La configuración de vuelo de avatar está desactivada: {0}
-tamework.commands.debugDragonFlight.result.modelMissing=No se encontró el recurso de modelo para vuelo de avatar: {0}
-tamework.commands.debugDragonFlight.result.enabled=Vuelo de avatar activado con {0}
-tamework.commands.debugDragonFlight.result.mounted=Vuelo de avatar montado con {0}
-tamework.commands.debugDragonFlight.result.mountRejected=Montura de vuelo de avatar rechazada: {0}
-tamework.commands.debugDragonFlight.result.mountRestored=Montura de vuelo de avatar restaurada; el estado de vuelo del jugador ya estaba ausente. {0}
 tamework.commands.debugDragonFlight.result.unavailable=No se pudo completar la acción de vuelo.
 tamework.commands.debugDragonFlight.statusHeading=Vuelo de avatar:
 tamework.commands.getFlockDebug.heading=Depuración de manada para PNJ

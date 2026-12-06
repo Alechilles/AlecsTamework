@@ -30,10 +30,8 @@ public final class AvatarFlightMountSessionSystem extends EntityTickingSystem<En
     private final ComponentType<EntityStore, TransformComponent> transformType;
     private final ComponentType<EntityStore, DeathComponent> deathType;
     private final AvatarFlightMountLifecycleService lifecycle = new AvatarFlightMountLifecycleService();
-    private final AvatarFlightSourceFollowService sourceFollow = new AvatarFlightSourceFollowService();
     private final Query<EntityStore> query;
     private final Set<Dependency<EntityStore>> dependencies = Set.of(
-            new SystemDependency<>(Order.BEFORE, AvatarFlightMovementSystem.class),
             new SystemDependency<>(Order.BEFORE, UpdateLocationSystems.TickingSystem.class)
     );
 
@@ -79,20 +77,8 @@ public final class AvatarFlightMountSessionSystem extends EntityTickingSystem<En
             scheduleEnd(playerRef, playerUuid.getUuid(), session, forced, commandBuffer);
             return;
         }
-        // In hybrid flight the source NPC carries the rider, so the hybrid tick moves it and
-        // records its safe ground; the rider's own transform follows the mount.
-        if (!session.isHybrid()) {
-            syncSourceToRider(store, playerRef, session, transform, commandBuffer);
-        }
-        if (!session.isHybrid() && input.isOnGround()
-                && transform.getPosition() != null && transform.getRotation() != null) {
-            session.captureLastSafeGround(
-                    transform.getPosition().x,
-                    transform.getPosition().y,
-                    transform.getPosition().z,
-                    transform.getRotation().yaw()
-            );
-        }
+        // The source NPC carries the rider, so the flight system moves it and records its safe
+        // ground; the rider's own transform follows the mount.
         TwAvatarFlightConfig config = TwAvatarFlightConfig.resolve(session.getConfigId());
         AvatarFlightDismountPolicy.Decision decision = AvatarFlightDismountPolicy.evaluate(
                 System.currentTimeMillis(),
@@ -145,30 +131,6 @@ public final class AvatarFlightMountSessionSystem extends EntityTickingSystem<En
             return AvatarFlightMountLifecycleService.EndReason.SERVER_RESTART;
         }
         return null;
-    }
-
-    private void syncSourceToRider(
-            Store<EntityStore> store,
-            Ref<EntityStore> playerRef,
-            AvatarFlightMountSessionComponent session,
-            TransformComponent riderTransform,
-            CommandBuffer<EntityStore> commandBuffer) {
-        Ref<EntityStore> sourceRef = resolve(store, session.getSourceNpcUuid());
-        if (sourceRef == null || !sourceRef.isValid()) {
-            return;
-        }
-        TransformComponent sourceTransform = commandBuffer.getComponent(
-                sourceRef, transformType
-        );
-        double riderY = riderTransform.getPosition() == null
-                ? Double.NaN : riderTransform.getPosition().y;
-        if (!sourceFollow.sync(riderTransform, sourceTransform)) {
-            return;
-        }
-        if (riderTransform.getPosition().y != riderY) {
-            commandBuffer.putComponent(playerRef, transformType, riderTransform);
-        }
-        commandBuffer.putComponent(sourceRef, transformType, sourceTransform);
     }
 
     private void scheduleEnd(Ref<EntityStore> playerRef,

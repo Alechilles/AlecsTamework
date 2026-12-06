@@ -48,7 +48,7 @@ public final class HybridRiderVisibilityFilter extends EntityVisibilityFilter {
     static boolean hides(@Nullable Ref<EntityStore> viewerRef,
                          @Nonnull Ref<EntityStore> targetRef,
                          @Nullable AvatarFlightComponent targetFlight) {
-        return targetFlight != null && targetFlight.isHybrid() && targetFlight.isHybridStandInShown()
+        return targetFlight != null && targetFlight.isHybridStandInShown()
                 && !targetRef.equals(viewerRef);
     }
 }

@@ -32,7 +32,6 @@ public final class AvatarFlightDisconnectRecoveryService {
         UUID playerUuid = playerRef == null ? null : playerRef.getUuid();
         if (playerUuid == null) return;
 
-        activator.preparePlayerDisconnect(playerUuid);
         try {
             World world = resolveWorld(playerRef);
             if (world == null) {

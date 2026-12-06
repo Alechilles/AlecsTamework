@@ -33,10 +33,6 @@ public final class AvatarFlightInputComponent implements Component<EntityStore> 
                     AvatarFlightInputComponent::setJumping,
                     AvatarFlightInputComponent::isJumping)
             .add()
-            .<Boolean>append(new KeyedCodec<>("JumpHeldForEdge", Codec.BOOLEAN),
-                    AvatarFlightInputComponent::setJumpHeldForEdge,
-                    AvatarFlightInputComponent::isJumpHeldForEdge)
-            .add()
             .<Boolean>append(new KeyedCodec<>("Crouching", Codec.BOOLEAN),
                     AvatarFlightInputComponent::setCrouching,
                     AvatarFlightInputComponent::isCrouching)
@@ -49,10 +45,6 @@ public final class AvatarFlightInputComponent implements Component<EntityStore> 
                     AvatarFlightInputComponent::setOnGround,
                     AvatarFlightInputComponent::isOnGround)
             .add()
-            .<Long>append(new KeyedCodec<>("AirborneSinceMs", Codec.LONG),
-                    AvatarFlightInputComponent::setAirborneSinceMs,
-                    AvatarFlightInputComponent::getAirborneSinceMs)
-            .add()
             .<Double>append(new KeyedCodec<>("YawRadians", Codec.DOUBLE),
                     AvatarFlightInputComponent::setYawRadians,
                     AvatarFlightInputComponent::getYawRadians)
@@ -64,22 +56,6 @@ public final class AvatarFlightInputComponent implements Component<EntityStore> 
             .<Long>append(new KeyedCodec<>("LastInputAtMs", Codec.LONG),
                     AvatarFlightInputComponent::setLastInputAtMs,
                     AvatarFlightInputComponent::getLastInputAtMs)
-            .add()
-            .<Long>append(new KeyedCodec<>("ReinsFlapQueuedAtMs", Codec.LONG),
-                    AvatarFlightInputComponent::setReinsFlapQueuedAtMs,
-                    AvatarFlightInputComponent::getReinsFlapQueuedAtMs)
-            .add()
-            .<Long>append(new KeyedCodec<>("AirborneJumpPressQueuedAtMs", Codec.LONG),
-                    AvatarFlightInputComponent::setAirborneJumpPressQueuedAtMs,
-                    AvatarFlightInputComponent::getAirborneJumpPressQueuedAtMs)
-            .add()
-            .<Long>append(new KeyedCodec<>("ReinsAirbrakeUntilMs", Codec.LONG),
-                    AvatarFlightInputComponent::setReinsAirbrakeUntilMs,
-                    AvatarFlightInputComponent::getReinsAirbrakeUntilMs)
-            .add()
-            .<Long>append(new KeyedCodec<>("ReinsAirbrakeActivatedAtMs", Codec.LONG),
-                    AvatarFlightInputComponent::setReinsAirbrakeActivatedAtMs,
-                    AvatarFlightInputComponent::getReinsAirbrakeActivatedAtMs)
             .add()
             .<Long>append(new KeyedCodec<>("ReinsBoostQueuedAtMs", Codec.LONG),
                     AvatarFlightInputComponent::setReinsBoostQueuedAtMs,
@@ -107,18 +83,12 @@ public final class AvatarFlightInputComponent implements Component<EntityStore> 
     private double strafeAxis;
     private double verticalAxis;
     private boolean jumping;
-    private boolean jumpHeldForEdge;
     private boolean crouching;
     private boolean sprinting;
     private boolean onGround = true;
-    private long airborneSinceMs;
     private double yawRadians;
     private double pitchRadians;
     private long lastInputAtMs;
-    private long reinsFlapQueuedAtMs;
-    private long airborneJumpPressQueuedAtMs;
-    private long reinsAirbrakeUntilMs;
-    private long reinsAirbrakeActivatedAtMs;
     private long reinsBoostQueuedAtMs;
     private long sprintBoostQueuedAtMs;
     private long launchChargeStartedAtMs;
@@ -167,32 +137,6 @@ public final class AvatarFlightInputComponent implements Component<EntityStore> 
 
     public void setJumping(@Nullable Boolean jumping) {
         this.jumping = jumping != null && jumping;
-        this.jumpHeldForEdge = this.jumping;
-    }
-
-    public boolean isJumpHeldForEdge() {
-        return jumpHeldForEdge;
-    }
-
-    public void setJumpHeldForEdge(@Nullable Boolean jumpHeldForEdge) {
-        this.jumpHeldForEdge = jumpHeldForEdge != null && jumpHeldForEdge;
-    }
-
-    public void updateJumping(@Nullable Boolean jumping, long nowMs, boolean onGround) {
-        updateJumping(jumping, nowMs, onGround, 0L);
-    }
-
-    public void updateJumping(@Nullable Boolean jumping, long nowMs, boolean onGround, long airborneActivationDelayMs) {
-        boolean next = jumping != null && jumping;
-        this.jumping = next;
-        this.jumpHeldForEdge = next;
-    }
-
-    private boolean canQueueAirborneJumpPress(long nowMs, long airborneActivationDelayMs) {
-        if (airborneActivationDelayMs <= 0L) {
-            return true;
-        }
-        return airborneSinceMs != 0L && nowMs - airborneSinceMs >= airborneActivationDelayMs;
     }
 
     public boolean isCrouching() {
@@ -224,29 +168,7 @@ public final class AvatarFlightInputComponent implements Component<EntityStore> 
     }
 
     public void setOnGround(@Nullable Boolean onGround) {
-        boolean next = onGround != null && onGround;
-        this.onGround = next;
-        if (next) {
-            airborneSinceMs = 0L;
-        }
-    }
-
-    public void setOnGround(@Nullable Boolean onGround, long nowMs) {
-        boolean next = onGround != null && onGround;
-        if (next) {
-            airborneSinceMs = 0L;
-        } else if (this.onGround || airborneSinceMs == 0L) {
-            airborneSinceMs = nowMs;
-        }
-        this.onGround = next;
-    }
-
-    public long getAirborneSinceMs() {
-        return airborneSinceMs;
-    }
-
-    public void setAirborneSinceMs(@Nullable Long airborneSinceMs) {
-        this.airborneSinceMs = airborneSinceMs == null ? 0L : airborneSinceMs;
+        this.onGround = onGround != null && onGround;
     }
 
     public double getYawRadians() {
@@ -271,46 +193,6 @@ public final class AvatarFlightInputComponent implements Component<EntityStore> 
 
     public void setLastInputAtMs(@Nullable Long lastInputAtMs) {
         this.lastInputAtMs = lastInputAtMs == null ? 0L : lastInputAtMs;
-    }
-
-    public long getReinsFlapQueuedAtMs() {
-        return reinsFlapQueuedAtMs;
-    }
-
-    public void setReinsFlapQueuedAtMs(@Nullable Long reinsFlapQueuedAtMs) {
-        this.reinsFlapQueuedAtMs = reinsFlapQueuedAtMs == null ? 0L : reinsFlapQueuedAtMs;
-    }
-
-    public long getAirborneJumpPressQueuedAtMs() {
-        return airborneJumpPressQueuedAtMs;
-    }
-
-    public void setAirborneJumpPressQueuedAtMs(@Nullable Long airborneJumpPressQueuedAtMs) {
-        this.airborneJumpPressQueuedAtMs = airborneJumpPressQueuedAtMs == null ? 0L : airborneJumpPressQueuedAtMs;
-    }
-
-    public boolean queueAirborneJumpPress(long nowMs, long airborneActivationDelayMs) {
-        if (!canQueueAirborneJumpPress(nowMs, airborneActivationDelayMs)) {
-            return false;
-        }
-        airborneJumpPressQueuedAtMs = nowMs;
-        return true;
-    }
-
-    public long getReinsAirbrakeUntilMs() {
-        return reinsAirbrakeUntilMs;
-    }
-
-    public void setReinsAirbrakeUntilMs(@Nullable Long reinsAirbrakeUntilMs) {
-        this.reinsAirbrakeUntilMs = reinsAirbrakeUntilMs == null ? 0L : reinsAirbrakeUntilMs;
-    }
-
-    public long getReinsAirbrakeActivatedAtMs() {
-        return reinsAirbrakeActivatedAtMs;
-    }
-
-    public void setReinsAirbrakeActivatedAtMs(@Nullable Long reinsAirbrakeActivatedAtMs) {
-        this.reinsAirbrakeActivatedAtMs = reinsAirbrakeActivatedAtMs == null ? 0L : reinsAirbrakeActivatedAtMs;
     }
 
     public long getReinsBoostQueuedAtMs() {
@@ -351,50 +233,6 @@ public final class AvatarFlightInputComponent implements Component<EntityStore> 
 
     public void setLaunchHoldMs(@Nullable Long launchHoldMs) {
         this.launchHoldMs = Math.max(0L, launchHoldMs == null ? 0L : launchHoldMs);
-    }
-
-    public void queueReinsFlap(long nowMs) {
-        reinsFlapQueuedAtMs = nowMs;
-    }
-
-    public boolean consumeReinsFlap() {
-        if (reinsFlapQueuedAtMs == 0L) {
-            return false;
-        }
-        reinsFlapQueuedAtMs = 0L;
-        return true;
-    }
-
-    public boolean consumeReinsFlap(long nowMs, long maxAgeMs) {
-        if (reinsFlapQueuedAtMs == 0L) {
-            return false;
-        }
-        long queuedAtMs = reinsFlapQueuedAtMs;
-        reinsFlapQueuedAtMs = 0L;
-        return maxAgeMs <= 0L || nowMs - queuedAtMs <= maxAgeMs;
-    }
-
-    public boolean consumeAirborneJumpPress(long nowMs, long maxAgeMs) {
-        boolean applies = queuedIntentApplies(airborneJumpPressQueuedAtMs, nowMs, maxAgeMs);
-        airborneJumpPressQueuedAtMs = 0L;
-        return applies;
-    }
-
-    public void activateReinsAirbrake(long nowMs, long durationMs) {
-        if (!isReinsAirbrakeActive(nowMs)) {
-            reinsAirbrakeActivatedAtMs = nowMs;
-        }
-        reinsAirbrakeUntilMs = Math.max(reinsAirbrakeUntilMs, nowMs + Math.max(0L, durationMs));
-    }
-
-    public boolean consumeReinsAirbrakeActivation(long nowMs, long maxAgeMs) {
-        boolean applies = queuedIntentApplies(reinsAirbrakeActivatedAtMs, nowMs, maxAgeMs);
-        reinsAirbrakeActivatedAtMs = 0L;
-        return applies;
-    }
-
-    public boolean isReinsAirbrakeActive(long nowMs) {
-        return reinsAirbrakeUntilMs != 0L && nowMs <= reinsAirbrakeUntilMs;
     }
 
     public void queueReinsBoost(long nowMs) {
@@ -474,12 +312,6 @@ public final class AvatarFlightInputComponent implements Component<EntityStore> 
         return applies;
     }
 
-    public void clearTransientVerticalIntent() {
-        verticalAxis = 0.0;
-        jumping = false;
-        crouching = false;
-    }
-
     @Override
     public AvatarFlightInputComponent clone() {
         AvatarFlightInputComponent clone = new AvatarFlightInputComponent();
@@ -487,18 +319,12 @@ public final class AvatarFlightInputComponent implements Component<EntityStore> 
         clone.strafeAxis = strafeAxis;
         clone.verticalAxis = verticalAxis;
         clone.jumping = jumping;
-        clone.jumpHeldForEdge = jumpHeldForEdge;
         clone.crouching = crouching;
         clone.sprinting = sprinting;
         clone.onGround = onGround;
-        clone.airborneSinceMs = airborneSinceMs;
         clone.yawRadians = yawRadians;
         clone.pitchRadians = pitchRadians;
         clone.lastInputAtMs = lastInputAtMs;
-        clone.reinsFlapQueuedAtMs = reinsFlapQueuedAtMs;
-        clone.airborneJumpPressQueuedAtMs = airborneJumpPressQueuedAtMs;
-        clone.reinsAirbrakeUntilMs = reinsAirbrakeUntilMs;
-        clone.reinsAirbrakeActivatedAtMs = reinsAirbrakeActivatedAtMs;
         clone.reinsBoostQueuedAtMs = reinsBoostQueuedAtMs;
         clone.sprintBoostQueuedAtMs = sprintBoostQueuedAtMs;
         clone.launchChargeStartedAtMs = launchChargeStartedAtMs;
