@@ -5,6 +5,7 @@
 ### Changed
 
 - Needs Hytale 0.8 (Update 8). Tamework 5 stays the version for Hytale 0.7.
+- Embeds Patchwork 1.6.0 and Beacon 2.1.0, the versions that run on Hytale 0.8.
 - Mounted flight replaces avatar flight. You no longer turn into the creature: the server flies the real animal while
   you ride it as a passenger, with a follow camera and a rider's-eye view. Hold the Flightmaster's Talisman when you
   mount to fly. Flight has fourteen rebindable keybinds (forward, brake, left, right, jump with launch and rise, descend,
