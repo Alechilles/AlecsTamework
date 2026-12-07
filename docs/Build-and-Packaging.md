@@ -106,7 +106,7 @@ convergence can be inspected with:
 ./gradlew dependencyInsight --dependency beacon-runtime --configuration runtimeClasspath
 ```
 
-The expected selected version is `2.0.3`, whether Beacon is reached directly
+The expected selected version is `2.1.0`, whether Beacon is reached directly
 from Tamework or transitively through Patchwork.
 
 Tamework and Patchwork expose separate telemetry consent entries. The
