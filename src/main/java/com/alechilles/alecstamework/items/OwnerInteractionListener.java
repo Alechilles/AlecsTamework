@@ -28,6 +28,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.event.events.player.PlayerInteractEvent;
 import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.concurrent.TimeUnit;
 import java.util.UUID;
 import java.util.logging.Level;
@@ -104,10 +105,13 @@ public final class OwnerInteractionListener {
                 return;
             }
 
-            NPCEntity npc = (NPCEntity) target;
+            NPCComponent npc = store.getComponent(ref, NPCComponent.getComponentType());
+            if (npc == null) {
+                return;
+            }
             // Resolve NPC display name with a best-effort fallback chain.
             String npcName = null;
-            String displayName = npc.getLegacyDisplayName();
+            String displayName = ((NPCEntity) target).getLegacyDisplayName();
             if (displayName != null && !displayName.isBlank()) {
                 npcName = displayName;
             }

@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.alechilles.alecstamework.npc.compat.NpcSupportTestFixture;
 import com.hypixel.hytale.server.npc.role.Role;
-import com.hypixel.hytale.server.npc.util.expression.StdScope;
+import com.hypixel.hytale.server.npc.role.support.EntityScope;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -46,7 +46,7 @@ class RoleNameResolverTest {
 
     @Test
     void resolvesLiveRoleNameKeyFromEntitySupportScope() throws Exception {
-        StdScope scope = new StdScope(null);
+        EntityScope scope = new EntityScope();
         scope.addConst("NameTranslationKey", "server.npcRoles.Cat_Bobtail_Pet.name");
         Role role = roleWithSensorScope(scope);
 
@@ -82,7 +82,7 @@ class RoleNameResolverTest {
         ));
     }
 
-    private static Role roleWithSensorScope(StdScope scope) throws ReflectiveOperationException {
+    private static Role roleWithSensorScope(EntityScope scope) throws ReflectiveOperationException {
         return NpcSupportTestFixture.bindRoleWithSensorScope(scope);
     }
 }

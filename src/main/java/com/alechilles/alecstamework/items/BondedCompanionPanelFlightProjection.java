@@ -8,7 +8,7 @@ import com.alechilles.alecstamework.npc.progression.CompanionRoleIdResolver;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Optional;
 import java.util.function.BiFunction;
 import javax.annotation.Nullable;
@@ -17,10 +17,10 @@ import javax.annotation.Nullable;
 final class BondedCompanionPanelFlightProjection {
     private static final LiveResolver HYTALE_RESOLVER = new LiveResolver() {
         @Override
-        public NPCEntity npc(Ref<EntityStore> reference,
+        public NPCComponent npc(Ref<EntityStore> reference,
                              Store<EntityStore> store) {
-            return NPCEntity.getComponentType() == null ? null
-                    : store.getComponent(reference, NPCEntity.getComponentType());
+            return NPCComponent.getComponentType() == null ? null
+                    : store.getComponent(reference, NPCComponent.getComponentType());
         }
 
         @Override
@@ -37,7 +37,7 @@ final class BondedCompanionPanelFlightProjection {
     };
 
     private final BiFunction<
-            NPCEntity,
+            NPCComponent,
             TwCompanionFlightToggleSettings,
             Optional<Boolean>> reader;
 
@@ -46,7 +46,7 @@ final class BondedCompanionPanelFlightProjection {
     }
 
     BondedCompanionPanelFlightProjection(BiFunction<
-            NPCEntity,
+            NPCComponent,
             TwCompanionFlightToggleSettings,
             Optional<Boolean>> reader) {
         this.reader = reader;
@@ -76,7 +76,7 @@ final class BondedCompanionPanelFlightProjection {
             return Optional.empty();
         }
         try {
-            NPCEntity npc = resolver.npc(reference, store);
+            NPCComponent npc = resolver.npc(reference, store);
             if (npc == null) {
                 return Optional.empty();
             }
@@ -97,7 +97,7 @@ final class BondedCompanionPanelFlightProjection {
 
     interface LiveResolver {
         @Nullable
-        NPCEntity npc(Ref<EntityStore> reference, Store<EntityStore> store);
+        NPCComponent npc(Ref<EntityStore> reference, Store<EntityStore> store);
 
         @Nullable
         String roleId(Ref<EntityStore> reference, Store<EntityStore> store);

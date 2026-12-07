@@ -18,7 +18,7 @@ import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionController;
 import com.hypixel.hytale.server.npc.role.Role;
 import java.util.ArrayList;
@@ -73,14 +73,14 @@ final class CommandLinkedPanelProgressionPresentationService {
     @Nullable
     String buildModifierTooltip(@Nullable Ref<EntityStore> npcRef,
                                 @Nullable Store<EntityStore> store,
-                                @Nullable NPCEntity npc) {
+                                @Nullable NPCComponent npc) {
         return buildModifierTooltip(npcRef, store, npc, null);
     }
 
     @Nullable
     String buildModifierTooltip(@Nullable Ref<EntityStore> npcRef,
                                 @Nullable Store<EntityStore> store,
-                                @Nullable NPCEntity npc,
+                                @Nullable NPCComponent npc,
                                 @Nullable String language) {
         if (npcRef == null || !npcRef.isValid() || store == null) {
             return null;
@@ -421,13 +421,13 @@ final class CommandLinkedPanelProgressionPresentationService {
         return formatted.startsWith("-") ? formatted : formatted;
     }
 
-    private static double resolveBaseHealth(@Nullable NPCEntity npc) {
+    private static double resolveBaseHealth(@Nullable NPCComponent npc) {
         Role role = npc != null ? npc.getRole() : null;
         int initialMaxHealth = role != null ? role.getInitialMaxHealth() : 0;
         return initialMaxHealth > 0 ? initialMaxHealth : 0.0;
     }
 
-    private static double resolveBaseSpeed(@Nullable NPCEntity npc) {
+    private static double resolveBaseSpeed(@Nullable NPCComponent npc) {
         Role role = npc != null ? npc.getRole() : null;
         MotionController motionController = role != null ? role.getActiveMotionController() : null;
         if (motionController == null) {

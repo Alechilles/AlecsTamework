@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.items;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.compat.HytaleChunkAccess;
 import com.alechilles.alecstamework.companion.coop.CoopSlotKey;
 import com.alechilles.alecstamework.compat.HytaleBlockStateAccess;
@@ -24,7 +25,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.chunk.WorldChunk;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -123,11 +124,11 @@ public final class HytaleDirectLiveCoopScanner {
         if (chunk == null) {
             return false;
         }
-        BlockType block = HytaleBlockStateAccess.blockTypeAt(chunk, x, y, z);
+        BlockType block = HytaleBlockStateAccess.blockTypeAt(chunkStore, chunk, x, y, z);
         if (block == null || block.isUnknown() || resolveIdentifier(block.getId()) != null) {
             return true;
         }
-        Ref<ChunkStore> blockRef = HytaleBlockStateAccess.blockEntityRefAt(chunk, x, y, z);
+        Ref<ChunkStore> blockRef = HytaleBlockStateAccess.blockEntityRefAt(chunkStore, chunk, x, y, z);
         ComponentType<ChunkStore, ?> type = coopBlockComponentType();
         return blockRef != null && type != null
                 && safeChunkComponent(chunkStore, blockRef, castComponentType(type)) != null;
@@ -145,13 +146,13 @@ public final class HytaleDirectLiveCoopScanner {
         if (chunk == null) {
             return false;
         }
-        BlockType block = HytaleBlockStateAccess.blockTypeAt(chunk, slot.x(), slot.y(), slot.z());
+        BlockType block = HytaleBlockStateAccess.blockTypeAt(chunkStore, chunk, slot.x(), slot.y(), slot.z());
         TwCoopConfig config = resolveConfig(block == null ? null : block.getId(), null);
         String foundId = normalize(config == null ? null : config.getCoopId());
         if (slot.coopId().equals(foundId)) {
             return false;
         }
-        Ref<ChunkStore> blockRef = HytaleBlockStateAccess.blockEntityRefAt(chunk, slot.x(), slot.y(), slot.z());
+        Ref<ChunkStore> blockRef = HytaleBlockStateAccess.blockEntityRefAt(chunkStore, chunk, slot.x(), slot.y(), slot.z());
         if (blockRef == null) {
             return true;
         }
@@ -273,17 +274,17 @@ public final class HytaleDirectLiveCoopScanner {
         int x = resolved.x();
         int y = resolved.y();
         int z = resolved.z();
-        BlockType block = HytaleBlockStateAccess.blockTypeAt(chunk, x, y, z);
+        BlockType block = HytaleBlockStateAccess.blockTypeAt(store, chunk, x, y, z);
         return new CoopLocation(
                 new Vector3i(x, y, z),
                 normalizeBlockType(block == null ? null : block.getId()),
-                HytaleBlockStateAccess.rotationAt(chunk, x, y, z)
+                HytaleBlockStateAccess.rotationAt(store, chunk, x, y, z)
         );
     }
 
     private List<LiveNpc> scanLiveNpcs(Store<EntityStore> store) {
-        ComponentType<EntityStore, NPCEntity> npcType =
-                NPCEntity.getComponentType();
+        ComponentType<EntityStore, NPCComponent> npcType =
+                NPCComponent.getComponentType();
         ComponentType<EntityStore, TransformComponent> transformType =
                 TransformComponent.getComponentType();
         if (npcType == null || transformType == null) {
@@ -303,7 +304,7 @@ public final class HytaleDirectLiveCoopScanner {
                     for (int index = 0; index < chunk.size(); index++) {
                         Ref<EntityStore> reference =
                                 chunk.getReferenceTo(index);
-                        NPCEntity npc = chunk.getComponent(index, npcType);
+                        NPCComponent npc = chunk.getComponent(index, npcType);
                         TransformComponent transform =
                                 chunk.getComponent(index, transformType);
                         if (reference == null || !reference.isValid()
@@ -314,7 +315,7 @@ public final class HytaleDirectLiveCoopScanner {
                                 != null)) {
                             continue;
                         }
-                        UUID alias = npc.getUuid();
+                        UUID alias = HytaleNpcIdentity.getUuid(chunk.getReferenceTo(index));
                         if (alias == null && uuidType != null) {
                             UUIDComponent uuid =
                                     chunk.getComponent(index, uuidType);

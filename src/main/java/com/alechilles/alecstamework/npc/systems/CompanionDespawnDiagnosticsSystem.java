@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.npc.systems;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.Tamework;
 import com.alechilles.alecstamework.npc.components.TameworkOwnerComponent;
 import com.alechilles.alecstamework.npc.components.TameworkTamedComponent;
@@ -16,7 +17,7 @@ import com.hypixel.hytale.server.core.entity.reference.InvalidatablePersistentRe
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.components.SpawnBeaconReference;
 import com.hypixel.hytale.server.npc.components.SpawnMarkerReference;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -28,7 +29,7 @@ import javax.annotation.Nullable;
  * Emits focused diagnostics for tamed NPC lifecycle removals while debug logging is enabled.
  */
 public final class CompanionDespawnDiagnosticsSystem extends RefSystem<EntityStore> {
-    private final ComponentType<EntityStore, NPCEntity> npcType;
+    private final ComponentType<EntityStore, NPCComponent> npcType;
     private final ComponentType<EntityStore, TameworkTamedComponent> tamedType;
     private final ComponentType<EntityStore, TameworkOwnerComponent> ownerType;
     private final ComponentType<EntityStore, SpawnMarkerReference> spawnMarkerReferenceType;
@@ -37,7 +38,7 @@ public final class CompanionDespawnDiagnosticsSystem extends RefSystem<EntitySto
     // One system instance serves every world thread.
     private final Map<String, TrackedNpcSnapshot> trackedByReference = new ConcurrentHashMap<>();
 
-    public CompanionDespawnDiagnosticsSystem(ComponentType<EntityStore, NPCEntity> npcType,
+    public CompanionDespawnDiagnosticsSystem(ComponentType<EntityStore, NPCComponent> npcType,
                                              ComponentType<EntityStore, TameworkTamedComponent> tamedType,
                                              ComponentType<EntityStore, TameworkOwnerComponent> ownerType,
                                              ComponentType<EntityStore, SpawnMarkerReference> spawnMarkerReferenceType,
@@ -68,7 +69,7 @@ public final class CompanionDespawnDiagnosticsSystem extends RefSystem<EntitySto
         if (npcType == null) {
             return;
         }
-        NPCEntity npc = store.getComponent(reference, npcType);
+        NPCComponent npc = store.getComponent(reference, npcType);
         if (npc == null) {
             return;
         }
@@ -90,7 +91,7 @@ public final class CompanionDespawnDiagnosticsSystem extends RefSystem<EntitySto
         UUID beaconEntityUuid = resolveReferencedEntityUuid(beaconReference == null ? null : beaconReference.getReference(), store);
         TrackedNpcSnapshot snapshot = new TrackedNpcSnapshot(
                 System.currentTimeMillis(),
-                npc.getUuid(),
+                HytaleNpcIdentity.getUuid(reference),
                 roleName,
                 npc.getSpawnConfiguration(),
                 isTamed,
@@ -137,7 +138,7 @@ public final class CompanionDespawnDiagnosticsSystem extends RefSystem<EntitySto
         }
         String refKey = key(reference);
         TrackedNpcSnapshot tracked = trackedByReference.remove(refKey);
-        NPCEntity npc = npcType == null ? null : store.getComponent(reference, npcType);
+        NPCComponent npc = npcType == null ? null : store.getComponent(reference, npcType);
         String roleName = resolveRoleName(npc, tracked);
         TameworkTamedComponent tamed = tamedType == null ? null : store.getComponent(reference, tamedType);
         TameworkOwnerComponent owner = ownerType == null ? null : store.getComponent(reference, ownerType);
@@ -170,7 +171,7 @@ public final class CompanionDespawnDiagnosticsSystem extends RefSystem<EntitySto
                 String.format(
                         "Despawn diagnostics: companion removed ref=%s uuid=%s role=%s tamed=%s spawnConfig=%s removeReason=%s aliveMs=%s addReason=%s trackedRole=%s trackedSpawnConfig=%s ownerId=%s ownerName=%s markerRef=%s markerEntityUuid=%s beaconRef=%s beaconEntityUuid=%s",
                         refKey,
-                        uuidText(npc != null ? npc.getUuid() : tracked != null ? tracked.uuid : null),
+                        uuidText(npc != null ? HytaleNpcIdentity.getUuid(reference) : tracked != null ? tracked.uuid : null),
                         safe(roleName),
                         isTamed,
                         spawnConfiguration == Integer.MAX_VALUE ? "<unknown>" : Integer.toString(spawnConfiguration),
@@ -202,7 +203,7 @@ public final class CompanionDespawnDiagnosticsSystem extends RefSystem<EntitySto
     }
 
     @Nullable
-    private static String resolveRoleName(@Nullable NPCEntity npc, @Nullable TrackedNpcSnapshot tracked) {
+    private static String resolveRoleName(@Nullable NPCComponent npc, @Nullable TrackedNpcSnapshot tracked) {
         if (npc != null && npc.getRoleName() != null && !npc.getRoleName().isBlank()) {
             return npc.getRoleName();
         }

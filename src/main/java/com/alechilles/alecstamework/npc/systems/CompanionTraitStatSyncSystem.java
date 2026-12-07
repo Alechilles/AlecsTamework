@@ -12,7 +12,7 @@ import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.RefSystem;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import javax.annotation.Nonnull;
 
 /**
@@ -21,11 +21,11 @@ import javax.annotation.Nonnull;
  * <p>This keeps legacy companions (created before newer trait stat wiring) in sync after world load.
  */
 public final class CompanionTraitStatSyncSystem extends RefSystem<EntityStore> {
-    private final ComponentType<EntityStore, NPCEntity> npcType;
+    private final ComponentType<EntityStore, NPCComponent> npcType;
     private final ComponentType<EntityStore, EntityStatMap> statType;
     private final ComponentType<EntityStore, TameworkTraitsComponent> traitsType;
 
-    public CompanionTraitStatSyncSystem(ComponentType<EntityStore, NPCEntity> npcType,
+    public CompanionTraitStatSyncSystem(ComponentType<EntityStore, NPCComponent> npcType,
                                         ComponentType<EntityStore, EntityStatMap> statType,
                                         ComponentType<EntityStore, TameworkTraitsComponent> traitsType) {
         this.npcType = npcType;

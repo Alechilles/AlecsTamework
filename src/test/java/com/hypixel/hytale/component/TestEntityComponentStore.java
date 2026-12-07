@@ -45,6 +45,12 @@ public class TestEntityComponentStore extends Store<EntityStore> implements Auto
         }
     }
 
+    public void putNpcIdentity(Ref<EntityStore> reference, java.util.UUID uuid) {
+        var npc = new com.hypixel.hytale.server.npc.entities.NPCEntity();
+        npc.setLegacyUUID(uuid);
+        put(reference, com.hypixel.hytale.server.npc.entities.NPCEntity.getComponentType(), npc);
+    }
+
     @Override
     public <T extends Component<EntityStore>> void putComponent(
             @Nonnull Ref<EntityStore> reference,

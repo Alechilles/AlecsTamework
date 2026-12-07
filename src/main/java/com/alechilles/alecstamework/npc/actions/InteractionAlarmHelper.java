@@ -5,7 +5,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.modules.time.WorldTimeResource;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.util.Alarm;
 import java.time.Instant;
 import java.util.Locale;
@@ -90,7 +90,7 @@ final class InteractionAlarmHelper {
         if (alarmName == null || alarmName.isBlank()) {
             return AlarmSnapshot.invalidName();
         }
-        NPCEntity npc = owner.resolveNpcEntity(npcRef, store);
+        NPCComponent npc = owner.resolveNpcEntity(npcRef, store);
         if (npc == null) {
             return AlarmSnapshot.missingNpc(alarmName);
         }
@@ -112,7 +112,7 @@ final class InteractionAlarmHelper {
 
     // Resolves the alarm instance for an NPC and alarm name.
     private Alarm resolveAlarm(Ref<EntityStore> npcRef, Store<EntityStore> store, String alarmName) {
-        NPCEntity npc = owner.resolveNpcEntity(npcRef, store);
+        NPCComponent npc = owner.resolveNpcEntity(npcRef, store);
         if (npc == null) {
             return null;
         }

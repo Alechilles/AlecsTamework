@@ -12,7 +12,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderManager;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderSupport;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.RoleStats;
 import com.hypixel.hytale.server.npc.util.expression.ExecutionContext;
@@ -65,7 +65,7 @@ class SensorTameworkHasTalentTest {
                     JsonParser.parseString("{\"TalentId\": \"DraconicProjectile\"}")
             );
             BuilderSupport support = new BuilderSupport(
-                    new BuilderManager(), new NPCEntity(), null, new ExecutionContext(), builder, new RoleStats()
+                    new BuilderManager(), new NPCComponent(), null, new ExecutionContext(), builder, new RoleStats()
             );
             SensorTameworkHasTalent sensor = new SensorTameworkHasTalent(builder, support, talentType);
 

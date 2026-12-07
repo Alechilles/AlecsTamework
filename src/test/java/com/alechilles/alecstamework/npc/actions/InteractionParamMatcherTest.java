@@ -4,7 +4,7 @@ import com.alechilles.alecstamework.config.assets.TwInteractionConfig;
 import com.alechilles.alecstamework.config.assets.TwInteractionConfig.ParamRequirement;
 import com.alechilles.alecstamework.npc.compat.NpcSupportTestFixture;
 import com.hypixel.hytale.server.npc.role.Role;
-import com.hypixel.hytale.server.npc.util.expression.StdScope;
+import com.hypixel.hytale.server.npc.role.support.EntityScope;
 import java.lang.reflect.Field;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -22,7 +22,7 @@ class InteractionParamMatcherTest {
 
     @Test
     void paramMatcherSupportsNumericOperators() throws Exception {
-        StdScope scope = new StdScope(null);
+        EntityScope scope = new EntityScope();
         scope.addConst("Age", 5);
         Role role = newRoleWithScope(scope);
 
@@ -39,7 +39,7 @@ class InteractionParamMatcherTest {
 
     @Test
     void paramMatcherSupportsStringEqualsNotEquals() throws Exception {
-        StdScope scope = new StdScope(null);
+        EntityScope scope = new EntityScope();
         scope.addConst("Mood", "Happy");
         Role role = newRoleWithScope(scope);
 
@@ -78,7 +78,7 @@ class InteractionParamMatcherTest {
         return matcher.matchesParamRequirement(requirement, role);
     }
 
-    private static Role newRoleWithScope(StdScope scope) throws Exception {
+    private static Role newRoleWithScope(EntityScope scope) throws Exception {
         return NpcSupportTestFixture.bindRoleWithSensorScope(scope);
     }
 

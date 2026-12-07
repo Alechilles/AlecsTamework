@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.npc.actions;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.access.CompanionAccess;
 import com.alechilles.alecstamework.api.access.AccessAction;
 import com.alechilles.alecstamework.config.assets.TwInteractionConfig;
@@ -36,7 +37,7 @@ import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.item.ItemModule;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.sensorinfo.InfoProvider;
 import java.util.ArrayList;
@@ -391,12 +392,12 @@ final class InteractionExecutor {
             Store<EntityStore> store,
             Role fallback
     ) {
-        NPCEntity npc =
-                NPCEntity.getComponentType() == null
+        NPCComponent npc =
+                NPCComponent.getComponentType() == null
                         ? null
                         : store.getComponent(
                                 npcRef,
-                                NPCEntity.getComponentType());
+                                NPCComponent.getComponentType());
         String roleId = npc == null ? null : npc.getRoleName();
         if (roleId != null && !roleId.isBlank()) {
             return roleId;
@@ -579,8 +580,8 @@ final class InteractionExecutor {
         store.forEachChunk(Query.any(), (ArchetypeChunk<EntityStore> chunk,
                                          CommandBuffer<EntityStore> ignored) -> {
             for (int index = 0; index < chunk.size(); index++) {
-                NPCEntity candidateNpc = chunk.getComponent(index, NPCEntity.getComponentType());
-                if (candidateNpc == null || candidateNpc.getUuid() == null) {
+                NPCComponent candidateNpc = chunk.getComponent(index, NPCComponent.getComponentType());
+                if (candidateNpc == null || HytaleNpcIdentity.getUuid(chunk.getReferenceTo(index)) == null) {
                     continue;
                 }
                 Ref<EntityStore> candidate = chunk.getReferenceTo(index);
@@ -683,10 +684,10 @@ final class InteractionExecutor {
         }
         var npc = store.getComponent(
                 npcRef,
-                com.hypixel.hytale.server.npc.entities.NPCEntity
+                com.hypixel.hytale.server.npc.components.NPCComponent
                         .getComponentType()
         );
-        return npc == null ? null : npc.getUuid();
+        return npc == null ? null : HytaleNpcIdentity.getUuid(npcRef);
     }
 
     private String resolveHarvestContext(

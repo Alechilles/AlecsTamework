@@ -8,7 +8,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -24,7 +24,7 @@ public final class CompanionStatModifierRefreshService {
         if (store == null) {
             return 0;
         }
-        ComponentType<EntityStore, NPCEntity> npcType = NPCEntity.getComponentType();
+        ComponentType<EntityStore, NPCComponent> npcType = NPCComponent.getComponentType();
         ComponentType<EntityStore, EntityStatMap> statType = EntityStatMap.getComponentType();
         if (npcType == null || statType == null) {
             return 0;

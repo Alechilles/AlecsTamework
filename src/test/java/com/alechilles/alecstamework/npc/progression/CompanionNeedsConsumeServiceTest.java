@@ -24,7 +24,7 @@ import com.hypixel.hytale.component.TestEntityComponentStore;
 import com.hypixel.hytale.event.IEventBus;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatsModule;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -330,10 +330,10 @@ class CompanionNeedsConsumeServiceTest {
         }
 
         private void putNpc(Ref<EntityStore> ref, UUID uuid) {
-            NPCEntity npc = new NPCEntity();
+            NPCComponent npc = new NPCComponent();
             npc.setRoleName("RoleWithoutNeedsConfig");
-            npc.setLegacyUUID(uuid);
-            store.put(ref, NPCEntity.getComponentType(), npc);
+            store.putNpcIdentity(ref, uuid);
+            store.put(ref, NPCComponent.getComponentType(), npc);
         }
 
         private TameworkNeedsComponent firstNeeds() {

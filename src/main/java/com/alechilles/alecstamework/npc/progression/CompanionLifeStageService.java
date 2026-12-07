@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.npc.progression;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.config.assets.AnimalAgingSettings;
 import com.alechilles.alecstamework.config.assets.TwBreedingConfig;
 import com.alechilles.alecstamework.npc.actions.BreedingCooldownResetService;
@@ -12,7 +13,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.systems.RoleChangeSystem;
 import java.util.Locale;
@@ -103,7 +104,7 @@ public final class CompanionLifeStageService {
     }
 
     public static void initializeOffspringLifeStage(@Nullable Ref<EntityStore> childRef,
-                                                    @Nullable NPCEntity childNpc,
+                                                    @Nullable NPCComponent childNpc,
                                                     @Nullable Store<EntityStore> store,
                                                     @Nullable String spawnedRoleId,
                                                     @Nullable TwBreedingConfig breedingConfig,
@@ -123,7 +124,7 @@ public final class CompanionLifeStageService {
 
     /** Initializes offspring while honoring the caller's durable family-resolution policy. */
     public static void initializeOffspringLifeStage(@Nullable Ref<EntityStore> childRef,
-                                                    @Nullable NPCEntity childNpc,
+                                                    @Nullable NPCComponent childNpc,
                                                     @Nullable Store<EntityStore> store,
                                                     @Nullable String spawnedRoleId,
                                                     @Nullable TwBreedingConfig breedingConfig,
@@ -322,7 +323,7 @@ public final class CompanionLifeStageService {
 
     // Older saves can still carry the former offspring cooldown into adulthood.
     private static void clearJuvenileBreedingCooldown(Ref<EntityStore> npcRef,
-                                                      @Nullable NPCEntity npc,
+                                                      @Nullable NPCComponent npc,
                                                       Store<EntityStore> store) {
         ComponentType<EntityStore, TameworkBreedingComponent> type = TameworkBreedingComponent.getComponentType();
         if (type == null) return;
@@ -338,7 +339,7 @@ public final class CompanionLifeStageService {
     }
 
     public static void refreshLifeStage(@Nullable Ref<EntityStore> npcRef,
-                                        @Nullable NPCEntity npc,
+                                        @Nullable NPCComponent npc,
                                         @Nullable Store<EntityStore> store) {
         refreshLifeStage(npcRef, npc, store, false);
     }
@@ -346,7 +347,7 @@ public final class CompanionLifeStageService {
     /** Applies an explicit life stage for in-game debug commands. */
     @Nonnull
     public static DebugSetResult setLifeStageForDebug(@Nullable Ref<EntityStore> npcRef,
-                                                      @Nullable NPCEntity npc,
+                                                      @Nullable NPCComponent npc,
                                                       @Nullable Store<EntityStore> store,
                                                       @Nullable String requestedStage) {
         String targetStage = normalizeDebugStage(requestedStage);
@@ -419,7 +420,7 @@ public final class CompanionLifeStageService {
         }
         store.putComponent(npcRef, type, component);
 
-        NPCEntity resolvedNpc = npc != null ? npc : store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent resolvedNpc = npc != null ? npc : store.getComponent(npcRef, NPCComponent.getComponentType());
         if (!STAGE_BABY.equals(targetStage) && !STAGE_ADOLESCENT.equals(targetStage)) {
             clearJuvenileBreedingCooldown(npcRef, resolvedNpc, store);
         }
@@ -577,7 +578,7 @@ public final class CompanionLifeStageService {
 
     /** @return true when this refresh requested a lifecycle role change (it lands on a later tick) */
     private static boolean refreshLifeStage(@Nullable Ref<EntityStore> npcRef,
-                                            @Nullable NPCEntity npc,
+                                            @Nullable NPCComponent npc,
                                             @Nullable Store<EntityStore> store,
                                             boolean loaded) {
         if (npcRef == null || !npcRef.isValid() || store == null) return false;
@@ -659,7 +660,7 @@ public final class CompanionLifeStageService {
      */
     @Nullable
     public static GrowthAdvanceResult advanceGrowthForDebug(@Nullable Ref<EntityStore> npcRef,
-                                                            @Nullable NPCEntity npc,
+                                                            @Nullable NPCComponent npc,
                                                             @Nullable Store<EntityStore> store,
                                                             long advanceMs) {
         ComponentType<EntityStore, TameworkLifeStageComponent> type = TameworkLifeStageComponent.getComponentType();
@@ -721,7 +722,7 @@ public final class CompanionLifeStageService {
      * <p>This is used after load/bootstrap to resume lifecycle progression that otherwise only started at spawn.
      */
     public static void ensureGrowthTickScheduled(@Nullable Ref<EntityStore> npcRef,
-                                                 @Nullable NPCEntity npc,
+                                                 @Nullable NPCComponent npc,
                                                  @Nullable Store<EntityStore> store) {
         if (npcRef == null || !npcRef.isValid() || store == null) {
             return;
@@ -734,10 +735,10 @@ public final class CompanionLifeStageService {
         if (stage == null || (!stage.isGrowthScalingEnabled() && !isAgingEnabled(npcRef, store))) {
             return;
         }
-        UUID npcUuid = npc != null ? npc.getUuid() : null;
+        UUID npcUuid = npc != null ? HytaleNpcIdentity.getUuid(npcRef) : null;
         if (npcUuid == null) {
-            NPCEntity resolvedNpc = store.getComponent(npcRef, NPCEntity.getComponentType());
-            npcUuid = resolvedNpc != null ? resolvedNpc.getUuid() : null;
+            NPCComponent resolvedNpc = store.getComponent(npcRef, NPCComponent.getComponentType());
+            npcUuid = resolvedNpc != null ? HytaleNpcIdentity.getUuid(npcRef) : null;
         }
         World world = store.getExternalData() != null ? store.getExternalData().getWorld() : null;
         if (npcUuid == null || world == null) {
@@ -808,7 +809,7 @@ public final class CompanionLifeStageService {
             return;
         }
 
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         ComponentType<EntityStore, TameworkLifeStageComponent> lifeStageType = TameworkLifeStageComponent.getComponentType();
         TameworkLifeStageComponent stage = lifeStageType != null ? store.getComponent(npcRef, lifeStageType) : null;
         if (stage != null) {
@@ -1172,14 +1173,14 @@ public final class CompanionLifeStageService {
     }
 
     private static boolean applyLifecycleRoleForStage(@Nullable Ref<EntityStore> npcRef,
-                                                      @Nullable NPCEntity providedNpc,
+                                                      @Nullable NPCComponent providedNpc,
                                                       @Nullable Store<EntityStore> store,
                                                       @Nullable String stage,
                                                       @Nullable TameworkLifeStageComponent lifeStage) {
         if (npcRef == null || !npcRef.isValid() || store == null || stage == null || stage.isBlank()) {
             return false;
         }
-        NPCEntity npc = providedNpc != null ? providedNpc : store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = providedNpc != null ? providedNpc : store.getComponent(npcRef, NPCComponent.getComponentType());
         if (npc == null) {
             return false;
         }
@@ -1345,7 +1346,7 @@ public final class CompanionLifeStageService {
     }
 
     private static void scheduleInitialScaleRetry(Ref<EntityStore> npcRef,
-                                                  @Nullable NPCEntity npc,
+                                                  @Nullable NPCComponent npc,
                                                   Store<EntityStore> store,
                                                   int remainingRetries,
                                                   @Nullable String expectedRoleId) {
@@ -1356,13 +1357,13 @@ public final class CompanionLifeStageService {
     }
 
     private static void scheduleInitialScaleRetry(Ref<EntityStore> npcRef,
-                                                  @Nullable NPCEntity npc,
+                                                  @Nullable NPCComponent npc,
                                                   Store<EntityStore> store,
                                                   int remainingRetries,
                                                   @Nullable String expectedRoleId,
                                                   int settleRetriesRemaining) {
         World world = store.getExternalData() != null ? store.getExternalData().getWorld() : null;
-        UUID npcUuid = npc != null ? npc.getUuid() : null;
+        UUID npcUuid = npc != null ? HytaleNpcIdentity.getUuid(npcRef) : null;
         if (world == null || npcUuid == null || remainingRetries <= 0) {
             return;
         }
@@ -1403,7 +1404,7 @@ public final class CompanionLifeStageService {
         if (stage == null) {
             return;
         }
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         String currentRoleId = resolveRoleId(npc);
         boolean targetRoleReady = expectedRoleId == null
                 || expectedRoleId.isBlank()
@@ -1454,7 +1455,7 @@ public final class CompanionLifeStageService {
             if (npcRef == null || !npcRef.isValid() || store == null) {
                 return;
             }
-            NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+            NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
             refreshLifeStage(npcRef, npc, store, true);
             if (isGrowthInProgress(npcRef, store)) {
                 scheduleGrowthTick(ticker, npcUuid);
@@ -1571,7 +1572,7 @@ public final class CompanionLifeStageService {
     }
 
     @Nullable
-    private static String resolveRoleId(@Nullable NPCEntity npc) {
+    private static String resolveRoleId(@Nullable NPCComponent npc) {
         if (npc == null) {
             return null;
         }
@@ -1587,7 +1588,7 @@ public final class CompanionLifeStageService {
     }
 
     @Nullable
-    private static String resolveRoleIdFromIndex(@Nullable NPCEntity npc) {
+    private static String resolveRoleIdFromIndex(@Nullable NPCComponent npc) {
         if (npc == null) {
             return null;
         }

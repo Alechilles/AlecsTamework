@@ -10,7 +10,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -30,7 +30,7 @@ public final class HytaleSummarySources implements CompanionSummaries.Sources {
     @Nullable
     @Override
     public String nameKey(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
-        ComponentType<EntityStore, NPCEntity> npcType = NPCEntity.getComponentType();
+        ComponentType<EntityStore, NPCComponent> npcType = NPCComponent.getComponentType();
         if (npcType == null || !ref.isValid()) {
             return null;
         }

@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.npc.progression;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.compat.HytaleBlockStateAccess;
 import com.alechilles.alecstamework.config.assets.TwFoodConfig;
 import com.alechilles.alecstamework.config.assets.TwNeedsConfig;
@@ -21,7 +22,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.chunk.WorldChunk;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -572,7 +573,7 @@ public final class CompanionNeedsEnvironmentService {
                            @Nullable Vector3d consumeOrigin) {
         TargetBlock target = resolveTargetBlock(store, consumeOrigin);
         return target != null
-                && HytaleBlockStateAccess.fluidIdAt(target.worldChunk(),
+                && HytaleBlockStateAccess.fluidIdAt(target.chunkStoreStore(), target.worldChunk(),
                         target.x(), target.y(), target.z()) != 0;
     }
 
@@ -1453,8 +1454,8 @@ public final class CompanionNeedsEnvironmentService {
         if (npcRef == null || store == null || !npcRef.isValid() || position == null) {
             return null;
         }
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
-        UUID npcUuid = npc != null ? npc.getUuid() : null;
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
+        UUID npcUuid = npc != null ? HytaleNpcIdentity.getUuid(npcRef) : null;
         World world = resolveWorld(store);
         String worldName = world != null ? world.getName() : null;
         if (npcUuid == null || worldName == null || worldName.isBlank()) {
@@ -2109,7 +2110,7 @@ public final class CompanionNeedsEnvironmentService {
         if (worldChunk == null) {
             return false;
         }
-        if (HytaleBlockStateAccess.fluidIdAt(worldChunk, blockX, blockY, blockZ) != 0) {
+        if (HytaleBlockStateAccess.fluidIdAt(chunkStore, worldChunk, blockX, blockY, blockZ) != 0) {
             return true;
         }
         return isConsumableWaterTroughAt(worldChunk, chunkStore, blockX, blockY, blockZ);
@@ -2123,7 +2124,7 @@ public final class CompanionNeedsEnvironmentService {
         if (worldChunk == null) {
             return false;
         }
-        int blockId = HytaleBlockStateAccess.blockIdAt(worldChunk, blockX, blockY, blockZ);
+        int blockId = HytaleBlockStateAccess.blockIdAt(chunkStore, worldChunk, blockX, blockY, blockZ);
         if (!isWaterTroughBlockId(blockId)) {
             return false;
         }

@@ -118,14 +118,8 @@
       "Value": false,
       "Description": "Whether this NPC can be mounted."
     },
-    "MountAnchorX": {
-      "Value": 0
-    },
-    "MountAnchorY": {
-      "Value": 0
-    },
-    "MountAnchorZ": {
-      "Value": 0
+    "MountAnchorNodeName": {
+      "Value": "Mount-Attachment"
     },
     "MountMovementConfig": {
       "Value": "Mount"

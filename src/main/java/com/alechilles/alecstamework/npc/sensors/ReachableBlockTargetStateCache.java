@@ -450,8 +450,7 @@ final class ReachableBlockColdScanner {
                     context.chunkCache()
             );
             if (worldChunk != null
-                    && SensorTameworkReachableBlockTarget.matchesConfiguredBlock(
-                            worldChunk,
+                    && SensorTameworkReachableBlockTarget.matchesConfiguredBlock(context.chunkStoreStore(), worldChunk,
                             x,
                             y,
                             z,
@@ -464,7 +463,7 @@ final class ReachableBlockColdScanner {
                             x,
                             y,
                             z,
-                            HytaleBlockStateAccess.blockTypeAt(worldChunk, x, y, z)
+                            HytaleBlockStateAccess.blockTypeAt(context.chunkStoreStore(), worldChunk, x, y, z)
                     );
                 }
                 matches.add(new ReachableBlockSourceCache.SourceCoordinate(x, y, z));

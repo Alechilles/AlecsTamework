@@ -12,7 +12,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.RefSystem;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Objects;
 import javax.annotation.Nonnull;
 
@@ -23,7 +23,7 @@ public final class NpcBossBarCleanupSystem extends RefSystem<EntityStore> {
     private final Query<EntityStore> query;
 
     /** Construct only after EncounterManagerPlugin has registered its native component types. */
-    public NpcBossBarCleanupSystem(@Nonnull ComponentType<EntityStore, NPCEntity> npcType,
+    public NpcBossBarCleanupSystem(@Nonnull ComponentType<EntityStore, NPCComponent> npcType,
                                   @Nonnull ComponentType<EntityStore, EncounterMembers> membersType,
                                   @Nonnull ComponentType<EntityStore, EncounterBossBarState> barType) {
         this.membersType = Objects.requireNonNull(membersType, "membersType");

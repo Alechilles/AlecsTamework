@@ -18,7 +18,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.ActiveAnimationCo
 import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.systems.MovementStatesSystem;
 import com.hypixel.hytale.server.npc.util.NPCPhysicsMath;
 import java.util.Map;
@@ -69,7 +69,7 @@ public final class TurnInPlaceAnimationSystem extends EntityTickingSystem<Entity
             new SystemDependency<>(Order.AFTER, MovementStatesSystem.class));
 
     private final ComponentType<EntityStore, TurnInPlaceState> stateType;
-    private final ComponentType<EntityStore, NPCEntity> npcType;
+    private final ComponentType<EntityStore, NPCComponent> npcType;
     private final ComponentType<EntityStore, TransformComponent> transformType;
     private final ComponentType<EntityStore, MovementStatesComponent> movementStatesType;
     private final ComponentType<EntityStore, ModelComponent> modelType;
@@ -78,7 +78,7 @@ public final class TurnInPlaceAnimationSystem extends EntityTickingSystem<Entity
 
     public TurnInPlaceAnimationSystem(@Nonnull ComponentType<EntityStore, TurnInPlaceState> stateType) {
         this.stateType = stateType;
-        this.npcType = NPCEntity.getComponentType();
+        this.npcType = NPCComponent.getComponentType();
         this.transformType = TransformComponent.getComponentType();
         this.movementStatesType = MovementStatesComponent.getComponentType();
         this.modelType = ModelComponent.getComponentType();
@@ -145,7 +145,7 @@ public final class TurnInPlaceAnimationSystem extends EntityTickingSystem<Entity
             return;
         }
         Ref<EntityStore> ref = chunk.getReferenceTo(index);
-        NPCEntity npc = chunk.getComponent(index, npcType);
+        NPCComponent npc = chunk.getComponent(index, npcType);
         ActiveAnimationComponent animations = chunk.getComponent(index, animationType);
         if (wanted == 0) {
             stopClip(ref, npc, animations, state, commands);
@@ -199,7 +199,7 @@ public final class TurnInPlaceAnimationSystem extends EntityTickingSystem<Entity
         return current == null || (state.direction != 0 && ownClip(current));
     }
 
-    private void stopClip(@Nonnull Ref<EntityStore> ref, @Nullable NPCEntity npc,
+    private void stopClip(@Nonnull Ref<EntityStore> ref, @Nullable NPCComponent npc,
                           @Nullable ActiveAnimationComponent animations, @Nonnull TurnInPlaceState state,
                           @Nonnull CommandBuffer<EntityStore> commands) {
         if (state.direction == 0) {
@@ -221,7 +221,7 @@ public final class TurnInPlaceAnimationSystem extends EntityTickingSystem<Entity
             if (!ref.isValid()) {
                 return;
             }
-            NPCEntity npc = store.getComponent(ref, npcType);
+            NPCComponent npc = store.getComponent(ref, npcType);
             if (npc != null) {
                 npc.playAnimation(ref, SLOT, animationId, store);
             }

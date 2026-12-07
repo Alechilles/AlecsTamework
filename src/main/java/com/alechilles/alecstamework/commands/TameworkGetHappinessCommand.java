@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.commands;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.config.assets.TwBreedingConfig;
 import com.alechilles.alecstamework.npc.components.TameworkBreedingComponent;
 import com.alechilles.alecstamework.npc.components.TameworkHappinessComponent;
@@ -18,7 +19,7 @@ import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -40,18 +41,18 @@ public final class TameworkGetHappinessCommand extends AbstractTameworkNpcTarget
 
     @Override
     protected void execute(@Nonnull CommandContext commandContext,
-                           @Nonnull NPCEntity npc,
+                           @Nonnull NPCComponent npc,
                            @Nonnull World world,
                            @Nonnull Store<EntityStore> store,
                            @Nonnull Ref<EntityStore> npcRef) {
         HappinessSnapshot snapshot = resolveHappinessSnapshot(npcRef, store);
         if (snapshot == null) {
-            commandContext.sender().sendMessage(Message.translation("server.tamework.commands.getHappiness.npc.has.no.tracked.happiness.state").param("0", String.valueOf(npc.getUuid())));
+            commandContext.sender().sendMessage(Message.translation("server.tamework.commands.getHappiness.npc.has.no.tracked.happiness.state").param("0", String.valueOf(HytaleNpcIdentity.getUuid(npcRef))));
             return;
         }
 
         BreedingSnapshot breeding = resolveBreedingSnapshot(npcRef, store, snapshot.value());
-        commandContext.sender().sendMessage(buildLocalizedMessage(npc.getUuid(), snapshot, breeding));
+        commandContext.sender().sendMessage(buildLocalizedMessage(HytaleNpcIdentity.getUuid(npcRef), snapshot, breeding));
     }
 
     /** The NPC's happiness from its components, else the computed equilibrium; null when it has none. */

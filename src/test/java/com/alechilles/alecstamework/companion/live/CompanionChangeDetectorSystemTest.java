@@ -15,7 +15,7 @@ import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.entity.Dirty;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.lang.reflect.Field;
 import java.util.List;
 import java.util.UUID;
@@ -35,7 +35,7 @@ class CompanionChangeDetectorSystemTest {
     void anOwnerChangeMarksTheBodyDirtyAtItsNextCheckAndNoChangeDoesNot() throws Exception {
         AtomicLong clock = new AtomicLong(1_000_000L);
         try (EcsFixture ecs = new EcsFixture()) {
-            ComponentType<EntityStore, NPCEntity> npc = ecs.component(NPCEntity.class, () -> allocate(NPCEntity.class));
+            ComponentType<EntityStore, NPCComponent> npc = ecs.component(NPCComponent.class, () -> allocate(NPCComponent.class));
             ComponentType<EntityStore, TameworkOwnerComponent> owner =
                     ecs.component(TameworkOwnerComponent.class, TameworkOwnerComponent::new);
             ComponentType<EntityStore, CompanionChangeTracker> tracker =
@@ -53,7 +53,7 @@ class CompanionChangeDetectorSystemTest {
                     DISCRETE_MS, 60_000L));
 
             Ref<EntityStore> pet = ecs.spawn(h -> {
-                h.addComponent(npc, allocate(NPCEntity.class));
+                h.addComponent(npc, allocate(NPCComponent.class));
                 h.addComponent(owner, new TameworkOwnerComponent(UUID.randomUUID(), "Owner"));
                 h.addComponent(dirty, new Dirty());
             });

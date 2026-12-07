@@ -16,7 +16,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.TestEntityComponentStore;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -39,17 +39,20 @@ class BondedCompanionCommandRecipientSourceTest {
     private static final long NOW = -1_000L;
 
     private TestEntityComponentStore store;
+    private com.alechilles.alecstamework.damage.SimpleClaimsDamageHytaleFixture.HytaleModuleScope moduleScope;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws Exception {
+        moduleScope = com.alechilles.alecstamework.damage.SimpleClaimsDamageHytaleFixture.HytaleModuleScope.install();
         TestEntityStore entityStore = new TestEntityStore(null);
         store = new TestEntityComponentStore(entityStore);
         entityStore.store = store;
     }
 
     @AfterEach
-    void tearDown() {
+    void tearDown() throws Exception {
         store.close();
+        moduleScope.close();
     }
 
     @Test
@@ -72,7 +75,7 @@ class BondedCompanionCommandRecipientSourceTest {
 
         assertEquals(1, recipients.size());
         assertEquals(profile(101), recipients.getFirst().profileId);
-        assertEquals(LIVE, recipients.getFirst().npc.getUuid());
+        assertEquals(LIVE, com.alechilles.alecstamework.compat.HytaleNpcIdentity.getUuid(recipients.getFirst().ref));
     }
 
     @Test
@@ -111,7 +114,7 @@ class BondedCompanionCommandRecipientSourceTest {
                 ignored -> projection(first, new Vector3d(), "NordicDrake", null, 2L)
         ).isEmpty());
         var wrongUuid = projection(first, new Vector3d(), "NordicDrake");
-        wrongUuid.npc().setLegacyUUID(uuid(99));
+        store.putNpcIdentity(wrongUuid.ref(), uuid(99));
         assertTrue(exactSource.select(
                 request(config(), -1D, 25), ignored -> wrongUuid).isEmpty());
 
@@ -215,8 +218,8 @@ class BondedCompanionCommandRecipientSourceTest {
             BondedCompanionProfileView profile, Vector3d position,
             String roleId, UUID stampProfileId, long stampGeneration) {
         Ref<EntityStore> ref = store.createReference();
-        NPCEntity npc = new NPCEntity();
-        npc.setLegacyUUID(profile.activeLease().liveNpcUuid());
+        NPCComponent npc = new NPCComponent();
+        store.putNpcIdentity(ref, profile.activeLease().liveNpcUuid());
         return new BondedCompanionCommandRecipientSource.LoadedProjection(
                 ref, npc, stampProfileId, stampGeneration, position, roleId);
     }
@@ -293,6 +296,7 @@ class BondedCompanionCommandRecipientSourceTest {
 
     private static final class TestEntityStore extends EntityStore {
         private TestEntityComponentStore store;
+    private com.alechilles.alecstamework.damage.SimpleClaimsDamageHytaleFixture.HytaleModuleScope moduleScope;
 
         private TestEntityStore(World world) {
             super(world);

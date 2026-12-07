@@ -37,14 +37,8 @@
     "MountSwimBoostImpulse": { "Value": 5.0 },
     "MountSwimBoostCooldown": { "Value": 2.0 },
     "MountSwimBoostDecay": { "Value": 3.0 },
-    "MountAnchorX": {
-      "Value": 0.0
-    },
-    "MountAnchorY": {
-      "Value": 0.85
-    },
-    "MountAnchorZ": {
-      "Value": 0.1
+    "MountAnchorNodeName": {
+      "Value": "Mount-Attachment"
     }
   },
   "MotionControllerList": [

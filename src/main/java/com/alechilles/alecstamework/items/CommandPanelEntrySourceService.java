@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.items;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.Tamework;
 import com.alechilles.alecstamework.access.CompanionAccess;
 import com.alechilles.alecstamework.api.access.AccessAction;
@@ -18,7 +19,7 @@ import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.entity.EntityModule;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -330,12 +331,12 @@ final class CommandPanelEntrySourceService {
         Set<UUID> known = new HashSet<>();
         for (LinkedNpcRecord record : records) if (record != null && record.npcUuid != null) known.add(record.npcUuid);
         for (Ref<EntityStore> ref : liveCandidates(player, store, true, new Vector3d(), 0.0)) {
-            NPCEntity npc = ref == null || !ref.isValid() ? null : store.getComponent(ref, NPCEntity.getComponentType());
-            if (npc == null || npc.getUuid() == null || !known.add(npc.getUuid())
+            NPCComponent npc = ref == null || !ref.isValid() ? null : store.getComponent(ref, NPCComponent.getComponentType());
+            if (npc == null || HytaleNpcIdentity.getUuid(ref) == null || !known.add(HytaleNpcIdentity.getUuid(ref))
                     || !CommandGenericTargetAuthority.allowsNearbyPresentation(ref, store)
                     || !player.getUuid().equals(linkPolicyService.resolveOwnerId(ref, store))) continue;
-            LinkedNpcRecord selection = linkedRecordStore.find(selectionRecords, npc.getUuid());
-            records.add(new LinkedNpcRecord(npc.getUuid(), null, null, null, null,
+            LinkedNpcRecord selection = linkedRecordStore.find(selectionRecords, HytaleNpcIdentity.getUuid(ref));
+            records.add(new LinkedNpcRecord(HytaleNpcIdentity.getUuid(ref), null, null, null, null,
                     npcNameResolver.resolveNpcDisplayName(ref, store, npc),
                     npcNameResolver.resolveNpcNameKey(npc), linkPolicyService.resolveRoleId(npc), null,
                     selection != null && selection.active,
@@ -471,8 +472,8 @@ final class CommandPanelEntrySourceService {
         List<LinkedNpcRecord> selectionRecords = ownedMode ? inputs.linkedRecords() : List.of();
         for (Ref<EntityStore> npcRef : liveCandidates(player, store, ownedMode, playerPos, radius)) {
             if (npcRef == null || !npcRef.isValid()) continue;
-            NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
-            if (npc == null || npc.getUuid() == null || seen.contains(npc.getUuid())) {
+            NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
+            if (npc == null || HytaleNpcIdentity.getUuid(npcRef) == null || seen.contains(HytaleNpcIdentity.getUuid(npcRef))) {
                 continue;
             }
             if (!CommandGenericTargetAuthority.allowsNearbyPresentation(
@@ -510,7 +511,7 @@ final class CommandPanelEntrySourceService {
             }
             String roleId = normalize(linkPolicyService.resolveRoleId(npc));
             // Newly tamed companions may not have an owned profile projection yet.
-            LinkedNpcRecord selection = linkedRecordStore.find(selectionRecords, npc.getUuid());
+            LinkedNpcRecord selection = linkedRecordStore.find(selectionRecords, HytaleNpcIdentity.getUuid(npcRef));
             boolean linkedToTool = ownedMode ? selection != null : linkPolicyService.isLinkedToTool(
                     npcRef,
                     playerUuid,
@@ -522,7 +523,7 @@ final class CommandPanelEntrySourceService {
                     npcRef,
                     store,
                     new CommandLoadedNpcStatusSnapshotService.NpcStatusContext(
-                            npc.getUuid(),
+                            HytaleNpcIdentity.getUuid(npcRef),
                             npcNameResolver.resolveNpcDisplayName(npcRef, store, npc),
                             linkedToTool,
                             !ownedMode || selection != null && selection.active,
@@ -537,7 +538,7 @@ final class CommandPanelEntrySourceService {
             );
             if (loadedEntry != null) {
                 out.add(ownedMode ? loadedEntry.withOwnedActions() : loadedEntry);
-                seen.add(npc.getUuid());
+                seen.add(HytaleNpcIdentity.getUuid(npcRef));
             }
         }
         return applyFiltersAndSort(decorate(player, store, stack, config, out, inputs), stack);
@@ -701,7 +702,7 @@ final class CommandPanelEntrySourceService {
         if (!CommandGenericTargetAuthority.allowsGenericTargetMutation(ref, store)
                 || !CompanionAccess.allows(linkPolicyService.resolveOwnerId(ref, store), player.getUuid(),
                         ref, store, AccessAction.COMMAND)) return null;
-        var npc = store.getComponent(ref, NPCEntity.getComponentType());
+        var npc = store.getComponent(ref, NPCComponent.getComponentType());
         if (npc == null) return null;
         var position = store.getComponent(ref, TransformComponent.getComponentType());
         var links = store.getComponent(ref, com.alechilles.alecstamework.npc.components.TameworkCommandLinksComponent.getComponentType());
@@ -778,7 +779,7 @@ final class CommandPanelEntrySourceService {
             var ref = world == null ? null : world.getEntityRef(entry.npcUuid());
             var position = ref == null || !ref.isValid() ? null : store.getComponent(ref, TransformComponent.getComponentType());
             boolean nearby = origin != null && position != null && origin.getPosition().distanceSquared(position.getPosition()) <= radius * radius;
-            var npc = ref == null || !ref.isValid() ? null : store.getComponent(ref, NPCEntity.getComponentType());
+            var npc = ref == null || !ref.isValid() ? null : store.getComponent(ref, NPCComponent.getComponentType());
             String roleId = npc == null ? savedRoles.get(entry.npcUuid()) : linkPolicyService.resolveRoleId(npc);
             var shared = sharedRows.get(entry.npcUuid());
             decorated.add(entry.withCompanionGroups(key, tags, (!entry.captured() || savedRoles.containsKey(entry.npcUuid()))

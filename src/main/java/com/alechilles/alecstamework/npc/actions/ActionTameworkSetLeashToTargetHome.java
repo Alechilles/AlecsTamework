@@ -3,7 +3,7 @@ package com.alechilles.alecstamework.npc.actions;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.sensorinfo.IPositionProvider;
 import com.hypixel.hytale.server.npc.sensorinfo.InfoProvider;
@@ -34,12 +34,12 @@ public final class ActionTameworkSetLeashToTargetHome extends TameworkActionBase
         if (npcRef == null || !npcRef.isValid() || store == null || targetRef == null) {
             return false;
         }
-        NPCEntity self = store.getComponent(npcRef, NPCEntity.getComponentType());
-        NPCEntity target = store.getComponent(targetRef, NPCEntity.getComponentType());
+        NPCComponent self = store.getComponent(npcRef, NPCComponent.getComponentType());
+        NPCComponent target = store.getComponent(targetRef, NPCComponent.getComponentType());
         return copyTargetHome(self, target);
     }
 
-    static boolean copyTargetHome(@Nullable NPCEntity self, @Nullable NPCEntity target) {
+    static boolean copyTargetHome(@Nullable NPCComponent self, @Nullable NPCComponent target) {
         if (self == null || target == null || target.getLeashPoint() == null) {
             return false;
         }

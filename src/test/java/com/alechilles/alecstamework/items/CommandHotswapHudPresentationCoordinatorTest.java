@@ -598,7 +598,7 @@ class CommandHotswapHudPresentationCoordinatorTest {
 
     private static HudClient client(String name) {
         CapturingPacketHandler packets = new CapturingPacketHandler();
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, PLAYER_UUID, name, "en-US", packets, null);
         return new HudClient(playerRef, new HudManager());
     }

@@ -20,7 +20,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.Intangible;
 import com.hypixel.hytale.server.core.modules.entity.component.Interactable;
 import com.hypixel.hytale.server.core.modules.entity.component.Invulnerable;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.systems.MovementStatesSystem;
 import java.util.Set;
 import javax.annotation.Nonnull;
@@ -56,7 +56,7 @@ public final class ShoulderRideNpcStateSystem
         this.invulnerableType = invulnerableType;
         this.frozenType = frozenType;
         this.movementStatesType = movementStatesType;
-        this.query = Query.and(markerType, NPCEntity.getComponentType());
+        this.query = Query.and(markerType, NPCComponent.getComponentType());
     }
 
     @Override
@@ -87,8 +87,8 @@ public final class ShoulderRideNpcStateSystem
                 movementStatesType);
         if (component != null
                 && normalizeMountedMovementStates(component.getMovementStates())) {
-            NPCEntity npc = commands.getComponent(npcRef,
-                    NPCEntity.getComponentType());
+            NPCComponent npc = commands.getComponent(npcRef,
+                    NPCComponent.getComponentType());
             if (npc != null) {
                 npc.playAnimation(npcRef, AnimationSlot.Movement, null,
                         commands);

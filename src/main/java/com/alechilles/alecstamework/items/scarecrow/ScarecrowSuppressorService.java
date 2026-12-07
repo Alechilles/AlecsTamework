@@ -141,11 +141,11 @@ public final class ScarecrowSuppressorService {
     }
 
     private static BlockType blockTypeAt(World world, Vector3i blockPosition) {
-        WorldChunk chunk = HytaleChunkAccess.chunkIfInMemory(world, 
+        WorldChunk chunk = HytaleChunkAccess.chunkIfInMemory(world,
                 ChunkUtil.indexChunkFromBlock(blockPosition.x, blockPosition.z)
         );
         return chunk != null
-                ? HytaleBlockStateAccess.blockTypeAt(
+                ? HytaleBlockStateAccess.blockTypeAt(world.getChunkStore().getStore(),
                         chunk, blockPosition.x, blockPosition.y, blockPosition.z)
                 : null;
     }

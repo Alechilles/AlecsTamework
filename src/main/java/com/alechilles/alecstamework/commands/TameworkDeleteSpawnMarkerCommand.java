@@ -183,7 +183,7 @@ public final class TameworkDeleteSpawnMarkerCommand extends AbstractPlayerComman
         if (chunk == null) {
             return false;
         }
-        Ref<ChunkStore> blockRef = HytaleBlockStateAccess.blockEntityRefAt(chunk, blockPosition.x, blockPosition.y, blockPosition.z);
+        Ref<ChunkStore> blockRef = HytaleBlockStateAccess.blockEntityRefAt(world.getChunkStore().getStore(), chunk, blockPosition.x, blockPosition.y, blockPosition.z);
         if (blockRef == null || !blockRef.isValid()) {
             return false;
         }

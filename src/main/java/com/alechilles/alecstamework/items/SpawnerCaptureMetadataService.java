@@ -20,7 +20,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.metadata.CapturedNPCMetadata;
 import org.bson.BsonDocument;
 import java.lang.reflect.Type;
@@ -39,7 +39,7 @@ final class SpawnerCaptureMetadataService {
 
     interface NpcDisplayNameResolver {
         @Nullable
-        String resolve(@Nullable Ref<EntityStore> targetRef, @Nullable Store<EntityStore> store, @Nullable NPCEntity npc);
+        String resolve(@Nullable Ref<EntityStore> targetRef, @Nullable Store<EntityStore> store, @Nullable NPCComponent npc);
     }
 
     static final class CapturedName {
@@ -167,7 +167,7 @@ final class SpawnerCaptureMetadataService {
         String roleId = null;
         String roleNameKey = null;
         String tooltipDisplayName = null;
-        NPCEntity npc = store.getComponent(targetRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(targetRef, NPCComponent.getComponentType());
         if (npc != null) {
             int resolvedRoleIndex = npc.getRoleIndex();
             if (resolvedRoleIndex >= 0) {

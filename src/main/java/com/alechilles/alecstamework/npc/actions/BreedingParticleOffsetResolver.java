@@ -4,7 +4,7 @@ import org.joml.Vector3d;
 import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.hypixel.hytale.server.npc.asset.builder.Builder;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderParameters;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.util.expression.StdScope;
 import com.hypixel.hytale.server.npc.util.expression.ValueType;
@@ -23,7 +23,7 @@ final class BreedingParticleOffsetResolver {
      * Resolves the role-configured particle offset for the NPC, or a default offset when unavailable.
      */
     @Nonnull
-    Vector3d resolveOffset(@Nullable NPCEntity npcEntity) {
+    Vector3d resolveOffset(@Nullable NPCComponent npcEntity) {
         if (npcEntity == null) {
             return toVector(DEFAULT_OFFSET);
         }

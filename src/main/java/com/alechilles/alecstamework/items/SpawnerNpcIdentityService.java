@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.items;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.Tamework;
 import com.alechilles.alecstamework.localization.RoleNameResolver;
 import com.alechilles.alecstamework.localization.TranslationRegistry;
@@ -12,7 +13,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 
 /**
  * Resolves NPC identity information used by spawner capture/snapshot flows.
@@ -35,7 +36,7 @@ public final class SpawnerNpcIdentityService {
         return modelComponent.getModel().getModelAssetId();
     }
 
-    public String resolveDisplayName(Ref<EntityStore> npcRef, Store<EntityStore> store, NPCEntity npc) {
+    public String resolveDisplayName(Ref<EntityStore> npcRef, Store<EntityStore> store, NPCComponent npc) {
         if (npcRef != null && npcRef.isValid() && store != null) {
             ComponentType<EntityStore, TameworkNpcNameComponent> nameType = TameworkNpcNameComponent.getComponentType();
             if (nameType != null) {
@@ -45,14 +46,14 @@ public final class SpawnerNpcIdentityService {
                 }
             }
         }
-        return resolveDisplayName(npc);
+        return resolveDisplayName(npcRef, npc);
     }
 
-    public String resolveDisplayName(NPCEntity npc) {
+    public String resolveDisplayName(Ref<EntityStore> npcRef, NPCComponent npc) {
         if (npc == null) {
             return null;
         }
-        String displayName = npc.getLegacyDisplayName();
+        String displayName = HytaleNpcIdentity.getLegacyDisplayName(npcRef);
         if (displayName != null && !displayName.isBlank()) {
             return displayName;
         }
@@ -92,7 +93,7 @@ public final class SpawnerNpcIdentityService {
         return null;
     }
 
-    public String resolveRoleId(NPCEntity npc) {
+    public String resolveRoleId(NPCComponent npc) {
         if (npc == null) {
             return null;
         }

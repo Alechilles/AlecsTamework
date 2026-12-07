@@ -22,7 +22,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
 import com.hypixel.hytale.server.core.modules.entity.tracker.NetworkId;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -231,7 +231,7 @@ public final class CommandActiveNpcHighlightSystem extends TickingSystem<EntityS
             scheduleProxyRemoval(store, displayTracker.forgetTarget(store, playerUuid, target));
             return;
         }
-        NPCEntity npc = component(store, npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = component(store, npcRef, NPCComponent.getComponentType());
         TameworkCommandLinksComponent links = component(
                 store, npcRef, TameworkCommandLinksComponent.getComponentType()
         );
@@ -372,7 +372,7 @@ public final class CommandActiveNpcHighlightSystem extends TickingSystem<EntityS
                 store, npcRef, TameworkCommandLinksComponent.getComponentType()
         );
         return CommandGenericTargetAuthority.allowsGenericTargetMutation(npcRef, store)
-                && component(store, npcRef, NPCEntity.getComponentType()) != null
+                && component(store, npcRef, NPCComponent.getComponentType()) != null
                 && !isNpcInMountLifecycle(store, npcRef)
                 && links != null
                 && links.containsToolId(toolId)

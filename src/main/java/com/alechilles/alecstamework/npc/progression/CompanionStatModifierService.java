@@ -11,7 +11,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
 import com.hypixel.hytale.server.core.modules.entitystats.modifier.Modifier;
 import com.hypixel.hytale.server.core.modules.entitystats.modifier.StaticModifier;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import javax.annotation.Nullable;
 
@@ -61,7 +61,7 @@ public final class CompanionStatModifierService {
             return;
         }
 
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         Role role = npc != null ? npc.getRole() : null;
         double baseMax = role != null ? role.getInitialMaxHealth() : 0.0;
         if (baseMax <= 0.0 || !Double.isFinite(baseMax)) {

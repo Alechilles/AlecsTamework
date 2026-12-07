@@ -14,7 +14,7 @@ import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Collection;
 import java.util.Objects;
 import java.util.logging.Level;
@@ -81,9 +81,9 @@ public final class CompanionStartupAdmission {
             if (store == null) {
                 return;
             }
-            // NPCEntity's type is unavailable during plugin startup on some server load orders.
+            // NPCComponent's type is unavailable during plugin startup on some server load orders.
             Query<EntityStore> unstamped = CompanionOwnershipSystems.unstamped(
-                    Objects.requireNonNull(NPCEntity.getComponentType(), "NPCEntity component type"),
+                    Objects.requireNonNull(NPCComponent.getComponentType(), "NPCComponent component type"),
                     ownerType, tamedType, stampType, projectionType);
             int[] counts = new int[3]; // admitted, fenced, tamed
             store.forEachChunk(stampType, (chunk, buffer) -> {

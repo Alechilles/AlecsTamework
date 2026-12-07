@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.npc.actions;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.compat.HytaleBlockStateAccess;
 import com.alechilles.alecstamework.config.assets.TwBreedingConfig;
 import com.hypixel.hytale.component.ComponentType;
@@ -17,7 +18,7 @@ import com.hypixel.hytale.server.core.universe.world.chunk.WorldChunk;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import it.unimi.dsi.fastutil.Pair;
 import java.util.HashMap;
 import java.util.Map;
@@ -146,7 +147,7 @@ final class BreedingOffspringSpawnService {
     }
 
     @Nullable
-    Pair<Ref<EntityStore>, NPCEntity> spawnWithFallback(@Nullable NPCPlugin npcPlugin,
+    Pair<Ref<EntityStore>, NPCComponent> spawnWithFallback(@Nullable NPCPlugin npcPlugin,
                                                          @Nullable Store<EntityStore> store,
                                                          int roleIndex,
                                                          @Nullable Vector3d spawnPosition,
@@ -162,7 +163,7 @@ final class BreedingOffspringSpawnService {
     }
 
     @Nullable
-    Pair<Ref<EntityStore>, NPCEntity> spawnWithFallback(
+    Pair<Ref<EntityStore>, NPCComponent> spawnWithFallback(
             @Nullable NPCPlugin npcPlugin,
             @Nullable Store<EntityStore> store,
             int roleIndex,
@@ -184,7 +185,7 @@ final class BreedingOffspringSpawnService {
                 if (safeCandidate == null) {
                     continue;
                 }
-                Pair<Ref<EntityStore>, NPCEntity> spawned = trySpawnAtPosition(
+                Pair<Ref<EntityStore>, NPCComponent> spawned = trySpawnAtPosition(
                         npcPlugin,
                         store,
                         roleIndex,
@@ -240,7 +241,7 @@ final class BreedingOffspringSpawnService {
     }
 
     @Nullable
-    private Pair<Ref<EntityStore>, NPCEntity> trySpawnAtPosition(@Nullable NPCPlugin npcPlugin,
+    private Pair<Ref<EntityStore>, NPCComponent> trySpawnAtPosition(@Nullable NPCPlugin npcPlugin,
                                                                   @Nullable Store<EntityStore> store,
                                                                   int roleIndex,
                                                                   @Nullable Vector3d candidate,
@@ -249,7 +250,7 @@ final class BreedingOffspringSpawnService {
         if (npcPlugin == null || store == null || roleIndex < 0 || candidate == null || spawnRotation == null) {
             return null;
         }
-        Pair<Ref<EntityStore>, NPCEntity> spawned;
+        Pair<Ref<EntityStore>, NPCComponent> spawned;
         try {
             spawned = plannedUuid == null
                     ? npcPlugin.spawnEntity(
@@ -286,7 +287,7 @@ final class BreedingOffspringSpawnService {
     }
 
     private static void installPlannedUuid(
-            NPCEntity npc,
+            NPCComponent npc,
             Holder<EntityStore> holder,
             UUID plannedUuid
     ) {
@@ -298,12 +299,12 @@ final class BreedingOffspringSpawnService {
             );
         }
         holder.putComponent(type, new UUIDComponent(plannedUuid));
-        npc.setLegacyUUID(plannedUuid);
+        HytaleNpcIdentity.setLegacyUuid(holder, plannedUuid);
     }
 
     private static boolean matchesPlannedUuid(
             Store<EntityStore> store,
-            Pair<Ref<EntityStore>, NPCEntity> spawned,
+            Pair<Ref<EntityStore>, NPCComponent> spawned,
             UUID plannedUuid
     ) {
         ComponentType<EntityStore, UUIDComponent> type =
@@ -312,7 +313,7 @@ final class BreedingOffspringSpawnService {
                 ? null : store.getComponent(spawned.first(), type);
         return component != null
                 && plannedUuid.equals(component.getUuid())
-                && plannedUuid.equals(spawned.second().getUuid());
+                && plannedUuid.equals(HytaleNpcIdentity.getUuid(spawned.first()));
     }
 
     @Nullable
@@ -372,16 +373,16 @@ final class BreedingOffspringSpawnService {
             return false;
         }
 
-        int feetFluid = HytaleBlockStateAccess.fluidIdAt(feetChunk, blockX, blockY, blockZ);
-        int headFluid = HytaleBlockStateAccess.fluidIdAt(headChunk, blockX, blockY + 1, blockZ);
-        int groundFluid = HytaleBlockStateAccess.fluidIdAt(groundChunk, blockX, blockY - 1, blockZ);
+        int feetFluid = HytaleBlockStateAccess.fluidIdAt(chunkStoreStore, feetChunk, blockX, blockY, blockZ);
+        int headFluid = HytaleBlockStateAccess.fluidIdAt(chunkStoreStore, headChunk, blockX, blockY + 1, blockZ);
+        int groundFluid = HytaleBlockStateAccess.fluidIdAt(chunkStoreStore, groundChunk, blockX, blockY - 1, blockZ);
         if (feetFluid != 0 || headFluid != 0) {
             return false;
         }
 
-        int feetBlockId = HytaleBlockStateAccess.blockIdAt(feetChunk, blockX, blockY, blockZ);
-        int headBlockId = HytaleBlockStateAccess.blockIdAt(headChunk, blockX, blockY + 1, blockZ);
-        int groundBlockId = HytaleBlockStateAccess.blockIdAt(groundChunk, blockX, blockY - 1, blockZ);
+        int feetBlockId = HytaleBlockStateAccess.blockIdAt(chunkStoreStore, feetChunk, blockX, blockY, blockZ);
+        int headBlockId = HytaleBlockStateAccess.blockIdAt(chunkStoreStore, headChunk, blockX, blockY + 1, blockZ);
+        int groundBlockId = HytaleBlockStateAccess.blockIdAt(chunkStoreStore, groundChunk, blockX, blockY - 1, blockZ);
         if (isSolidBlock(feetBlockId, feetFluid) || isSolidBlock(headBlockId, headFluid)) {
             return false;
         }

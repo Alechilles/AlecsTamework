@@ -28,7 +28,7 @@ import com.hypixel.hytale.server.npc.asset.builder.BuilderParameters;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderValidationHelper;
 import com.hypixel.hytale.server.npc.asset.builder.InstructionContextHelper;
 import com.hypixel.hytale.server.npc.asset.builder.InstructionType;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionControllerBase;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionControllerFly;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionControllerWalk;
@@ -439,9 +439,9 @@ class FlightFormationEligibilityTest {
         }
 
         private void putFlyingNpc(@Nonnull Ref<EntityStore> ref, @Nonnull Role role) {
-            NPCEntity npc = new NPCEntity();
+            NPCComponent npc = new NPCComponent();
             npc.setRole(role);
-            store.put(ref, NPCEntity.getComponentType(), npc);
+            store.put(ref, NPCComponent.getComponentType(), npc);
             store.put(ref, TransformComponent.getComponentType(), new TransformComponent());
         }
 
@@ -494,6 +494,8 @@ class FlightFormationEligibilityTest {
                     flockInstance.get(null), mountInstance.get(null), npcInstance.get(null), previousGroupType);
 
             npcInstance.set(null, unsafe().allocateInstance(NPCPlugin.class));
+            setField(NPCPlugin.class, NPCPlugin.get(), "npcComponentType", ((NPCPlugin) scope.oldNpcPlugin).getNpcComponentType());
+            setField(NPCPlugin.class, NPCPlugin.get(), "legacyNpcEntityComponentType", ((NPCPlugin) scope.oldNpcPlugin).getLegacyNpcEntityComponentType());
             FlockPlugin flockPlugin = (FlockPlugin) unsafe().allocateInstance(FlockPlugin.class);
             setField(FlockPlugin.class, flockPlugin, "flockMembershipComponentType", scope.flockMembershipType);
             flockInstance.set(null, flockPlugin);

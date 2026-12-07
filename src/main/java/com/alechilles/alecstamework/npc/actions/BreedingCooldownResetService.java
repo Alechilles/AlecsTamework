@@ -5,7 +5,7 @@ import com.alechilles.alecstamework.npc.components.TameworkBreedingComponent;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.util.Alarm;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -29,7 +29,7 @@ public final class BreedingCooldownResetService {
 
     /** Clears all cooldown evidence and marks the supplied breeding state ready. */
     public boolean forceReady(@Nonnull Ref<EntityStore> npcRef,
-                              @Nullable NPCEntity npc,
+                              @Nullable NPCComponent npc,
                               @Nonnull TameworkBreedingComponent breeding,
                               @Nonnull Store<EntityStore> store) {
         if (!npcRef.isValid() || !alarmClearer.clear(npcRef, npc, store)) {
@@ -48,7 +48,7 @@ public final class BreedingCooldownResetService {
     }
 
     private static boolean clearHytaleAlarm(@Nonnull Ref<EntityStore> npcRef,
-                                            @Nullable NPCEntity npc,
+                                            @Nullable NPCComponent npc,
                                             @Nonnull Store<EntityStore> store) {
         if (npc == null) {
             return true;
@@ -71,6 +71,6 @@ public final class BreedingCooldownResetService {
 
     @FunctionalInterface
     interface AlarmClearer {
-        boolean clear(Ref<EntityStore> npcRef, @Nullable NPCEntity npc, Store<EntityStore> store);
+        boolean clear(Ref<EntityStore> npcRef, @Nullable NPCComponent npc, Store<EntityStore> store);
     }
 }

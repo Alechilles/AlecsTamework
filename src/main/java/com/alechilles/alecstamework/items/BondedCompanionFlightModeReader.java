@@ -1,7 +1,7 @@
 package com.alechilles.alecstamework.items;
 
 import com.alechilles.alecstamework.config.assets.TwCompanionFlightToggleSettings;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionControllerFly;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionControllerWalk;
 import com.hypixel.hytale.server.npc.role.Role;
@@ -11,7 +11,7 @@ import javax.annotation.Nullable;
 
 /** Reads the active controller family for an explicitly configured companion capability. */
 final class BondedCompanionFlightModeReader {
-    Optional<Boolean> read(@Nullable NPCEntity npc,
+    Optional<Boolean> read(@Nullable NPCComponent npc,
                            @Nullable TwCompanionFlightToggleSettings settings) {
         if (settings == null || !settings.isConfigured()) {
             return Optional.empty();

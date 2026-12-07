@@ -1,10 +1,11 @@
 package com.alechilles.alecstamework.npc.progression;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.Tamework;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Locale;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -44,9 +45,9 @@ final class NeedsConsumeDiagnostics {
         if (npcRef == null || !npcRef.isValid() || store == null) {
             return "<invalid>";
         }
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
-        if (npc != null && npc.getUuid() != null) {
-            return npc.getUuid().toString();
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
+        if (npc != null && HytaleNpcIdentity.getUuid(npcRef) != null) {
+            return HytaleNpcIdentity.getUuid(npcRef).toString();
         }
         return npcRef.toString();
     }

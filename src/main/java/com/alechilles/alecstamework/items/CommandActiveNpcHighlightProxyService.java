@@ -1,6 +1,7 @@
 package com.alechilles.alecstamework.items;
 
 import com.hypixel.hytale.builtin.mounts.MountedComponent;
+import com.hypixel.hytale.builtin.mounts.MountedByComponent;
 import com.hypixel.hytale.component.AddReason;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Holder;
@@ -9,7 +10,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.RemoveReason;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.math.vector.Rotation3f;
-import com.hypixel.hytale.protocol.MountController;
+import com.hypixel.hytale.protocol.MovementControllerType;
 import com.hypixel.hytale.server.core.asset.type.model.config.Model;
 import com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset;
 import com.hypixel.hytale.server.core.entity.UUIDComponent;
@@ -47,6 +48,12 @@ final class CommandActiveNpcHighlightProxyService {
             return null;
         }
 
+        MountedByComponent mountedBy = store.getComponent(parentNpcRef, MountedByComponent.getComponentType());
+        int seatIndex = mountedBy == null ? MountedComponent.DRIVER_SEAT_INDEX
+                : mountedBy.getAvailableSeatIndex(mountedBy.getPassengers().size() + 1, store);
+        if (seatIndex == MountedByComponent.NO_SEAT_AVAILABLE) {
+            return null;
+        }
         UUID proxyUuid = UUID.randomUUID();
         Holder<EntityStore> holder = EntityStore.REGISTRY.newHolder();
         holder.addComponent(UUIDComponent.getComponentType(), new UUIDComponent(proxyUuid));
@@ -71,10 +78,10 @@ final class CommandActiveNpcHighlightProxyService {
         holder.ensureComponent(EntityTrackerSystems.Visible.getComponentType());
         Ref<EntityStore> proxyRef = spawnMountedProxy(
                 store, holder, MountedComponent.getComponentType(),
-                new MountedComponent(
-                        parentNpcRef,
+                MountedComponent.forEntity(
+                        parentNpcRef, seatIndex, null,
                         new Vector3f(attachmentOffset),
-                        MountController.Minecart
+                        MovementControllerType.Minecart
                 )
         );
         return proxyRef != null && proxyRef.isValid() ? proxyUuid : null;

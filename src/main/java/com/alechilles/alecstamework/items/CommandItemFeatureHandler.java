@@ -49,7 +49,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -952,7 +952,7 @@ public final class CommandItemFeatureHandler {
                 feedbackService.showWarningKey(player, "tamework.ui.notifications.command.setHome.mustBeLoaded");
                 return;
             }
-            NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+            NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
             if (npc == null) {
                 feedbackService.showWarningKey(player, "tamework.ui.notifications.command.setHome.mustBeLoaded");
                 return;

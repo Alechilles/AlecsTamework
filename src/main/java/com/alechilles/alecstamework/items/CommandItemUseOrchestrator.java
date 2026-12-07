@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.items;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.activity.ActivityRuntime;
 import com.alechilles.alecstamework.config.TameworkMetadataKeys;
 import com.alechilles.alecstamework.config.assets.TwCommandItemConfig;
@@ -360,12 +361,12 @@ final class CommandItemUseOrchestrator {
                                     Candidate candidate,
                                     StepResult result) {
         if (result.appliedState == null || candidate == null || candidate.npc == null
-                || candidate.npc.getUuid() == null) {
+                || HytaleNpcIdentity.getUuid(candidate.ref) == null) {
             return;
         }
         String cachedState = result.appliedState.cachedValue();
         if (cachedState != null) {
-            appliedStates.put(candidate.npc.getUuid(), cachedState);
+            appliedStates.put(HytaleNpcIdentity.getUuid(candidate.ref), cachedState);
         }
     }
 

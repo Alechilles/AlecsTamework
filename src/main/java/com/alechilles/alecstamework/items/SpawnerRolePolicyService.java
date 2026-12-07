@@ -6,7 +6,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.metadata.CapturedNPCMetadata;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -37,7 +37,7 @@ final class SpawnerRolePolicyService {
     }
 
     @Nullable
-    String resolveRoleIdFromNpc(@Nullable NPCEntity npc) {
+    String resolveRoleIdFromNpc(@Nullable NPCComponent npc) {
         if (npc == null) {
             return null;
         }

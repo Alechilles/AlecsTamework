@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.commands;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.npc.components.TameworkTamedComponent;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
@@ -8,7 +9,7 @@ import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import javax.annotation.Nonnull;
 
 /**
@@ -24,7 +25,7 @@ public final class TameworkSetTamedCommand extends AbstractTameworkNpcTargetComm
 
     @Override
     protected void execute(@Nonnull CommandContext commandContext,
-                           @Nonnull NPCEntity npc,
+                           @Nonnull NPCComponent npc,
                            @Nonnull World world,
                            @Nonnull Store<EntityStore> store,
                            @Nonnull Ref<EntityStore> npcRef) {
@@ -49,10 +50,10 @@ public final class TameworkSetTamedCommand extends AbstractTameworkNpcTargetComm
 
         store.putComponent(npcRef, type, new TameworkTamedComponent(next));
         if (!commandContext.isPlayer()) {
-            commandContext.sendMessage(Message.raw("ok entity=" + npc.getUuid() + " tamed=" + current + "->" + next));
+            commandContext.sendMessage(Message.raw("ok entity=" + HytaleNpcIdentity.getUuid(npcRef) + " tamed=" + current + "->" + next));
             return;
         }
-        commandContext.sender().sendMessage(Message.translation("server.tamework.commands.setTamed.set.tamed.for.npc.to").param("0", String.valueOf(npc.getUuid())).param("1", String.valueOf(next)));
+        commandContext.sender().sendMessage(Message.translation("server.tamework.commands.setTamed.set.tamed.for.npc.to").param("0", String.valueOf(HytaleNpcIdentity.getUuid(npcRef))).param("1", String.valueOf(next)));
     }
 
     static Boolean resolveRequestedState(String raw, boolean current) {

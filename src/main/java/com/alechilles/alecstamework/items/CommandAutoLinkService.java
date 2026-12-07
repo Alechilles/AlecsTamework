@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.items;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.Tamework;
 import com.alechilles.alecstamework.config.CommandItemRegistry;
 import com.alechilles.alecstamework.config.TameworkMetadataKeys;
@@ -14,7 +15,7 @@ import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.inventory.container.CombinedItemContainer;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import org.joml.Vector3d;
 import java.util.ArrayList;
 import java.util.List;
@@ -172,8 +173,8 @@ public final class CommandAutoLinkService {
             return false;
         }
         ItemStack stack = candidate.container().getItemStack(candidate.slot());
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
-        if (stack == null || stack.isEmpty() || npc == null || npc.getUuid() == null) {
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
+        if (stack == null || stack.isEmpty() || npc == null || HytaleNpcIdentity.getUuid(npcRef) == null) {
             return false;
         }
         TransformComponent transform = store.getComponent(npcRef, TransformComponent.getComponentType());
@@ -184,7 +185,7 @@ public final class CommandAutoLinkService {
         String roleId = policyService.resolveRoleId(npc);
         ItemStack updated = linkMutationService.upsertLinkedNpcRecord(
                 stack,
-                npc.getUuid(),
+                HytaleNpcIdentity.getUuid(npcRef),
                 lastKnown,
                 linkMutationService.resolveWorldName(store, player.getWorld()),
                 homePosition,
@@ -339,7 +340,7 @@ public final class CommandAutoLinkService {
         if (npcRef == null || !npcRef.isValid() || store == null) {
             return null;
         }
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         return policyService.resolveRoleId(npc);
     }
 

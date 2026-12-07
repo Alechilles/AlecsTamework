@@ -9,7 +9,7 @@ import com.alechilles.alecstamework.npc.components.TameworkHappinessComponent;
 import com.alechilles.alecstamework.npc.compat.NpcSupportAccess;
 import com.alechilles.alecstamework.npc.params.StdScopeLookupCache;
 import com.alechilles.alecstamework.settings.TameworkRuntimeSettings;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.util.expression.StdScope;
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.Component;
@@ -862,11 +862,11 @@ public final class CompanionHappinessService {
         if (npcRef == null || store == null || !npcRef.isValid()) {
             return null;
         }
-        ComponentType<EntityStore, NPCEntity> npcType = NPCEntity.getComponentType();
+        ComponentType<EntityStore, NPCComponent> npcType = NPCComponent.getComponentType();
         if (npcType == null) {
             return null;
         }
-        NPCEntity npc = store.getComponent(npcRef, npcType);
+        NPCComponent npc = store.getComponent(npcRef, npcType);
         return npc == null ? null : NpcSupportAccess.sensorScope(npc.getRole(), npcRef, store);
     }
 

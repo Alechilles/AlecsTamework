@@ -382,15 +382,15 @@ public final class CommandCompanionPlacementService {
         if (feetChunk == null || headChunk == null || groundChunk == null) {
             return false;
         }
-        int feetFluid = HytaleBlockStateAccess.fluidIdAt(feetChunk, blockX, blockY, blockZ);
-        int headFluid = HytaleBlockStateAccess.fluidIdAt(headChunk, blockX, blockY + 1, blockZ);
-        int groundFluid = HytaleBlockStateAccess.fluidIdAt(groundChunk, blockX, blockY - 1, blockZ);
+        int feetFluid = HytaleBlockStateAccess.fluidIdAt(chunkStoreStore, feetChunk, blockX, blockY, blockZ);
+        int headFluid = HytaleBlockStateAccess.fluidIdAt(chunkStoreStore, headChunk, blockX, blockY + 1, blockZ);
+        int groundFluid = HytaleBlockStateAccess.fluidIdAt(chunkStoreStore, groundChunk, blockX, blockY - 1, blockZ);
         if (feetFluid != 0 || headFluid != 0) {
             return false;
         }
-        int feetBlockId = HytaleBlockStateAccess.blockIdAt(feetChunk, blockX, blockY, blockZ);
-        int headBlockId = HytaleBlockStateAccess.blockIdAt(headChunk, blockX, blockY + 1, blockZ);
-        int groundBlockId = HytaleBlockStateAccess.blockIdAt(groundChunk, blockX, blockY - 1, blockZ);
+        int feetBlockId = HytaleBlockStateAccess.blockIdAt(chunkStoreStore, feetChunk, blockX, blockY, blockZ);
+        int headBlockId = HytaleBlockStateAccess.blockIdAt(chunkStoreStore, headChunk, blockX, blockY + 1, blockZ);
+        int groundBlockId = HytaleBlockStateAccess.blockIdAt(chunkStoreStore, groundChunk, blockX, blockY - 1, blockZ);
         if (isSolidBlock(feetBlockId, feetFluid) || isSolidBlock(headBlockId, headFluid)) {
             return false;
         }

@@ -11,7 +11,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.UUID;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -140,9 +140,9 @@ public final class LegacyTamedOwnershipBridge {
             Store<EntityStore> store,
             UUID ownerId
     ) {
-        NPCEntity npc = NPCEntity.getComponentType() == null
+        NPCComponent npc = NPCComponent.getComponentType() == null
                 ? null
-                : store.getComponent(npcRef, NPCEntity.getComponentType());
+                : store.getComponent(npcRef, NPCComponent.getComponentType());
         publishClaimedTame(
                 ownerId,
                 resolveNpcUuid(npcRef, store),
@@ -151,7 +151,7 @@ public final class LegacyTamedOwnershipBridge {
     }
 
     @Nullable
-    private static String resolveRoleId(@Nullable NPCEntity npc) {
+    private static String resolveRoleId(@Nullable NPCComponent npc) {
         if (npc == null) {
             return null;
         }

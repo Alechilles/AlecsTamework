@@ -22,12 +22,11 @@ public final class HytaleChunkAccess {
         if (chunk == null || world == null) {
             return false;
         }
-        Ref<ChunkStore> ref = chunk.getReference();
+        Ref<ChunkStore> ref = world.getChunkStore().getChunkReference(chunk.getIndex());
         if (ref == null || !ref.isValid()) {
             return false;
         }
-        ChunkStore owner = ref.getStore().getExternalData();
-        return owner != null && owner.getWorld() == world;
+        return ref.getStore().getComponent(ref, WorldChunk.getComponentType()) == chunk;
     }
 
     /**

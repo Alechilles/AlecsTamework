@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.npc.progression;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.damage.TameworkEnvironmentSource;
 import com.alechilles.alecstamework.Tamework;
 import com.alechilles.alecstamework.api.HusbandryOutcomeKind;
@@ -35,7 +36,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 
 /**
  * Applies hunger/thirst progression and triggers equilibrium-happiness reconciliation.
@@ -1236,11 +1237,11 @@ public final class CompanionNeedsService {
         if (causeKind == null || !Double.isFinite(pooledDamageAmount) || pooledDamageAmount <= MIN_DAMAGE_AMOUNT) {
             return;
         }
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
-        if (npc == null || npc.getUuid() == null) {
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
+        if (npc == null || HytaleNpcIdentity.getUuid(npcRef) == null) {
             return;
         }
-        RecentNeedsDeathCauseService.getInstance().record(npc.getUuid(), causeKind, System.currentTimeMillis());
+        RecentNeedsDeathCauseService.getInstance().record(HytaleNpcIdentity.getUuid(npcRef), causeKind, System.currentTimeMillis());
     }
 
     private static double sanitizeNeedsDamageAmount(double value) {
@@ -1639,9 +1640,9 @@ public final class CompanionNeedsService {
         if (npcRef == null || store == null || !npcRef.isValid()) {
             return "<invalid>";
         }
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
-        if (npc != null && npc.getUuid() != null) {
-            return npc.getUuid().toString();
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
+        if (npc != null && HytaleNpcIdentity.getUuid(npcRef) != null) {
+            return HytaleNpcIdentity.getUuid(npcRef).toString();
         }
         return npcRef.toString();
     }
@@ -1792,8 +1793,8 @@ public final class CompanionNeedsService {
         if (npcRef == null || store == null || !npcRef.isValid()) {
             return "<none>";
         }
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
-        UUID npcUuid = npc != null ? npc.getUuid() : null;
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
+        UUID npcUuid = npc != null ? HytaleNpcIdentity.getUuid(npcRef) : null;
         DamageTargetMemoryService.RecentAttackerSnapshot snapshot = DamageTargetMemoryService.getInstance()
                 .getRecentAttacker(npcUuid, 60_000L, System.currentTimeMillis());
         if (snapshot == null) {

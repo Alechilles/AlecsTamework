@@ -9,7 +9,7 @@ import com.hypixel.hytale.server.core.modules.entity.EntityModule;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.List;
 import java.util.Locale;
 import javax.annotation.Nullable;
@@ -44,7 +44,7 @@ final class BreedingPopulationTypeService {
         if (store == null || center == null || typeKey == null || typeKey.isBlank()) {
             return 0;
         }
-        ComponentType<EntityStore, NPCEntity> npcType = NPCEntity.getComponentType();
+        ComponentType<EntityStore, NPCComponent> npcType = NPCComponent.getComponentType();
         ComponentType<EntityStore, TransformComponent> transformType = TransformComponent.getComponentType();
         if (npcType == null || transformType == null) {
             return 0;
@@ -62,7 +62,7 @@ final class BreedingPopulationTypeService {
             if (ref == null || !ref.isValid()) {
                 continue;
             }
-            NPCEntity npc = store.getComponent(ref, npcType);
+            NPCComponent npc = store.getComponent(ref, npcType);
             TransformComponent transform = store.getComponent(ref, transformType);
             if (npc == null || transform == null) {
                 continue;
@@ -89,7 +89,7 @@ final class BreedingPopulationTypeService {
     }
 
     @Nullable
-    private String resolveRoleId(@Nullable NPCEntity npc) {
+    private String resolveRoleId(@Nullable NPCComponent npc) {
         if (npc == null) {
             return null;
         }

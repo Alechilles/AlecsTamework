@@ -11,7 +11,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.RemoveReason;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -26,7 +26,7 @@ class NpcBossBarCleanupSystemTest {
     void removalAndUnloadRevertLiveMembersAndForgetInvalidMembers() {
         for (RemoveReason reason : List.of(RemoveReason.REMOVE, RemoveReason.UNLOAD)) {
             ComponentRegistry<EntityStore> registry = new ComponentRegistry<>();
-            ComponentType<EntityStore, NPCEntity> npcType = registry.registerComponent(NPCEntity.class, NPCEntity::new);
+            ComponentType<EntityStore, NPCComponent> npcType = registry.registerComponent(NPCComponent.class, NPCComponent::new);
             ComponentType<EntityStore, EncounterMembers> membersType =
                     registry.registerComponent(EncounterMembers.class, EncounterMembers::new);
             ComponentType<EntityStore, EncounterBossBarState> barType =
@@ -41,7 +41,7 @@ class NpcBossBarCleanupSystemTest {
                 members.stampMember(disconnected, 0.75f);
                 RecordingBossBar bar = new RecordingBossBar();
                 Holder<EntityStore> holder = registry.newHolder();
-                holder.addComponent(npcType, new NPCEntity());
+                holder.addComponent(npcType, new NPCComponent());
                 holder.addComponent(membersType, members);
                 holder.addComponent(barType, bar);
                 Ref<EntityStore> boss = store.addEntity(holder, AddReason.SPAWN);

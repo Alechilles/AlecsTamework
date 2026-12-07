@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.npc.sensors;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.config.assets.TwFoodConfig;
 import com.alechilles.alecstamework.config.assets.TwNeedsConfig;
 import com.alechilles.alecstamework.npc.components.TameworkNeedsComponent;
@@ -20,7 +21,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderSupport;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.sensorinfo.InfoProvider;
@@ -549,14 +550,14 @@ public final class SensorTameworkNeedsResourceTarget extends TameworkSensorBase 
 
     @Nonnull
     private static String resolveNpcId(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
-        NPCEntity npc = store.getComponent(ref, NPCEntity.getComponentType());
-        return npc != null && npc.getUuid() != null ? npc.getUuid().toString() : ref.toString();
+        NPCComponent npc = store.getComponent(ref, NPCComponent.getComponentType());
+        return npc != null && HytaleNpcIdentity.getUuid(ref) != null ? HytaleNpcIdentity.getUuid(ref).toString() : ref.toString();
     }
 
     @Nullable
     private static UUID resolveNpcUuid(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
-        NPCEntity npc = store.getComponent(ref, NPCEntity.getComponentType());
-        return npc == null ? null : npc.getUuid();
+        NPCComponent npc = store.getComponent(ref, NPCComponent.getComponentType());
+        return npc == null ? null : HytaleNpcIdentity.getUuid(ref);
     }
 
     @Nullable

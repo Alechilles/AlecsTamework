@@ -7,7 +7,7 @@ import com.hypixel.hytale.component.TestEntityComponentStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.entity.reference.InvalidatablePersistentRef;
 import com.hypixel.hytale.server.npc.components.SpawnMarkerReference;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.spawning.spawnmarkers.SpawnMarkerEntity;
 import java.lang.reflect.Constructor;
 import java.util.Arrays;
@@ -22,8 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class CompanionSpawnAuthorityServiceTest {
     @Test
     void detachingSpawnAuthorityCancelsPendingVanillaDespawn() {
-        ComponentType<EntityStore, NPCEntity> npcType = new ComponentType<>();
-        NPCEntity npc = new NPCEntity();
+        ComponentType<EntityStore, NPCComponent> npcType = new ComponentType<>();
+        NPCComponent npc = new NPCComponent();
         npc.setToDespawn();
         npc.setPlayingDespawnAnim(true);
 

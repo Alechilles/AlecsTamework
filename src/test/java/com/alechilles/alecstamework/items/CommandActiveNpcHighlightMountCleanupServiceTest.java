@@ -7,7 +7,7 @@ import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Holder;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
-import com.hypixel.hytale.protocol.MountController;
+import com.hypixel.hytale.protocol.MovementControllerType;
 import com.hypixel.hytale.protocol.Phobia;
 import com.hypixel.hytale.server.core.asset.type.model.config.Model;
 import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
@@ -32,7 +32,7 @@ class CommandActiveNpcHighlightMountCleanupServiceTest {
         registry = new ComponentRegistry<>();
         mountedType = registry.registerComponent(
                 MountedComponent.class,
-                () -> new MountedComponent(null, new Vector3f(), MountController.Minecart)
+                () -> MountedComponent.forEntity(null, 0, null, new Vector3f(), MovementControllerType.Minecart)
         );
         modelType = registry.registerComponent(
                 ModelComponent.class,
@@ -72,7 +72,7 @@ class CommandActiveNpcHighlightMountCleanupServiceTest {
         Holder<EntityStore> holder = registry.newHolder();
         holder.addComponent(
                 mountedType,
-                new MountedComponent(parent, new Vector3f(), MountController.Minecart)
+                MountedComponent.forEntity(parent, 0, null, new Vector3f(), MovementControllerType.Minecart)
         );
         holder.addComponent(modelType, new ModelComponent(model(modelAssetId)));
         return store.addEntity(holder, AddReason.SPAWN);
@@ -93,6 +93,7 @@ class CommandActiveNpcHighlightMountCleanupServiceTest {
                 0.0f,
                 0.0f,
                 0.0f,
+                null,
                 null,
                 null,
                 null,

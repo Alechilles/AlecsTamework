@@ -29,7 +29,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.TransformComponen
 import com.hypixel.hytale.server.core.modules.entity.player.PlayerInput;
 import com.hypixel.hytale.server.core.modules.entity.player.PlayerSystems;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.instructions.BodyMotion;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
@@ -277,7 +277,7 @@ public final class MountedRideInputCaptureSystem extends EntityTickingSystem<Ent
     private void ensureRideState(@Nonnull Ref<EntityStore> mountRef,
                                  @Nonnull TameworkRideMountComponent mount,
                                  @Nonnull CommandBuffer<EntityStore> commandBuffer) {
-        NPCEntity npc = commandBuffer.getComponent(mountRef, NPCEntity.getComponentType());
+        NPCComponent npc = commandBuffer.getComponent(mountRef, NPCComponent.getComponentType());
         if (npc == null || npc.getRole() == null) {
             return;
         }
@@ -324,7 +324,7 @@ public final class MountedRideInputCaptureSystem extends EntityTickingSystem<Ent
                         : mount;
                 if (currentMount != null) {
                     MountedRidePacketHandler.unregisterRide(currentMount.getRiderUuid());
-                    NPCEntity npc = bufferStore.getComponent(mountRef, NPCEntity.getComponentType());
+                    NPCComponent npc = bufferStore.getComponent(mountRef, NPCComponent.getComponentType());
                     if (npc != null) {
                         restoreNpcState(mountRef, npc, currentMount, bufferStore);
                     }
@@ -335,7 +335,7 @@ public final class MountedRideInputCaptureSystem extends EntityTickingSystem<Ent
     }
 
     private void restoreNpcState(@Nonnull Ref<EntityStore> mountRef,
-                                 @Nonnull NPCEntity npc,
+                                 @Nonnull NPCComponent npc,
                                  @Nonnull TameworkRideMountComponent mount,
                                  @Nonnull Store<EntityStore> store) {
         Role role = npc.getRole();
@@ -634,7 +634,7 @@ public final class MountedRideInputCaptureSystem extends EntityTickingSystem<Ent
         String state = "<none>";
         String controller = "<none>";
         String bodyMotion = "<none>";
-        NPCEntity npc = commandBuffer.getComponent(mountRef, NPCEntity.getComponentType());
+        NPCComponent npc = commandBuffer.getComponent(mountRef, NPCComponent.getComponentType());
         if (npc != null && npc.getRole() != null) {
             Role role = npc.getRole();
             StateSupport stateSupport = NpcSupportAccess.state(role, mountRef, commandBuffer);

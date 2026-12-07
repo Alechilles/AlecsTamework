@@ -2,7 +2,7 @@ package com.alechilles.alecstamework.npc.actions;
 
 import com.alechilles.alecstamework.npc.compat.NpcSupportTestFixture;
 import com.hypixel.hytale.server.npc.role.Role;
-import com.hypixel.hytale.server.npc.util.expression.StdScope;
+import com.hypixel.hytale.server.npc.role.support.EntityScope;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -20,15 +20,15 @@ class InteractionParamResolverTest {
 
     @Test
     void paramResolverUsesExpectedScopeOrder() throws Exception {
-        StdScope primary = new StdScope(null);
+        EntityScope primary = new EntityScope();
         primary.addConst("Param", "Primary");
-        StdScope roleParameters = new StdScope(null);
+        EntityScope roleParameters = new EntityScope();
         roleParameters.addConst("RoleOnlyParam", "RoleParameters");
-        StdScope global = new StdScope(null);
+        EntityScope global = new EntityScope();
         global.addConst("Param", "Global");
-        StdScope exec = new StdScope(null);
+        EntityScope exec = new EntityScope();
         exec.addConst("Param", "Exec");
-        StdScope sensor = new StdScope(null);
+        EntityScope sensor = new EntityScope();
         sensor.addConst("Param", "Sensor");
 
         InteractionParamResolver resolver = new InteractionParamResolver(roleParameters, global, exec, sensor);
@@ -36,7 +36,7 @@ class InteractionParamResolverTest {
         assertEquals("Primary", resolver.getStringParam(roleWithPrimary, null, "Param"));
         assertEquals("RoleParameters", resolver.getStringParam(roleWithPrimary, null, "RoleOnlyParam"));
 
-        Role roleWithoutPrimary = newRoleWithScope(new StdScope(null));
+        Role roleWithoutPrimary = newRoleWithScope(new EntityScope());
         assertEquals("Global", resolver.getStringParam(roleWithoutPrimary, null, "Param"));
 
         InteractionParamResolver resolverNoGlobal = new InteractionParamResolver(null, exec, sensor);
@@ -78,16 +78,16 @@ class InteractionParamResolverTest {
         assertEquals(1, primary.stringAttempts);
     }
 
-    private static Role newRoleWithScope(StdScope scope) throws Exception {
+    private static Role newRoleWithScope(EntityScope scope) throws Exception {
         return NpcSupportTestFixture.bindRoleWithSensorScope(scope);
     }
 
-    private static final class CountingStringFallbackScope extends StdScope {
+    private static final class CountingStringFallbackScope extends EntityScope {
         private int stringArrayAttempts;
         private int stringAttempts;
 
         private CountingStringFallbackScope() {
-            super(null);
+            super();
         }
 
         @Override
@@ -103,12 +103,12 @@ class InteractionParamResolverTest {
         }
     }
 
-    private static final class CountingMissingScope extends StdScope {
+    private static final class CountingMissingScope extends EntityScope {
         private int stringArrayAttempts;
         private int stringAttempts;
 
         private CountingMissingScope() {
-            super(null);
+            super();
         }
 
         @Override

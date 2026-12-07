@@ -12,7 +12,7 @@ import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.ActiveAnimationComponent;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.atomic.AtomicReference;
@@ -85,7 +85,7 @@ class TranquilizedSleepAnimationRestoreSystemTest {
             float damageAmount,
             TranquilizedSleepAnimationRestoreSystem.AnimationEmitter emitter
     ) {
-        ComponentType<EntityStore, NPCEntity> npcType = new ComponentType<>();
+        ComponentType<EntityStore, NPCComponent> npcType = new ComponentType<>();
         ComponentType<EntityStore, EffectControllerComponent> effectType = new ComponentType<>();
         ComponentType<EntityStore, ActiveAnimationComponent> animationType = new ComponentType<>();
         EntityStore entityStore = new EntityStore(null);
@@ -97,13 +97,15 @@ class TranquilizedSleepAnimationRestoreSystemTest {
                     new ActiveEntityEffect(
                             "Tw_Status_Tranquilized",
                             TRANQUILIZER_EFFECT_INDEX,
+                            0.0F,
                             true,
+                            null,
                             false
                     )
             );
             ActiveAnimationComponent animations = new ActiveAnimationComponent();
             animations.setPlayingAnimation(AnimationSlot.Status, trackedStatusAnimation);
-            store.put(reference, npcType, new NPCEntity());
+            store.put(reference, npcType, new NPCComponent());
             store.put(reference, effectType, effects);
             store.put(reference, animationType, animations);
 

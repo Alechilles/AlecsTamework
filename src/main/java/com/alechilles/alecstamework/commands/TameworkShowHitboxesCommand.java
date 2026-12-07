@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.commands;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.npc.progression.CompanionRoleIdResolver;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
@@ -22,7 +23,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.TransformComponen
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.lang.reflect.Field;
 import java.util.Locale;
 import java.util.Map;
@@ -74,7 +75,7 @@ public final class TameworkShowHitboxesCommand extends AbstractPlayerCommand {
 
         BoundingBox boundingBoxComponent = store.getComponent(candidate.ref, BoundingBox.getComponentType());
         TransformComponent transformComponent = store.getComponent(candidate.ref, TransformComponent.getComponentType());
-        NPCEntity npc = store.getComponent(candidate.ref, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(candidate.ref, NPCComponent.getComponentType());
         if (boundingBoxComponent == null || transformComponent == null || npc == null) {
             commandContext.sender().sendMessage(Message.translation("server.tamework.commands.showHitboxes.target.npc.is.missing.required.components"));
             return;
@@ -87,7 +88,7 @@ public final class TameworkShowHitboxesCommand extends AbstractPlayerCommand {
         scheduleTrackingTick(world, playerRef, playerUuid, sessionId);
 
         String roleId = CompanionRoleIdResolver.resolveRoleId(candidate.ref, store);
-        commandContext.sender().sendMessage(Message.translation("server.tamework.commands.showHitboxes.tracking.hitbox.debug.for.npc.role.with").param("0", String.valueOf(npc.getUuid())).param("1", String.valueOf((roleId == null || roleId.isBlank() ? "<unknown>" : roleId))));
+        commandContext.sender().sendMessage(Message.translation("server.tamework.commands.showHitboxes.tracking.hitbox.debug.for.npc.role.with").param("0", String.valueOf(HytaleNpcIdentity.getUuid(candidate.ref))).param("1", String.valueOf((roleId == null || roleId.isBlank() ? "<unknown>" : roleId))));
         commandContext.sender().sendMessage(Message.translation("server.tamework.commands.showHitboxes.rendered.main.hitbox.and.detail.boxes.across").param("0", String.valueOf(initialRender.detailBoxes)).param("1", String.valueOf(initialRender.detailGroups)));
     }
 
@@ -144,7 +145,8 @@ public final class TameworkShowHitboxesCommand extends AbstractPlayerCommand {
                 durationSeconds,
                 (byte) SHAPE_FLAGS,
                 null,
-                0.8F
+                0.8F,
+                null
         );
         playerRef.getPacketHandler().write((ToClientPacket) packet);
     }

@@ -11,7 +11,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.RefSystem;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.spawning.spawnmarkers.SpawnMarkerEntity;
 import javax.annotation.Nonnull;
 
@@ -22,12 +22,12 @@ public final class CompanionSpawnAuthorityCleanupSystems {
 
     /** Detaches every loaded tamed NPC, including companions saved before the fix. */
     public static final class Npc extends RefSystem<EntityStore> {
-        private final ComponentType<EntityStore, NPCEntity> npcType;
+        private final ComponentType<EntityStore, NPCComponent> npcType;
         private final ComponentType<EntityStore, TameworkTamedComponent> tamedType;
         private final Query<EntityStore> query;
 
         public Npc(
-                ComponentType<EntityStore, NPCEntity> npcType,
+                ComponentType<EntityStore, NPCComponent> npcType,
                 ComponentType<EntityStore, TameworkTamedComponent> tamedType
         ) {
             this.npcType = npcType;

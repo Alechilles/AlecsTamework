@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.commands;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.npc.progression.CompanionLevelingService;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
@@ -7,7 +8,7 @@ import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Locale;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -24,7 +25,7 @@ public final class TameworkSetLevelCommand extends AbstractTameworkNpcTargetComm
 
     @Override
     protected void execute(@Nonnull CommandContext commandContext,
-                           @Nonnull NPCEntity npc,
+                           @Nonnull NPCComponent npc,
                            @Nonnull World world,
                            @Nonnull Store<EntityStore> store,
                            @Nonnull Ref<EntityStore> npcRef) {
@@ -41,12 +42,12 @@ public final class TameworkSetLevelCommand extends AbstractTameworkNpcTargetComm
         );
         if (!result.applied()) {
             commandContext.sender().sendMessage(Message.translation("server.tamework.commands.setLevel.unavailable")
-                    .param("0", String.valueOf(npc.getUuid())));
+                    .param("0", String.valueOf(HytaleNpcIdentity.getUuid(npcRef))));
             return;
         }
 
         if (!commandContext.isPlayer()) {
-            commandContext.sendMessage(Message.raw("ok entity=" + npc.getUuid()
+            commandContext.sendMessage(Message.raw("ok entity=" + HytaleNpcIdentity.getUuid(npcRef)
                     + " requested=" + requestedLevel
                     + " level=" + result.previousLevel() + "->" + result.currentLevel()
                     + " maxLevel=" + result.maxLevel()
@@ -54,7 +55,7 @@ public final class TameworkSetLevelCommand extends AbstractTameworkNpcTargetComm
             return;
         }
         commandContext.sender().sendMessage(buildLocalizedResultMessage(
-                npc.getUuid().toString(), requestedLevel, result));
+                HytaleNpcIdentity.getUuid(npcRef).toString(), requestedLevel, result));
     }
 
     @Nullable

@@ -15,7 +15,7 @@ import com.hypixel.hytale.server.core.asset.type.gameplay.DeathConfig;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathSystems;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.systems.NPCDamageSystems;
 import java.util.Set;
 import javax.annotation.Nonnull;
@@ -30,7 +30,7 @@ public final class CommandLinkedRevivableDropSuppressionSystem extends DeathSyst
     @Nonnull
     @Override
     public Query<EntityStore> getQuery() {
-        ComponentType<EntityStore, NPCEntity> npcType = NPCEntity.getComponentType();
+        ComponentType<EntityStore, NPCComponent> npcType = NPCComponent.getComponentType();
         ComponentType<EntityStore, TameworkCompanionComponent> stampType =
                 TameworkCompanionComponent.getComponentType();
         if (npcType != null && stampType != null) {

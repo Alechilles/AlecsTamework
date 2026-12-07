@@ -28,7 +28,7 @@ class CommandHotswapHudHostTest {
     @Test
     void delegatesInitialAndPartialUpdatesWithFixedKeyAndZOrder() {
         CapturingPacketHandler packets = new CapturingPacketHandler();
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, UUID.randomUUID(), "HudTester", "en-US", packets, null);
         RecordingController controller = new RecordingController();
         CommandHotswapHudHost host = new CommandHotswapHudHost(
@@ -54,7 +54,7 @@ class CommandHotswapHudHostTest {
     @Test
     void buildFailureClosesHostAndReportsFailureOnce() {
         AtomicInteger failures = new AtomicInteger();
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, UUID.randomUUID(), "HudTester", "en-US", null, null);
         RecordingController controller = new RecordingController();
         controller.failInitial = true;
@@ -77,7 +77,7 @@ class CommandHotswapHudHostTest {
     @Test
     void hideNowClearsFixedHudWithoutTargetingRemovedControls() {
         CapturingPacketHandler packets = new CapturingPacketHandler();
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, UUID.randomUUID(), "HudTester", "en-US", packets, null);
         CommandHotswapHudHost host = new CommandHotswapHudHost(
                 playerRef, new CommandHudOpenContext(), new RecordingController(),

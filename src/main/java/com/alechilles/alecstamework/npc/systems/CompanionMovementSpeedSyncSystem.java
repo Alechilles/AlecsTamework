@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.npc.systems;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.avatarflight.AvatarFlightSourceComponent;
 import com.alechilles.alecstamework.config.assets.TwCompanionMovementConfig;
 import com.alechilles.alecstamework.npc.TamedStateResolver;
@@ -25,7 +26,7 @@ import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -79,7 +80,7 @@ public final class CompanionMovementSpeedSyncSystem extends TickingSystem<Entity
         if (!hasRegisteredTamedType()) {
             return;
         }
-        ComponentType<EntityStore, NPCEntity> npcType = NPCEntity.getComponentType();
+        ComponentType<EntityStore, NPCComponent> npcType = NPCComponent.getComponentType();
         if (npcType == null) {
             return;
         }
@@ -92,14 +93,14 @@ public final class CompanionMovementSpeedSyncSystem extends TickingSystem<Entity
                 (ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> buffer) -> {
             for (int index = 0; index < chunk.size(); index++) {
                 Ref<EntityStore> npcRef = chunk.getReferenceTo(index);
-                NPCEntity npc = chunk.getComponent(index, npcType);
-                if (npcRef == null || !npcRef.isValid() || npc == null || npc.getUuid() == null) {
+                NPCComponent npc = chunk.getComponent(index, npcType);
+                if (npcRef == null || !npcRef.isValid() || npc == null || HytaleNpcIdentity.getUuid(chunk.getReferenceTo(index)) == null) {
                     continue;
                 }
                 if (!TamedStateResolver.isTamed(npcRef, store)) {
                     continue;
                 }
-                UUID npcId = npc.getUuid();
+                UUID npcId = HytaleNpcIdentity.getUuid(chunk.getReferenceTo(index));
                 activeIds.add(npcId);
                 if (!hasInputChanged(
                         state.lastFingerprintByNpc.get(npcId), npcRef, npcId, npc.getRoleIndex(), store,
@@ -122,7 +123,7 @@ public final class CompanionMovementSpeedSyncSystem extends TickingSystem<Entity
 
     private boolean refreshCompanion(@Nonnull Ref<EntityStore> npcRef, @Nonnull Store<EntityStore> store) {
         if (!hasRegisteredTamedType() || !npcRef.isValid()
-                || store.getComponent(npcRef, NPCEntity.getComponentType()) == null) {
+                || store.getComponent(npcRef, NPCComponent.getComponentType()) == null) {
             return false;
         }
         if (shouldSkipManagedMovement(
@@ -188,15 +189,15 @@ public final class CompanionMovementSpeedSyncSystem extends TickingSystem<Entity
                                                        @Nonnull Store<EntityStore> store,
                                                        boolean levelingEnabled,
                                                        boolean talentsEnabled) {
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
-        if (npc == null || npc.getUuid() == null) {
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
+        if (npc == null || HytaleNpcIdentity.getUuid(npcRef) == null) {
             return null;
         }
         NPCMountComponent mount = store.getComponent(npcRef, NPCMountComponent.getComponentType());
         PlayerRef owner = mount == null ? null : mount.getOwnerPlayerRef();
         String sourceRoleId = NativeMountMovementSettingsService.resolveManagedRoleId(npcRef, store);
         return new MovementSpeedFingerprint(
-                npc.getUuid(),
+                HytaleNpcIdentity.getUuid(npcRef),
                 sourceRoleId,
                 inputFingerprint.resolve(
                         npcRef, store, npc.getRoleIndex(), levelingEnabled, talentsEnabled),

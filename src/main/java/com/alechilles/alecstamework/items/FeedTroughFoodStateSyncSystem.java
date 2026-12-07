@@ -90,7 +90,7 @@ public final class FeedTroughFoodStateSyncSystem extends RefSystem<ChunkStore> {
         if (location == null) {
             return;
         }
-        BlockType blockType = HytaleBlockStateAccess.blockTypeAt(
+        BlockType blockType = HytaleBlockStateAccess.blockTypeAt(ref.getStore(),
                 location.chunk, location.x, location.y, location.z);
         if (!isFeedTroughFoodSyncTarget(
                 state,
@@ -235,7 +235,7 @@ public final class FeedTroughFoodStateSyncSystem extends RefSystem<ChunkStore> {
         int x = location.x;
         int y = location.y;
         int z = location.z;
-        BlockType currentType = HytaleBlockStateAccess.blockTypeAt(chunk, x, y, z);
+        BlockType currentType = HytaleBlockStateAccess.blockTypeAt(ref.getStore(), chunk, x, y, z);
         if (currentType == null) {
             return;
         }
@@ -262,8 +262,8 @@ public final class FeedTroughFoodStateSyncSystem extends RefSystem<ChunkStore> {
         if (targetIndex == Integer.MIN_VALUE) {
             return;
         }
-        int currentRotation = HytaleBlockStateAccess.rotationAt(chunk, x, y, z);
-        HytaleBlockStateAccess.setBlock(chunk, x, y, z, targetIndex, targetType,
+        int currentRotation = HytaleBlockStateAccess.rotationAt(ref.getStore(), chunk, x, y, z);
+        HytaleBlockStateAccess.setBlock(ref.getStore(), chunk, x, y, z, targetIndex, targetType,
                 currentRotation, 0, 198);
     }
 

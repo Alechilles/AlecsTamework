@@ -414,7 +414,7 @@ public final class HytaleCoopIntake implements CoopIntakeFlow.Coop<Ref<EntitySto
         if (chunk == null || !HytaleChunkAccess.isOwnedBy(chunk, world)) {
             return null;
         }
-        Ref<ChunkStore> ref = HytaleBlockStateAccess.blockEntityRefAt(chunk, x, y, z);
+        Ref<ChunkStore> ref = HytaleBlockStateAccess.blockEntityRefAt(store, chunk, x, y, z);
         ComponentType<ChunkStore, BlockModule.BlockStateInfo> infoType = BlockModule.BlockStateInfo.getComponentType();
         if (ref == null || !ref.isValid() || infoType == null) {
             return null;

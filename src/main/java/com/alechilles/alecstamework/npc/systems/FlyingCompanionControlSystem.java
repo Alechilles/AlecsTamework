@@ -24,7 +24,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.chunk.WorldChunk;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.movement.NavState;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionController;
 import com.hypixel.hytale.server.npc.role.Role;
@@ -64,7 +64,7 @@ public final class FlyingCompanionControlSystem extends TickingSystem<EntityStor
         }
         tickState.nextSweepAtMs = nowMs + SWEEP_INTERVAL_MS;
 
-        ComponentType<EntityStore, NPCEntity> npcType = NPCEntity.getComponentType();
+        ComponentType<EntityStore, NPCComponent> npcType = NPCComponent.getComponentType();
         ComponentType<EntityStore, TransformComponent> transformType = TransformComponent.getComponentType();
         ComponentType<EntityStore, TameworkFlyingCompanionComponent> flyingType =
                 TameworkFlyingCompanionComponent.getComponentType();
@@ -99,10 +99,10 @@ public final class FlyingCompanionControlSystem extends TickingSystem<EntityStor
     private void tickCompanion(@Nonnull Ref<EntityStore> ref,
                                @Nonnull Store<EntityStore> store,
                                @Nonnull FlyingTickState tickState,
-                               @Nonnull ComponentType<EntityStore, NPCEntity> npcType,
+                               @Nonnull ComponentType<EntityStore, NPCComponent> npcType,
                                @Nonnull ComponentType<EntityStore, TransformComponent> transformType,
                                @Nonnull ComponentType<EntityStore, TameworkFlyingCompanionComponent> flyingType) {
-        NPCEntity npc = safeGetComponent(store, ref, npcType);
+        NPCComponent npc = safeGetComponent(store, ref, npcType);
         TransformComponent transform = safeGetComponent(store, ref, transformType);
         TameworkFlyingCompanionComponent component = safeGetComponent(store, ref, flyingType);
         if (npc == null || transform == null || component == null) {
@@ -244,7 +244,7 @@ public final class FlyingCompanionControlSystem extends TickingSystem<EntityStor
 
     private void prepareGroundedHandoff(@Nonnull Ref<EntityStore> ref,
                                         @Nonnull Store<EntityStore> store,
-                                        @Nonnull NPCEntity npc,
+                                        @Nonnull NPCComponent npc,
                                         @Nonnull Vector3d standPosition) {
         logDebugEvent(ref, store, npc, "prepareGroundedHandoff targetY=" + formatDouble(standPosition.y));
         Role role = npc.getRole();
@@ -258,7 +258,7 @@ public final class FlyingCompanionControlSystem extends TickingSystem<EntityStor
     private void finalizeGroundedHandoff(@Nonnull Ref<EntityStore> ref,
                                          @Nonnull Store<EntityStore> store,
                                          @Nonnull FlyingTickState tickState,
-                                         @Nonnull NPCEntity npc,
+                                         @Nonnull NPCComponent npc,
                                          @Nonnull TameworkFlyingCompanionComponent component,
                                          @Nonnull Vector3d standPosition) {
         logDebugEvent(ref, store, npc, "finalizeGroundedHandoff targetY=" + formatDouble(standPosition.y));
@@ -272,7 +272,7 @@ public final class FlyingCompanionControlSystem extends TickingSystem<EntityStor
 
     private void applySmoothLandingMotion(@Nonnull Ref<EntityStore> ref,
                                           @Nonnull Store<EntityStore> store,
-                                          @Nonnull NPCEntity npc,
+                                          @Nonnull NPCComponent npc,
                                           @Nonnull TameworkFlyingCompanionComponent component,
                                           @Nonnull Vector3d currentPosition,
                                           @Nonnull Vector3d standPosition) {
@@ -326,7 +326,7 @@ public final class FlyingCompanionControlSystem extends TickingSystem<EntityStor
         role.setVelocity(new Vector3d(velocityX, velocityY, velocityZ), (VelocityConfig) null, true);
     }
 
-    private void stopMotion(@Nonnull NPCEntity npc) {
+    private void stopMotion(@Nonnull NPCComponent npc) {
         Role role = npc.getRole();
         if (role == null) {
             return;
@@ -338,7 +338,7 @@ public final class FlyingCompanionControlSystem extends TickingSystem<EntityStor
     private Vector3d resolveLandingTarget(@Nonnull Ref<EntityStore> ref,
                                           @Nonnull Store<EntityStore> store,
                                           @Nonnull FlyingTickState tickState,
-                                          @Nonnull NPCEntity npc,
+                                          @Nonnull NPCComponent npc,
                                           @Nonnull TameworkFlyingCompanionComponent component,
                                           @Nonnull Vector3d currentPosition) {
         Vector3d configuredOrigin = resolveConfiguredLandingOrigin(ref, store, npc, component);
@@ -366,7 +366,7 @@ public final class FlyingCompanionControlSystem extends TickingSystem<EntityStor
     @Nullable
     private Vector3d resolveConfiguredLandingOrigin(@Nonnull Ref<EntityStore> npcRef,
                                                     @Nonnull Store<EntityStore> store,
-                                                    @Nonnull NPCEntity npc,
+                                                    @Nonnull NPCComponent npc,
                                                     @Nonnull TameworkFlyingCompanionComponent component) {
         Vector3d fixedPosition = component.getLandingTargetPosition();
         if (fixedPosition != null) {
@@ -400,7 +400,7 @@ public final class FlyingCompanionControlSystem extends TickingSystem<EntityStor
 
     private String resolveCurrentStateSpec(@Nonnull Ref<EntityStore> npcRef,
                                            @Nonnull Store<EntityStore> store,
-                                           NPCEntity npc) {
+                                           NPCComponent npc) {
         if (npc == null || npc.getRole() == null) {
             return null;
         }
@@ -456,7 +456,7 @@ public final class FlyingCompanionControlSystem extends TickingSystem<EntityStor
     private void logDebugSignature(@Nonnull Ref<EntityStore> ref,
                                    @Nonnull Store<EntityStore> store,
                                    @Nonnull FlyingTickState tickState,
-                                   @Nonnull NPCEntity npc,
+                                   @Nonnull NPCComponent npc,
                                    @Nonnull TameworkFlyingCompanionComponent component,
                                    @Nullable String currentState,
                                    double currentY,
@@ -486,7 +486,7 @@ public final class FlyingCompanionControlSystem extends TickingSystem<EntityStor
 
     private void logDebugEvent(@Nonnull Ref<EntityStore> ref,
                                @Nonnull Store<EntityStore> store,
-                               @Nonnull NPCEntity npc,
+                               @Nonnull NPCComponent npc,
                                @Nonnull String message) {
         Tamework plugin = Tamework.getInstance();
         if (plugin == null || plugin.getLogger() == null || !plugin.isDebugFlyingCompanionEnabled()) {
@@ -499,7 +499,7 @@ public final class FlyingCompanionControlSystem extends TickingSystem<EntityStor
         );
     }
 
-    private boolean shouldLogDebug(@Nonnull NPCEntity npc) {
+    private boolean shouldLogDebug(@Nonnull NPCComponent npc) {
         Tamework plugin = Tamework.getInstance();
         if (plugin == null || !plugin.isDebugFlyingCompanionEnabled()) {
             return false;
@@ -606,15 +606,15 @@ public final class FlyingCompanionControlSystem extends TickingSystem<EntityStor
         if (feetChunk == null || headChunk == null || groundChunk == null) {
             return false;
         }
-        int feetFluid = HytaleBlockStateAccess.fluidIdAt(feetChunk, blockX, blockY, blockZ);
-        int headFluid = HytaleBlockStateAccess.fluidIdAt(headChunk, blockX, blockY + 1, blockZ);
-        int groundFluid = HytaleBlockStateAccess.fluidIdAt(groundChunk, blockX, blockY - 1, blockZ);
+        int feetFluid = HytaleBlockStateAccess.fluidIdAt(chunkStoreStore, feetChunk, blockX, blockY, blockZ);
+        int headFluid = HytaleBlockStateAccess.fluidIdAt(chunkStoreStore, headChunk, blockX, blockY + 1, blockZ);
+        int groundFluid = HytaleBlockStateAccess.fluidIdAt(chunkStoreStore, groundChunk, blockX, blockY - 1, blockZ);
         if (feetFluid != 0 || headFluid != 0) {
             return false;
         }
-        int feetBlockId = HytaleBlockStateAccess.blockIdAt(feetChunk, blockX, blockY, blockZ);
-        int headBlockId = HytaleBlockStateAccess.blockIdAt(headChunk, blockX, blockY + 1, blockZ);
-        int groundBlockId = HytaleBlockStateAccess.blockIdAt(groundChunk, blockX, blockY - 1, blockZ);
+        int feetBlockId = HytaleBlockStateAccess.blockIdAt(chunkStoreStore, feetChunk, blockX, blockY, blockZ);
+        int headBlockId = HytaleBlockStateAccess.blockIdAt(chunkStoreStore, headChunk, blockX, blockY + 1, blockZ);
+        int groundBlockId = HytaleBlockStateAccess.blockIdAt(chunkStoreStore, groundChunk, blockX, blockY - 1, blockZ);
         if (isSolidBlock(feetBlockId, feetFluid) || isSolidBlock(headBlockId, headFluid)) {
             return false;
         }

@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.items;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.npc.NpcDisplayNameComponentService;
 import com.alechilles.alecstamework.npc.TamedStateResolver;
 import com.alechilles.alecstamework.npc.components.TameworkCommandLinksComponent;
@@ -13,7 +14,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.UUID;
@@ -31,11 +32,11 @@ final class CommandLiveNpcSnapshotFactory {
     CommandLinkedNpcStateSnapshotService.LiveLinkedNpcSnapshot capture(
             Ref<EntityStore> npcRef,
             Store<EntityStore> store,
-            NPCEntity npc,
+            NPCComponent npc,
             @Nullable CommandLinkedNpcStateSnapshotService.LiveLinkedNpcSnapshot previous
     ) {
         if (npcRef == null || !npcRef.isValid() || store == null
-                || npc == null || npc.getUuid() == null) {
+                || npc == null || HytaleNpcIdentity.getUuid(npcRef) == null) {
             return null;
         }
         TameworkCommandLinksComponent links = component(
@@ -69,7 +70,7 @@ final class CommandLiveNpcSnapshotFactory {
         String customName = resolveCustomName(npcRef, store);
         CommandLinkedNpcStateSnapshotService.LiveLinkedNpcSnapshot captured =
                 new CommandLinkedNpcStateSnapshotService.LiveLinkedNpcSnapshot(
-                        npc.getUuid(),
+                        HytaleNpcIdentity.getUuid(npcRef),
                         ownerId,
                         ownerName,
                         toolIds,
@@ -137,7 +138,7 @@ final class CommandLiveNpcSnapshotFactory {
     }
 
     @Nullable
-    private String resolveRoleId(NPCEntity npc) {
+    private String resolveRoleId(NPCComponent npc) {
         String roleName = npc.getRoleName();
         if (roleName != null && !roleName.isBlank()) {
             return roleName;
@@ -161,7 +162,7 @@ final class CommandLiveNpcSnapshotFactory {
     private String resolveDisplayName(
             Ref<EntityStore> reference,
             Store<EntityStore> store,
-            NPCEntity npc,
+            NPCComponent npc,
             @Nullable String roleId,
             @Nullable String customName
     ) {
@@ -176,7 +177,7 @@ final class CommandLiveNpcSnapshotFactory {
         if (componentName != null) {
             return componentName;
         }
-        String legacy = nonBlank(npc.getLegacyDisplayName());
+        String legacy = nonBlank(HytaleNpcIdentity.getLegacyDisplayName(reference));
         if (legacy != null) {
             return legacy;
         }

@@ -14,7 +14,7 @@ import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.util.Alarm;
 import java.time.Instant;
 import java.util.UUID;
@@ -82,7 +82,7 @@ final class BreedingCooldownService {
 
     void apply(@Nonnull Ref<EntityStore> npcRef,
                @Nonnull TameworkBreedingComponent breeding,
-               @Nullable NPCEntity npc,
+               @Nullable NPCComponent npc,
                @Nullable UUID partnerUuid,
                @Nonnull Resolution cooldown,
                long nowMs,
@@ -102,7 +102,7 @@ final class BreedingCooldownService {
 
     void applyParentCooldown(@Nonnull Ref<EntityStore> npcRef,
                              @Nonnull TameworkBreedingComponent breeding,
-                             @Nullable NPCEntity npc,
+                             @Nullable NPCComponent npc,
                              @Nullable UUID partnerUuid,
                              long cooldownMs,
                              long nowMs,
@@ -123,7 +123,7 @@ final class BreedingCooldownService {
 
     void applyParentCooldown(@Nonnull Ref<EntityStore> npcRef,
                              @Nonnull TameworkBreedingComponent breeding,
-                             @Nullable NPCEntity npc,
+                             @Nullable NPCComponent npc,
                              @Nullable UUID partnerUuid,
                              long cooldownMs,
                              long nowMs,
@@ -196,7 +196,7 @@ final class BreedingCooldownService {
     }
 
     private static void applyCooldownAlarm(Ref<EntityStore> npcRef,
-                                           @Nullable NPCEntity npc,
+                                           @Nullable NPCComponent npc,
                                            long cooldownUntilMs,
                                            Store<EntityStore> store) {
         if (npc == null || cooldownUntilMs == 0L) {

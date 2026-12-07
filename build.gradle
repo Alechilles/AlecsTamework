@@ -142,6 +142,8 @@ tasks.named('jar') {
 tasks.named('shadowJar', ShadowJar) {
     archiveFileName = "Alecs-Tamework-v${project.version}.jar"
     archiveClassifier = ''
+    // The disabled Azuredoom bridge still arrives transitively and links to a removed pack API.
+    exclude 'com/azuredoom/hytale/asseteditor/runtime/**'
     // Beacon is embedded implementation detail. Keep its runtime classes private to Tamework so
     // another mod's Beacon copy cannot supply an incompatible nested command-runtime class.
     // Registry property keys remain literal strings so isolated copies still coordinate through

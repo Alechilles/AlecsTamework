@@ -1,7 +1,7 @@
 package com.alechilles.alecstamework.commands;
 
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -18,7 +18,7 @@ final class TameworkNpcRoleResolver {
     private TameworkNpcRoleResolver() {
     }
 
-    static boolean matchesRole(@Nonnull String roleId, @Nonnull NPCEntity npc, @Nullable NPCPlugin npcPlugin) {
+    static boolean matchesRole(@Nonnull String roleId, @Nonnull NPCComponent npc, @Nullable NPCPlugin npcPlugin) {
         String roleName = npc.getRoleName();
         if (equalsIgnoreCase(roleId, roleName)) {
             return true;

@@ -21,10 +21,11 @@ public final class CommandCompanionSpawnPhysicsResetService {
 
     @Nonnull
     public static String resetSpawnedCompanionPhysics(@Nullable Ref<EntityStore> npcRef,
-                                                      @Nullable NPCEntity npc,
+                                                      @Nullable com.hypixel.hytale.server.npc.components.NPCComponent npc,
                                                       @Nullable Store<EntityStore> store) {
         return resetSpawnedCompanionPhysics(
-                npc, resolveVelocity(npcRef, store));
+                npcRef == null || !npcRef.isValid() || store == null ? null
+                        : store.getComponent(npcRef, NPCEntity.getComponentType()), resolveVelocity(npcRef, store));
     }
 
     @Nonnull

@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.commands;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.math.TameworkRotationUtil;
 import com.hypixel.hytale.component.ArchetypeChunk;
 import com.hypixel.hytale.component.CommandBuffer;
@@ -11,7 +12,7 @@ import org.joml.Vector3d;
 import com.hypixel.hytale.server.core.modules.entity.component.HeadRotation;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -48,7 +49,7 @@ final class TameworkCommandTargeting {
         store.forEachChunk(Query.any(), (ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> commandBuffer) -> {
             int size = chunk.size();
             for (int i = 0; i < size; i++) {
-                NPCEntity npc = chunk.getComponent(i, NPCEntity.getComponentType());
+                NPCComponent npc = chunk.getComponent(i, NPCComponent.getComponentType());
                 if (npc == null) {
                     continue;
                 }
@@ -72,7 +73,7 @@ final class TameworkCommandTargeting {
                 if (score > best.score) {
                     best.score = score;
                     best.ref = chunk.getReferenceTo(i);
-                    best.npcUuid = npc.getUuid();
+                    best.npcUuid = HytaleNpcIdentity.getUuid(chunk.getReferenceTo(i));
                 }
             }
         });
@@ -105,8 +106,8 @@ final class TameworkCommandTargeting {
         store.forEachChunk(Query.any(), (ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> commandBuffer) -> {
             int size = chunk.size();
             for (int i = 0; i < size; i++) {
-                NPCEntity npc = chunk.getComponent(i, NPCEntity.getComponentType());
-                if (npc == null || npc.getUuid() == null) {
+                NPCComponent npc = chunk.getComponent(i, NPCComponent.getComponentType());
+                if (npc == null || HytaleNpcIdentity.getUuid(chunk.getReferenceTo(i)) == null) {
                     continue;
                 }
                 TransformComponent npcTransform = chunk.getComponent(i, TransformComponent.getComponentType());
@@ -125,7 +126,7 @@ final class TameworkCommandTargeting {
                 if (npcRef == null || !npcRef.isValid()) {
                     continue;
                 }
-                results.add(new Candidate(npcRef, npc.getUuid()));
+                results.add(new Candidate(npcRef, HytaleNpcIdentity.getUuid(chunk.getReferenceTo(i))));
             }
         });
         return results;

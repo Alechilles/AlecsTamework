@@ -63,24 +63,21 @@ class NativeMountMovementSettingsServiceTest {
     }
 
     @Test
-    void mountedRoleLookupPassesTheMountOriginalIndexToNpcPlugin() throws Exception {
+    void mountedRoleLookupReturnsThePersistedOriginalRole() throws Exception {
         NPCMountComponent mount = new NPCMountComponent();
-        mount.setOriginalRoleIndex(42);
+        mount.setOriginalRoleName("Horse_Default");
         RecordingNpcPlugin plugin = allocate(RecordingNpcPlugin.class);
         plugin.roleName = "Horse_Default";
 
         assertEquals("Horse_Default", new NativeMountedRoleLookup(plugin).resolve(mount));
-        assertEquals(42, plugin.requestedIndex);
     }
 
     @Test
-    void mountedRoleLookupReturnsNullWhenNpcPluginCannotMapOriginalIndex() throws Exception {
+    void mountedRoleLookupReturnsNullWithoutAnOriginalRole() throws Exception {
         NPCMountComponent mount = new NPCMountComponent();
-        mount.setOriginalRoleIndex(99);
         RecordingNpcPlugin plugin = allocate(RecordingNpcPlugin.class);
 
         assertNull(new NativeMountedRoleLookup(plugin).resolve(mount));
-        assertEquals(99, plugin.requestedIndex);
     }
 
     @Test

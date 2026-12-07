@@ -18,7 +18,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.flock.FlockMembership;
 import com.hypixel.hytale.server.flock.FlockMembershipSystems;
 import com.hypixel.hytale.server.flock.FlockPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Set;
@@ -239,7 +239,7 @@ public final class CompanionFollowFlockService {
             return leaderMembership != null
                     && leaderMembership.getMembershipType() == FlockMembership.Type.INTERIM_LEADER;
         }
-        var npc = store.getComponent(self, NPCEntity.getComponentType());
+        var npc = store.getComponent(self, NPCComponent.getComponentType());
         if (npc == null || npc.getRole() == null) return true;
         var state = NpcSupportAccess.state(npc.getRole(), self, store);
         if (state == null) return true;
@@ -276,7 +276,7 @@ public final class CompanionFollowFlockService {
         var tame = store.getComponent(self, tamedType);
         var player = store.getComponent(owner, Player.getComponentType());
         var identity = store.getComponent(owner, UUIDComponent.getComponentType());
-        var npc = store.getComponent(self, NPCEntity.getComponentType());
+        var npc = store.getComponent(self, NPCComponent.getComponentType());
         if (ownership == null || tame == null || player == null || identity == null
                 || npc == null || npc.getRole() == null) return false;
         var role = npc.getRole();

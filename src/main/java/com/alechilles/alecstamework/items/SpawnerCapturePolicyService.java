@@ -22,7 +22,7 @@ import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.UUID;
 import java.util.logging.Level;
 
@@ -91,7 +91,7 @@ public final class SpawnerCapturePolicyService {
             return false;
         }
         Store<EntityStore> store = world.getEntityStore().getStore();
-        NPCEntity npc = store.getComponent(targetRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(targetRef, NPCComponent.getComponentType());
         if (npc == null) {
             logCaptureDebug("denied reason=target-not-npc player=" + player.getUuid());
             return false;
@@ -117,7 +117,7 @@ public final class SpawnerCapturePolicyService {
             return false;
         }
         if (config.isCaptureRequireTamed() && !npcStateService.resolveTamedState(targetRef, world)) {
-            String npcName = npcIdentityService.resolveDisplayName(npc);
+            String npcName = npcIdentityService.resolveDisplayName(targetRef, npc);
             OwnerMessageUtil.sendUntamed(player, npcName);
             logCaptureDebug("denied reason=not-tamed player=" + player.getUuid() + " role=" + roleId);
             return false;
@@ -162,7 +162,7 @@ public final class SpawnerCapturePolicyService {
                             + " ownerRestricted=" + config.isCaptureOwnerRestricted()
             );
             if (ownerUuid != null) {
-                String npcName = npcIdentityService.resolveDisplayName(npc);
+                String npcName = npcIdentityService.resolveDisplayName(targetRef, npc);
                 String ownerName = npcStateService.resolveOwnerNameFromComponent(targetRef, world);
                 OwnerMessageUtil.sendDenied(player, npcName, ownerName, ownerUuid, "capture");
             }

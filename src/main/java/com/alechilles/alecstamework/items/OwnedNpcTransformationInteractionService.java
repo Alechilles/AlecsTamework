@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.items;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.api.InteractionEffectContext;
 import com.alechilles.alecstamework.api.InteractionEffectSpec;
 import com.alechilles.alecstamework.companion.flow.ReleaseFlow;
@@ -28,7 +29,7 @@ import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -59,17 +60,17 @@ public final class OwnedNpcTransformationInteractionService {
         Player player = context.player();
         Store<EntityStore> store = context.store();
         Ref<EntityStore> target = context.npcRef();
-        NPCEntity npc = target.isValid() ? store.getComponent(target, NPCEntity.getComponentType()) : null;
+        NPCComponent npc = target.isValid() ? store.getComponent(target, NPCComponent.getComponentType()) : null;
         UUID actorId = player == null ? null : player.getUuid();
         World world = store.getExternalData() == null ? null : store.getExternalData().getWorld();
-        if (configuration == null || actorId == null || npc == null || npc.getUuid() == null
+        if (configuration == null || actorId == null || npc == null || HytaleNpcIdentity.getUuid(target) == null
                 || world == null || !world.isAlive()
                 || !isAuthorized(player, target, store, actorId, configuration.itemId())
                 || !isSpawnable(configuration.roleId())) {
             if (player != null) showFailure(player);
             return false;
         }
-        Request request = new Request(actorId, npc.getUuid(), npc.getRoleName(), configuration);
+        Request request = new Request(actorId, HytaleNpcIdentity.getUuid(target), npc.getRoleName(), configuration);
         synchronized (pendingTargets) {
             if (pendingTargets.size() >= MAX_PENDING_TRANSFORMATIONS || !pendingTargets.add(request.targetId())) {
                 return false;
@@ -174,8 +175,8 @@ public final class OwnedNpcTransformationInteractionService {
     private static boolean matchesOriginal(@Nullable Ref<EntityStore> target, Store<EntityStore> store,
                                            Request request) {
         if (target == null || !target.isValid()) return false;
-        NPCEntity npc = store.getComponent(target, NPCEntity.getComponentType());
-        return npc != null && request.targetId().equals(npc.getUuid())
+        NPCComponent npc = store.getComponent(target, NPCComponent.getComponentType());
+        return npc != null && request.targetId().equals(HytaleNpcIdentity.getUuid(target))
                 && Objects.equals(request.originalRole(), npc.getRoleName())
                 && ownsLiveTamedNpc(target, store, request.actorId());
     }
@@ -227,8 +228,8 @@ public final class OwnedNpcTransformationInteractionService {
         try {
             Store<EntityStore> store = world.getEntityStore().getStore();
             Ref<EntityStore> ref = world.getEntityRef(bossId);
-            NPCEntity npc = ref == null || !ref.isValid() ? null : store.getComponent(ref, NPCEntity.getComponentType());
-            if (npc != null && bossId.equals(npc.getUuid()) && roleId.equals(npc.getRoleName())) {
+            NPCComponent npc = ref == null || !ref.isValid() ? null : store.getComponent(ref, NPCComponent.getComponentType());
+            if (npc != null && bossId.equals(HytaleNpcIdentity.getUuid(ref)) && roleId.equals(npc.getRoleName())) {
                 store.removeEntity(ref, RemoveReason.REMOVE);
             }
         } catch (RuntimeException | LinkageError failure) {

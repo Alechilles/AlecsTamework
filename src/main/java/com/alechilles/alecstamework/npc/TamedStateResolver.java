@@ -7,7 +7,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Locale;
 
 /**
@@ -52,8 +52,8 @@ public final class TamedStateResolver {
             Ref<EntityStore> npcRef,
             ComponentAccessor<EntityStore> components
     ) {
-        NPCEntity npc = components.getComponent(
-                npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = components.getComponent(
+                npcRef, NPCComponent.getComponentType());
         if (npc == null) {
             return null;
         }

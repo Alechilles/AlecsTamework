@@ -12,7 +12,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.UUID;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -126,7 +126,7 @@ final class CommandOwnerCullService {
             warn(player, "tamework.ui.notifications.command.cull.mustBeLoaded");
             return null;
         }
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         if (npc == null) {
             warn(player, "tamework.ui.notifications.command.cull.mustBeLoaded");
             return null;
@@ -157,6 +157,6 @@ final class CommandOwnerCullService {
 
     private record LiveCullTarget(@Nonnull Ref<EntityStore> reference,
                                   @Nonnull Store<EntityStore> store,
-                                  @Nonnull NPCEntity npc) {
+                                  @Nonnull NPCComponent npc) {
     }
 }

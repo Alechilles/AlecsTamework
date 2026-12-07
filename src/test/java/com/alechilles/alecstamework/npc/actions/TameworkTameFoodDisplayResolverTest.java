@@ -8,7 +8,7 @@ import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.util.ComponentInfo;
 import com.hypixel.hytale.server.npc.util.IAnnotatedComponent;
 import com.hypixel.hytale.server.npc.util.IAnnotatedComponentCollection;
-import com.hypixel.hytale.server.npc.util.expression.StdScope;
+import com.hypixel.hytale.server.npc.role.support.EntityScope;
 import java.lang.reflect.Field;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -25,7 +25,7 @@ class TameworkTameFoodDisplayResolverTest {
 
     @Test
     void tameItemsParamBeatsExplicitAndLovedItems() throws Exception {
-        StdScope scope = new StdScope(null);
+        EntityScope scope = new EntityScope();
         scope.addConst("TameFoodParam", new String[] { "Item_Apple" });
         scope.addConst("AttractiveItemSet", new String[] { "Item_Wheat" });
         Role role = newRoleWithScope(scope);
@@ -41,7 +41,7 @@ class TameworkTameFoodDisplayResolverTest {
 
     @Test
     void explicitTameItemsBeatLovedItems() throws Exception {
-        StdScope scope = new StdScope(null);
+        EntityScope scope = new EntityScope();
         scope.addConst("AttractiveItemSet", new String[] { "Item_Wheat" });
         Role role = newRoleWithScope(scope);
         TwInteractionConfig.TameInteraction tame = new TwInteractionConfig.TameInteraction();
@@ -55,7 +55,7 @@ class TameworkTameFoodDisplayResolverTest {
 
     @Test
     void lovedItemsArePreferredTameFoodFallback() throws Exception {
-        StdScope scope = new StdScope(null);
+        EntityScope scope = new EntityScope();
         scope.addConst("AttractiveItemSet", new String[] { "Item_Wheat" });
         Role role = newRoleWithScope(scope);
 
@@ -67,7 +67,7 @@ class TameworkTameFoodDisplayResolverTest {
 
     @Test
     void disabledLovedItemsDoNotFallbackToFeedItems() throws Exception {
-        StdScope scope = new StdScope(null);
+        EntityScope scope = new EntityScope();
         scope.addConst("AttractiveItemSet", new String[] { "Item_Wheat" });
         scope.addConst("FoodItemIDs", new String[] { "Tw_Feed_Herbivore" });
         Role role = newRoleWithScope(scope);
@@ -82,7 +82,7 @@ class TameworkTameFoodDisplayResolverTest {
 
     @Test
     void foodDisplayKeepsPreferredFoodSeparateFromCompatibleFeedItems() throws Exception {
-        StdScope scope = new StdScope(null);
+        EntityScope scope = new EntityScope();
         scope.addConst("AttractiveItemSet", new String[] { "Tool_Feedbag", "Plant_Crop_Lettuce_Item" });
         Role role = newRoleWithScope(scope);
         TwInteractionConfig.TameInteraction tame = new TwInteractionConfig.TameInteraction();
@@ -103,7 +103,7 @@ class TameworkTameFoodDisplayResolverTest {
 
     @Test
     void foodDisplayUsesRolePreferredFoodBeforeTameFeedFallback() throws Exception {
-        StdScope scope = new StdScope(null);
+        EntityScope scope = new EntityScope();
         scope.addConst("AttractiveItemSet", new String[] { "Plant_Crop_Lettuce_Item" });
         Role role = newRoleWithScope(scope);
         TwInteractionConfig.TameInteraction tame = new TwInteractionConfig.TameInteraction();
@@ -119,7 +119,7 @@ class TameworkTameFoodDisplayResolverTest {
 
     @Test
     void foodDisplayUsesExplicitFoodFavoriteBeforeAttractiveItems() throws Exception {
-        StdScope scope = new StdScope(null);
+        EntityScope scope = new EntityScope();
         scope.addConst("FoodFavorite", new String[] { "Plant_Fruit_Apple" });
         scope.addConst("AttractiveItemSet", new String[] { "Tool_Feedbag", "Plant_Crop_Lettuce_Item" });
         Role role = newRoleWithScope(scope);
@@ -136,7 +136,7 @@ class TameworkTameFoodDisplayResolverTest {
 
     @Test
     void foodDisplayPromotesFirstCompatibleFoodWhenFavoriteSourcesAreEmpty() throws Exception {
-        StdScope scope = new StdScope(null);
+        EntityScope scope = new EntityScope();
         Role role = newRoleWithScope(scope);
         TwInteractionConfig.FeedInteraction feed = new TwInteractionConfig.FeedInteraction();
         setField(TwInteractionConfig.FeedInteraction.class, feed, "itemsInHand", new TwInteractionConfig.FeedItem[] {
@@ -154,7 +154,7 @@ class TameworkTameFoodDisplayResolverTest {
 
     @Test
     void tranquilizerRequirementCanResolveRoleThresholdParam() throws Exception {
-        StdScope scope = new StdScope(null);
+        EntityScope scope = new EntityScope();
         scope.addConst("TranquilizerSleepThresholdSeconds", 80.0);
         Role role = newRoleWithScope(scope);
 
@@ -166,7 +166,7 @@ class TameworkTameFoodDisplayResolverTest {
 
     @Test
     void tranquilizerRequirementCanResolveRoleThresholdWithoutConfig() throws Exception {
-        StdScope scope = new StdScope(null);
+        EntityScope scope = new EntityScope();
         scope.addConst("TranquilizerSleepThresholdSeconds", 80.0);
         Role role = newRoleWithScope(scope);
 
@@ -196,7 +196,7 @@ class TameworkTameFoodDisplayResolverTest {
 
     @Test
     void roleThresholdBeatsStateRequirementFallback() throws Exception {
-        StdScope scope = new StdScope(null);
+        EntityScope scope = new EntityScope();
         scope.addConst("TranquilizerSleepThresholdSeconds", 80.0);
         Role role = newRoleWithScope(scope);
         TwInteractionConfig.StringRequirement state = new TwInteractionConfig.StringRequirement();
@@ -217,8 +217,8 @@ class TameworkTameFoodDisplayResolverTest {
 
     @Test
     void roleParameterThresholdBeatsStateRequirementFallbackWhenLiveRoleScopeMissing() throws Exception {
-        StdScope liveScope = new StdScope(null);
-        StdScope roleParameterScope = new StdScope(null);
+        EntityScope liveScope = new EntityScope();
+        EntityScope roleParameterScope = new EntityScope();
         roleParameterScope.addConst("TranquilizerSleepThresholdSeconds", 110.0);
         Role role = newRoleWithScope(liveScope);
         TwInteractionConfig.StringRequirement state = new TwInteractionConfig.StringRequirement();
@@ -268,7 +268,7 @@ class TameworkTameFoodDisplayResolverTest {
         return config;
     }
 
-    private static Role newRoleWithScope(StdScope scope) throws Exception {
+    private static Role newRoleWithScope(EntityScope scope) throws Exception {
         return NpcSupportTestFixture.bindRoleWithSensorScope(scope);
     }
 

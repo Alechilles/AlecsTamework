@@ -20,6 +20,7 @@ import com.hypixel.hytale.server.core.modules.interaction.interaction.CooldownHa
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.client.SimpleBlockInteraction;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkGrid;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -55,6 +56,7 @@ public final class TameworkPlaceScarecrowInteraction extends SimpleBlockInteract
             @Nonnull InteractionType type,
             @Nonnull InteractionContext context,
             @Nullable ItemStack itemInHand,
+            @Nonnull ChunkGrid chunkGrid,
             @Nonnull Vector3i targetBlock,
             @Nonnull CooldownHandler cooldownHandler
     ) {
@@ -125,6 +127,7 @@ public final class TameworkPlaceScarecrowInteraction extends SimpleBlockInteract
             @Nonnull InteractionContext context,
             @Nullable ItemStack itemInHand,
             @Nonnull World world,
+            @Nonnull ChunkGrid chunkGrid,
             @Nonnull Vector3i targetBlock
     ) {
         if (context.getServerState() != null

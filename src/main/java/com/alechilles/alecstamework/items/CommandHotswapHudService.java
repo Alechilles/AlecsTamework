@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.items;
 
+import com.alechilles.alecstamework.compat.HytaleNpcIdentity;
 import com.alechilles.alecstamework.Tamework;
 import com.alechilles.alecstamework.api.TameworkApi;
 import com.alechilles.alecstamework.api.internal.CommandHudRegistry;
@@ -263,7 +264,7 @@ public final class CommandHotswapHudService extends TickingSystem<EntityStore> {
                 CommandTargetInspector.Target target = targetInspector.resolveTarget(
                         player.getUuid(), player.getReference(), store, nowMs);
                 LinkedNpcRecord record = target == null ? null : linkedNpcRecordStore.find(
-                        linkedNpcRecordStore.read(stack), target.npc().getUuid());
+                        linkedNpcRecordStore.read(stack), HytaleNpcIdentity.getUuid(target.reference()));
                 boolean selected = record != null && record.active;
                 return selected ? DESELECT_SLOT : SELECT_SLOT;
             }

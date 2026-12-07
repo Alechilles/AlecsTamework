@@ -27,7 +27,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.TransformComponen
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -169,8 +169,8 @@ final class CommandLinkedPanelEntryService {
             boolean captured = profile != null && profile.captured();
             boolean inCoop = profile != null && profile.inCoop();
             boolean lost = profile != null && profile.lost();
-            NPCEntity liveNpc = liveRef == null || !liveRef.isValid() ? null
-                    : safeGetComponent(store, liveRef, NPCEntity.getComponentType());
+            NPCComponent liveNpc = liveRef == null || !liveRef.isValid() ? null
+                    : safeGetComponent(store, liveRef, NPCComponent.getComponentType());
             String role = firstNonBlank(liveNpc == null ? null : linkPolicyService.resolveRoleId(liveNpc),
                     profile == null ? null : profile.roleId(), firstNonBlank(record.cachedRoleId,
                             RoleNameResolver.extractRoleIdFromNameKey(record.cachedNameKey), null));
@@ -606,7 +606,7 @@ final class CommandLinkedPanelEntryService {
         }
         Ref<EntityStore> npcRef = world.getEntityRef(record.npcUuid);
         if (npcRef == null || !npcRef.isValid()
-                || safeGetComponent(store, npcRef, NPCEntity.getComponentType()) == null) {
+                || safeGetComponent(store, npcRef, NPCComponent.getComponentType()) == null) {
             return null;
         }
         if (requireOwnedTarget

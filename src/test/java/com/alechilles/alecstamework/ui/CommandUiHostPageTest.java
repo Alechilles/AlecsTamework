@@ -146,7 +146,7 @@ class CommandUiHostPageTest {
         TestController controller = new TestController();
         controller.failBuild = true;
         AtomicInteger fallbackOpenCount = new AtomicInteger();
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, UUID.randomUUID(), "HostTester", "en-US", null, null);
         CommandUiHostPage<TestEvent> host = new CommandUiHostPage<>(
                 playerRef, new CommandUiOpenContext(playerRef.getUuid(),
@@ -438,7 +438,7 @@ class CommandUiHostPageTest {
             CommandUiHostPage.FallbackOpener fallback,
             RecordingEmitter emitter
     ) {
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, UUID.randomUUID(), "HostTester", "en-US", null, null);
         return new CommandUiHostPage<>(
                 playerRef,
@@ -487,7 +487,7 @@ class CommandUiHostPageTest {
             CommandUiHostPage.WorldDispatcher dispatcher,
             CommandUiHostPage.FallbackOpener fallbackOpener
     ) {
-        PlayerRef playerRef = new PlayerRef(
+        PlayerRef playerRef = com.alechilles.alecstamework.ui.PlayerRefTestFixture.create(
                 null, UUID.randomUUID(), "HostTester", "en-US", null, null);
         return new CommandUiHostPage<>(
                 playerRef,

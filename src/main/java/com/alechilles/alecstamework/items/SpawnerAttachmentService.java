@@ -15,7 +15,7 @@ import com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 
 import java.lang.reflect.Type;
 import java.util.HashMap;
@@ -38,7 +38,7 @@ final class SpawnerAttachmentService {
 
     void applyAttachments(ItemStack itemStack,
                           Ref<EntityStore> npcRef,
-                          NPCEntity npc,
+                          NPCComponent npc,
                           Store<EntityStore> store) {
         if (itemStack == null || npcRef == null || !npcRef.isValid() || store == null) {
             return;
@@ -62,7 +62,7 @@ final class SpawnerAttachmentService {
 
     void applyAttachments(Map<String, String> attachments,
                           Ref<EntityStore> npcRef,
-                          NPCEntity npc,
+                          NPCComponent npc,
                           Store<EntityStore> store) {
         if (attachments == null || attachments.isEmpty() || npcRef == null || !npcRef.isValid() || store == null) {
             return;
