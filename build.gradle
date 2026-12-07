@@ -142,6 +142,10 @@ tasks.named('jar') {
 tasks.named('shadowJar', ShadowJar) {
     archiveFileName = "Alecs-Tamework-v${project.version}.jar"
     archiveClassifier = ''
+    // bundleAssetEditorRuntime = false keeps AzureDoom's asset editor runtime out of the plain jar
+    // only; it still reaches the shadow jar from the runtime classpath. Its 0.2.0 is built for
+    // Hytale 0.7 and links to a pack API that 0.8 removed.
+    exclude 'com/azuredoom/hytale/asseteditor/runtime/**'
     // Beacon is embedded implementation detail. Keep its runtime classes private to Tamework so
     // another mod's Beacon copy cannot supply an incompatible nested command-runtime class.
     // Registry property keys remain literal strings so isolated copies still coordinate through
