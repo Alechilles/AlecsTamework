@@ -36,9 +36,11 @@ import javax.annotation.Nullable;
  * {@link AnimationSlot#ServerAction} slot, which vanilla roles and hit reactions leave alone. It is
  * opt-in per model: an NPC whose model has neither set costs one map lookup per tick.</p>
  *
- * <p>Runs on the world thread. The animation call sends packets directly and writes no
- * components; the runtime-only {@link TurnInPlaceState} is added and removed through the
- * command buffer.</p>
+ * <p>Runs on the world thread. The runtime-only {@link TurnInPlaceState} is added and removed
+ * through the command buffer. The animation call is queued on it too: playing an animation walks
+ * the players through a nested store pass that runs that pass's pooled command buffer, and if
+ * another mod has left a spawn in a pooled buffer, running it mid-tick throws and stops the world.
+ * Queued, the call runs after this system's tick, where that spawn is legal.</p>
  */
 public final class TurnInPlaceAnimationSystem extends EntityTickingSystem<EntityStore> {
     static final String TURN_LEFT = "TurnLeft";
@@ -152,7 +154,7 @@ public final class TurnInPlaceAnimationSystem extends EntityTickingSystem<Entity
         if (npc == null || !slotFreeFor(animations, state)) {
             return;
         }
-        npc.playAnimation(ref, SLOT, wanted > 0 ? TURN_LEFT : TURN_RIGHT, commands);
+        queueAnimation(ref, wanted > 0 ? TURN_LEFT : TURN_RIGHT, commands);
         state.direction = wanted;
         state.playedSeconds = 0f;
         state.slowSeconds = 0f;
@@ -208,8 +210,22 @@ public final class TurnInPlaceAnimationSystem extends EntityTickingSystem<Entity
         state.slowSeconds = 0f;
         String current = animations == null ? null : animations.getActiveAnimations()[SLOT.ordinal()];
         if (npc != null && ownClip(current)) {
-            npc.playAnimation(ref, SLOT, null, commands);
+            queueAnimation(ref, null, commands);
         }
+    }
+
+    /** Plays (or clears, when {@code animationId} is null) the turn slot once this system's tick ends. */
+    private void queueAnimation(@Nonnull Ref<EntityStore> ref, @Nullable String animationId,
+                                @Nonnull CommandBuffer<EntityStore> commands) {
+        commands.run(store -> {
+            if (!ref.isValid()) {
+                return;
+            }
+            NPCComponent npc = store.getComponent(ref, npcType);
+            if (npc != null) {
+                npc.playAnimation(ref, SLOT, animationId, store);
+            }
+        });
     }
 
     private static boolean ownClip(@Nullable String animationId) {

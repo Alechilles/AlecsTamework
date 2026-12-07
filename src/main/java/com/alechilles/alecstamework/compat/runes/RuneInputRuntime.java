@@ -109,10 +109,16 @@ public final class RuneInputRuntime {
                              @Nonnull Ref<EntityStore> ref,
                              @Nonnull CommandBuffer<EntityStore> buffer) {
         if (ENTITY_INPUT) {
-            // Deferred so the read sees every earlier write from this tick.
-            buffer.run(current -> {
-                if (ref.isValid()) bindEntityInput(current, ref);
-            });
+            // Deferred to a world task so the read sees every earlier write from this tick. A buffer
+            // run is not enough: a mod that changes the active slot from inside its own system
+            // drains this buffer mid-tick, where the direct store write below throws.
+            try {
+                store.getExternalData().getWorld().execute(() -> {
+                    if (ref.isValid()) bindEntityInput(store, ref);
+                });
+            } catch (RuntimeException shuttingDown) {
+                // The world refuses tasks only while it shuts down; there is no input left to bind.
+            }
             return;
         }
         ComponentType<EntityStore, RuneInputLeaseComponent> leaseType = RuneInputLeaseComponent.getComponentType();
