@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 6.0.0 - Update 8 and Mounted Flight - 2026-12-08
 
 ### Changed
 
