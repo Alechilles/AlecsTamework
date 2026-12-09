@@ -25,7 +25,8 @@ import org.joml.Vector3d;
 
 /**
  * Matches a live pair and schedules its litter. Every litter, managed role or not, is born
- * through {@link BreedingOffspringBirthService}, which checks the whole litter against the caps.
+ * through {@link BreedingOffspringBirthService}, which checks the whole litter against the caps
+ * and starts the parents' cooldowns only when a baby is born.
  */
 final class BreedingHytalePairingService {
     private static final double SPAWN_HEIGHT_OFFSET = 1.0;
@@ -38,6 +39,8 @@ final class BreedingHytalePairingService {
             new BreedingLitterCommitService();
     private final BreedingClaimLimitPolicyService limitPolicy;
     private final BreedingOffspringBirthService ordinaryBirth;
+    private final BreedingPopulationTypeService populationTypeService =
+            new BreedingPopulationTypeService();
     private final BreedingPairingEffectsService delayedEffects =
             new BreedingPairingEffectsService(new BreedingParticleOffsetResolver());
 
@@ -127,6 +130,9 @@ final class BreedingHytalePairingService {
                     ? BreedingInteractionOutcome.claimRequired()
                     : BreedingInteractionOutcome.integrationUnavailable();
         }
+        if (nearbyFull(candidate, config)) {
+            return BreedingInteractionOutcome.capacityReached();
+        }
         BreedingPairContext context = createContext(candidate, config);
         if (ownerAway(context)) {
             // On a server network a litter is only admitted where its owner is; the pair waits for them.
@@ -163,12 +169,57 @@ final class BreedingHytalePairingService {
                     ? BreedingInteractionOutcome.noOffspring()
                     : BreedingInteractionOutcome.unavailable();
         }
-        reserveSweepHeadroom(population, pendingClaims, pendingOwners);
-        if (!litterCommit.applyPairEffects(candidate, config, commandBuffer)) {
+        if (ownerCapsFull(candidate, config, context, litter)) {
             admission.close();
-            return BreedingInteractionOutcome.unavailable();
+            return BreedingInteractionOutcome.capacityReached();
         }
+        reserveSweepHeadroom(population, pendingClaims, pendingOwners);
+        litterCommit.startPairing(candidate, commandBuffer);
         return scheduleOrdinaryBirth(candidate.world(), context, litter, admission);
+    }
+
+    /**
+     * True when the pair's same-type nearby cap is already full, so no baby could be born. The
+     * pair is refused before it approaches or shows hearts; the birth checks the cap again.
+     */
+    private boolean nearbyFull(
+            @Nonnull BreedingPairCandidate candidate,
+            @Nullable TwBreedingConfig config
+    ) {
+        String roleId = roleId(candidate.sourceNpc());
+        int headroom = populationTypeService.nearbyHeadroom(
+                candidate.store(), candidate.spawnAnchor(), config, roleId, roleId
+        );
+        if (headroom <= 0) {
+            logDebug("Breeding pairing blocked by nearby population cap: role=" + roleId);
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * True when an owner's caps would refuse the planned litter at birth. Without this check a
+     * refused pair would walk together, show hearts and be refused again on every sweep.
+     */
+    private static boolean ownerCapsFull(
+            @Nonnull BreedingPairCandidate candidate,
+            @Nullable TwBreedingConfig config,
+            @Nonnull BreedingPairContext context,
+            @Nonnull BreedingLitterPlanner.Plan litter
+    ) {
+        Vector3d at = candidate.spawnAnchor();
+        if (at == null) {
+            return false;
+        }
+        BreedingLitterOwnerAdmission.Refusal refusal = BreedingLitterOwnerAdmission.refusal(
+                candidate.world().getName(), at, config, context,
+                litter.resolvedRoles(), litter.resolvedRoles().size()
+        );
+        if (refusal != null) {
+            logDebug("Breeding pairing blocked by owner population cap: " + refusal.decision().reason());
+            return true;
+        }
+        return false;
     }
 
     /** True when a parent's owner is on another server of a network and their limits count this role. */

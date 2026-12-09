@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Breeding cooldowns start only when a baby is born. Parents whose baby is blocked by a population cap, such as the
+  nearby same-type limit, or fails to spawn, are not put on cooldown and can breed again once there is room. A pair
+  that rolls no offspring still goes on cooldown. Breeding an animal in an area already at its nearby same-type limit
+  now says there is not enough capacity, before the pair walks together or shows hearts.
+
 ## 6.0.0 - Update 8 and Mounted Flight - 2026-12-08
 
 ### Changed
