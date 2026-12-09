@@ -26,6 +26,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.lang.reflect.Method;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -116,6 +117,22 @@ public final class FeedTroughFoodStateSyncSystem extends RefSystem<ChunkStore> {
                                @Nonnull Store<ChunkStore> store,
                                @Nonnull CommandBuffer<ChunkStore> commandBuffer) {
         unregister(ref);
+    }
+
+    /**
+     * Drops every entry of a store that is shutting down. A removed world never calls
+     * {@link #onEntityRemove} for its containers, and each ref key holds its world.
+     */
+    public void forgetStore(@Nonnull Store<ChunkStore> store) {
+        Set<Ref<ChunkStore>> refs = new HashSet<>(storesByReference.keySet());
+        refs.addAll(registrations.keySet());
+        refs.addAll(closeRegistrations.keySet());
+        refs.addAll(foodTotals.keySet());
+        for (Ref<ChunkStore> ref : refs) {
+            if (ref.getStore() == store) {
+                unregister(ref);
+            }
+        }
     }
 
     private void unregister(@Nonnull Ref<ChunkStore> ref) {

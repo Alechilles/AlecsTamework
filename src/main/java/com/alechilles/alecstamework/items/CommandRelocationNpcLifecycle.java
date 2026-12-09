@@ -24,7 +24,7 @@ final class CommandRelocationNpcLifecycle {
     private final ApplyScheduler applyScheduler;
 
     CommandRelocationNpcLifecycle(@Nonnull Map<UUID, Vector3d> lastKnownByNpc,
-                                  @Nonnull Map<UUID, World> knownWorldByNpc,
+                                  @Nonnull Map<UUID, String> knownWorldByNpc,
                                   @Nonnull Map<UUID, PendingRelocation> pendingByNpc,
                                   @Nonnull ApplyScheduler applyScheduler) {
         this.pendingByNpc = Objects.requireNonNull(pendingByNpc, "pendingByNpc");

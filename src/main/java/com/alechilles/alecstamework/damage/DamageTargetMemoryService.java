@@ -1,6 +1,7 @@
 package com.alechilles.alecstamework.damage;
 
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import java.util.Iterator;
 import java.util.Map;
@@ -93,6 +94,15 @@ public final class DamageTargetMemoryService {
             return null;
         }
         return snapshot;
+    }
+
+    /**
+     * Drops the hit pairs of a store that is shutting down. Each key holds its refs' world, and
+     * the periodic sweep only runs when another hit is recorded.
+     */
+    public void forgetStore(@Nonnull Store<EntityStore> store) {
+        hitTimeByPair.keySet().removeIf(key ->
+                key.attackerRef.getStore() == store || key.victimRef.getStore() == store);
     }
 
     private void maybeCleanup(long nowMs) {

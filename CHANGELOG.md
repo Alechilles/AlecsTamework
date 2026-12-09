@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Removed worlds are freed from memory. A mod that creates and removes worlds, such as an instance world per
+  dungeon floor, no longer keeps every removed world loaded until restart. Tamework kept a link to the world through
+  its animals, storage containers, feed troughs and recent hits.
+
 ## 5.16.0 - Turn Crash Fixes - 2026-12-06
 
 ### Added

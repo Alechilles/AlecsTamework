@@ -26,7 +26,7 @@ public final class CommandNpcRelocationService {
     private static final double DESTINATION_CONFIRM_TOLERANCE = 4.0;
     private final ConcurrentHashMap<UUID, PendingRelocation> pendingByNpc = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<UUID, Vector3d> lastKnownByNpc = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<UUID, World> knownWorldByNpc = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<UUID, String> knownWorldByNpc = new ConcurrentHashMap<>();
     private final CommandRelocationNpcLifecycle npcLifecycle;
     private final CommandRelocationPostMoveEffects postMoveEffects =
             new CommandRelocationPostMoveEffects();
@@ -284,7 +284,7 @@ public final class CommandNpcRelocationService {
                 retryCoordinator.afterLiveStateUnavailable(world, npcUuid, pending);
                 return false;
             }
-            knownWorldByNpc.put(npcUuid, world);
+            knownWorldByNpc.put(npcUuid, world.getName());
             String currentState = resolveCurrentStateName(ref, npc, store);
             if (!pending.physicalMutationAttempted() && !pending.isStateAllowed(currentState)) {
                 logTravelDiagnostic(
