@@ -190,6 +190,8 @@ tasks.withType(Test).configureEach {
 
 tasks.named('test') {
     exclude '**/*IT.class'
+    // Test classes run in 4 JVMs at once (about 26 s instead of 1m 53s).
+    maxParallelForks = 4
 }
 
 tasks.register('packagingTest', Test) {
