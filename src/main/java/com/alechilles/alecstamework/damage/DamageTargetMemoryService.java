@@ -1,6 +1,7 @@
 package com.alechilles.alecstamework.damage;
 
 import com.hypixel.hytale.component.Ref;
+import com.alechilles.alecstamework.runtime.StoreShutdownSystem;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import java.util.Iterator;
@@ -103,6 +104,13 @@ public final class DamageTargetMemoryService {
     public void forgetStore(@Nonnull Store<EntityStore> store) {
         hitTimeByPair.keySet().removeIf(key ->
                 key.attackerRef.getStore() == store || key.victimRef.getStore() == store);
+    }
+
+    /** Runs {@link #forgetStore} on the shared service when an entity store shuts down. */
+    public static final class StoreShutdown extends StoreShutdownSystem<EntityStore> {
+        public StoreShutdown() {
+            super(INSTANCE::forgetStore);
+        }
     }
 
     private void maybeCleanup(long nowMs) {

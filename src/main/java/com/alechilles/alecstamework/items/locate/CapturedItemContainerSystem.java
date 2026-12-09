@@ -3,6 +3,7 @@ package com.alechilles.alecstamework.items.locate;
 import com.alechilles.alecstamework.compat.HytaleBlockStateAccess;
 import com.alechilles.alecstamework.items.locate.CapturedItemLocationIndex.*;
 import com.alechilles.alecstamework.items.locate.CapturedItemLocationIndex.Holder;
+import com.alechilles.alecstamework.runtime.StoreShutdownSystem;
 import com.hypixel.hytale.component.*;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.RefSystem;
@@ -20,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -76,6 +78,12 @@ public final class CapturedItemContainerSystem extends RefSystem<ChunkStore> {
             tracker.index().unload(entry.getValue().holder());
             return true;
         });
+    }
+    /** Runs {@link #forgetStore} for this system when a chunk store shuts down. */
+    public static final class StoreShutdown extends StoreShutdownSystem<ChunkStore> {
+        public StoreShutdown(@Nonnull Consumer<Store<ChunkStore>> onStoreRemoved) {
+            super(onStoreRemoved);
+        }
     }
     private record Registration(Holder holder, EventRegistration<Void, ItemContainer.ItemContainerChangeEvent> event) { }
     @Nullable private Holder holder(Ref<ChunkStore> ref, Store<ChunkStore> store, CommandBuffer<ChunkStore> buffer) {

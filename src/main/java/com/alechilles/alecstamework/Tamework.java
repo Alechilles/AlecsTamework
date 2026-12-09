@@ -150,7 +150,6 @@ import com.alechilles.alecstamework.metrics.CrashTelemetryService;
 import com.alechilles.alecstamework.metrics.TameworkTelemetryEvents;
 import com.alechilles.alecstamework.metrics.TameworkHStatsIntegration;
 import com.alechilles.alecstamework.runtime.activation.TameworkReloadTopologyReport;
-import com.alechilles.alecstamework.runtime.StoreShutdownSystem;
 import com.alechilles.alecstamework.runtime.activation.TameworkRuntimeActivationPlan;
 import com.alechilles.alecstamework.runtime.activation.TameworkRuntimeActivationState;
 import com.alechilles.alecstamework.runtime.activation.TameworkRuntimeDiagnostics;
@@ -1019,7 +1018,7 @@ public class Tamework extends JavaPlugin {
                     return system;
                 });
         deferChunkSystem(TameworkRuntimeModule.COMMAND_ITEMS, "capture-item-container-store-shutdown",
-                () -> new StoreShutdownSystem<ChunkStore>(store -> {
+                () -> new com.alechilles.alecstamework.items.locate.CapturedItemContainerSystem.StoreShutdown(store -> {
                     var system = capturedItemContainers.get();
                     if (system != null) {
                         system.forgetStore(store);
@@ -1325,7 +1324,7 @@ public class Tamework extends JavaPlugin {
                     return system;
                 });
         deferChunkSystem(TameworkRuntimeModule.FOOD,
-                "feed-trough-food-state-store-shutdown", () -> new StoreShutdownSystem<ChunkStore>(store -> {
+                "feed-trough-food-state-store-shutdown", () -> new FeedTroughFoodStateSyncSystem.StoreShutdown(store -> {
                     FeedTroughFoodStateSyncSystem system = feedTroughFoodStateSync.get();
                     if (system != null) {
                         system.forgetStore(store);
@@ -1343,8 +1342,7 @@ public class Tamework extends JavaPlugin {
         deferEntitySystem(TameworkRuntimeModule.CORE_OWNERSHIP,
                 "damage-target-memory", DamageTargetMemorySystem::new);
         deferEntitySystem(TameworkRuntimeModule.CORE_OWNERSHIP,
-                "damage-target-memory-store-shutdown", () -> new StoreShutdownSystem<EntityStore>(
-                        DamageTargetMemoryService.getInstance()::forgetStore));
+                "damage-target-memory-store-shutdown", DamageTargetMemoryService.StoreShutdown::new);
         deferEntitySystem(TameworkRuntimeModule.CAPTURE,
                 "tranquilized-sleep-animation-restore", TranquilizedSleepAnimationRestoreSystem::new);
         deferEntitySystem(TameworkRuntimeModule.CORE_OWNERSHIP,

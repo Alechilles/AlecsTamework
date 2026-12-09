@@ -13,20 +13,22 @@ import javax.annotation.Nonnull;
  * systems, so caches keyed by refs or stores of that world must be dropped here or they keep
  * the whole world reachable. The store also unregisters its systems when Tamework's runtime
  * unloads, which drops the same state.</p>
+ *
+ * <p>A registry accepts one system per class, so each cache declares its own subclass.</p>
  */
-public final class StoreShutdownSystem<ECS_TYPE> extends StoreSystem<ECS_TYPE> {
+public abstract class StoreShutdownSystem<ECS_TYPE> extends StoreSystem<ECS_TYPE> {
     private final Consumer<Store<ECS_TYPE>> onStoreRemoved;
 
-    public StoreShutdownSystem(@Nonnull Consumer<Store<ECS_TYPE>> onStoreRemoved) {
+    protected StoreShutdownSystem(@Nonnull Consumer<Store<ECS_TYPE>> onStoreRemoved) {
         this.onStoreRemoved = Objects.requireNonNull(onStoreRemoved, "onStoreRemoved");
     }
 
     @Override
-    public void onSystemAddedToStore(@Nonnull Store<ECS_TYPE> store) {
+    public final void onSystemAddedToStore(@Nonnull Store<ECS_TYPE> store) {
     }
 
     @Override
-    public void onSystemRemovedFromStore(@Nonnull Store<ECS_TYPE> store) {
+    public final void onSystemRemovedFromStore(@Nonnull Store<ECS_TYPE> store) {
         onStoreRemoved.accept(store);
     }
 }
