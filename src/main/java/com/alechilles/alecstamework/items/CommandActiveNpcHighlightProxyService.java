@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.items;
 
+import com.hypixel.hytale.builtin.mounts.MountedByComponent;
 import com.hypixel.hytale.builtin.mounts.MountedComponent;
 import com.hypixel.hytale.component.AddReason;
 import com.hypixel.hytale.component.ComponentType;
@@ -9,7 +10,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.RemoveReason;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.math.vector.Rotation3f;
-import com.hypixel.hytale.protocol.MountController;
+import com.hypixel.hytale.protocol.MovementControllerType;
 import com.hypixel.hytale.server.core.asset.type.model.config.Model;
 import com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset;
 import com.hypixel.hytale.server.core.entity.UUIDComponent;
@@ -71,13 +72,31 @@ final class CommandActiveNpcHighlightProxyService {
         holder.ensureComponent(EntityTrackerSystems.Visible.getComponentType());
         Ref<EntityStore> proxyRef = spawnMountedProxy(
                 store, holder, MountedComponent.getComponentType(),
-                new MountedComponent(
+                MountedComponent.forEntity(
                         parentNpcRef,
+                        passengerSeatIndex(store, parentNpcRef),
+                        null,
                         new Vector3f(attachmentOffset),
-                        MountController.Minecart
+                        MovementControllerType.Minecart
                 )
         );
         return proxyRef != null && proxyRef.isValid() ? proxyUuid : null;
+    }
+
+    /**
+     * The first free non-driver seat on the target. Hytale 0.8 gives every passenger a seat and
+     * drops a new passenger whose seat is taken; seat 0 drives the mount. Tamework attachments
+     * never drive, so they take a passenger seat and never displace or block a rider.
+     */
+    static int passengerSeatIndex(@Nonnull Store<EntityStore> store,
+                                  @Nonnull Ref<EntityStore> targetRef) {
+        MountedByComponent mountedBy = store.getComponent(
+                targetRef, MountedByComponent.getComponentType());
+        int seat = MountedComponent.DRIVER_SEAT_INDEX + 1;
+        while (mountedBy != null && mountedBy.getPassengerInSeat(seat, store) != null) {
+            seat++;
+        }
+        return seat;
     }
 
     @Nullable

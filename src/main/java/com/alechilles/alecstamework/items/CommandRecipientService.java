@@ -12,10 +12,11 @@ import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.query.Query;
 import org.joml.Vector3d;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -113,7 +114,7 @@ final class CommandRecipientService {
 
         context.store.forEachChunk(Query.any(), (ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> commandBuffer) -> {
             for (int i = 0; i < chunk.size(); i++) {
-                NPCEntity npc = chunk.getComponent(i, NPCEntity.getComponentType());
+                NPCComponent npc = chunk.getComponent(i, NPCComponent.getComponentType());
                 if (npc == null) {
                     continue;
                 }
@@ -125,7 +126,8 @@ final class CommandRecipientService {
                         npcRef, context.store)) {
                     continue;
                 }
-                UUID npcUuid = npc.getUuid();
+                UUIDComponent uuidComponent = chunk.getComponent(i, UUIDComponent.getComponentType());
+                UUID npcUuid = uuidComponent != null ? uuidComponent.getUuid() : null;
                 LinkedNpcRecord linkedRecord = linkedRecordByUuid.get(npcUuid);
                 if (itemMetadataSelection && !preservesMasterTargetMembership) {
                     if (linkedRecord == null || !linkedRecord.active) {
@@ -211,10 +213,11 @@ final class CommandRecipientService {
         Set<UUID> loadedUuids = new HashSet<>();
         if (loadedRecipients != null) {
             for (Candidate recipient : loadedRecipients) {
-                if (recipient == null || recipient.npc == null || recipient.npc.getUuid() == null) {
+                UUID recipientUuid = recipientUuid(context, recipient);
+                if (recipientUuid == null) {
                     continue;
                 }
-                loadedUuids.add(recipient.npc.getUuid());
+                loadedUuids.add(recipientUuid);
             }
         }
         int remaining = Math.max(0, Math.max(1, context.config.getMaxTargets()) - loadedUuids.size());
@@ -225,7 +228,7 @@ final class CommandRecipientService {
         int remainingActiveSlots = Integer.MAX_VALUE;
         if (maxActive > 0) {
             Map<UUID, LinkedNpcRecord> linkedRecordByUuid = mapLinkedRecordsByUuid(linkedRecords);
-            int loadedActiveCount = countLoadedActiveLinkedRecipients(loadedRecipients, linkedRecordByUuid);
+            int loadedActiveCount = countLoadedActiveLinkedRecipients(context, loadedRecipients, linkedRecordByUuid);
             remainingActiveSlots = maxActive - loadedActiveCount;
             if (remainingActiveSlots <= 0) {
                 return List.of();
@@ -254,7 +257,7 @@ final class CommandRecipientService {
             }
             Ref<EntityStore> ref = world.getEntityRef(record.npcUuid);
             if (ref != null && ref.isValid()) {
-                NPCEntity npc = context.store.getComponent(ref, NPCEntity.getComponentType());
+                NPCComponent npc = context.store.getComponent(ref, NPCComponent.getComponentType());
                 if (npc != null) {
                     continue;
                 }
@@ -347,22 +350,34 @@ final class CommandRecipientService {
         return allowed;
     }
 
-    private int countLoadedActiveLinkedRecipients(List<Candidate> loadedRecipients,
+    private int countLoadedActiveLinkedRecipients(Context context,
+                                                  List<Candidate> loadedRecipients,
                                                   Map<UUID, LinkedNpcRecord> linkedRecordByUuid) {
         if (loadedRecipients == null || loadedRecipients.isEmpty() || linkedRecordByUuid.isEmpty()) {
             return 0;
         }
         int count = 0;
         for (Candidate recipient : loadedRecipients) {
-            if (recipient == null || recipient.npc == null || recipient.npc.getUuid() == null) {
+            UUID recipientUuid = recipientUuid(context, recipient);
+            if (recipientUuid == null) {
                 continue;
             }
-            LinkedNpcRecord record = linkedRecordByUuid.get(recipient.npc.getUuid());
+            LinkedNpcRecord record = linkedRecordByUuid.get(recipientUuid);
             if (record != null && record.active) {
                 count++;
             }
         }
         return count;
+    }
+
+    @Nullable
+    private static UUID recipientUuid(Context context, @Nullable Candidate recipient) {
+        if (recipient == null || recipient.npc == null || recipient.ref == null
+                || !recipient.ref.isValid() || context.store == null) {
+            return null;
+        }
+        UUIDComponent uuid = context.store.getComponent(recipient.ref, UUIDComponent.getComponentType());
+        return uuid == null ? null : uuid.getUuid();
     }
 
     private boolean resolveLinkingRequireOwner() {

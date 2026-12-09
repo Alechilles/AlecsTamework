@@ -21,7 +21,8 @@ import com.hypixel.hytale.server.core.universe.world.chunk.WorldChunk;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderSupport;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.sensorinfo.InfoProvider;
 import java.util.HashMap;
@@ -707,8 +708,12 @@ public final class SensorTameworkReachableBlockTarget extends TameworkSensorBase
 
     @Nullable
     private static UUID resolveNpcUuid(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
-        NPCEntity npc = store.getComponent(ref, NPCEntity.getComponentType());
-        return npc != null ? npc.getUuid() : null;
+        NPCComponent npc = store.getComponent(ref, NPCComponent.getComponentType());
+        if (npc == null) {
+            return null;
+        }
+        UUIDComponent uuidComponent = store.getComponent(ref, UUIDComponent.getComponentType());
+        return uuidComponent != null ? uuidComponent.getUuid() : null;
     }
 
     static int maxSourceCandidatesPerScanForTests() {

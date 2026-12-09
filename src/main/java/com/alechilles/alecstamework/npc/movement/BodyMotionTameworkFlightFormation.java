@@ -14,7 +14,7 @@ import com.hypixel.hytale.server.core.modules.physics.util.PhysicsMath;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.flock.FlockMembership;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderSupport;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.movement.Steering;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionController;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionControllerFly;
@@ -240,7 +240,7 @@ public final class BodyMotionTameworkFlightFormation extends TameworkBodyMotionB
                         if (!candidate.isValid() || candidate.equals(ref)) continue;
                         FlockMembership other = accessor.getComponent(candidate, FlockMembership.getComponentType());
                         if (other == null || !membership.getFlockRef().equals(other.getFlockRef())) continue;
-                        NPCEntity npc = accessor.getComponent(candidate, NPCEntity.getComponentType());
+                        NPCComponent npc = accessor.getComponent(candidate, NPCComponent.getComponentType());
                         if (npc == null || npc.getRole() == null || !isAutonomousFlying(npc.getRole())
                                 || hasRiderMount(candidate, accessor)) continue;
                         TransformComponent transform = accessor.getComponent(candidate, TransformComponent.getComponentType());
@@ -316,7 +316,7 @@ public final class BodyMotionTameworkFlightFormation extends TameworkBodyMotionB
         if (leaderRef == null || !leaderRef.isValid() || leaderRef.equals(ref) || hasRiderMount(leaderRef, componentAccessor)) {
             return null;
         }
-        NPCEntity leaderNpc = componentAccessor.getComponent(leaderRef, NPCEntity.getComponentType());
+        NPCComponent leaderNpc = componentAccessor.getComponent(leaderRef, NPCComponent.getComponentType());
         Role leaderRole = leaderNpc == null ? null : leaderNpc.getRole();
         if (leaderRole == null || !isAutonomousFlying(leaderRole)
                 || componentAccessor.getComponent(leaderRef, TransformComponent.getComponentType()) == null) {

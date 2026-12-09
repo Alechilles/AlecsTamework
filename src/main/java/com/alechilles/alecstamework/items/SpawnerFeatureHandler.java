@@ -77,7 +77,7 @@ import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.systems.RoleChangeSystem;
 import java.util.List;
 import java.util.Objects;
@@ -530,7 +530,7 @@ public final class SpawnerFeatureHandler {
             warn(player, "captureEvidenceFailed");
             return null;
         }
-        String sourceRole = roles.resolveRoleIdFromNpc(store.getComponent(targetRef, NPCEntity.getComponentType()));
+        String sourceRole = roles.resolveRoleIdFromNpc(store.getComponent(targetRef, NPCComponent.getComponentType()));
         ItemFeatureConfig.CaptureItemMechanics mechanics = resolved.getCaptureMechanics();
         if (mechanics.successDisposition() == CaptureSuccessDisposition.STORE_BONDED_COMPANION) {
             return preRollBonded(player, targetRef, store, source, resolved, facts, sourceRole);
@@ -658,7 +658,7 @@ public final class SpawnerFeatureHandler {
             return null;
         }
         String companionName = new SpawnerNpcIdentityService().resolveDisplayName(
-                targetRef, store, store.getComponent(targetRef, NPCEntity.getComponentType()));
+                targetRef, store, store.getComponent(targetRef, NPCComponent.getComponentType()));
         // A body with no name of its own is called by its role.
         return new PreRoll(null, new BondedCapture(rosterId, family.familyId(), roleId, family.summonCooldownSeconds(),
                 companionName == null || companionName.isBlank() ? roleId : companionName, rosterItemName));
@@ -884,7 +884,7 @@ public final class SpawnerFeatureHandler {
                     new TameworkCommandLinksComponent(owner, new String[]{link}));
             CompanionSpawnAuthorityService.detach(ref, store);
             CompanionProgressionBootstrapService.ensureProgressionComponents(ref, store, targetRole);
-            NPCEntity npc = store.getComponent(ref, NPCEntity.getComponentType());
+            NPCComponent npc = store.getComponent(ref, NPCComponent.getComponentType());
             String currentRole = npc == null || npc.getRole() == null ? null : npc.getRole().getRoleName();
             NPCPlugin plugin = NPCPlugin.get();
             int roleIndex = plugin == null ? -1 : plugin.getIndex(targetRole);

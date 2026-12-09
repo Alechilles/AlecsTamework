@@ -12,7 +12,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.TransformComponen
 import com.hypixel.hytale.server.core.modules.physics.util.PhysicsMath;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.flock.FlockMembership;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderSupport;
 import com.hypixel.hytale.server.npc.movement.Steering;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionController;
@@ -354,7 +354,7 @@ public final class BodyMotionTameworkFlyingOrbit extends TameworkBodyMotionBase 
         if (animation.equals(kettleAnimation)) {
             return;
         }
-        NPCEntity npc = accessor.getComponent(ref, NPCEntity.getComponentType());
+        NPCComponent npc = accessor.getComponent(ref, NPCComponent.getComponentType());
         if (npc != null) {
             npc.playAnimation(ref, AnimationSlot.Movement, animation, accessor);
             kettleAnimation = animation;
@@ -365,7 +365,7 @@ public final class BodyMotionTameworkFlyingOrbit extends TameworkBodyMotionBase 
         if (kettleAnimation == null) {
             return;
         }
-        NPCEntity npc = ref.isValid() ? accessor.getComponent(ref, NPCEntity.getComponentType()) : null;
+        NPCComponent npc = ref.isValid() ? accessor.getComponent(ref, NPCComponent.getComponentType()) : null;
         if (npc != null) {
             npc.playAnimation(ref, AnimationSlot.Movement, null, accessor);
         }
@@ -792,7 +792,7 @@ public final class BodyMotionTameworkFlyingOrbit extends TameworkBodyMotionBase 
 
     /** Read the native leader's home point on the NPC update thread; never orbit a moving follower. */
     private boolean resolveKettleCenter(Ref<EntityStore> ref, ComponentAccessor<EntityStore> accessor) {
-        NPCEntity anchor = accessor.getComponent(ref, NPCEntity.getComponentType());
+        NPCComponent anchor = accessor.getComponent(ref, NPCComponent.getComponentType());
         kettleMemberIndex = 0;
         ComponentType<EntityStore, FlockMembership> type = FlockMembership.getComponentType();
         FlockMembership membership = type == null ? null : accessor.getComponent(ref, type);
@@ -801,7 +801,7 @@ public final class BodyMotionTameworkFlyingOrbit extends TameworkBodyMotionBase 
             EntityGroup group = accessor.getComponent(flockRef, EntityGroup.getComponentType());
             Ref<EntityStore> leader = group == null || group.isDissolved() ? null : group.getLeaderRef();
             if (leader != null && leader.isValid()) {
-                NPCEntity leaderNpc = accessor.getComponent(leader, NPCEntity.getComponentType());
+                NPCComponent leaderNpc = accessor.getComponent(leader, NPCComponent.getComponentType());
                 if (leaderNpc != null) {
                     anchor = leaderNpc;
                     var members = group.getMemberList();
@@ -835,11 +835,11 @@ public final class BodyMotionTameworkFlyingOrbit extends TameworkBodyMotionBase 
         if (targetRef == null || !targetRef.isValid()) {
             return false;
         }
-        NPCEntity targetNpc = accessor.getComponent(targetRef, NPCEntity.getComponentType());
+        NPCComponent targetNpc = accessor.getComponent(targetRef, NPCComponent.getComponentType());
         return copyTargetLeashPoint(targetNpc, targetPosition);
     }
 
-    static boolean copyTargetLeashPoint(@Nullable NPCEntity targetNpc, @Nonnull Vector3d output) {
+    static boolean copyTargetLeashPoint(@Nullable NPCComponent targetNpc, @Nonnull Vector3d output) {
         if (targetNpc == null) {
             return false;
         }

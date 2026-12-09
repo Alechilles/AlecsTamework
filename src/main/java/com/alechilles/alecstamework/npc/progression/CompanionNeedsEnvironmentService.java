@@ -21,7 +21,8 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.chunk.WorldChunk;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -1453,8 +1454,11 @@ public final class CompanionNeedsEnvironmentService {
         if (npcRef == null || store == null || !npcRef.isValid() || position == null) {
             return null;
         }
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
-        UUID npcUuid = npc != null ? npc.getUuid() : null;
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
+        UUIDComponent uuidComponent = npc != null
+                ? store.getComponent(npcRef, UUIDComponent.getComponentType())
+                : null;
+        UUID npcUuid = uuidComponent != null ? uuidComponent.getUuid() : null;
         World world = resolveWorld(store);
         String worldName = world != null ? world.getName() : null;
         if (npcUuid == null || worldName == null || worldName.isBlank()) {

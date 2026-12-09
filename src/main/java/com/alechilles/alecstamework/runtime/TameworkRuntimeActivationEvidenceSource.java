@@ -24,8 +24,8 @@ import javax.annotation.Nullable;
 
 /** Adapts effective Tamework assets into immutable startup evidence. */
 public final class TameworkRuntimeActivationEvidenceSource {
-    private static final String PASSIVE_AVATAR_FLIGHT_PROFILE_ID =
-            "Tamework_Avatar_Flight_Default";
+    private static final String PASSIVE_MOUNTED_FLIGHT_PROFILE_ID =
+            "Tamework_Mounted_Flight_Default";
 
     private TameworkRuntimeActivationEvidenceSource() {
     }
@@ -68,10 +68,10 @@ public final class TameworkRuntimeActivationEvidenceSource {
                 "Tamework/Mounts/Descent", TwMountedDescentConfig.getAssetMap(),
                 TwMountedDescentConfig::isEnabled,
                 config -> !config.getProfiles().isEmpty());
-        addEnabledConsumerFact(facts, TameworkRuntimeModule.AVATAR_FLIGHT,
-                "Tamework/AvatarFlight", TwAvatarFlightConfig.getAssetMap(),
-                TwAvatarFlightConfig::isEnabled,
-                config -> !PASSIVE_AVATAR_FLIGHT_PROFILE_ID.equals(config.getId()),
+        addEnabledConsumerFact(facts, TameworkRuntimeModule.MOUNTED_FLIGHT,
+                "Tamework/MountedFlight", TwMountedFlightConfig.getAssetMap(),
+                TwMountedFlightConfig::isEnabled,
+                config -> !PASSIVE_MOUNTED_FLIGHT_PROFILE_ID.equals(config.getId()),
                 ignored -> true);
         addRoleFact(facts, TameworkRuntimeModule.COMPANION_MOVEMENT,
                 "Tamework/CompanionMovement", TwCompanionMovementConfig.getAssetMap(),
@@ -232,7 +232,7 @@ public final class TameworkRuntimeActivationEvidenceSource {
         TwDebugConfig.DebugCommandsSection commands = config.getDebugCommands();
         return commands.isRide()
                 || commands.isFlyingCompanion()
-                || commands.isAvatarFlight();
+                || commands.isMountedFlight();
     }
 
     private static boolean usesDamageProjectileRuntime(TwGlobalConfig config) {

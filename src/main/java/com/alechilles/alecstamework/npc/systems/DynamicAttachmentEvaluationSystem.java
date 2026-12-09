@@ -27,7 +27,8 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.tick.TickingSystem;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -49,14 +50,14 @@ public final class DynamicAttachmentEvaluationSystem extends TickingSystem<Entit
             new DynamicAttachmentResolution(Map.of(), Map.of());
 
     private final StoreScopedState<TickState> statesByStore = new StoreScopedState<>(TickState::new);
-    private final ComponentType<EntityStore, NPCEntity> npcComponentType;
+    private final ComponentType<EntityStore, NPCComponent> npcComponentType;
     private final ComponentType<EntityStore, TameworkAttachmentsComponent> attachmentsComponentType;
     private final ComponentType<EntityStore, TameworkDynamicAttachmentsComponent> dynamicAttachmentsComponentType;
     private final DynamicAttachmentSnapshotReader snapshotReader;
 
     public DynamicAttachmentEvaluationSystem() {
         this(
-                NPCEntity.getComponentType(),
+                NPCComponent.getComponentType(),
                 TameworkAttachmentsComponent.getComponentType(),
                 TameworkDynamicAttachmentsComponent.getComponentType(),
                 TameworkOwnerComponent.getComponentType(),
@@ -70,7 +71,7 @@ public final class DynamicAttachmentEvaluationSystem extends TickingSystem<Entit
     }
 
     public DynamicAttachmentEvaluationSystem(
-            @Nullable ComponentType<EntityStore, NPCEntity> npcComponentType,
+            @Nullable ComponentType<EntityStore, NPCComponent> npcComponentType,
             @Nullable ComponentType<EntityStore, TameworkAttachmentsComponent> attachmentsComponentType,
             @Nullable ComponentType<EntityStore, TameworkDynamicAttachmentsComponent> dynamicAttachmentsComponentType,
             @Nullable ComponentType<EntityStore, TameworkOwnerComponent> ownerComponentType,
@@ -130,11 +131,13 @@ public final class DynamicAttachmentEvaluationSystem extends TickingSystem<Entit
                              @Nonnull DynamicAttachmentConfigIndex configIndex,
                              @Nonnull HashSet<UUID> activeNpcIds) {
         Ref<EntityStore> ref = chunk.getReferenceTo(indexInChunk);
-        NPCEntity npc = chunk.getComponent(indexInChunk, npcComponentType);
-        if (ref == null || !ref.isValid() || npc == null || npc.getUuid() == null) {
+        NPCComponent npc = chunk.getComponent(indexInChunk, npcComponentType);
+        UUIDComponent uuidComponent = chunk.getComponent(indexInChunk, UUIDComponent.getComponentType());
+        if (ref == null || !ref.isValid() || npc == null
+                || uuidComponent == null || uuidComponent.getUuid() == null) {
             return;
         }
-        UUID npcUuid = npc.getUuid();
+        UUID npcUuid = uuidComponent.getUuid();
         activeNpcIds.add(npcUuid);
 
         String roleId = CompanionRoleIdResolver.resolveRoleId(ref, store);

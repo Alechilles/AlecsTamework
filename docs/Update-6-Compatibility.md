@@ -184,7 +184,7 @@ compatibility is certified. They do not block compile and package compatibility.
 2. Confirm NPC builder registration and one action, sensor, filter, and motion path
    on each version.
 3. Smoke-test naming, command targets, capture and restore, breeding cooldowns,
-   shoulder riding, mounted glide, Avatar Flight, and chunk durability.
+   shoulder riding, mounted glide, Mounted Flight, and chunk durability.
 4. Validate the feed-trough asset with exact Update 5 and Update 6 asset profiles.
    The patch notes remove authored `IsUsable` flags, while the current trough states
    still contain them.
@@ -237,4 +237,4 @@ before adoption:
 
 Do not replace Tamework's durable companion persistence with new engine resources
 without a separate migration and recovery design. Autonomous aerial NPC behavior
-also remains separate from rider-controlled mount and Avatar Flight behavior.
+also remains separate from rider-controlled mount and Mounted Flight behavior.

@@ -1,9 +1,8 @@
 package com.alechilles.alecstamework.npc.network;
 
 import com.alechilles.alecstamework.Tamework;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightMountLifecycleService;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightMountSessionComponent;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightPacketInputCapture;
+import com.alechilles.alecstamework.mountedflight.MountedFlightMountLifecycleService;
+import com.alechilles.alecstamework.mountedflight.MountedFlightMountSessionComponent;
 import com.alechilles.alecstamework.debug.PlayerInputDebugProbe;
 import com.alechilles.alecstamework.npc.components.TameworkMountedGlideComponent;
 import com.alechilles.alecstamework.npc.components.TameworkMountedGlideRiderComponent;
@@ -19,10 +18,9 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.AnimationSlot;
 import com.hypixel.hytale.protocol.InteractionType;
-import com.hypixel.hytale.protocol.MountController;
 import com.hypixel.hytale.protocol.ToServerPacket;
 import com.hypixel.hytale.protocol.packets.entities.MountMovement;
-import com.hypixel.hytale.protocol.packets.interaction.DismountNPC;
+import com.hypixel.hytale.protocol.packets.interaction.Dismount;
 import com.hypixel.hytale.protocol.packets.interaction.SyncInteractionChain;
 import com.hypixel.hytale.protocol.packets.interaction.SyncInteractionChains;
 import com.hypixel.hytale.protocol.packets.player.ClientMovement;
@@ -37,7 +35,7 @@ import com.hypixel.hytale.server.core.modules.entity.player.PlayerInput;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
 import com.hypixel.hytale.server.npc.systems.RoleChangeSystem;
@@ -64,9 +62,8 @@ public final class MountedRidePacketHandler implements SubPacketHandler {
     private Consumer<ToServerPacket> mountMovementDelegate;
     private Consumer<ToServerPacket> mouseInteractionDelegate;
     private Consumer<ToServerPacket> interactionChainsDelegate;
-    private final AvatarFlightMountLifecycleService avatarFlightMountLifecycle =
-            new AvatarFlightMountLifecycleService();
-    private final AvatarFlightPacketInputCapture avatarFlightPacketInputCapture = new AvatarFlightPacketInputCapture();
+    private final MountedFlightMountLifecycleService mountedFlightMountLifecycle =
+            new MountedFlightMountLifecycleService();
     private final MountedGlidePacketInputCapture glidePacketInputCapture = new MountedGlidePacketInputCapture();
     private final MountedRideInputApplier inputApplier = new MountedRideInputApplier();
     private long lastInputFailureLogMs;
@@ -194,7 +191,8 @@ public final class MountedRidePacketHandler implements SubPacketHandler {
         mountMovementDelegate = findRegisteredHandler(MountMovement.PACKET_ID);
         mouseInteractionDelegate = findRegisteredHandler(MouseInteraction.PACKET_ID);
         interactionChainsDelegate = findRegisteredHandler(SyncInteractionChains.PACKET_ID);
-        packetHandler.registerHandler(DismountNPC.PACKET_ID, packet -> handle((DismountNPC) packet));
+        // Hytale 0.8 renamed the client's DismountNPC packet to Dismount; vanilla handles the same id.
+        packetHandler.registerHandler(Dismount.PACKET_ID, packet -> handle((Dismount) packet));
         packetHandler.registerHandler(ClientMovement.PACKET_ID, packet -> handleClientMovement((ClientMovement) packet));
         packetHandler.registerHandler(MountMovement.PACKET_ID, packet -> handleMountMovement((MountMovement) packet));
         packetHandler.registerHandler(MouseInteraction.PACKET_ID, packet -> handleMouseInteraction((MouseInteraction) packet));
@@ -207,7 +205,6 @@ public final class MountedRidePacketHandler implements SubPacketHandler {
     private void handleClientMovement(@Nonnull ClientMovement packet) {
         swimInputCapture.capture(packet, packetHandler);
         PlayerInputDebugProbe.logClientMovement(packetHandler.getPlayerRef(), packet);
-        avatarFlightPacketInputCapture.capture(packet, packetHandler);
         glidePacketInputCapture.capture(packet, packetHandler);
         if (!tryHandleTameworkClientMovement(packet)) {
             delegate(clientMovementDelegate, packet);
@@ -238,7 +235,7 @@ public final class MountedRidePacketHandler implements SubPacketHandler {
                         ? null : store.getExternalData().getWorld();
                 if (world != null) {
                     try {
-                        world.execute(() -> handleAvatarFlightDismount(riderRef, store));
+                        world.execute(() -> handleMountedFlightDismount(riderRef, store));
                     } catch (RuntimeException ignored) {
                         // The world is stopping and takes no more tasks; the packet must still
                         // reach the vanilla handler below.
@@ -350,7 +347,7 @@ public final class MountedRidePacketHandler implements SubPacketHandler {
         }
     }
 
-    private void handle(@Nonnull DismountNPC packet) {
+    private void handle(@Nonnull Dismount packet) {
         PlayerRef playerRef = packetHandler.getPlayerRef();
         Ref<EntityStore> riderRef = playerRef == null ? null : playerRef.getReference();
         if (riderRef == null || !riderRef.isValid()) {
@@ -378,7 +375,7 @@ public final class MountedRidePacketHandler implements SubPacketHandler {
         if (player == null) {
             return;
         }
-        if (handleAvatarFlightDismount(riderRef, store)) {
+        if (handleMountedFlightDismount(riderRef, store)) {
             return;
         }
         Tamework instance = Tamework.getInstance();
@@ -422,10 +419,10 @@ public final class MountedRidePacketHandler implements SubPacketHandler {
         handleVanillaDismount(riderRef, store, player);
     }
 
-    private boolean handleAvatarFlightDismount(@Nonnull Ref<EntityStore> riderRef,
+    private boolean handleMountedFlightDismount(@Nonnull Ref<EntityStore> riderRef,
                                                @Nonnull Store<EntityStore> store) {
-        ComponentType<EntityStore, AvatarFlightMountSessionComponent> sessionType =
-                AvatarFlightMountSessionComponent.getComponentType();
+        ComponentType<EntityStore, MountedFlightMountSessionComponent> sessionType =
+                MountedFlightMountSessionComponent.getComponentType();
         // Reached directly from the interaction-chain task, so the shutdown drain can land here too.
         if (!store.isInThread() || sessionType == null || store.getComponent(riderRef, sessionType) == null) {
             return false;
@@ -433,11 +430,11 @@ public final class MountedRidePacketHandler implements SubPacketHandler {
         UUIDComponent identity = store.getComponent(riderRef, UUIDComponent.getComponentType());
         UUID playerUuid = identity == null ? null : identity.getUuid();
         if (playerUuid != null) {
-            avatarFlightMountLifecycle.end(
+            mountedFlightMountLifecycle.end(
                     store,
                     riderRef,
                     playerUuid,
-                    AvatarFlightMountLifecycleService.EndReason.NORMAL
+                    MountedFlightMountLifecycleService.EndReason.NORMAL
             );
         }
         return true;
@@ -577,9 +574,8 @@ public final class MountedRidePacketHandler implements SubPacketHandler {
             MountPlugin.checkDismountNpc(store, riderRef, player);
             return;
         }
-        if (mounted.getControllerType() == MountController.BlockMount) {
-            store.tryRemoveComponent(riderRef, MountedComponent.getComponentType());
-        }
+        // Hytale 0.8 vanilla removes any MountedComponent on Dismount, not only block mounts.
+        store.tryRemoveComponent(riderRef, MountedComponent.getComponentType());
     }
 
     private void logDebug(@Nonnull String message, Object... args) {
@@ -612,7 +608,7 @@ public final class MountedRidePacketHandler implements SubPacketHandler {
     private void restoreNpcState(@Nonnull Ref<EntityStore> mountRef,
                                  @Nonnull TameworkRideMountComponent mount,
                                  @Nonnull Store<EntityStore> store) {
-        NPCEntity npc = store.getComponent(mountRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(mountRef, NPCComponent.getComponentType());
         if (npc == null || npc.getRole() == null) {
             return;
         }
@@ -628,7 +624,7 @@ public final class MountedRidePacketHandler implements SubPacketHandler {
                                 @Nonnull TameworkMountedGlideComponent mount,
                                 @Nullable NPCMountComponent nativeMount,
                                 @Nonnull Store<EntityStore> store) {
-        NPCEntity npc = store.getComponent(mountRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(mountRef, NPCComponent.getComponentType());
         if (npc == null || npc.getRole() == null) {
             return;
         }
@@ -653,7 +649,7 @@ public final class MountedRidePacketHandler implements SubPacketHandler {
     private void restoreNpcState(@Nonnull Ref<EntityStore> mountRef,
                                  @Nonnull TameworkMountedGlideComponent mount,
                                  @Nonnull Store<EntityStore> store) {
-        NPCEntity npc = store.getComponent(mountRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(mountRef, NPCComponent.getComponentType());
         if (npc == null || npc.getRole() == null) {
             return;
         }

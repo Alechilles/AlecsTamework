@@ -127,6 +127,10 @@
     "MountAnchorZ": {
       "Value": 0
     },
+    "MountAnchorNodeName": {
+      "Value": "Mount-Attachment",
+      "Description": "Model node the rider sits on. The model needs a node of this name, or the rider sits at its origin. MountAnchorX/Y/Z do not move the rider on Hytale 0.8."
+    },
     "MountMovementConfig": {
       "Value": "Mount"
     },
@@ -136,11 +140,11 @@
     },
     "MountMode": {
       "Value": "",
-      "Description": "Set to TameworkRide, TameworkMountedGlide, or TameworkAvatarFlight to select a Tamework mount controller. Leave empty for native mounting."
+      "Description": "Set to TameworkRide, TameworkMountedGlide, or TameworkMountedFlight to select a Tamework mount controller. Leave empty for native mounting."
     },
-    "AvatarFlightConfig": {
+    "MountedFlightConfig": {
       "Value": "",
-      "Description": "TwAvatarFlightConfig asset id used when MountMode is TameworkAvatarFlight."
+      "Description": "TwMountedFlightConfig asset id used when MountMode is TameworkMountedFlight."
     },
     "MountGlideState": {
       "Value": "Ridden",

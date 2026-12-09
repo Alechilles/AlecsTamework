@@ -9,7 +9,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderSupport;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionController;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport;
@@ -76,7 +76,7 @@ public final class ActionTameworkSetFlyingCompanionMode extends TameworkActionBa
             return false;
         }
         if (TameworkFlyingCompanionComponent.MODE_FALL.equalsIgnoreCase(mode)) {
-            NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+            NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
             if (role == null || npc == null
                     || !motionControllerSwitcher.activate(role, npcRef, npc, "Walk", store)) {
                 return false;
@@ -115,7 +115,7 @@ public final class ActionTameworkSetFlyingCompanionMode extends TameworkActionBa
             boolean groundedByController = controller != null && controller.onGround();
             if (groundedByController && isGroundedState(npcRef, role, store, updated.getGroundedState())) {
                 if (LandingContactTransition.canConfirm(controller.getType(), true)) {
-                    NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+                    NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
                     if (npc == null || !LandingContactTransition.confirm(
                             controller.getType(),
                             true,
@@ -218,7 +218,7 @@ public final class ActionTameworkSetFlyingCompanionMode extends TameworkActionBa
     interface MotionControllerSwitcher {
         boolean activate(Role role,
                          Ref<EntityStore> ref,
-                         NPCEntity npc,
+                         NPCComponent npc,
                          String controller,
                          ComponentAccessor<EntityStore> accessor);
     }

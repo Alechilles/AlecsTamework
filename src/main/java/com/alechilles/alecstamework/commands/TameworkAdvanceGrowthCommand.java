@@ -11,7 +11,7 @@ import com.hypixel.hytale.server.core.command.system.arguments.system.RequiredAr
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.commands.NPCMultiSelectCommandBase;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import javax.annotation.Nonnull;
 
 /**
@@ -31,7 +31,7 @@ public final class TameworkAdvanceGrowthCommand extends NPCMultiSelectCommandBas
     }
 
     @Override
-    protected void execute(@Nonnull CommandContext context, @Nonnull NPCEntity npc, @Nonnull World world,
+    protected void execute(@Nonnull CommandContext context, @Nonnull NPCComponent npc, @Nonnull World world,
                            @Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> npcRef) {
         double seconds = secondsArg.get(context);
         if (!Double.isFinite(seconds) || seconds <= 0.0 || seconds > MAX_SECONDS) {
@@ -46,10 +46,10 @@ public final class TameworkAdvanceGrowthCommand extends NPCMultiSelectCommandBas
         CompanionLifeStageService.GrowthAdvanceResult result = CompanionLifeStageService.advanceGrowthForDebug(
                 npcRef, npc, store, ms);
         if (result == null) {
-            context.sendMessage(Message.raw("refused reason=no-life-stage entity=" + npc.getUuid()));
+            context.sendMessage(Message.raw("refused reason=no-life-stage entity=" + TameworkCommandTargeting.npcUuid(store, npcRef)));
             return;
         }
-        context.sendMessage(Message.raw("ok entity=" + npc.getUuid()
+        context.sendMessage(Message.raw("ok entity=" + TameworkCommandTargeting.npcUuid(store, npcRef)
                 + " requestedSeconds=" + TameworkTraitCommandSupport.formatDouble(result.requestedMs() / 1000.0)
                 + " countedSeconds=" + TameworkTraitCommandSupport.formatDouble(result.countedMs() / 1000.0)
                 + " stage=" + result.stageBefore() + "->" + result.stageAfter()

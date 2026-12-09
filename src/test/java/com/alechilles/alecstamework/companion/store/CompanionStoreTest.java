@@ -306,7 +306,7 @@ class CompanionStoreTest {
     void snapshotsRoundTripAndDelete() throws Exception {
         CompanionStore store = store();
         UUID id = UUID.randomUUID();
-        SnapshotEnvelope snapshot = new SnapshotEnvelope(id, 1, 9, new BsonDocument("Components", new BsonDocument("NPCEntity", new BsonString("x"))));
+        SnapshotEnvelope snapshot = new SnapshotEnvelope(id, 1, 9, new BsonDocument("Components", new BsonDocument("NPCComponent", new BsonString("x"))));
 
         store.writeSnapshot(snapshot).join();
         assertEquals(snapshot, store.readSnapshotNow(id));

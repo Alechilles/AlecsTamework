@@ -10,11 +10,12 @@ import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Map;
 import java.util.UUID;
 import java.util.logging.Level;
@@ -229,12 +230,12 @@ final class BreedingHytalePairingService {
             @Nonnull Store<EntityStore> store,
             @Nonnull BreedingReadinessPolicy readiness
     ) {
-        NPCEntity sourceNpc = store.getComponent(sourceRef, NPCEntity.getComponentType());
-        NPCEntity partnerNpc = store.getComponent(partnerRef, NPCEntity.getComponentType());
+        NPCComponent sourceNpc = store.getComponent(sourceRef, NPCComponent.getComponentType());
+        NPCComponent partnerNpc = store.getComponent(partnerRef, NPCComponent.getComponentType());
         TameworkBreedingComponent partnerBreeding = breeding(partnerRef, store);
         World world = resolveWorld(store);
-        if (sourceNpc == null || sourceNpc.getUuid() == null
-                || partnerNpc == null || partnerNpc.getUuid() == null
+        if (sourceNpc == null || npcUuid(sourceRef, store) == null
+                || partnerNpc == null || npcUuid(partnerRef, store) == null
                 || !BreedingOffspringService.acceptsPartnerReadiness(readiness, partnerBreeding)
                 || world == null || !world.isAlive()) {
             return null;
@@ -313,8 +314,8 @@ final class BreedingHytalePairingService {
             @Nullable TwBreedingConfig config
     ) {
         return new BreedingPairContext(
-                candidate.sourceNpc().getUuid(),
-                candidate.partnerNpc().getUuid(),
+                npcUuid(candidate.sourceRef(), candidate.store()),
+                npcUuid(candidate.partnerRef(), candidate.store()),
                 roleId(candidate.sourceNpc()),
                 roleId(candidate.partnerNpc()),
                 candidate.sourceNpc().getRoleIndex(),
@@ -366,7 +367,16 @@ final class BreedingHytalePairingService {
     }
 
     @Nullable
-    private static String roleId(@Nullable NPCEntity npc) {
+    private static UUID npcUuid(@Nullable Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        if (ref == null || !ref.isValid()) {
+            return null;
+        }
+        UUIDComponent component = store.getComponent(ref, UUIDComponent.getComponentType());
+        return component == null ? null : component.getUuid();
+    }
+
+    @Nullable
+    private static String roleId(@Nullable NPCComponent npc) {
         if (npc == null) {
             return null;
         }

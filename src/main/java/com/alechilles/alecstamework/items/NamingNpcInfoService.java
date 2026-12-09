@@ -11,7 +11,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.UUID;
 
 /**
@@ -24,7 +24,7 @@ public final class NamingNpcInfoService {
         this.translationRegistry = translationRegistry;
     }
 
-    public String resolveRoleId(NPCEntity npc) {
+    public String resolveRoleId(NPCComponent npc) {
         if (npc == null) {
             return null;
         }
@@ -65,19 +65,15 @@ public final class NamingNpcInfoService {
         return component != null && component.getName() != null && !component.getName().isBlank();
     }
 
-    public boolean hasAnyName(Ref<EntityStore> npcRef, Store<EntityStore> store, NPCEntity npc) {
+    public boolean hasAnyName(Ref<EntityStore> npcRef, Store<EntityStore> store, NPCComponent npc) {
         if (hasTameworkName(npcRef, store)) {
             return true;
         }
         String componentName = NpcDisplayNameComponentService.resolvePersistentOrRuntimeName(npcRef, store);
-        if (componentName != null && !componentName.isBlank()) {
-            return true;
-        }
-        String legacy = npc != null ? npc.getLegacyDisplayName() : null;
-        return legacy != null && !legacy.isBlank();
+        return componentName != null && !componentName.isBlank();
     }
 
-    public String resolveAssignedName(Ref<EntityStore> npcRef, Store<EntityStore> store, NPCEntity npc) {
+    public String resolveAssignedName(Ref<EntityStore> npcRef, Store<EntityStore> store, NPCComponent npc) {
         if (npcRef == null || !npcRef.isValid() || store == null) {
             return null;
         }
@@ -92,20 +88,12 @@ public final class NamingNpcInfoService {
         if (componentName != null && !componentName.isBlank()) {
             return componentName;
         }
-        String legacy = npc != null ? npc.getLegacyDisplayName() : null;
-        if (legacy != null && !legacy.isBlank()) {
-            return legacy;
-        }
         return null;
     }
 
-    public String resolveDisplayName(NPCEntity npc) {
+    public String resolveDisplayName(NPCComponent npc) {
         if (npc == null) {
             return "pet";
-        }
-        String displayName = npc.getLegacyDisplayName();
-        if (displayName != null && !displayName.isBlank()) {
-            return displayName;
         }
         NPCPlugin npcPlugin = NPCPlugin.get();
         String roleNameKey = RoleNameResolver.resolveRoleNameKey(npc.getRole());

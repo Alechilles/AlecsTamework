@@ -10,10 +10,11 @@ import com.hypixel.hytale.component.Component;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.UUID;
@@ -31,11 +32,14 @@ final class CommandLiveNpcSnapshotFactory {
     CommandLinkedNpcStateSnapshotService.LiveLinkedNpcSnapshot capture(
             Ref<EntityStore> npcRef,
             Store<EntityStore> store,
-            NPCEntity npc,
+            NPCComponent npc,
             @Nullable CommandLinkedNpcStateSnapshotService.LiveLinkedNpcSnapshot previous
     ) {
-        if (npcRef == null || !npcRef.isValid() || store == null
-                || npc == null || npc.getUuid() == null) {
+        if (npcRef == null || !npcRef.isValid() || store == null || npc == null) {
+            return null;
+        }
+        UUIDComponent npcUuid = component(npcRef, store, UUIDComponent.getComponentType());
+        if (npcUuid == null || npcUuid.getUuid() == null) {
             return null;
         }
         TameworkCommandLinksComponent links = component(
@@ -69,7 +73,7 @@ final class CommandLiveNpcSnapshotFactory {
         String customName = resolveCustomName(npcRef, store);
         CommandLinkedNpcStateSnapshotService.LiveLinkedNpcSnapshot captured =
                 new CommandLinkedNpcStateSnapshotService.LiveLinkedNpcSnapshot(
-                        npc.getUuid(),
+                        npcUuid.getUuid(),
                         ownerId,
                         ownerName,
                         toolIds,
@@ -137,7 +141,7 @@ final class CommandLiveNpcSnapshotFactory {
     }
 
     @Nullable
-    private String resolveRoleId(NPCEntity npc) {
+    private String resolveRoleId(NPCComponent npc) {
         String roleName = npc.getRoleName();
         if (roleName != null && !roleName.isBlank()) {
             return roleName;
@@ -161,7 +165,7 @@ final class CommandLiveNpcSnapshotFactory {
     private String resolveDisplayName(
             Ref<EntityStore> reference,
             Store<EntityStore> store,
-            NPCEntity npc,
+            NPCComponent npc,
             @Nullable String roleId,
             @Nullable String customName
     ) {
@@ -175,10 +179,6 @@ final class CommandLiveNpcSnapshotFactory {
         );
         if (componentName != null) {
             return componentName;
-        }
-        String legacy = nonBlank(npc.getLegacyDisplayName());
-        if (legacy != null) {
-            return legacy;
         }
         return roleId == null ? "Companion" : roleId;
     }

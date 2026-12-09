@@ -3,8 +3,10 @@ package com.alechilles.alecstamework.items;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.entity.LivingEntity;
 import com.hypixel.hytale.server.core.modules.physics.component.Velocity;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.entities.NPCEntity;
 import java.util.List;
 import java.util.Locale;
@@ -21,24 +23,29 @@ public final class CommandCompanionSpawnPhysicsResetService {
 
     @Nonnull
     public static String resetSpawnedCompanionPhysics(@Nullable Ref<EntityStore> npcRef,
-                                                      @Nullable NPCEntity npc,
+                                                      @Nullable NPCComponent npc,
                                                       @Nullable Store<EntityStore> store) {
         return resetSpawnedCompanionPhysics(
-                npc, resolveVelocity(npcRef, store));
+                npc != null ? resolveFallState(npcRef, store) : null,
+                resolveVelocity(npcRef, store));
     }
 
+    /**
+     * @param fallState the NPC's legacy {@link NPCEntity} compatibility component, which in Hytale
+     *                  0.8 still owns the accumulated fall distance that fall damage reads
+     */
     @Nonnull
     static String resetSpawnedCompanionPhysics(
-            @Nullable NPCEntity npc,
+            @Nullable LivingEntity fallState,
             @Nullable Velocity velocity
     ) {
-        double beforeFallDistance = npc != null ? npc.getCurrentFallDistance() : 0.0;
+        double beforeFallDistance = fallState != null ? fallState.getCurrentFallDistance() : 0.0;
         String beforeVelocity = "<missing>";
         int clearedInstructions = 0;
         boolean velocityComponent = velocity != null;
 
-        if (npc != null) {
-            npc.setCurrentFallDistance(0.0);
+        if (fallState != null) {
+            fallState.setCurrentFallDistance(0.0);
         }
         if (velocity != null) {
             beforeVelocity = describeVector(velocity.getVelocity());
@@ -59,6 +66,29 @@ public final class CommandCompanionSpawnPhysicsResetService {
                 velocityComponent,
                 clearedInstructions
         );
+    }
+
+    @Nullable
+    @SuppressWarnings("removal")
+    private static LivingEntity resolveFallState(
+            @Nullable Ref<EntityStore> npcRef,
+            @Nullable Store<EntityStore> store
+    ) {
+        if (npcRef == null || store == null) {
+            return null;
+        }
+        try {
+            if (!npcRef.isValid()) {
+                return null;
+            }
+            ComponentType<EntityStore, NPCEntity> fallStateType =
+                    NPCEntity.getComponentType();
+            return fallStateType == null
+                    ? null
+                    : store.getComponent(npcRef, fallStateType);
+        } catch (RuntimeException | LinkageError ignored) {
+            return null;
+        }
     }
 
     @Nullable

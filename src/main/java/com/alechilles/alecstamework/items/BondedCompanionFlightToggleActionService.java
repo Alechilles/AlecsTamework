@@ -11,7 +11,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiFunction;
@@ -26,7 +26,7 @@ import javax.annotation.Nullable;
 final class BondedCompanionFlightToggleActionService {
     private final LiveResolver resolver;
     private final HookDispatcher hooks;
-    private final BiFunction<NPCEntity, TwCompanionFlightToggleSettings,
+    private final BiFunction<NPCComponent, TwCompanionFlightToggleSettings,
             Optional<Boolean>> modes;
     private final PlayerResolver players;
     private final ProfileResolver profiles;
@@ -40,7 +40,7 @@ final class BondedCompanionFlightToggleActionService {
 
     BondedCompanionFlightToggleActionService(LiveResolver resolver,
                                              HookDispatcher hooks,
-                                             BiFunction<NPCEntity,
+                                             BiFunction<NPCComponent,
                                                      TwCompanionFlightToggleSettings,
                                                      Optional<Boolean>> modes,
                                              PlayerResolver players,
@@ -85,7 +85,7 @@ final class BondedCompanionFlightToggleActionService {
             if (npcRef == null || !npcRef.isValid() || npcRef.getStore() != eventStore) {
                 return false;
             }
-            NPCEntity npc = resolver.npc(npcRef, eventStore);
+            NPCComponent npc = resolver.npc(npcRef, eventStore);
             if (npc == null) return false;
             String roleId = resolver.roleId(npcRef, eventStore);
             if (roleId == null) return false;
@@ -118,7 +118,7 @@ final class BondedCompanionFlightToggleActionService {
 
     interface LiveResolver {
         @Nullable Ref<EntityStore> reference(Player player, UUID npcUuid);
-        @Nullable NPCEntity npc(Ref<EntityStore> reference, Store<EntityStore> store);
+        @Nullable NPCComponent npc(Ref<EntityStore> reference, Store<EntityStore> store);
         @Nullable String roleId(Ref<EntityStore> reference, Store<EntityStore> store);
         @Nullable TwCompanionFlightToggleSettings settings(String roleId);
     }
@@ -149,10 +149,10 @@ final class BondedCompanionFlightToggleActionService {
                     : player.getWorld().getEntityRef(npcUuid);
         }
 
-        @Override public NPCEntity npc(Ref<EntityStore> reference,
+        @Override public NPCComponent npc(Ref<EntityStore> reference,
                                        Store<EntityStore> store) {
-            return NPCEntity.getComponentType() == null ? null
-                    : store.getComponent(reference, NPCEntity.getComponentType());
+            return NPCComponent.getComponentType() == null ? null
+                    : store.getComponent(reference, NPCComponent.getComponentType());
         }
 
         @Override public String roleId(Ref<EntityStore> reference,

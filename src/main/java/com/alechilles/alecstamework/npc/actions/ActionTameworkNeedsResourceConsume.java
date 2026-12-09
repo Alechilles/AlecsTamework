@@ -9,7 +9,8 @@ import com.hypixel.hytale.component.Store;
 import org.joml.Vector3d;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderSupport;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.sensorinfo.IPositionProvider;
 import com.hypixel.hytale.server.npc.sensorinfo.InfoProvider;
@@ -88,8 +89,12 @@ public final class ActionTameworkNeedsResourceConsume extends TameworkActionBase
 
     @Nullable
     private static UUID resolveNpcUuid(Ref<EntityStore> npcRef, Store<EntityStore> store) {
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
-        return npc != null ? npc.getUuid() : null;
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
+        if (npc == null) {
+            return null;
+        }
+        UUIDComponent uuidComponent = store.getComponent(npcRef, UUIDComponent.getComponentType());
+        return uuidComponent != null ? uuidComponent.getUuid() : null;
     }
 
     @Nullable

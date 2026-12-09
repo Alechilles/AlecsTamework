@@ -3,8 +3,9 @@ package com.alechilles.alecstamework.activity;
 import com.alechilles.alecstamework.npc.compat.NpcAlarmAccess;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.util.Alarm;
 import java.time.Instant;
 import java.util.Objects;
@@ -78,8 +79,11 @@ public final class CompanionCareCreditService {
         if (npcRef == null || !npcRef.isValid() || store == null) {
             return null;
         }
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
-        return npc == null ? null : npc.getUuid();
+        if (store.getComponent(npcRef, NPCComponent.getComponentType()) == null) {
+            return null;
+        }
+        UUIDComponent uuid = store.getComponent(npcRef, UUIDComponent.getComponentType());
+        return uuid == null ? null : uuid.getUuid();
     }
 
     @Nullable
@@ -111,7 +115,7 @@ public final class CompanionCareCreditService {
             @Nullable Store<EntityStore> store
     ) {
         if (npcRef == null || !npcRef.isValid() || store == null
-                || store.getComponent(npcRef, NPCEntity.getComponentType()) == null) {
+                || store.getComponent(npcRef, NPCComponent.getComponentType()) == null) {
             return false;
         }
         Alarm alarm = NpcAlarmAccess.resolveAlarm(

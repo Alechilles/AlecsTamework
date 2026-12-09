@@ -31,15 +31,6 @@ public final class TameworkInteractionCodecRegistrar {
                 TameworkCommandInteraction.CODEC);
         Interaction.CODEC.register("TameworkCommandHotswap", TameworkCommandHotswapInteraction.class,
                 TameworkCommandHotswapInteraction.CODEC);
-        Interaction.CODEC.register("TameworkFlightFlap", TameworkFlightFlapInteraction.class,
-                TameworkFlightFlapInteraction.CODEC);
-        Interaction.CODEC.register("TameworkFlightAirbrake", TameworkFlightAirbrakeInteraction.class,
-                TameworkFlightAirbrakeInteraction.CODEC);
-        Interaction.CODEC.register("TameworkFlightBoost", TameworkFlightBoostInteraction.class,
-                TameworkFlightBoostInteraction.CODEC);
-        Interaction.CODEC.register("TameworkAvatarFlightCombatAbility",
-                TameworkAvatarFlightCombatAbilityInteraction.class,
-                TameworkAvatarFlightCombatAbilityInteraction.CODEC);
         Interaction.CODEC.register("TameworkClearFeedTroughWater",
                 TameworkClearFeedTroughWaterInteraction.class,
                 TameworkClearFeedTroughWaterInteraction.CODEC);

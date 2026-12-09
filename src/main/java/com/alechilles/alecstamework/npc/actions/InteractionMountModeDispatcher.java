@@ -7,16 +7,16 @@ final class InteractionMountModeDispatcher {
     private final Handler nativeMount;
     private final Handler rideMount;
     private final Handler mountedGlide;
-    private final Handler avatarFlight;
+    private final Handler mountedFlight;
 
     InteractionMountModeDispatcher(@Nonnull Handler nativeMount,
                                    @Nonnull Handler rideMount,
                                    @Nonnull Handler mountedGlide,
-                                   @Nonnull Handler avatarFlight) {
+                                   @Nonnull Handler mountedFlight) {
         this.nativeMount = nativeMount;
         this.rideMount = rideMount;
         this.mountedGlide = mountedGlide;
-        this.avatarFlight = avatarFlight;
+        this.mountedFlight = mountedFlight;
     }
 
     boolean dispatch(@Nonnull InteractionMountMode mode, @Nonnull InteractionMountRequest request) {
@@ -24,7 +24,7 @@ final class InteractionMountModeDispatcher {
             case NATIVE -> nativeMount.apply(request);
             case TAMEWORK_RIDE -> rideMount.apply(request);
             case TAMEWORK_MOUNTED_GLIDE -> mountedGlide.apply(request);
-            case TAMEWORK_AVATAR_FLIGHT -> avatarFlight.apply(request);
+            case TAMEWORK_MOUNTED_FLIGHT -> mountedFlight.apply(request);
         };
     }
 

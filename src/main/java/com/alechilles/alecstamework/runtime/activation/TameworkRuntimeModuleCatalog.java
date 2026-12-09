@@ -87,7 +87,7 @@ public final class TameworkRuntimeModuleCatalog {
                 ),
                 TameworkRuntimeModuleDescriptor.of(mounts, core),
                 TameworkRuntimeModuleDescriptor.of(
-                        TameworkRuntimeModule.AVATAR_FLIGHT,
+                        TameworkRuntimeModule.MOUNTED_FLIGHT,
                         core,
                         mounts
                 ),

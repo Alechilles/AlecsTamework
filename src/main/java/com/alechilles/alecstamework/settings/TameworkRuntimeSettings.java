@@ -338,9 +338,9 @@ public final class TameworkRuntimeSettings {
         return values.commandPanelCardsPerPage();
     }
 
-    /** True when avatar-flight launches, flaps and boosts cost no Vigour on this server. */
-    public boolean avatarFlightUnlimitedVigour() {
-        return values.avatarFlightUnlimitedVigour();
+    /** True when mounted-flight launches, flaps and boosts cost no Vigour on this server. */
+    public boolean mountedFlightUnlimitedVigour() {
+        return values.mountedFlightUnlimitedVigour();
     }
 
     public boolean telemetryEnabled() {

@@ -117,7 +117,7 @@ class BondedTalentUpdatesTest {
     private CompanionRecord storedAt(int level, TameworkTalentsComponent talents) {
         CompanionRecord record = insert(CompanionLocation.stored(StoredReason.BONDED));
         BsonDocument components = new BsonDocument("TameworkLeveling", new BsonDocument("Level", new BsonInt32(level)))
-                .append("NPCEntity", new BsonDocument("RoleName", new BsonString(DRAGON)));
+                .append("NPCComponent", new BsonDocument("RoleName", new BsonString(DRAGON)));
         if (talents != null) {
             components.put("TameworkTalents", TameworkTalentsComponent.CODEC.encode(talents, EmptyExtraInfo.EMPTY));
         }
@@ -161,7 +161,7 @@ class BondedTalentUpdatesTest {
         assertEquals(1, talentsOf(queued.get(0)).getSpentPoints());
         // Everything else in the snapshot is kept, and it stays at the generation it was taken at.
         assertEquals(DRAGON, CompanionSnapshots.entity(queued.get(0)).getDocument("Components")
-                .getDocument("NPCEntity").getString("RoleName").getValue());
+                .getDocument("NPCComponent").getString("RoleName").getValue());
         assertEquals(record.generation(), queued.get(0).generation());
         assertEquals(1, events.size());
         assertEquals("talents-updated", events.get(0).reason());

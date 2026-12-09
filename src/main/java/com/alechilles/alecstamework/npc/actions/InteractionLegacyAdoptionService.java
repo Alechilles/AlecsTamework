@@ -7,7 +7,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import java.util.function.Consumer;
 import javax.annotation.Nonnull;
@@ -53,8 +53,8 @@ final class InteractionLegacyAdoptionService {
         if (livePlayerRef == null || !livePlayerRef.isValid()) {
             return;
         }
-        ComponentType<EntityStore, NPCEntity> npcType = NPCEntity.getComponentType();
-        NPCEntity npc = npcType == null ? null : context.store().getComponent(context.npcRef(), npcType);
+        ComponentType<EntityStore, NPCComponent> npcType = NPCComponent.getComponentType();
+        NPCComponent npc = npcType == null ? null : context.store().getComponent(context.npcRef(), npcType);
         Role liveRole = npc != null && npc.getRole() != null ? npc.getRole() : fallbackRole;
         if (liveRole == null || NpcSupportAccess.state(liveRole, context.npcRef(), context.store()) == null) {
             return;

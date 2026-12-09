@@ -39,8 +39,8 @@ that owns part of the change.
   `$tamework-api-evolution`.
 - ECS, world-thread, async, tick, cadence, hot-path, or shutdown work:
   `$tamework-runtime-safety`.
-- Avatar flight input, movement, model, rider, equipment, effects, or cleanup:
-  `$tamework-avatar-flight`.
+- Mounted flight input, movement, model, rider, equipment, effects, or cleanup:
+  `$tamework-mounted-flight`.
 - Saved companion state, the companion index, snapshots, capture, store or
   restore flows, or 3.x/4.x import: `$tamework-persistence`.
 

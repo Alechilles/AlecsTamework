@@ -24,11 +24,12 @@ import org.joml.Vector3d;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
 import java.util.ArrayList;
 import java.util.List;
@@ -204,8 +205,17 @@ public final class NpcSpawnCommandService {
             tracker.stop("Spawn failed while applying owned companion state.");
             return false;
         }
-        tracker.applied(applied.linked(), applied.attachments(), spawned.second().getUuid());
+        tracker.applied(applied.linked(), applied.attachments(), npcUuid(spawned.first(), store));
         return true;
+    }
+
+    @Nullable
+    private static UUID npcUuid(Ref<EntityStore> npcRef, Store<EntityStore> store) {
+        if (npcRef == null || !npcRef.isValid()) {
+            return null;
+        }
+        UUIDComponent uuid = store.getComponent(npcRef, UUIDComponent.getComponentType());
+        return uuid == null ? null : uuid.getUuid();
     }
 
     @Nullable
@@ -214,7 +224,7 @@ public final class NpcSpawnCommandService {
             Store<EntityStore> store,
             World world,
             Ref<EntityStore> npcRef,
-            NPCEntity npc,
+            NPCComponent npc,
             @Nullable Map<String, String> attachmentOverrides
     ) {
         var ownerType = TameworkOwnerComponent.getComponentType();
@@ -287,7 +297,7 @@ public final class NpcSpawnCommandService {
                                  World world,
                                  @Nullable Ref<EntityStore> masterRef,
                                  Ref<EntityStore> npcRef,
-                                 NPCEntity npc,
+                                 NPCComponent npc,
                                  @Nullable AttachmentResolution attachmentResolution) {
         if (TameworkTamedComponent.getComponentType() != null) {
             store.putComponent(npcRef, TameworkTamedComponent.getComponentType(), new TameworkTamedComponent(true));
@@ -359,7 +369,7 @@ public final class NpcSpawnCommandService {
                                Player player,
                                Store<EntityStore> store,
                                Ref<EntityStore> npcRef,
-                               NPCEntity npc) {
+                               NPCComponent npc) {
         if (context == null || npcRef == null || !npcRef.isValid() || npc == null) {
             return false;
         }
@@ -387,7 +397,7 @@ public final class NpcSpawnCommandService {
         updated.setOwnerId(ownerUuid);
         store.putComponent(npcRef, TameworkCommandLinksComponent.getComponentType(), updated);
 
-        UUID npcUuid = npc.getUuid();
+        UUID npcUuid = npcUuid(npcRef, store);
         if (npcUuid == null) {
             return false;
         }
@@ -441,7 +451,7 @@ public final class NpcSpawnCommandService {
     }
 
     @Nullable
-    private String resolveCachedCommandState(NPCEntity npc,
+    private String resolveCachedCommandState(NPCComponent npc,
                                              Ref<EntityStore> npcRef,
                                              Store<EntityStore> store) {
         if (npc == null || npc.getRole() == null || npcRef == null || store == null) {

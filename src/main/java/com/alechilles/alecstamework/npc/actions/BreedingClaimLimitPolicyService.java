@@ -16,7 +16,7 @@ import com.hypixel.hytale.math.util.ChunkUtil;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -164,7 +164,7 @@ final class BreedingClaimLimitPolicyService {
             @Nonnull String worldName,
             @Nonnull String claimKey
     ) {
-        ComponentType<EntityStore, NPCEntity> npcType = NPCEntity.getComponentType();
+        ComponentType<EntityStore, NPCComponent> npcType = NPCComponent.getComponentType();
         ComponentType<EntityStore, TransformComponent> transformType =
                 TransformComponent.getComponentType();
         ComponentType<EntityStore, TameworkOwnerComponent> ownerType =
@@ -189,7 +189,7 @@ final class BreedingClaimLimitPolicyService {
 
     private void countChunk(
             @Nonnull ArchetypeChunk<EntityStore> chunk,
-            @Nonnull ComponentType<EntityStore, NPCEntity> npcType,
+            @Nonnull ComponentType<EntityStore, NPCComponent> npcType,
             @Nonnull ComponentType<EntityStore, TransformComponent> transformType,
             @Nonnull ComponentType<EntityStore, TameworkOwnerComponent> ownerType,
             @Nonnull ClaimModProvider provider,
@@ -203,7 +203,7 @@ final class BreedingClaimLimitPolicyService {
         }
         for (int index = 0; index < chunk.size(); index++) {
             Ref<EntityStore> ref = chunk.getReferenceTo(index);
-            NPCEntity npc = chunk.getComponent(index, npcType);
+            NPCComponent npc = chunk.getComponent(index, npcType);
             TransformComponent transform = chunk.getComponent(index, transformType);
             TameworkOwnerComponent owner = chunk.getComponent(index, ownerType);
             if (ref == null || !ref.isValid() || npc == null || transform == null

@@ -186,15 +186,15 @@ config assets reapplies the active `TwDebugConfig` defaults.
 | `NeedsTelemetry` | `/tw debug telemetry needs [on\|off]` |
 | `Harvest` | `/tw debug log harvest [on\|off]` |
 | `FlyingCompanion` | `/tw debug log companion flight [on\|off]` |
-| `AvatarFlight` | `/tw debug log avatar-flight [on\|off]` |
+| `MountedFlight` | `/tw debug log mounted-flight [on\|off]` |
 | `RespawnTrace` | `/tw debug log respawn-trace [on\|off]` |
 
 `Spawner` also seeds `/tw debug log spawner-location [on|off]`, which can be
 changed independently at runtime. `DespawnRoleFilter` selects a role by name;
 `all` or `clear` removes that filter.
 
-`AvatarFlight` controls diagnostic logging. Controller tick logs also require
-`Debug.LogControllerTicks` in the active avatar-flight config. `NeedsTelemetry`
+`MountedFlight` controls mounted-flight diagnostic logging. Its lines also require
+`Debug.LogControllerTicks` in the flight's mounted-flight config. `NeedsTelemetry`
 still requires Tamework telemetry to be enabled.
 
 Additional runtime diagnostics include:
@@ -202,7 +202,12 @@ Additional runtime diagnostics include:
 - `/tw debug log target-hud [on|off]`
 - `/tw debug log xp-events [on|off]`
 - `/tw debug avatar input [on|off|status]`
+- `/tw debug avatar dragon-flight status | off | inputprobe [on|off|toggle|status]`
 - `/tw debug avatar player-model unsafe [ModelId] [scale] | reset | status`
+
+`/tw debug avatar dragon-flight status` reports the caller's mounted flight, `off` ends it through the normal
+cleanup, and `inputprobe` switches the same input probe as `/tw debug avatar input`. See
+[Mounted Flight](Mounted-Flight.md) for the flight logs.
 
 `/tw debug avatar player-model unsafe` temporarily replaces the executing player's `ModelComponent` for isolated
 model-swap probes. Non-player models can crash the current client once movement animations update, and
@@ -227,7 +232,7 @@ hit, including source, owner UUID, tool ids, XP, and level delta.
 When enabled, it also logs `TameworkHarvestDrop` attempts before the public event exists so rejected harvest
 XP can be diagnosed with a reason such as not tamed or owned, disabled harvest XP, or missing drop output.
 It also logs one line for every published activity (feed, harvest, cull, breeding, need satisfied, capture,
-trough fill, command panel open, tame, revive, summon, recall, summon expiry, avatar flight, combat damage and
+trough fill, command panel open, tame, revive, summon, recall, summon expiry, mounted flight, combat damage and
 combat defeat), with the player credited as its actor:
 
 ```
@@ -236,10 +241,10 @@ combat defeat), with the player credited as its actor:
 
 A missing value prints as `<null>`; `toolId` is `<null>` for a harvest with no tool. A breeding lists both
 parents, comma-joined, in `companionUuid`, `ownerUuid` and `roleId`. Player-only activities (capture, trough
-fill, command panel open, avatar flight) name only the actor; an avatar flight line carries its flight config id
+fill, command panel open, mounted flight) name only the actor; a mounted flight line carries its flight config id
 as `profileId`. A revive names the reviving player as actor. Combat damage lists the source and the target,
 comma-joined, in `companionUuid` and `ownerUuid`; a combat defeat names the defeated entity and its owner, with
-the player credited for the defeat as actor. Avatar flight and combat activities are published, and so logged,
+the player credited for the defeat as actor. Mounted flight and combat activities are published, and so logged,
 only while something subscribes to them (another mod or the API test fixture).
 
 ## Fast-forwarding needs

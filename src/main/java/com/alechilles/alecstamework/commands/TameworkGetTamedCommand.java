@@ -7,7 +7,7 @@ import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import javax.annotation.Nonnull;
 
 /**
@@ -23,12 +23,12 @@ public final class TameworkGetTamedCommand extends AbstractTameworkNpcTargetComm
 
     @Override
     protected void execute(@Nonnull CommandContext commandContext,
-                           @Nonnull NPCEntity npc,
+                           @Nonnull NPCComponent npc,
                            @Nonnull World world,
                            @Nonnull Store<EntityStore> store,
                            @Nonnull Ref<EntityStore> npcRef) {
         boolean tamed = TamedStateResolver.isTamed(npcRef, store);
 
-        commandContext.sender().sendMessage(Message.translation("server.tamework.commands.getTamed.tamed.for.npc.is").param("0", String.valueOf(npc.getUuid())).param("1", String.valueOf(tamed)));
+        commandContext.sender().sendMessage(Message.translation("server.tamework.commands.getTamed.tamed.for.npc.is").param("0", String.valueOf(TameworkCommandTargeting.npcUuid(store, npcRef))).param("1", String.valueOf(tamed)));
     }
 }

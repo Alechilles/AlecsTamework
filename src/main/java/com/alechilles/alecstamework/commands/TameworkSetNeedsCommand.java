@@ -12,7 +12,7 @@ import com.hypixel.hytale.server.core.command.system.arguments.system.RequiredAr
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.commands.NPCMultiSelectCommandBase;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import javax.annotation.Nonnull;
 
 import static com.hypixel.hytale.server.core.command.system.arguments.types.ArgTypes.DOUBLE;
@@ -34,7 +34,7 @@ public final class TameworkSetNeedsCommand extends NPCMultiSelectCommandBase {
 
     @Override
     protected void execute(@Nonnull CommandContext context,
-                           @Nonnull NPCEntity npc,
+                           @Nonnull NPCComponent npc,
                            @Nonnull World world,
                            @Nonnull Store<EntityStore> store,
                            @Nonnull Ref<EntityStore> npcRef) {
@@ -46,7 +46,7 @@ public final class TameworkSetNeedsCommand extends NPCMultiSelectCommandBase {
         TameworkNeedsCommandSupport.NeedsContext needsContext =
                 TameworkNeedsCommandSupport.resolveContext(npcRef, store);
         if (needsContext == null) {
-            context.sendMessage(Message.translation("server.tamework.commands.setNeeds.no.enabled.needs.config.resolved.for.npc").param("0", String.valueOf(npc.getUuid())));
+            context.sendMessage(Message.translation("server.tamework.commands.setNeeds.no.enabled.needs.config.resolved.for.npc").param("0", String.valueOf(TameworkCommandTargeting.npcUuid(store, npcRef))));
             return;
         }
 
@@ -70,6 +70,6 @@ public final class TameworkSetNeedsCommand extends NPCMultiSelectCommandBase {
         needs.setLastPassiveSweepMs(now);
         store.putComponent(npcRef, needsType, needs);
         CompanionNeedsService.tickNeeds(npcRef, store, needsContext.roleId());
-        context.sendMessage(Message.translation("server.tamework.commands.setNeeds.set.needs.for.npc.hunger.thirst").param("0", String.valueOf(npc.getUuid())).param("1", String.valueOf(TameworkNeedsCommandSupport.format(hunger))).param("2", String.valueOf(TameworkNeedsCommandSupport.format(thirst))));
+        context.sendMessage(Message.translation("server.tamework.commands.setNeeds.set.needs.for.npc.hunger.thirst").param("0", String.valueOf(TameworkCommandTargeting.npcUuid(store, npcRef))).param("1", String.valueOf(TameworkNeedsCommandSupport.format(hunger))).param("2", String.valueOf(TameworkNeedsCommandSupport.format(thirst))));
     }
 }

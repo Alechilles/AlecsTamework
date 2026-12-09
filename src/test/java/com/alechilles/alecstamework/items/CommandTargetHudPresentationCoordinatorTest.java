@@ -197,9 +197,8 @@ class CommandTargetHudPresentationCoordinatorTest {
 
     private static TargetHudClient player() {
         CapturingPacketHandler packets = new CapturingPacketHandler();
-        PlayerRef playerRef = new PlayerRef(
-                null, PLAYER_UUID, "TargetHudTester", "en-US",
-                packets, null);
+        PlayerRef playerRef = testPlayerRef(PLAYER_UUID, "TargetHudTester", "en-US",
+                packets);
         return new TargetHudClient(playerRef, new HudManager(), packets);
     }
 
@@ -318,6 +317,29 @@ class CommandTargetHudPresentationCoordinatorTest {
         public void writeNoCache(ToClientPacket packet) {
             packets.add(packet);
             writes.incrementAndGet();
+        }
+    }
+
+    /**
+     * Builds a PlayerRef without its constructor: in Hytale 0.8 the constructor creates a
+     * WorldMapTracker that needs a running server. These tests use only identity, language and packets.
+     */
+    private static PlayerRef testPlayerRef(java.util.UUID uuid, String username, String language,
+                                           com.hypixel.hytale.server.core.io.PacketHandler packetHandler) {
+        try {
+            java.lang.reflect.Field unsafeField = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+            unsafeField.setAccessible(true);
+            sun.misc.Unsafe unsafe = (sun.misc.Unsafe) unsafeField.get(null);
+            PlayerRef ref = (PlayerRef) unsafe.allocateInstance(PlayerRef.class);
+            Object[][] values = {
+                    {"uuid", uuid}, {"username", username}, {"language", language}, {"packetHandler", packetHandler}};
+            for (Object[] value : values) {
+                java.lang.reflect.Field field = PlayerRef.class.getDeclaredField((String) value[0]);
+                unsafe.putObject(ref, unsafe.objectFieldOffset(field), value[1]);
+            }
+            return ref;
+        } catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException(failure);
         }
     }
 }

@@ -6,10 +6,9 @@ import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
-import com.hypixel.hytale.server.core.entity.EntityUtils;
 import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -58,7 +57,7 @@ public final class TameworkEntityEffectService {
         }
 
         boolean added = effectController.addEffect(targetRef, effectIndex, effect, componentAccessor);
-        if (added && EntityUtils.getEntity(targetRef, componentAccessor) instanceof NPCEntity npcEntity) {
+        if (added && componentAccessor.getComponent(targetRef, NPCComponent.getComponentType()) instanceof NPCComponent npcEntity) {
             npcEntity.invalidateCachedHorizontalSpeedMultiplier();
         }
         return added;

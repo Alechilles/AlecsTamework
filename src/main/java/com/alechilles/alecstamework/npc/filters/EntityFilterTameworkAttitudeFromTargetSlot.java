@@ -6,7 +6,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.asset.type.attitude.Attitude;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderSupport;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport;
 import com.hypixel.hytale.server.npc.role.support.WorldSupport;
@@ -44,7 +44,7 @@ public final class EntityFilterTameworkAttitudeFromTargetSlot extends TameworkEn
         if (sourceRef == null || !sourceRef.isValid()) {
             return false;
         }
-        NPCEntity targetNpc = store.getComponent(targetRef, NPCEntity.getComponentType());
+        NPCComponent targetNpc = store.getComponent(targetRef, NPCComponent.getComponentType());
         Role targetRole = targetNpc != null ? targetNpc.getRole() : null;
         WorldSupport worldSupport = NpcSupportAccess.world(targetRole, targetRef, store);
         if (worldSupport == null) {

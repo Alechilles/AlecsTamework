@@ -5,9 +5,10 @@ import com.alechilles.alecstamework.config.assets.TwBreedingConfig;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.TestEntityComponentStore;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.lang.reflect.Field;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -21,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Verifies exact population queries over the store-scoped spatial snapshot. */
 class CompanionPopulationSpatialIndexTest {
-    private static final ComponentType<EntityStore, NPCEntity> NPC_TYPE = new ComponentType<>();
+    private static final ComponentType<EntityStore, NPCComponent> NPC_TYPE = new ComponentType<>();
     private static final ComponentType<EntityStore, TransformComponent> TRANSFORM_TYPE = new ComponentType<>();
 
     @Test
@@ -196,10 +197,10 @@ class CompanionPopulationSpatialIndexTest {
                                             double y,
                                             double z) {
         Ref<EntityStore> reference = store.createReference();
-        NPCEntity npc = new NPCEntity();
-        npc.setLegacyUUID(uuid);
+        NPCComponent npc = new NPCComponent();
         npc.setRoleName(roleId);
         store.put(reference, NPC_TYPE, npc);
+        store.put(reference, UUIDComponent.getComponentType(), new UUIDComponent(uuid));
         store.put(reference, TRANSFORM_TYPE,
                 new TransformComponent(new Vector3d(x, y, z), new Rotation3f()));
         return reference;

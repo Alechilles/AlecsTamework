@@ -5,7 +5,7 @@ public enum TameworkConfigFamily {
     INTERACTION,
     MOUNTED_GLIDE,
     MOUNTED_DESCENT,
-    AVATAR_FLIGHT,
+    MOUNTED_FLIGHT,
     COMPANION,
     SPAWNER,
     NAME_ITEM,

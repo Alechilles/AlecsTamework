@@ -15,7 +15,6 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.entity.UUIDComponent;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -43,7 +42,7 @@ public final class ActivityRuntime {
                 new ManagedActivityPublisher(publisher, managedActivities),
                 new TameActivityPublisher(publisher, managedActivities),
                 new LifecycleActivityPublisher(publisher, managedActivities),
-                new AvatarFlightActivityPublisher(publisher),
+                new MountedFlightActivityPublisher(publisher),
                 new CompanionCombatActivityPublisher(publisher),
                 new CompanionCareCreditService()
         ));
@@ -59,7 +58,7 @@ public final class ActivityRuntime {
                 new ManagedActivityPublisher(publisher, managedActivities),
                 new TameActivityPublisher(publisher, managedActivities),
                 new LifecycleActivityPublisher(publisher, managedActivities),
-                new AvatarFlightActivityPublisher(publisher),
+                new MountedFlightActivityPublisher(publisher),
                 new CompanionCombatActivityPublisher(publisher),
                 Objects.requireNonNull(careCredits, "careCredits")
         ));
@@ -104,8 +103,8 @@ public final class ActivityRuntime {
                 return uuid.getUuid();
             }
         }
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
-        return npc == null ? null : npc.getUuid();
+        // In 0.8 UUIDComponent is the only source of an NPC's UUID.
+        return null;
     }
 
     /** Returns whether the shared per-companion care credit can be consumed. */
@@ -457,23 +456,23 @@ public final class ActivityRuntime {
         }
     }
 
-    /** Returns cached avatar-flight interest before optional identity reads. */
-    public static boolean hasAvatarFlightInterest(@Nonnull String actionId) {
-        AvatarFlightActivityPublisher publisher =
-                CURRENT.get().avatarFlightPublisher;
+    /** Returns cached mounted-flight interest before optional identity reads. */
+    public static boolean hasMountedFlightInterest(@Nonnull String actionId) {
+        MountedFlightActivityPublisher publisher =
+                CURRENT.get().mountedFlightPublisher;
         return publisher != null && publisher.hasInterest(actionId);
     }
 
-    /** Publishes one accepted avatar-flight action. */
-    public static void publishAvatarFlight(
+    /** Publishes one accepted mounted-flight action. */
+    public static void publishMountedFlight(
             @Nonnull String actionId,
             @Nullable UUID playerId,
             @Nullable String flightConfigId,
             @Nullable String abilitySlot,
             @Nullable String rootInteractionId
     ) {
-        AvatarFlightActivityPublisher publisher =
-                CURRENT.get().avatarFlightPublisher;
+        MountedFlightActivityPublisher publisher =
+                CURRENT.get().mountedFlightPublisher;
         if (publisher != null) {
             publisher.publish(
                     actionId, playerId, flightConfigId,
@@ -535,7 +534,7 @@ public final class ActivityRuntime {
             @Nullable ManagedActivityPublisher publisher,
             @Nullable TameActivityPublisher tamePublisher,
             @Nullable LifecycleActivityPublisher lifecyclePublisher,
-            @Nullable AvatarFlightActivityPublisher avatarFlightPublisher,
+            @Nullable MountedFlightActivityPublisher mountedFlightPublisher,
             @Nullable CompanionCombatActivityPublisher combatPublisher,
             @Nullable CompanionCareCreditService careCredits
     ) {

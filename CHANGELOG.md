@@ -1,5 +1,41 @@
 # Changelog
 
+## 6.0.0 - Update 8 and Mounted Flight - 2026-12-08
+
+### Changed
+
+- Needs Hytale 0.8 (Update 8). Tamework 5 stays the version for Hytale 0.7.
+- Embeds Patchwork 1.6.0 and Beacon 2.1.0, the versions that run on Hytale 0.8.
+- Mounted flight replaces avatar flight. You no longer turn into the creature: the server flies the real animal while
+  you ride it as a passenger, with a follow camera and a rider's-eye view. Hold the Flightmaster's Talisman when you
+  mount to fly. Flight has fourteen rebindable keybinds (forward, brake, left, right, jump with launch and rise, descend,
+  sprint and boost, walk, dismount, hold to look around, switch view, boost, and the two combat abilities, which the
+  creature uses along your camera).
+- Damage a flown creature deals counts as its rider's: PvP and protection rules apply to the rider, and the rider gets
+  the kill. A flown creature cannot hurt its own rider.
+- The rider shown on a flown creature follows your armour as you change it.
+- Pack authors: the flight config asset is now `TwMountedFlightConfig` under `Server/Tamework/MountedFlight`, and the
+  shipped parent is `Tamework_Mounted_Flight_Default`. In roles, `MountMode` is `TameworkMountedFlight` and the config
+  parameter is `MountedFlightConfig`. Talent effect keys are `MountedFlight*` (for example
+  `MountedFlightVigourCapacityMultiplier`), sound events are `SFX_Tamework_MountedFlight_*` and particle systems are
+  `Tamework_MountedFlight_*`. The `Hybrid` config section is now `Handling`. Old names are not read.
+- Pack authors: a ridden NPC seats its rider on a node of its model, the way Hytale 0.8 seats riders. Role parameter
+  `MountAnchorNodeName` names the node and defaults to `Mount-Attachment`, the node vanilla's mount models use.
+  `MountAnchorX`, `MountAnchorY` and `MountAnchorZ` no longer move the rider of a native or mounted glide mount. A model
+  without the node seats the rider at its origin, so add the node to your mount models.
+- API: `AvatarFlightActivityView` is now `MountedFlightActivityView`, and `ActivityDomain`, `CompanionXpSource` and
+  `TameworkConfigFamily` use `MOUNTED_FLIGHT` in place of `AVATAR_FLIGHT`.
+
+### Removed
+
+- The old avatar flight mode, where the player was turned into the creature, and its underwater swim mode.
+- The Flightmaster's Talisman no longer flaps, brakes or boosts when used. Those are flight keybinds now.
+- Flight config keys that only the old mode read: `Mode`, `Underwater`, `Animation`, `AbilityAnimation`, `Model.Scale`,
+  `Model.CameraPositionOffset`, `Model.EyeHeight`, `Input.AirborneJumpActivationDelayMs`,
+  `Movement.ForwardAcceleration`, `Launch.PreferredInput`, `Launch.FallbackInput`, `Debug.LogInputTransitions`, and in
+  `RiderVisual`: `HideOwnerEquipment`, `HideOwnerArmor`, `HideOwnerHands` and `EquipmentResendIntervalMs`. A config
+  that still has them loads, with a warning about unused keys.
+
 ## 5.16.0 - Turn Crash Fixes - 2026-12-06
 
 ### Added

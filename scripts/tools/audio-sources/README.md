@@ -1,6 +1,6 @@
-# Avatar Flight Audio Sources
+# Mounted Flight Audio Sources
 
-The sampled avatar-flight launch charge gusts are modified excerpts from
+The sampled mounted-flight launch charge gusts are modified excerpts from
 [Harsh Wind by DRAGON-STUDIO](https://pixabay.com/sound-effects/nature-harsh-wind-515272/),
 used under the [Pixabay Content License](https://pixabay.com/service/license-summary/).
 

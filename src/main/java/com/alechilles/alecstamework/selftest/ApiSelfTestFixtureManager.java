@@ -19,6 +19,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.math.vector.Rotation3f;
 import org.joml.Vector3d;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.inventory.Inventory;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
@@ -27,7 +28,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.TransformComponen
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.DisplayNameSupport;
 import it.unimi.dsi.fastutil.Pair;
 import java.nio.charset.StandardCharsets;
@@ -416,14 +417,14 @@ public final class ApiSelfTestFixtureManager {
                             + TameworkIds.NPC_ROLE_TAMEWORK_EXAMPLE
             );
         }
-        Pair<Ref<EntityStore>, NPCEntity> spawned = npcPlugin.spawnEntity(store, roleIndex, spawnPosition, rotation, null, null);
+        Pair<Ref<EntityStore>, NPCComponent> spawned = npcPlugin.spawnEntity(store, roleIndex, spawnPosition, rotation, null, null);
         if (spawned == null || spawned.first() == null || spawned.second() == null) {
             throw new IllegalStateException("spawnEntity returned null");
         }
 
         Ref<EntityStore> npcRef = spawned.first();
-        NPCEntity npc = spawned.second();
-        UUID npcUuid = npc.getUuid();
+        UUIDComponent npcUuidComponent = store.getComponent(npcRef, UUIDComponent.getComponentType());
+        UUID npcUuid = npcUuidComponent == null ? null : npcUuidComponent.getUuid();
         if (npcUuid == null) {
             throw new IllegalStateException("Spawned fixture NPC did not have a UUID");
         }
@@ -510,7 +511,7 @@ public final class ApiSelfTestFixtureManager {
             if (store == null) {
                 continue;
             }
-            NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+            NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
             if (npc != null) {
                 npc.setToDespawn();
             }
@@ -521,7 +522,7 @@ public final class ApiSelfTestFixtureManager {
             @Nonnull Store<EntityStore> store,
             @Nonnull Ref<EntityStore> reference
     ) {
-        NPCEntity npc = store.getComponent(reference, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(reference, NPCComponent.getComponentType());
         if (npc != null) {
             npc.setToDespawn();
         }
@@ -600,9 +601,10 @@ public final class ApiSelfTestFixtureManager {
         store.forEachChunk(Query.any(), (ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> commandBuffer) -> {
             int size = chunk.size();
             for (int i = 0; i < size; i++) {
-                NPCEntity npc = chunk.getComponent(i, NPCEntity.getComponentType());
+                NPCComponent npc = chunk.getComponent(i, NPCComponent.getComponentType());
+                UUIDComponent npcUuid = npc == null ? null : chunk.getComponent(i, UUIDComponent.getComponentType());
                 ApiSelfTestFixtureMarkerComponent marker = chunk.getComponent(i, markerType);
-                if (npc == null || npc.getUuid() == null || marker == null || marker.getOwnerPlayerUuid() == null) {
+                if (npcUuid == null || npcUuid.getUuid() == null || marker == null || marker.getOwnerPlayerUuid() == null) {
                     continue;
                 }
                 if (!ownerPlayerUuid.equals(marker.getOwnerPlayerUuid())) {
@@ -625,7 +627,7 @@ public final class ApiSelfTestFixtureManager {
                         defaultIfBlank(marker.getFixtureSetId(), fixtureSetIdFilter != null ? fixtureSetIdFilter : ""),
                         defaultIfBlank(marker.getFixtureKey(), "fixture-" + i),
                         marker.getToolId(),
-                        npc.getUuid(),
+                        npcUuid.getUuid(),
                         owner != null ? owner.getOwnerId() : null,
                         owner != null ? owner.getOwnerName() : null,
                         links != null ? links.getHomePosition() : null,

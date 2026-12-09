@@ -8,7 +8,7 @@ import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -279,7 +279,7 @@ public final class CommandNpcRelocationService {
                 retryCoordinator.afterLiveStateUnavailable(world, npcUuid, pending);
                 return false;
             }
-            NPCEntity npc = worldAccess.safeGetComponent(store, ref, NPCEntity.getComponentType());
+            NPCComponent npc = worldAccess.safeGetComponent(store, ref, NPCComponent.getComponentType());
             if (npc == null) {
                 retryCoordinator.afterLiveStateUnavailable(world, npcUuid, pending);
                 return false;
@@ -452,7 +452,7 @@ public final class CommandNpcRelocationService {
 
     @Nullable
     private String resolveCurrentStateName(@Nullable Ref<EntityStore> npcRef,
-                                           @Nullable NPCEntity npc,
+                                           @Nullable NPCComponent npc,
                                            @Nullable Store<EntityStore> store) {
         if (npc == null || npc.getRole() == null || npcRef == null || store == null) {
             return null;

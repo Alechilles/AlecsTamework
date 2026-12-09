@@ -27,7 +27,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.event.events.player.PlayerInteractEvent;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.concurrent.TimeUnit;
 import java.util.UUID;
 import java.util.logging.Level;
@@ -67,7 +67,8 @@ public final class OwnerInteractionListener {
                 return;
             }
             target = event.getTargetEntity();
-            if (!(target instanceof NPCEntity)) {
+            Ref<EntityStore> targetRef = event.getTargetRef();
+            if (targetRef == null) {
                 return;
             }
             player = event.getPlayer();
@@ -78,17 +79,23 @@ public final class OwnerInteractionListener {
             String ownerName = null;
             Store<EntityStore> store = null;
             Ref<EntityStore> ref = null;
+            NPCComponent npc = null;
             World world = player.getWorld();
             if (world != null) {
                 store = world.getEntityStore().getStore();
-                ref = ((NPCEntity) target).getReference();
-                if (ref != null && ref.isValid()) {
-                    TameworkOwnerComponent component = store.getComponent(ref, TameworkOwnerComponent.getComponentType());
+                ref = targetRef;
+                if (ref.isValid()) {
+                    npc = store.getComponent(ref, NPCComponent.getComponentType());
+                    TameworkOwnerComponent component = npc == null
+                            ? null : store.getComponent(ref, TameworkOwnerComponent.getComponentType());
                     if (component != null) {
                         ownerUuid = component.getOwnerId();
                         ownerName = component.getOwnerName();
                     }
                 }
+            }
+            if (npc == null) {
+                return;
             }
             // Skip restriction when there is no owner or the player is the owner.
             if (ownerUuid == null || ownerUuid.equals(player.getUuid())) {
@@ -104,29 +111,22 @@ public final class OwnerInteractionListener {
                 return;
             }
 
-            NPCEntity npc = (NPCEntity) target;
             // Resolve NPC display name with a best-effort fallback chain.
             String npcName = null;
-            String displayName = npc.getLegacyDisplayName();
-            if (displayName != null && !displayName.isBlank()) {
-                npcName = displayName;
-            }
-            if (npcName == null) {
-                NPCPlugin npcPlugin = NPCPlugin.get();
-                String roleNameKey = RoleNameResolver.resolveRoleNameKey(npc.getRole());
-                if (npcPlugin != null) {
-                    int roleIndex = npc.getRoleIndex();
-                    if (roleIndex >= 0) {
-                        String nameKey = npcPlugin.getName(roleIndex);
-                        if (nameKey != null && translationRegistry != null) {
-                            String translated = RoleNameResolver.resolveDisplayName(
-                                    nameKey,
-                                    roleNameKey,
-                                    translationRegistry::get
-                            );
-                            if (translated != null && !translated.isBlank()) {
-                                npcName = translated;
-                            }
+            NPCPlugin npcPlugin = NPCPlugin.get();
+            String roleNameKey = RoleNameResolver.resolveRoleNameKey(npc.getRole());
+            if (npcPlugin != null) {
+                int roleIndex = npc.getRoleIndex();
+                if (roleIndex >= 0) {
+                    String nameKey = npcPlugin.getName(roleIndex);
+                    if (nameKey != null && translationRegistry != null) {
+                        String translated = RoleNameResolver.resolveDisplayName(
+                                nameKey,
+                                roleNameKey,
+                                translationRegistry::get
+                        );
+                        if (translated != null && !translated.isBlank()) {
+                            npcName = translated;
                         }
                     }
                 }
@@ -135,7 +135,6 @@ public final class OwnerInteractionListener {
                 String roleName = npc.getRoleName();
                 if (roleName != null && !roleName.isBlank()) {
                     if (translationRegistry != null) {
-                        String roleNameKey = RoleNameResolver.resolveRoleNameKey(npc.getRole());
                         String translated = RoleNameResolver.resolveDisplayName(
                                 roleName,
                                 roleNameKey,

@@ -5,7 +5,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.AnimationSlot;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
 import javax.annotation.Nonnull;
@@ -16,7 +16,7 @@ final class MountedNpcStateRestorer {
     }
 
     static void restore(@Nonnull Ref<EntityStore> mountRef,
-                        @Nonnull NPCEntity npc,
+                        @Nonnull NPCComponent npc,
                         @Nonnull String previousMotionController,
                         @Nonnull String previousState,
                         @Nonnull String previousSubState,

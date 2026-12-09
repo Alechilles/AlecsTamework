@@ -9,7 +9,7 @@ import com.hypixel.hytale.component.RemoveReason;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.UUID;
 import javax.annotation.Nonnull;
 
@@ -37,7 +37,7 @@ public final class ReleasedBodyRemoval {
         world.execute(() -> {
             Store<EntityStore> store = world.getEntityStore() == null ? null : world.getEntityStore().getStore();
             Ref<EntityStore> ref = store == null ? null : world.getEntityRef(npcUuid);
-            if (ref != null && ref.isValid() && store.getComponent(ref, NPCEntity.getComponentType()) != null) {
+            if (ref != null && ref.isValid() && store.getComponent(ref, NPCComponent.getComponentType()) != null) {
                 removeNow(ref, store);
             }
         });

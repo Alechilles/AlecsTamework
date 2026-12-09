@@ -32,15 +32,17 @@ import com.alechilles.alecstamework.api.internal.TraitEffectRegistry;
 import com.alechilles.alecstamework.api.internal.TraitEffectRuntime;
 import com.alechilles.alecstamework.assets.TameworkAssetEditorPackService;
 import com.alechilles.alecstamework.integration.patchwork.TameworkPatchworkRuntime;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightComponent;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightDisconnectRecoveryService;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightInputComponent;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightMountSessionComponent;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightRiderVisualComponent;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightSourceComponent;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightSourceRecoverySystem;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightStaleOwnerRecoveryRegistry;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightSourceVisibilitySystem;
+import com.alechilles.alecstamework.mountedflight.MountedFlightComponent;
+import com.alechilles.alecstamework.mountedflight.MountedFlightDisconnectRecoveryService;
+import com.alechilles.alecstamework.mountedflight.MountedFlightInputComponent;
+import com.alechilles.alecstamework.mountedflight.MountedFlightMountSessionComponent;
+import com.alechilles.alecstamework.mountedflight.MountedFlightSourceComponent;
+import com.alechilles.alecstamework.mountedflight.MountedFlightSourceRecoverySystem;
+import com.alechilles.alecstamework.mountedflight.MountedFlightStaleOwnerRecoveryRegistry;
+import com.alechilles.alecstamework.mountedflight.MountedFlightInput;
+import com.alechilles.alecstamework.mountedflight.MountedFlightInputListener;
+import com.alechilles.alecstamework.mountedflight.MountedFlightRiderDamageSystem;
+import com.alechilles.alecstamework.mountedflight.MountedFlightRiderVisibilityFilter;
 import com.alechilles.alecstamework.commands.SpawnBeaconVisualizationService;
 import com.alechilles.alecstamework.commands.TameworkCommandRoot;
 import com.alechilles.alecstamework.config.CommandItemRegistry;
@@ -57,7 +59,7 @@ import com.alechilles.alecstamework.config.population.PopulationGroupAssetRegist
 import com.alechilles.alecstamework.config.population.PopulationGroupConfigRegistry;
 import com.alechilles.alecstamework.config.assets.TwAttachmentDisplayConfig;
 import com.alechilles.alecstamework.config.assets.TwAttachmentMigrationConfig;
-import com.alechilles.alecstamework.config.assets.TwAvatarFlightConfig;
+import com.alechilles.alecstamework.config.assets.TwMountedFlightConfig;
 import com.alechilles.alecstamework.config.assets.TwBreedingConfig;
 import com.alechilles.alecstamework.config.assets.TwBondedCompanionRosterConfig;
 import com.alechilles.alecstamework.config.assets.TwCapturePolicyConfig;
@@ -226,13 +228,13 @@ import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerChatEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerConnectEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
+import com.hypixel.hytale.server.core.event.events.player.PlayerInputActionEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerInteractEvent;
 import com.hypixel.hytale.server.core.event.events.player.AddPlayerToWorldEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
-import com.hypixel.hytale.server.core.modules.entity.tracker.EntityTrackerSystems;
 import java.util.function.Supplier;
 import com.hypixel.hytale.server.core.permissions.PermissionsModule;
 import com.hypixel.hytale.server.core.permissions.provider.HytalePermissionsProvider;
@@ -272,7 +274,7 @@ import com.alechilles.alecstamework.companion.flow.CompanionWorldRemovalListener
 import com.alechilles.alecstamework.companion.live.CompanionBodySystem;
 import com.alechilles.alecstamework.settings.TameworkDataPathLayout;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.alechilles.alecstamework.companion.flow.ReleaseFlow;
 import com.alechilles.alecstamework.companion.live.CompanionSnapshots;
 import com.alechilles.alecstamework.companion.live.CompanionSummaries;
@@ -413,7 +415,7 @@ public class Tamework extends JavaPlugin {
     private boolean interactionAssetsRegistered;
     private boolean mountedGlideAssetsRegistered;
     private boolean mountedDescentAssetsRegistered;
-    private boolean avatarFlightAssetsRegistered;
+    private boolean mountedFlightAssetsRegistered;
     private boolean coopAssetsRegistered;
     private boolean foodAssetsRegistered;
     private boolean happinessAssetsRegistered;
@@ -462,11 +464,10 @@ public class Tamework extends JavaPlugin {
     private ComponentType<EntityStore, TameworkShoulderRideComponent> shoulderRideComponentType;
     private ComponentType<EntityStore, TameworkMountedGlideComponent> mountedGlideComponentType;
     private ComponentType<EntityStore, TameworkMountedGlideRiderComponent> mountedGlideRiderComponentType;
-    private ComponentType<EntityStore, AvatarFlightComponent> avatarFlightComponentType;
-    private ComponentType<EntityStore, AvatarFlightInputComponent> avatarFlightInputComponentType;
-    private ComponentType<EntityStore, AvatarFlightRiderVisualComponent> avatarFlightRiderVisualComponentType;
-    private ComponentType<EntityStore, AvatarFlightMountSessionComponent> avatarFlightMountSessionComponentType;
-    private ComponentType<EntityStore, AvatarFlightSourceComponent> avatarFlightSourceComponentType;
+    private ComponentType<EntityStore, MountedFlightComponent> mountedFlightComponentType;
+    private ComponentType<EntityStore, MountedFlightInputComponent> mountedFlightInputComponentType;
+    private ComponentType<EntityStore, MountedFlightMountSessionComponent> mountedFlightMountSessionComponentType;
+    private ComponentType<EntityStore, MountedFlightSourceComponent> mountedFlightSourceComponentType;
     private ComponentType<EntityStore, TameworkLevelingComponent> levelingComponentType;
     private ComponentType<EntityStore, TameworkTraitsComponent> traitsComponentType;
     private ComponentType<EntityStore, TameworkTalentsComponent> talentsComponentType;
@@ -507,7 +508,7 @@ public class Tamework extends JavaPlugin {
     private volatile boolean debugHarvestLogs;
     private volatile boolean debugRespawnTraceLogs;
     private volatile boolean debugFlyingCompanionLogs;
-    private volatile boolean debugAvatarFlightLogs;
+    private volatile boolean debugMountedFlightLogs;
 
     public Tamework(@Nonnull JavaPluginInit init) {
         super(init);
@@ -615,7 +616,7 @@ public class Tamework extends JavaPlugin {
         registerInteractionAssets();
         registerMountedGlideAssets();
         registerMountedDescentAssets();
-        registerAvatarFlightAssets();
+        registerMountedFlightAssets();
         registerFoodAssets();
         registerHappinessAssets();
         registerModSettingsAssets();
@@ -685,11 +686,10 @@ public class Tamework extends JavaPlugin {
         shoulderRideComponentType = components.shoulderRide();
         mountedGlideComponentType = components.mountedGlide();
         mountedGlideRiderComponentType = components.mountedGlideRider();
-        avatarFlightComponentType = components.avatarFlight();
-        avatarFlightInputComponentType = components.avatarFlightInput();
-        avatarFlightRiderVisualComponentType = components.avatarFlightRiderVisual();
-        avatarFlightMountSessionComponentType = components.avatarFlightMountSession();
-        avatarFlightSourceComponentType = components.avatarFlightSource();
+        mountedFlightComponentType = components.mountedFlight();
+        mountedFlightInputComponentType = components.mountedFlightInput();
+        mountedFlightMountSessionComponentType = components.mountedFlightMountSession();
+        mountedFlightSourceComponentType = components.mountedFlightSource();
         levelingComponentType = components.leveling();
         traitsComponentType = components.traits();
         talentsComponentType = components.talents();
@@ -1111,14 +1111,19 @@ public class Tamework extends JavaPlugin {
                 )
         );
         deferGlobalListener(
-                TameworkRuntimeModule.AVATAR_FLIGHT,
-                "avatar-flight-disconnect-cleanup",
+                TameworkRuntimeModule.MOUNTED_FLIGHT,
+                "mounted-flight-disconnect-cleanup",
                 () -> TameworkEventRegistrationSupport.registerGlobal(
                         this,
                         PlayerDisconnectEvent.class,
-                        new AvatarFlightDisconnectRecoveryService()::onPlayerDisconnect,
-                        "avatar flight disconnect cleanup"
+                        new MountedFlightDisconnectRecoveryService()::onPlayerDisconnect,
+                        "mounted flight disconnect cleanup"
                 )
+        );
+        deferGlobalListener(
+                TameworkRuntimeModule.MOUNTED_FLIGHT,
+                "mounted-flight-input",
+                this::registerMountedFlightInputActions
         );
         if (settingsAnnouncementService != null) {
             deferGlobalListener(
@@ -1289,18 +1294,19 @@ public class Tamework extends JavaPlugin {
                 "scarecrow-block-placed", ScarecrowBlockEventSystems.Placed::new);
         deferEntitySystem(TameworkRuntimeModule.SCARECROWS,
                 "scarecrow-block-broken", ScarecrowBlockEventSystems.Broken::new);
-        deferEntitySystem(TameworkRuntimeModule.AVATAR_FLIGHT,
-                "avatar-flight-source-recovery", () -> new AvatarFlightSourceRecoverySystem(
-                        avatarFlightSourceComponentType,
-                        avatarFlightMountSessionComponentType,
+        deferEntitySystem(TameworkRuntimeModule.MOUNTED_FLIGHT,
+                "mounted-flight-source-recovery", () -> new MountedFlightSourceRecoverySystem(
+                        mountedFlightSourceComponentType,
+                        mountedFlightMountSessionComponentType,
                         UUIDComponent.getComponentType(),
                         DeathComponent.getComponentType()
                 ));
-        deferEntitySystem(TameworkRuntimeModule.AVATAR_FLIGHT,
-                "avatar-flight-source-visibility", () -> new AvatarFlightSourceVisibilitySystem(
-                        avatarFlightSourceComponentType,
-                        EntityTrackerSystems.EntityViewer.getComponentType()
-                ));
+        deferEntitySystem(TameworkRuntimeModule.MOUNTED_FLIGHT,
+                "mounted-flight-rider-damage",
+                () -> new MountedFlightRiderDamageSystem(mountedFlightSourceComponentType));
+        deferEntitySystem(TameworkRuntimeModule.MOUNTED_FLIGHT,
+                "mounted-flight-rider-visibility",
+                () -> new MountedFlightRiderVisibilityFilter(mountedFlightComponentType));
         deferChunkSystem(TameworkRuntimeModule.FOOD,
                 "feed-trough-food-state-sync", FeedTroughFoodStateSyncSystem::new);
         deferEntitySystem(TameworkRuntimeModule.CORE_OWNERSHIP,
@@ -1409,6 +1415,18 @@ public class Tamework extends JavaPlugin {
             Class<? super T> eventType
     ) {
         runtimeParticipants.entityEventType(module, participantId, eventType);
+    }
+
+    /** Listens to every trigger of the mounted flight input actions. */
+    private void registerMountedFlightInputActions() {
+        for (String action : MountedFlightInput.ACTION_IDS) {
+            registerInputAction(PlayerInputActionEvent.Started.class, action,
+                    MountedFlightInputListener::onInputAction);
+            registerInputAction(PlayerInputActionEvent.Completed.class, action,
+                    MountedFlightInputListener::onInputAction);
+            registerInputAction(PlayerInputActionEvent.Canceled.class, action,
+                    MountedFlightInputListener::onInputAction);
+        }
     }
 
     /** Defers one global listener until the owning module is active. */
@@ -2129,11 +2147,11 @@ public class Tamework extends JavaPlugin {
     }
 
     /**
-     * Fails start when NPCEntity's type is missing. Every companion system queries it; without it
+     * Fails start when NPCComponent's type is missing. Every companion system queries it; without it
      * they fail later with an unexplained null query.
      */
     private static void requireNpcComponentType(String when) {
-        if (NPCEntity.getComponentType() != null) {
+        if (NPCComponent.getComponentType() != null) {
             return;
         }
         NPCPlugin npcPlugin = NPCPlugin.get();
@@ -2272,7 +2290,7 @@ public class Tamework extends JavaPlugin {
         }
         ownerPopulationLiveIndex.clear();
         LinkedNpcPanelPortraitItemIndex.clear();
-        AvatarFlightStaleOwnerRecoveryRegistry.clear();
+        MountedFlightStaleOwnerRecoveryRegistry.clear();
         com.alechilles.alecstamework.npc.progression.SharedPresenceService.get().close();
         com.alechilles.alecstamework.access.SharedAccessService.get().close();
         com.alechilles.alecstamework.npc.progression.AnimalProgressionClock.get().close();
@@ -2751,7 +2769,7 @@ public class Tamework extends JavaPlugin {
         setDebugHarvestEnabled(commands.isHarvest());
         setDebugRespawnTraceEnabled(commands.isRespawnTrace());
         setDebugFlyingCompanionEnabled(commands.isFlyingCompanion());
-        setDebugAvatarFlightEnabled(commands.isAvatarFlight());
+        setDebugMountedFlightEnabled(commands.isMountedFlight());
         String roleFilter = commands.getDespawnRoleFilter();
         if (roleFilter == null || roleFilter.isBlank()) {
             clearDebugDespawnRoleFilter();
@@ -2777,7 +2795,7 @@ public class Tamework extends JavaPlugin {
                         + ", harvest=" + isDebugHarvestEnabled()
                         + ", respawnTrace=" + isDebugRespawnTraceEnabled()
                         + ", flyingCompanion=" + isDebugFlyingCompanionEnabled()
-                        + ", avatarFlight=" + isDebugAvatarFlightEnabled()
+                        + ", mountedFlight=" + isDebugMountedFlightEnabled()
                         + ", despawnRoleFilter="
                         + (getDebugDespawnRoleFilter() == null ? "<none>" : getDebugDespawnRoleFilter())
         );
@@ -3077,22 +3095,22 @@ public class Tamework extends JavaPlugin {
         mountedDescentAssetsRegistered = true;
     }
 
-    private void registerAvatarFlightAssets() {
-        if (avatarFlightAssetsRegistered) {
+    private void registerMountedFlightAssets() {
+        if (mountedFlightAssetsRegistered) {
             return;
         }
         getAssetRegistry().register(
-                HytaleAssetStore.builder(TwAvatarFlightConfig.class, new DefaultAssetMap<>())
-                        .setPath("Tamework/AvatarFlight")
-                        .setCodec(TwAvatarFlightConfig.CODEC)
-                        .setKeyFunction(TwAvatarFlightConfig::getId)
+                HytaleAssetStore.builder(TwMountedFlightConfig.class, new DefaultAssetMap<>())
+                        .setPath("Tamework/MountedFlight")
+                        .setCodec(TwMountedFlightConfig.CODEC)
+                        .setKeyFunction(TwMountedFlightConfig::getId)
                         .build()
         );
-        deferAssetSubscription(TameworkRuntimeModule.AVATAR_FLIGHT, "avatar-flight-assets-loaded",
-                () -> getEventRegistry().register(LoadedAssetsEvent.class, TwAvatarFlightConfig.class, this::onAvatarFlightAssetsLoaded));
-        deferAssetSubscription(TameworkRuntimeModule.AVATAR_FLIGHT, "avatar-flight-assets-removed",
-                () -> getEventRegistry().register(RemovedAssetsEvent.class, TwAvatarFlightConfig.class, this::onAvatarFlightAssetsRemoved));
-        avatarFlightAssetsRegistered = true;
+        deferAssetSubscription(TameworkRuntimeModule.MOUNTED_FLIGHT, "mounted-flight-assets-loaded",
+                () -> getEventRegistry().register(LoadedAssetsEvent.class, TwMountedFlightConfig.class, this::onMountedFlightAssetsLoaded));
+        deferAssetSubscription(TameworkRuntimeModule.MOUNTED_FLIGHT, "mounted-flight-assets-removed",
+                () -> getEventRegistry().register(RemovedAssetsEvent.class, TwMountedFlightConfig.class, this::onMountedFlightAssetsRemoved));
+        mountedFlightAssetsRegistered = true;
     }
 
     private void registerCoopAssets() {
@@ -3720,18 +3738,18 @@ public class Tamework extends JavaPlugin {
         emitExperimentalConfigReload(TameworkConfigFamily.MOUNTED_DESCENT, event.getRemovedAssets());
     }
 
-    private void onAvatarFlightAssetsLoaded(
-            LoadedAssetsEvent<String, TwAvatarFlightConfig, DefaultAssetMap<String, TwAvatarFlightConfig>> event) {
-        TwAvatarFlightConfig.clearCache();
+    private void onMountedFlightAssetsLoaded(
+            LoadedAssetsEvent<String, TwMountedFlightConfig, DefaultAssetMap<String, TwMountedFlightConfig>> event) {
+        TwMountedFlightConfig.clearCache();
         if (!event.isInitial()) {
-            emitExperimentalConfigReload(TameworkConfigFamily.AVATAR_FLIGHT, event.getLoadedAssets().keySet());
+            emitExperimentalConfigReload(TameworkConfigFamily.MOUNTED_FLIGHT, event.getLoadedAssets().keySet());
         }
     }
 
-    private void onAvatarFlightAssetsRemoved(
-            RemovedAssetsEvent<String, TwAvatarFlightConfig, DefaultAssetMap<String, TwAvatarFlightConfig>> event) {
-        TwAvatarFlightConfig.clearCache();
-        emitExperimentalConfigReload(TameworkConfigFamily.AVATAR_FLIGHT, event.getRemovedAssets());
+    private void onMountedFlightAssetsRemoved(
+            RemovedAssetsEvent<String, TwMountedFlightConfig, DefaultAssetMap<String, TwMountedFlightConfig>> event) {
+        TwMountedFlightConfig.clearCache();
+        emitExperimentalConfigReload(TameworkConfigFamily.MOUNTED_FLIGHT, event.getRemovedAssets());
     }
 
     private void publishPopulationConfigReload(
@@ -4148,24 +4166,20 @@ public class Tamework extends JavaPlugin {
         return mountedGlideRiderComponentType;
     }
 
-    public ComponentType<EntityStore, AvatarFlightComponent> getAvatarFlightComponentType() {
-        return avatarFlightComponentType;
+    public ComponentType<EntityStore, MountedFlightComponent> getMountedFlightComponentType() {
+        return mountedFlightComponentType;
     }
 
-    public ComponentType<EntityStore, AvatarFlightInputComponent> getAvatarFlightInputComponentType() {
-        return avatarFlightInputComponentType;
+    public ComponentType<EntityStore, MountedFlightInputComponent> getMountedFlightInputComponentType() {
+        return mountedFlightInputComponentType;
     }
 
-    public ComponentType<EntityStore, AvatarFlightRiderVisualComponent> getAvatarFlightRiderVisualComponentType() {
-        return avatarFlightRiderVisualComponentType;
+    public ComponentType<EntityStore, MountedFlightMountSessionComponent> getMountedFlightMountSessionComponentType() {
+        return mountedFlightMountSessionComponentType;
     }
 
-    public ComponentType<EntityStore, AvatarFlightMountSessionComponent> getAvatarFlightMountSessionComponentType() {
-        return avatarFlightMountSessionComponentType;
-    }
-
-    public ComponentType<EntityStore, AvatarFlightSourceComponent> getAvatarFlightSourceComponentType() {
-        return avatarFlightSourceComponentType;
+    public ComponentType<EntityStore, MountedFlightSourceComponent> getMountedFlightSourceComponentType() {
+        return mountedFlightSourceComponentType;
     }
 
     public ComponentType<EntityStore, TameworkLevelingComponent> getLevelingComponentType() {
@@ -4502,13 +4516,13 @@ public class Tamework extends JavaPlugin {
         return debugFlyingCompanionLogs;
     }
 
-    public boolean isDebugAvatarFlightEnabled() {
-        return debugAvatarFlightLogs;
+    public boolean isDebugMountedFlightEnabled() {
+        return debugMountedFlightLogs;
     }
 
-    public boolean setDebugAvatarFlightEnabled(boolean enabled) {
-        debugAvatarFlightLogs = enabled;
-        return debugAvatarFlightLogs;
+    public boolean setDebugMountedFlightEnabled(boolean enabled) {
+        debugMountedFlightLogs = enabled;
+        return debugMountedFlightLogs;
     }
 
     // Logs a warning if required global config fields are missing.

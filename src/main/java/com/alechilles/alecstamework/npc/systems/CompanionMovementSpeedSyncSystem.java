@@ -1,6 +1,6 @@
 package com.alechilles.alecstamework.npc.systems;
 
-import com.alechilles.alecstamework.avatarflight.AvatarFlightSourceComponent;
+import com.alechilles.alecstamework.mountedflight.MountedFlightSourceComponent;
 import com.alechilles.alecstamework.config.assets.TwCompanionMovementConfig;
 import com.alechilles.alecstamework.npc.TamedStateResolver;
 import com.alechilles.alecstamework.npc.components.TameworkMountedGlideComponent;
@@ -21,11 +21,12 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.tick.TickingSystem;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -79,7 +80,7 @@ public final class CompanionMovementSpeedSyncSystem extends TickingSystem<Entity
         if (!hasRegisteredTamedType()) {
             return;
         }
-        ComponentType<EntityStore, NPCEntity> npcType = NPCEntity.getComponentType();
+        ComponentType<EntityStore, NPCComponent> npcType = NPCComponent.getComponentType();
         if (npcType == null) {
             return;
         }
@@ -92,14 +93,16 @@ public final class CompanionMovementSpeedSyncSystem extends TickingSystem<Entity
                 (ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> buffer) -> {
             for (int index = 0; index < chunk.size(); index++) {
                 Ref<EntityStore> npcRef = chunk.getReferenceTo(index);
-                NPCEntity npc = chunk.getComponent(index, npcType);
-                if (npcRef == null || !npcRef.isValid() || npc == null || npc.getUuid() == null) {
+                NPCComponent npc = chunk.getComponent(index, npcType);
+                UUIDComponent uuidComponent = chunk.getComponent(index, UUIDComponent.getComponentType());
+                if (npcRef == null || !npcRef.isValid() || npc == null
+                        || uuidComponent == null || uuidComponent.getUuid() == null) {
                     continue;
                 }
                 if (!TamedStateResolver.isTamed(npcRef, store)) {
                     continue;
                 }
-                UUID npcId = npc.getUuid();
+                UUID npcId = uuidComponent.getUuid();
                 activeIds.add(npcId);
                 if (!hasInputChanged(
                         state.lastFingerprintByNpc.get(npcId), npcRef, npcId, npc.getRoleIndex(), store,
@@ -122,12 +125,12 @@ public final class CompanionMovementSpeedSyncSystem extends TickingSystem<Entity
 
     private boolean refreshCompanion(@Nonnull Ref<EntityStore> npcRef, @Nonnull Store<EntityStore> store) {
         if (!hasRegisteredTamedType() || !npcRef.isValid()
-                || store.getComponent(npcRef, NPCEntity.getComponentType()) == null) {
+                || store.getComponent(npcRef, NPCComponent.getComponentType()) == null) {
             return false;
         }
         if (shouldSkipManagedMovement(
                 hasComponent(npcRef, store, TameworkMountedGlideComponent.getComponentType()),
-                hasComponent(npcRef, store, AvatarFlightSourceComponent.getComponentType()))) {
+                hasComponent(npcRef, store, MountedFlightSourceComponent.getComponentType()))) {
             return true;
         }
         NPCMountComponent mount = store.getComponent(npcRef, NPCMountComponent.getComponentType());
@@ -188,15 +191,18 @@ public final class CompanionMovementSpeedSyncSystem extends TickingSystem<Entity
                                                        @Nonnull Store<EntityStore> store,
                                                        boolean levelingEnabled,
                                                        boolean talentsEnabled) {
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
-        if (npc == null || npc.getUuid() == null) {
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
+        UUIDComponent uuidComponent = npc == null
+                ? null
+                : store.getComponent(npcRef, UUIDComponent.getComponentType());
+        if (uuidComponent == null || uuidComponent.getUuid() == null) {
             return null;
         }
         NPCMountComponent mount = store.getComponent(npcRef, NPCMountComponent.getComponentType());
         PlayerRef owner = mount == null ? null : mount.getOwnerPlayerRef();
         String sourceRoleId = NativeMountMovementSettingsService.resolveManagedRoleId(npcRef, store);
         return new MovementSpeedFingerprint(
-                npc.getUuid(),
+                uuidComponent.getUuid(),
                 sourceRoleId,
                 inputFingerprint.resolve(
                         npcRef, store, npc.getRoleIndex(), levelingEnabled, talentsEnabled),
@@ -258,9 +264,9 @@ public final class CompanionMovementSpeedSyncSystem extends TickingSystem<Entity
                 || (completion.activeRiderAvailable() && completion.riderSettingsApplied()));
     }
 
-    /** Keeps Tamework glide and avatar-flight sessions outside native mount movement ownership. */
-    static boolean shouldSkipManagedMovement(boolean mountedGlideActive, boolean avatarFlightActive) {
-        return mountedGlideActive || avatarFlightActive;
+    /** Keeps Tamework glide and mounted-flight sessions outside native mount movement ownership. */
+    static boolean shouldSkipManagedMovement(boolean mountedGlideActive, boolean mountedFlightActive) {
+        return mountedGlideActive || mountedFlightActive;
     }
 
     private static boolean hasRegisteredTamedType() {

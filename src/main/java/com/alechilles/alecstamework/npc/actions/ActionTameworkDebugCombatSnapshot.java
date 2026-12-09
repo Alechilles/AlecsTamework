@@ -9,7 +9,8 @@ import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderSupport;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionController;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.EntitySupport;
@@ -28,6 +29,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 import java.util.logging.Level;
@@ -403,10 +405,12 @@ public final class ActionTameworkDebugCombatSnapshot extends TameworkActionBase 
             out.append("player:");
             out.append(player.getUuid() != null ? player.getUuid() : ref);
         } else {
-            NPCEntity npc = store.getComponent(ref, NPCEntity.getComponentType());
+            NPCComponent npc = store.getComponent(ref, NPCComponent.getComponentType());
             if (npc != null) {
                 out.append("npc:");
-                out.append(npc.getUuid() != null ? npc.getUuid() : ref);
+                UUIDComponent uuidComponent = store.getComponent(ref, UUIDComponent.getComponentType());
+                UUID npcUuid = uuidComponent != null ? uuidComponent.getUuid() : null;
+                out.append(npcUuid != null ? npcUuid : ref);
                 if (npc.getRoleName() != null && !npc.getRoleName().isBlank()) {
                     out.append("(").append(npc.getRoleName()).append(")");
                 }
@@ -451,9 +455,12 @@ public final class ActionTameworkDebugCombatSnapshot extends TameworkActionBase 
 
     @Nonnull
     private static String resolveNpcId(@Nonnull Ref<EntityStore> npcRef, @Nonnull Store<EntityStore> store) {
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
-        if (npc != null && npc.getUuid() != null) {
-            return npc.getUuid().toString();
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
+        UUIDComponent uuidComponent = npc != null
+                ? store.getComponent(npcRef, UUIDComponent.getComponentType())
+                : null;
+        if (uuidComponent != null && uuidComponent.getUuid() != null) {
+            return uuidComponent.getUuid().toString();
         }
         return npcRef.toString();
     }

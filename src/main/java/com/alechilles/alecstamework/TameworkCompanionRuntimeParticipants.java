@@ -11,7 +11,8 @@ import com.hypixel.hytale.builtin.encountermanager.EncounterManagerPlugin;
 import com.hypixel.hytale.builtin.encountermanager.EncounterMembers;
 import com.hypixel.hytale.builtin.encountermanager.EncounterBossBarState;
 
-import com.alechilles.alecstamework.avatarflight.*;
+import com.alechilles.alecstamework.mountedflight.*;
+import com.alechilles.alecstamework.mountedflight.MountedFlightSystem;
 import com.alechilles.alecstamework.debug.PlayerInputDebugSystem;
 import com.alechilles.alecstamework.lifecycle.TameworkEventRegistrationSupport;
 import com.alechilles.alecstamework.items.OwnerKillCullSystem;
@@ -40,14 +41,13 @@ import com.hypixel.hytale.server.core.modules.entity.component.*;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.modules.entity.teleport.Teleport;
-import com.hypixel.hytale.server.core.modules.entity.tracker.EntityTrackerSystems;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.modules.entity.player.PlayerInput;
 import com.hypixel.hytale.server.core.modules.physics.component.Velocity;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.universe.world.events.RemoveWorldEvent;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.spawning.spawnmarkers.SpawnMarkerEntity;
 
 /** Declares companion and mount systems for the startup activation boundary. */
@@ -61,7 +61,7 @@ public final class TameworkCompanionRuntimeParticipants {
             TameworkRuntimeParticipantRegistry participants
     ) {
         addCore(plugin, participants);
-        addAvatarFlight(plugin, participants);
+        addMountedFlight(plugin, participants);
         addMounts(plugin, participants);
         addCompanionFeatures(plugin, participants);
         return plugin.resolveOptionalSpawnMarkerEntityComponentType();
@@ -104,7 +104,7 @@ public final class TameworkCompanionRuntimeParticipants {
 
     private static void addCore(Tamework plugin, TameworkRuntimeParticipantRegistry participants) {
         participants.optionalEntitySystem(TameworkRuntimeModule.NPC_LOAD_BOOTSTRAP, "npcbossbarcleanupsystem",
-                () -> EncounterManagerPlugin.get() == null ? null : new NpcBossBarCleanupSystem(NPCEntity.getComponentType(),
+                () -> EncounterManagerPlugin.get() == null ? null : new NpcBossBarCleanupSystem(NPCComponent.getComponentType(),
                         EncounterMembers.getComponentType(), EncounterBossBarState.getComponentType()));
         participants.entitySystem(TameworkRuntimeModule.CORE_OWNERSHIP, "companionfollowflockentitysystem",
                 CompanionFollowFlockMembershipSystems.EntityRef::new);
@@ -114,15 +114,15 @@ public final class TameworkCompanionRuntimeParticipants {
                 CompanionFollowFlockSystem::new);
         participants.entitySystem(TameworkRuntimeModule.CORE_OWNERSHIP, "ownerpopulationentitysystem",
                 () -> new OwnerPopulationEntitySystem(plugin.getOwnerPopulationLiveIndex(),
-                        NPCEntity.getComponentType(), plugin.getOwnerComponentType()));
+                        NPCComponent.getComponentType(), plugin.getOwnerComponentType()));
         participants.entitySystem(TameworkRuntimeModule.CORE_OWNERSHIP, "ownerpopulationownerchangesystem",
                 () -> new OwnerPopulationOwnerChangeSystem(plugin.getOwnerPopulationLiveIndex(),
-                        NPCEntity.getComponentType(), plugin.getOwnerComponentType()));
+                        NPCComponent.getComponentType(), plugin.getOwnerComponentType()));
         participants.entitySystem(TameworkRuntimeModule.CORE_OWNERSHIP, "npcnamepersistencesystem",
-                () -> new NpcNamePersistenceSystem(plugin.getNpcNameComponentType(), NPCEntity.getComponentType()));
+                () -> new NpcNamePersistenceSystem(plugin.getNpcNameComponentType(), NPCComponent.getComponentType()));
         participants.entitySystem(TameworkRuntimeModule.CORE_OWNERSHIP, "companionchangedetectorsystem",
                 () -> new com.alechilles.alecstamework.companion.live.CompanionChangeDetectorSystem(
-                        NPCEntity.getComponentType(),
+                        NPCComponent.getComponentType(),
                         com.alechilles.alecstamework.npc.components.TameworkOwnerComponent.getComponentType(),
                         com.alechilles.alecstamework.companion.live.CompanionChangeTracker.getComponentType(),
                         com.alechilles.alecstamework.companion.live.CompanionFingerprints.production(),
@@ -136,37 +136,31 @@ public final class TameworkCompanionRuntimeParticipants {
                         ModelComponent.getComponentType()));
     }
 
-    private static void addAvatarFlight(
+    private static void addMountedFlight(
             Tamework plugin,
             TameworkRuntimeParticipantRegistry participants
     ) {
-        participants.entitySystem(TameworkRuntimeModule.AVATAR_FLIGHT, "avatarflightmovementsystem",
-                () -> new AvatarFlightMovementSystem(plugin.getAvatarFlightComponentType(),
-                        plugin.getAvatarFlightInputComponentType(), plugin.getAvatarFlightMountSessionComponentType(),
-                        plugin.getAvatarFlightSourceComponentType(), UUIDComponent.getComponentType(),
-                        Velocity.getComponentType(), MovementStatesComponent.getComponentType(),
-                        HeadRotation.getComponentType(), TransformComponent.getComponentType()));
-        participants.entitySystem(TameworkRuntimeModule.AVATAR_FLIGHT, "avatarflightmountsessionsystem",
-                () -> new AvatarFlightMountSessionSystem(plugin.getAvatarFlightMountSessionComponentType(),
-                        plugin.getAvatarFlightSourceComponentType(), plugin.getAvatarFlightInputComponentType(),
+        participants.entitySystem(TameworkRuntimeModule.MOUNTED_FLIGHT, "mountedflightmountsessionsystem",
+                () -> new MountedFlightMountSessionSystem(plugin.getMountedFlightMountSessionComponentType(),
+                        plugin.getMountedFlightSourceComponentType(), plugin.getMountedFlightInputComponentType(),
                         UUIDComponent.getComponentType(), TransformComponent.getComponentType(),
                         DeathComponent.getComponentType()));
-        participants.entitySystem(TameworkRuntimeModule.AVATAR_FLIGHT, "avatarflighthudsystem",
-                () -> new AvatarFlightHudSystem(plugin.getAvatarFlightComponentType(),
-                        plugin.getAvatarFlightInputComponentType(), plugin.getAvatarFlightMountSessionComponentType(),
-                        plugin.getAvatarFlightSourceComponentType(), UUIDComponent.getComponentType(),
+        // Registered before the HUD system, which orders itself after this one.
+        participants.entitySystem(TameworkRuntimeModule.MOUNTED_FLIGHT, "mounted-flight-movement",
+                () -> new MountedFlightSystem(plugin.getMountedFlightSourceComponentType(),
+                        plugin.getMountedFlightMountSessionComponentType(), plugin.getMountedFlightComponentType(),
+                        plugin.getMountedFlightInputComponentType(), TransformComponent.getComponentType()));
+        participants.entitySystem(TameworkRuntimeModule.MOUNTED_FLIGHT, "mountedflightriderownmodelsystem",
+                () -> new MountedFlightRiderOwnModelSystem(plugin.getMountedFlightSourceComponentType()));
+        participants.entitySystem(TameworkRuntimeModule.MOUNTED_FLIGHT, "mountedflighthudsystem",
+                () -> new MountedFlightHudSystem(plugin.getMountedFlightComponentType(),
+                        plugin.getMountedFlightInputComponentType(), plugin.getMountedFlightMountSessionComponentType(),
+                        plugin.getMountedFlightSourceComponentType(), UUIDComponent.getComponentType(),
                         Player.getComponentType()));
-        participants.entitySystem(TameworkRuntimeModule.AVATAR_FLIGHT, "avatarflightinventoryguardsystem",
-                () -> new AvatarFlightInventoryGuardSystem(plugin.getAvatarFlightComponentType()));
-        participants.entitySystem(TameworkRuntimeModule.AVATAR_FLIGHT, "avatarflighthotbarguardsystem",
-                () -> new AvatarFlightHotbarGuardSystem(plugin.getAvatarFlightComponentType()));
-        participants.entitySystem(TameworkRuntimeModule.AVATAR_FLIGHT, "avatarflightequipmentvisualsystem",
-                () -> new AvatarFlightEquipmentVisualSystem(plugin.getAvatarFlightComponentType(),
-                        plugin.getAvatarFlightRiderVisualComponentType(),
-                        EntityTrackerSystems.Visible.getComponentType()));
-        participants.entitySystem(TameworkRuntimeModule.AVATAR_FLIGHT, "avatarflightridervisualcleanupsystem",
-                () -> new AvatarFlightRiderVisualCleanupSystem(plugin.getAvatarFlightRiderVisualComponentType(),
-                        plugin.getAvatarFlightComponentType()));
+        participants.entitySystem(TameworkRuntimeModule.MOUNTED_FLIGHT, "mountedflightinventoryguardsystem",
+                () -> new MountedFlightInventoryGuardSystem(plugin.getMountedFlightComponentType()));
+        participants.entitySystem(TameworkRuntimeModule.MOUNTED_FLIGHT, "mountedflighthotbarguardsystem",
+                () -> new MountedFlightHotbarGuardSystem(plugin.getMountedFlightComponentType()));
     }
 
     private static void addMounts(Tamework plugin, TameworkRuntimeParticipantRegistry participants) {
@@ -198,13 +192,13 @@ public final class TameworkCompanionRuntimeParticipants {
         participants.entitySystem(TameworkRuntimeModule.MOUNTS, "nativeswimbreathingsystem",
                 com.alechilles.alecstamework.npc.systems.NativeSwimBreathingSystem::new);
         participants.entitySystem(TameworkRuntimeModule.MOUNTS, "mountedownerreferencesanitysystem",
-                () -> new MountedOwnerReferenceSanitySystem(NPCEntity.getComponentType(), npcMount,
+                () -> new MountedOwnerReferenceSanitySystem(NPCComponent.getComponentType(), npcMount,
                         Player.getComponentType(), Interactable.getComponentType()));
         participants.entitySystem(TameworkRuntimeModule.MOUNTS, "mountednpcteleportsafetysystem",
-                () -> new MountedNpcTeleportSafetySystem(NPCEntity.getComponentType(), npcMount,
+                () -> new MountedNpcTeleportSafetySystem(NPCComponent.getComponentType(), npcMount,
                         Teleport.getComponentType(), Player.getComponentType(), Interactable.getComponentType()));
         participants.entitySystem(TameworkRuntimeModule.MOUNTS, "npcmountednameplatevisibilitysystem",
-                () -> new NpcMountedNameplateVisibilitySystem(NPCEntity.getComponentType(), npcMount,
+                () -> new NpcMountedNameplateVisibilitySystem(NPCComponent.getComponentType(), npcMount,
                         plugin.getMountedNameplateComponentType(), plugin.getNpcNameComponentType()));
         participants.entitySystem(TameworkRuntimeModule.MOUNTS, "mountedinteractablesafetysystem",
                 MountedInteractableSafetySystem::new);
@@ -220,7 +214,7 @@ public final class TameworkCompanionRuntimeParticipants {
         participants.entitySystem(TameworkRuntimeModule.MOUNTS, "mountedglidecleanupsystem",
                 () -> new MountedGlideCleanupSystem(npcMount, plugin.getMountedGlideRiderComponentType(),
                         plugin.getMountedGlideComponentType(), UUIDComponent.getComponentType(),
-                        NPCEntity.getComponentType(), DeathComponent.getComponentType(), Player.getComponentType()));
+                        NPCComponent.getComponentType(), DeathComponent.getComponentType(), Player.getComponentType()));
     }
 
     private static void addLegacyMounts(
@@ -235,7 +229,7 @@ public final class TameworkCompanionRuntimeParticipants {
         participants.entitySystem(TameworkRuntimeModule.MOUNTS, "mountedridecleanupsystem",
                 () -> new MountedRideCleanupSystem(mounted, plugin.getRideRiderComponentType(),
                         plugin.getRideMountComponentType(), UUIDComponent.getComponentType(),
-                        NPCEntity.getComponentType(), TransformComponent.getComponentType(),
+                        NPCComponent.getComponentType(), TransformComponent.getComponentType(),
                         DeathComponent.getComponentType()));
         participants.entitySystem(TameworkRuntimeModule.MOUNTS, "mountedrideriderfollowsystem",
                 () -> new MountedRideRiderFollowSystem(mounted, plugin.getRideRiderComponentType(),
@@ -243,7 +237,7 @@ public final class TameworkCompanionRuntimeParticipants {
         participants.entitySystem(TameworkRuntimeModule.MOUNTS, "mountedrideridercleanupsystem",
                 () -> new MountedRideRiderCleanupSystem(mounted, plugin.getRideRiderComponentType(),
                         plugin.getRideMountComponentType(), UUIDComponent.getComponentType(),
-                        NPCEntity.getComponentType(), DeathComponent.getComponentType()));
+                        NPCComponent.getComponentType(), DeathComponent.getComponentType()));
         participants.entitySystem(TameworkRuntimeModule.MOUNTS, "shoulderridenpcfollowsystem",
                 () -> new ShoulderRideNpcFollowSystem(plugin.getShoulderRideComponentType(), mounted,
                         TransformComponent.getComponentType(), Velocity.getComponentType(),
@@ -268,18 +262,18 @@ public final class TameworkCompanionRuntimeParticipants {
         NeedsResourceSearchCoordinator needsSearchCoordinator =
                 NeedsResourceSearchCoordinator.getInstance();
         participants.entitySystem(TameworkRuntimeModule.DEBUG_SELF_TEST, "npcdebugdisplayresumeonloadsystem",
-                () -> new NpcDebugDisplayResumeOnLoadSystem(NPCEntity.getComponentType()));
+                () -> new NpcDebugDisplayResumeOnLoadSystem(NPCComponent.getComponentType()));
         participants.entitySystem(TameworkRuntimeModule.TRAITS, "companiontraitstatsyncsystem",
-                () -> new CompanionTraitStatSyncSystem(NPCEntity.getComponentType(),
+                () -> new CompanionTraitStatSyncSystem(NPCComponent.getComponentType(),
                         EntityStatMap.getComponentType(), plugin.getTraitsComponentType()));
         participants.entitySystem(TameworkRuntimeModule.CAPTURE, "companiontranquilizerpeaksystem",
-                () -> new CompanionTranquilizerPeakSystem(NPCEntity.getComponentType(),
+                () -> new CompanionTranquilizerPeakSystem(NPCComponent.getComponentType(),
                         EffectControllerComponent.getComponentType(), plugin.getTranquilizerPeakComponentType()));
         participants.entitySystem(TameworkRuntimeModule.NPC_LOAD_BOOTSTRAP, "companionprogressionbootstraponloadsystem",
-                () -> new CompanionProgressionBootstrapOnLoadSystem(NPCEntity.getComponentType(),
+                () -> new CompanionProgressionBootstrapOnLoadSystem(NPCComponent.getComponentType(),
                         plugin.getTamedComponentType()));
         participants.entitySystem(TameworkRuntimeModule.CORE_OWNERSHIP, "companionspawnauthoritycleanupsystems-npc",
-                () -> new CompanionSpawnAuthorityCleanupSystems.Npc(NPCEntity.getComponentType(),
+                () -> new CompanionSpawnAuthorityCleanupSystems.Npc(NPCComponent.getComponentType(),
                         plugin.getTamedComponentType()));
         participants.entitySystem(TameworkRuntimeModule.LEVELING, "summonedcompanionexperiencesystem",
                 () -> new SummonedCompanionExperienceSystem(TameworkCompanionComponent.getComponentType(), profileId -> {
@@ -289,14 +283,14 @@ public final class TameworkCompanionRuntimeParticipants {
                             return record != null && record.bonded();
                         }, plugin.getLevelingComponentType(), DeathComponent.getComponentType()));
         participants.entitySystem(TameworkRuntimeModule.BREEDING, "companionlifestageresumeonloadsystem",
-                () -> new CompanionLifeStageResumeOnLoadSystem(NPCEntity.getComponentType(),
+                () -> new CompanionLifeStageResumeOnLoadSystem(NPCComponent.getComponentType(),
                         plugin.getLifeStageComponentType()));
         participants.optionalEntitySystem(TameworkRuntimeModule.COMMAND_ITEMS,
                 "command-linked-revivable-drop-suppression", CommandLinkedRevivableDropSuppressionSystem::new);
         participants.optionalEntitySystem(TameworkRuntimeModule.COMMAND_ITEMS,
                 "owner-kill-cull", OwnerKillCullSystem::new);
         participants.entitySystem(TameworkRuntimeModule.ATTACHMENTS, "dynamicattachmentevaluationsystem",
-                () -> new DynamicAttachmentEvaluationSystem(NPCEntity.getComponentType(),
+                () -> new DynamicAttachmentEvaluationSystem(NPCComponent.getComponentType(),
                         plugin.getAttachmentsComponentType(), plugin.getDynamicAttachmentsComponentType(),
                         plugin.getOwnerComponentType(), plugin.getTamedComponentType(),
                         plugin.getLifeStageComponentType(), plugin.getHappinessComponentType(),
@@ -311,15 +305,15 @@ public final class TameworkCompanionRuntimeParticipants {
         participants.entitySystem(TameworkRuntimeModule.COMPANION_MOVEMENT, "flyingcompanioncontrolsystem",
                 FlyingCompanionControlSystem::new);
         participants.entitySystem(TameworkRuntimeModule.CORE_OWNERSHIP, "companiondespawndiagnosticssystem",
-                () -> new CompanionDespawnDiagnosticsSystem(NPCEntity.getComponentType(),
+                () -> new CompanionDespawnDiagnosticsSystem(NPCComponent.getComponentType(),
                         plugin.getTamedComponentType(), plugin.getOwnerComponentType(),
                         plugin.resolveOptionalSpawnMarkerReferenceComponentType(),
                         plugin.resolveOptionalSpawnBeaconReferenceComponentType(), UUIDComponent.getComponentType()));
         participants.entitySystem(TameworkRuntimeModule.NEEDS, "companionneedslifecyclesystem",
-                () -> new CompanionNeedsLifecycleSystem(needsRegistry, NPCEntity.getComponentType(),
+                () -> new CompanionNeedsLifecycleSystem(needsRegistry, NPCComponent.getComponentType(),
                         plugin.getTamedComponentType()));
         participants.entitySystem(TameworkRuntimeModule.NEEDS, "companionneedstamedchangesystem",
-                () -> new CompanionNeedsTamedChangeSystem(needsRegistry, NPCEntity.getComponentType(),
+                () -> new CompanionNeedsTamedChangeSystem(needsRegistry, NPCComponent.getComponentType(),
                         plugin.getTamedComponentType()));
         participants.entitySystem(TameworkRuntimeModule.NEEDS, "companionneedssystem",
                 () -> new CompanionNeedsSystem(needsRegistry, needsRunner));

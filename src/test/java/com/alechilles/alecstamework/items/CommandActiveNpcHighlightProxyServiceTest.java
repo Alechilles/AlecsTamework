@@ -9,7 +9,7 @@ import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.RemoveReason;
 import com.hypixel.hytale.component.Store;
-import com.hypixel.hytale.protocol.MountController;
+import com.hypixel.hytale.protocol.MovementControllerType;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
@@ -25,7 +25,9 @@ class CommandActiveNpcHighlightProxyServiceTest {
         ComponentRegistry<EntityStore> registry = new ComponentRegistry<>();
         ComponentType<EntityStore, MountedComponent> mountedType = registry.registerComponent(
                 MountedComponent.class,
-                () -> new MountedComponent(null, new Vector3f(), MountController.Minecart));
+                () -> {
+                    throw new UnsupportedOperationException("Mounted component cannot be default constructed");
+                });
         ComponentType<EntityStore, MountedByComponent> mountedByType = registry.registerComponent(
                 MountedByComponent.class, MountedByComponent::new);
         registry.registerSystem(new MountSystems.TrackedMounted(mountedType, mountedByType));
@@ -35,7 +37,8 @@ class CommandActiveNpcHighlightProxyServiceTest {
             Ref<EntityStore> parent = store.addEntity(registry.newHolder(), AddReason.SPAWN);
             Ref<EntityStore> proxy = CommandActiveNpcHighlightProxyService.spawnMountedProxy(
                     store, registry.newHolder(), mountedType,
-                    new MountedComponent(parent, new Vector3f(), MountController.Minecart));
+                    MountedComponent.forEntity(parent, MountedComponent.DRIVER_SEAT_INDEX + 1,
+                            null, new Vector3f(), MovementControllerType.Minecart));
             assertNotNull(proxy);
             assertNotNull(store.getComponent(proxy, mountedType));
 

@@ -13,7 +13,7 @@ import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.modules.entity.component.Interactable;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
 import com.hypixel.hytale.server.npc.systems.RoleChangeSystem;
@@ -69,7 +69,7 @@ final class MountedGlideStaleStateCleanup {
             ComponentType<EntityStore, NPCMountComponent> nativeMountType,
             Store<EntityStore> store) {
         if (mount != null && mountMatchesRider(mount, playerRef, store)) {
-            NPCEntity npc = store.getComponent(mountRef, NPCEntity.getComponentType());
+            NPCComponent npc = store.getComponent(mountRef, NPCComponent.getComponentType());
             if (npc != null) {
                 restoreNpcRole(mountRef, npc, mount, nativeMount, store);
             }
@@ -115,7 +115,7 @@ final class MountedGlideStaleStateCleanup {
     }
 
     private static void restoreNpcState(@Nonnull Ref<EntityStore> mountRef,
-                                        @Nonnull NPCEntity npc,
+                                        @Nonnull NPCComponent npc,
                                         @Nonnull TameworkMountedGlideComponent mount,
                                         @Nonnull Store<EntityStore> store) {
         npc.playAnimation(mountRef, AnimationSlot.Status, null, store);
@@ -139,7 +139,7 @@ final class MountedGlideStaleStateCleanup {
     }
 
     private static void restoreNpcRole(@Nonnull Ref<EntityStore> mountRef,
-                                       @Nonnull NPCEntity npc,
+                                       @Nonnull NPCComponent npc,
                                        @Nonnull TameworkMountedGlideComponent mount,
                                        NPCMountComponent nativeMount,
                                        @Nonnull Store<EntityStore> store) {

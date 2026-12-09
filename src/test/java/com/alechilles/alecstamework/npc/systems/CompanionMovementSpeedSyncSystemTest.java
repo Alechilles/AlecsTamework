@@ -11,8 +11,9 @@ import com.hypixel.hytale.component.Component;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.TestEntityComponentStore;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Map;
@@ -34,10 +35,10 @@ class CompanionMovementSpeedSyncSystemTest {
             field.setAccessible(true);
             field.set(Tamework.getInstance(), tamedType);
             Ref<EntityStore> ref = store.createReference();
-            NPCEntity npc = new NPCEntity();
-            npc.setLegacyUUID(UUID.randomUUID());
+            NPCComponent npc = new NPCComponent();
             npc.setRoleName("Wild_MovementTest");
-            store.put(ref, NPCEntity.getComponentType(), npc);
+            store.put(ref, NPCComponent.getComponentType(), npc);
+            store.put(ref, UUIDComponent.getComponentType(), new UUIDComponent(UUID.randomUUID()));
             store.put(ref, tamedType, new TameworkTamedComponent(false));
 
             new CompanionMovementSpeedSyncSystem().tick(0.05f, 0, store);
@@ -89,7 +90,7 @@ class CompanionMovementSpeedSyncSystemTest {
     }
 
     @Test
-    void glideOrAvatarFlightMarkerExcludesNativeMovementRefresh() {
+    void glideOrMountedFlightMarkerExcludesNativeMovementRefresh() {
         assertTrue(CompanionMovementSpeedSyncSystem.shouldSkipManagedMovement(true, false));
         assertTrue(CompanionMovementSpeedSyncSystem.shouldSkipManagedMovement(false, true));
         assertFalse(CompanionMovementSpeedSyncSystem.shouldSkipManagedMovement(false, false));

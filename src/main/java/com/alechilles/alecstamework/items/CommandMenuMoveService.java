@@ -12,6 +12,7 @@ import com.hypixel.hytale.codec.Codec;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import org.joml.Vector3d;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.inventory.Inventory;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
@@ -20,7 +21,7 @@ import com.hypixel.hytale.server.core.inventory.transaction.ItemStackSlotTransac
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -234,8 +235,8 @@ final class CommandMenuMoveService {
                 return;
             }
             Ref<EntityStore> npcRef = world.getEntityRef(npcUuid);
-            NPCEntity npc = (npcRef != null && npcRef.isValid())
-                    ? store.getComponent(npcRef, NPCEntity.getComponentType())
+            NPCComponent npc = (npcRef != null && npcRef.isValid())
+                    ? store.getComponent(npcRef, NPCComponent.getComponentType())
                     : null;
             if (ownedRecord != null && npc != null
                     && (!CommandGenericTargetAuthority.allowsGenericTargetMutation(npcRef, store)
@@ -336,16 +337,20 @@ final class CommandMenuMoveService {
             int affected = 0;
             Map<UUID, String> appliedCommandStates = new HashMap<>();
             for (Candidate candidate : loadedRecipients) {
+                // Read the UUID before the command runs: a command may remove or replace the body.
+                UUIDComponent candidateUuid = candidate.npc != null && candidate.ref.isValid()
+                        ? store.getComponent(candidate.ref, UUIDComponent.getComponentType())
+                        : null;
                 StepResult stepResult = executeCommand(context, candidate);
                 if (stepResult.applied) {
                     affected++;
                 }
                 if (stepResult.appliedState != null
-                        && candidate.npc != null
-                        && candidate.npc.getUuid() != null) {
+                        && candidateUuid != null
+                        && candidateUuid.getUuid() != null) {
                     String cachedState = stepResult.appliedState.cachedValue();
                     if (cachedState != null) {
-                        appliedCommandStates.put(candidate.npc.getUuid(), cachedState);
+                        appliedCommandStates.put(candidateUuid.getUuid(), cachedState);
                     }
                 }
                 if (stepResult.abortAll) {
@@ -415,7 +420,7 @@ final class CommandMenuMoveService {
      * @param sourceId stands in for the command item ID in the move hook
      */
     void returnHomeLoaded(Player player, Ref<EntityStore> playerRef, Store<EntityStore> store,
-                          Ref<EntityStore> npcRef, NPCEntity npc, String sourceId) {
+                          Ref<EntityStore> npcRef, NPCComponent npc, String sourceId) {
         TameworkCommandLinksComponent links =
                 store.getComponent(npcRef, TameworkCommandLinksComponent.getComponentType());
         if (links == null || !links.hasHome()) {

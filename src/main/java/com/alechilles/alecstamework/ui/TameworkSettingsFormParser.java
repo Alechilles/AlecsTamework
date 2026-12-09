@@ -200,7 +200,7 @@ final class TameworkSettingsFormParser {
                 boolOrDefault(payload.announcementsEnabled, current.announcementsEnabled()),
                 numbers.commandPanelCardsPerPage(),
                 numbers.deployedLimit(),
-                boolOrDefault(payload.avatarFlightUnlimitedVigour, current.avatarFlightUnlimitedVigour()),
+                boolOrDefault(payload.mountedFlightUnlimitedVigour, current.mountedFlightUnlimitedVigour()),
                 boolOrDefault(payload.blockNonOwnerPlayerDamage, current.blockNonOwnerPlayerDamage()),
                 boolOrDefault(payload.sharingEnabled, current.sharingEnabled()),
                 choices.sharingHighestLevel(),

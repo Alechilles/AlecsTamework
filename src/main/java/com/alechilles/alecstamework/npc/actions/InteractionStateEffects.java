@@ -24,6 +24,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.EntityEffect;
 import com.hypixel.hytale.server.core.asset.type.entityeffect.config.RemovalBehavior;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.effect.EffectControllerComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
@@ -33,7 +34,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
 import com.hypixel.hytale.server.npc.asset.builder.StateMappingHelper;
@@ -419,20 +420,23 @@ final class InteractionStateEffects implements InteractionRoleChangeEffects {
             String roleId
     ) {
         Tamework plugin = Tamework.getInstance();
-        ComponentType<EntityStore, NPCEntity> npcType =
-                NPCEntity.getComponentType();
+        ComponentType<EntityStore, NPCComponent> npcType =
+                NPCComponent.getComponentType();
         ComponentType<EntityStore, TameworkOwnerComponent> ownerType =
                 TameworkOwnerComponent.getComponentType();
         if (plugin == null || npcType == null || ownerType == null) {
             return;
         }
-        NPCEntity npc = store.getComponent(npcRef, npcType);
+        NPCComponent npc = store.getComponent(npcRef, npcType);
+        UUIDComponent uuidComponent = npc == null
+                ? null
+                : store.getComponent(npcRef, UUIDComponent.getComponentType());
         TameworkOwnerComponent owner = store.getComponent(npcRef, ownerType);
         World world = store.getExternalData() == null
                 ? null
                 : store.getExternalData().getWorld();
         plugin.getOwnerPopulationLiveIndex().observe(
-                npc == null ? null : npc.getUuid(),
+                uuidComponent == null ? null : uuidComponent.getUuid(),
                 owner == null ? null : owner.getOwnerId(),
                 world == null ? null : world.getName(),
                 roleId
@@ -444,11 +448,11 @@ final class InteractionStateEffects implements InteractionRoleChangeEffects {
         if (npcRef == null || !npcRef.isValid() || store == null) {
             return false;
         }
-        ComponentType<EntityStore, NPCEntity> npcType = NPCEntity.getComponentType();
+        ComponentType<EntityStore, NPCComponent> npcType = NPCComponent.getComponentType();
         if (npcType == null) {
             return false;
         }
-        NPCEntity npc = store.getComponent(npcRef, npcType);
+        NPCComponent npc = store.getComponent(npcRef, npcType);
         if (npc == null || npc.getSpawnConfiguration() == DISABLE_DESPAWN_SPAWN_CONFIGURATION) {
             return false;
         }
@@ -464,11 +468,11 @@ final class InteractionStateEffects implements InteractionRoleChangeEffects {
         if (plugin == null || !plugin.isDebugDespawnEnabled() || plugin.getLogger() == null) {
             return;
         }
-        ComponentType<EntityStore, NPCEntity> npcType = NPCEntity.getComponentType();
+        ComponentType<EntityStore, NPCComponent> npcType = NPCComponent.getComponentType();
         if (npcType == null || npcRef == null || !npcRef.isValid() || store == null) {
             return;
         }
-        NPCEntity npc = store.getComponent(npcRef, npcType);
+        NPCComponent npc = store.getComponent(npcRef, npcType);
         if (npc == null) {
             return;
         }
@@ -476,9 +480,11 @@ final class InteractionStateEffects implements InteractionRoleChangeEffects {
         if (!plugin.matchesDebugDespawnRole(roleName) && !plugin.matchesDebugDespawnRole(targetRoleId)) {
             return;
         }
+        UUIDComponent uuidComponent = store.getComponent(npcRef, UUIDComponent.getComponentType());
+        UUID npcUuid = uuidComponent == null ? null : uuidComponent.getUuid();
         plugin.getLogger().at(Level.INFO).log(
                 "Despawn diagnostics: tame flow stage=" + stage
-                        + " uuid=" + (npc.getUuid() == null ? "<none>" : npc.getUuid())
+                        + " uuid=" + (npcUuid == null ? "<none>" : npcUuid)
                         + " role=" + (roleName == null || roleName.isBlank() ? "<none>" : roleName)
                         + " targetRole=" + (targetRoleId == null || targetRoleId.isBlank() ? "<none>" : targetRoleId)
                         + " spawnConfig=" + npc.getSpawnConfiguration()

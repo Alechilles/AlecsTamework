@@ -14,8 +14,9 @@ import org.junit.jupiter.api.Test;
 class CommandCompanionSpawnPhysicsResetServiceTest {
     @Test
     void clearsFallDistanceVelocityAndPendingInstructions() {
-        NPCEntity npc = new NPCEntity();
-        npc.setCurrentFallDistance(4_381_562.0D);
+        // Hytale 0.8 keeps fall distance on the legacy NPCEntity compatibility component.
+        NPCEntity fallState = new NPCEntity();
+        fallState.setCurrentFallDistance(4_381_562.0D);
         Velocity velocity = new Velocity(
                 new Vector3d(8.0D, -64.0D, 3.0D));
         velocity.setClient(4.0D, -32.0D, 1.5D);
@@ -26,9 +27,9 @@ class CommandCompanionSpawnPhysicsResetServiceTest {
         );
 
         String diagnostic = CommandCompanionSpawnPhysicsResetService
-                .resetSpawnedCompanionPhysics(npc, velocity);
+                .resetSpawnedCompanionPhysics(fallState, velocity);
 
-        assertEquals(0.0D, npc.getCurrentFallDistance());
+        assertEquals(0.0D, fallState.getCurrentFallDistance());
         assertEquals(new Vector3d(), velocity.getVelocity());
         assertEquals(new Vector3d(), velocity.getClientVelocity());
         assertTrue(velocity.getInstructions().isEmpty());

@@ -52,8 +52,7 @@ routes interchangeable.
   sensor, action, state, and cooldown definitions.
 - Use `$tamework-persistence` when command selection, assignments, bonded
   profiles, or recovery state crosses a save boundary.
-- Use `$tamework-avatar-flight` when a command changes transformed-player or
-  companion flight state.
+- Use `$tamework-mounted-flight` when a command changes mounted flight state.
 - Use `$tamework-runtime-safety` for ECS, threading, cadence, or hot-path work.
 
 ## Verify

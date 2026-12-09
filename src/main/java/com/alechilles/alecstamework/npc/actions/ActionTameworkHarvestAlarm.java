@@ -12,7 +12,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.hypixel.hytale.server.npc.asset.builder.Builder;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.EntitySupport;
 import com.hypixel.hytale.server.npc.sensorinfo.InfoProvider;
@@ -53,7 +53,7 @@ public final class ActionTameworkHarvestAlarm extends TameworkActionBase {
         if (!canExecute(npcRef, role, infoProvider, dt, store)) {
             return false;
         }
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         if (npc == null) {
             return false;
         }
@@ -85,7 +85,7 @@ public final class ActionTameworkHarvestAlarm extends TameworkActionBase {
         if (npcRef == null || !npcRef.isValid() || store == null) {
             return false;
         }
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         if (npc == null) {
             return false;
         }
@@ -299,7 +299,7 @@ public final class ActionTameworkHarvestAlarm extends TameworkActionBase {
             );
             return null;
         }
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         if (npc == null) {
             logMissingHarvestCooldownContext(
                     missingStage + "-missing-npc",
@@ -350,7 +350,7 @@ public final class ActionTameworkHarvestAlarm extends TameworkActionBase {
         );
     }
 
-    static double resolveHarvestTimeoutSeconds(@Nonnull NPCEntity npc,
+    static double resolveHarvestTimeoutSeconds(@Nonnull NPCComponent npc,
                                                @Nullable Role role,
                                                @Nonnull DoubleSupplier random) {
         double roleSeconds = resolveHarvestTimeoutSeconds(role, random);

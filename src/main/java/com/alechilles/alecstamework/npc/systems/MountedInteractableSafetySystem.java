@@ -13,7 +13,7 @@ import com.hypixel.hytale.component.system.tick.TickingSystem;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.modules.entity.component.Interactable;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import javax.annotation.Nonnull;
 
 /**
@@ -31,7 +31,7 @@ public final class MountedInteractableSafetySystem extends TickingSystem<EntityS
             return;
         }
         ComponentType<EntityStore, NPCMountComponent> mountType = resolveMountTypeOrNull();
-        ComponentType<EntityStore, NPCEntity> npcType = NPCEntity.getComponentType();
+        ComponentType<EntityStore, NPCComponent> npcType = NPCComponent.getComponentType();
         ComponentType<EntityStore, Interactable> interactableType = Interactable.getComponentType();
         if (mountType == null || npcType == null || interactableType == null) {
             return;

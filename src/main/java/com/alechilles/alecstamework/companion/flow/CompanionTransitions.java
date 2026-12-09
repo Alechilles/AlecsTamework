@@ -35,7 +35,7 @@ public final class CompanionTransitions {
 
     /**
      * What a loaded body tells the index, read on its world thread. {@code roleId} is null while
-     * the body is parked (mounted or in avatar flight) with no known original role; the record
+     * the body is parked (mounted or in mounted flight) with no known original role; the record
      * then keeps the role it has.
      */
     public record BodyFacts(@Nonnull UUID npcUuid, @Nullable UUID ownerUuid, @Nullable String ownerName,

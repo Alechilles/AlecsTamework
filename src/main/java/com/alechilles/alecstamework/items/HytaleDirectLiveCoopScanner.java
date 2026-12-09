@@ -24,7 +24,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.chunk.WorldChunk;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -282,8 +282,8 @@ public final class HytaleDirectLiveCoopScanner {
     }
 
     private List<LiveNpc> scanLiveNpcs(Store<EntityStore> store) {
-        ComponentType<EntityStore, NPCEntity> npcType =
-                NPCEntity.getComponentType();
+        ComponentType<EntityStore, NPCComponent> npcType =
+                NPCComponent.getComponentType();
         ComponentType<EntityStore, TransformComponent> transformType =
                 TransformComponent.getComponentType();
         if (npcType == null || transformType == null) {
@@ -303,7 +303,7 @@ public final class HytaleDirectLiveCoopScanner {
                     for (int index = 0; index < chunk.size(); index++) {
                         Ref<EntityStore> reference =
                                 chunk.getReferenceTo(index);
-                        NPCEntity npc = chunk.getComponent(index, npcType);
+                        NPCComponent npc = chunk.getComponent(index, npcType);
                         TransformComponent transform =
                                 chunk.getComponent(index, transformType);
                         if (reference == null || !reference.isValid()
@@ -314,8 +314,8 @@ public final class HytaleDirectLiveCoopScanner {
                                 != null)) {
                             continue;
                         }
-                        UUID alias = npc.getUuid();
-                        if (alias == null && uuidType != null) {
+                        UUID alias = null;
+                        if (uuidType != null) {
                             UUIDComponent uuid =
                                     chunk.getComponent(index, uuidType);
                             alias = uuid == null ? null : uuid.getUuid();

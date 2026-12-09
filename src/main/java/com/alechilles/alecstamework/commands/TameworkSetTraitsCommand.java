@@ -12,7 +12,7 @@ import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import javax.annotation.Nonnull;
@@ -29,7 +29,7 @@ public final class TameworkSetTraitsCommand extends AbstractTameworkNpcTargetCom
 
     @Override
     protected void execute(@Nonnull CommandContext commandContext,
-                           @Nonnull NPCEntity npc,
+                           @Nonnull NPCComponent npc,
                            @Nonnull World world,
                            @Nonnull Store<EntityStore> store,
                            @Nonnull Ref<EntityStore> npcRef) {
@@ -39,7 +39,7 @@ public final class TameworkSetTraitsCommand extends AbstractTameworkNpcTargetCom
             commandContext.sender().sendMessage(TameworkTraitCommandSupport.parseErrorMessage(parseResult.errorMessage()));
             return;
         }
-        TameworkCommandTargeting.Candidate candidate = new TameworkCommandTargeting.Candidate(npcRef, npc.getUuid());
+        TameworkCommandTargeting.Candidate candidate = new TameworkCommandTargeting.Candidate(npcRef, TameworkCommandTargeting.npcUuid(store, npcRef));
 
         ComponentType<EntityStore, TameworkTraitsComponent> traitsType = TameworkTraitsComponent.getComponentType();
         if (traitsType == null) {

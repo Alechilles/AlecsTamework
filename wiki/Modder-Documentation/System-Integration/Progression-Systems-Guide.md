@@ -35,8 +35,8 @@ The optional `Alec's Tamework! Examples` pack includes
 the pack and use it as a small working baseline for feed, harvest, breeding,
 and combat XP sources before tuning a real species.
 
-### Avatar-flight XP
-Avatar-flight species can also award companion XP by configuring `TwLevelingConfig.XpSources.Flight` on the original parked source role:
+### Mounted-flight XP
+Mounted-flight species can also award companion XP by configuring `TwLevelingConfig.XpSources.Flight` on the flown companion's own role:
 
 ```json
 "Flight": {
@@ -47,9 +47,9 @@ Avatar-flight species can also award companion XP by configuring `TwLevelingConf
 }
 ```
 
-`Enabled`, `XpPerQualifiedSecond`, `AwardIntervalSeconds`, and `MaxXpPerMinute` are the complete field set. The defaults are inert: flight awards require `Enabled: true`, a positive rate, interval, and cap; the default interval is `10.0` seconds while the default rate and cap are zero. Tamework qualifies only time that the controller reports as active fast flight, so this is independent of distance travelled, input held, or idle time. It accumulates at most `0.25` seconds per server tick and awards completed 10-second batches in the example above. The first award starts a source-anchored 60-second accounting window; the example permits up to `9 XP` in that window, and the allowance resets when the window expires.
+`Enabled`, `XpPerQualifiedSecond`, `AwardIntervalSeconds`, and `MaxXpPerMinute` are the complete field set. The defaults are inert: flight awards require `Enabled: true`, a positive rate, interval, and cap; the default interval is `10.0` seconds while the default rate and cap are zero. Tamework qualifies only time that the controller reports as active fast flight, so this is independent of distance travelled, input held, or idle time. It accumulates at most `0.25` seconds per server tick and awards completed 10-second batches in the example above. The first award starts a 60-second accounting window; the example permits up to `9 XP` in that window, and the allowance resets when the window expires.
 
-The source bucket is `AVATAR_FLIGHT`, which is normal companion XP, not player XP. Awards target the valid parked source companion using its original role's leveling config. A missing, stale, mismatched, or otherwise invalid flight session receives no XP rather than attempting a fallback recipient.
+The source bucket is `MOUNTED_FLIGHT`, which is normal companion XP, not player XP. Awards go to the companion being flown, using its own role's leveling config. A missing, stale, mismatched, or otherwise invalid flight session receives no XP rather than attempting a fallback recipient.
 
 ### 2. Add talents when level-ups should unlock player choices
 Add `TwTalentConfig` after the level curve is stable.
@@ -65,7 +65,7 @@ The optional `Alec's Tamework! Examples` pack includes
 intentionally passive-only and demonstrates health, movement, combat,
 toughness, and harvest-bonus effect keys.
 
-Avatar-flight talent trees can additionally use the six flight effect keys documented in the [TwTalentConfig Reference](/mod/alecs-tamework/twtalentconfig-reference). They are resolved from the parked source companion for a valid flight session; invalid sessions remain neutral.
+Mounted-flight talent trees can additionally use the six flight effect keys documented in the [TwTalentConfig Reference](/mod/alecs-tamework/twtalentconfig-reference). They are read from the companion being flown for a valid flight session; invalid sessions remain neutral.
 
 The in-game talent page presents these nodes as a scrollable branch/tier tree. Keep node names compact, put long explanations in `Description`, and use `RequiresTalentIds[]` for every visible dependency line you expect players to follow.
 

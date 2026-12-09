@@ -7,7 +7,7 @@ import com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset;
 import com.hypixel.hytale.server.core.asset.type.model.config.ModelAttachment;
 import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Collections;
 import java.util.HashMap;
@@ -149,7 +149,7 @@ public final class CompanionModelAttachmentService {
     }
 
     public static boolean applyAttachments(@Nullable Ref<EntityStore> npcRef,
-                                           @Nullable NPCEntity npc,
+                                           @Nullable NPCComponent npc,
                                            @Nullable Store<EntityStore> store,
                                            @Nullable Map<String, String> attachmentSelections) {
         if (npcRef == null || !npcRef.isValid() || store == null) {

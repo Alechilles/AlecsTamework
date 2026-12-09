@@ -11,7 +11,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.TransformComponen
 import com.hypixel.hytale.server.core.modules.physics.util.PhysicsMath;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.corecomponents.builders.BuilderBodyMotionBase;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.movement.Steering;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionController;
 import com.hypixel.hytale.server.npc.role.Role;
@@ -50,7 +50,7 @@ public final class BodyMotionTameworkRide extends TameworkBodyMotionBase {
         if (ride == null) {
             return true;
         }
-        NPCEntity npc = componentAccessor.getComponent(ref, NPCEntity.getComponentType());
+        NPCComponent npc = componentAccessor.getComponent(ref, NPCComponent.getComponentType());
         if (npc == null) {
             return true;
         }
@@ -126,7 +126,7 @@ public final class BodyMotionTameworkRide extends TameworkBodyMotionBase {
 
     private void switchController(@Nonnull Ref<EntityStore> ref,
                                   @Nonnull Role role,
-                                  @Nonnull NPCEntity npc,
+                                  @Nonnull NPCComponent npc,
                                   @Nonnull String controller,
                                   @Nonnull ComponentAccessor<EntityStore> componentAccessor) {
         if (controller.isBlank() || isActiveController(role, controller)) {

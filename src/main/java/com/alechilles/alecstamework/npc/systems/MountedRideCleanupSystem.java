@@ -19,7 +19,7 @@ import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.systems.RoleSystems;
 import java.util.Set;
 import java.util.UUID;
@@ -35,7 +35,7 @@ public final class MountedRideCleanupSystem extends EntityTickingSystem<EntitySt
     private final ComponentType<EntityStore, TameworkRideRiderComponent> rideRiderComponentType;
     private final ComponentType<EntityStore, TameworkRideMountComponent> rideMountComponentType;
     private final ComponentType<EntityStore, UUIDComponent> uuidComponentType;
-    private final ComponentType<EntityStore, NPCEntity> npcComponentType;
+    private final ComponentType<EntityStore, NPCComponent> npcComponentType;
     private final ComponentType<EntityStore, TransformComponent> transformComponentType;
     private final ComponentType<EntityStore, DeathComponent> deathComponentType;
     private final Query<EntityStore> query;
@@ -48,7 +48,7 @@ public final class MountedRideCleanupSystem extends EntityTickingSystem<EntitySt
             @Nonnull ComponentType<EntityStore, TameworkRideRiderComponent> rideRiderComponentType,
             @Nonnull ComponentType<EntityStore, TameworkRideMountComponent> rideMountComponentType,
             @Nonnull ComponentType<EntityStore, UUIDComponent> uuidComponentType,
-            @Nonnull ComponentType<EntityStore, NPCEntity> npcComponentType,
+            @Nonnull ComponentType<EntityStore, NPCComponent> npcComponentType,
             @Nonnull ComponentType<EntityStore, TransformComponent> transformComponentType,
             @Nonnull ComponentType<EntityStore, DeathComponent> deathComponentType) {
         this.mountedComponentType = mountedComponentType;
@@ -69,7 +69,7 @@ public final class MountedRideCleanupSystem extends EntityTickingSystem<EntitySt
                      @Nonnull CommandBuffer<EntityStore> commandBuffer) {
         Ref<EntityStore> mountRef = archetypeChunk.getReferenceTo(index);
         TameworkRideMountComponent mount = archetypeChunk.getComponent(index, rideMountComponentType);
-        NPCEntity npc = archetypeChunk.getComponent(index, npcComponentType);
+        NPCComponent npc = archetypeChunk.getComponent(index, npcComponentType);
         if (mountRef == null || mount == null || npc == null) {
             return;
         }
@@ -133,7 +133,7 @@ public final class MountedRideCleanupSystem extends EntityTickingSystem<EntitySt
 
     private void cleanupRide(@Nonnull Ref<EntityStore> mountRef,
                              @Nullable Ref<EntityStore> riderRef,
-                             @Nonnull NPCEntity npc,
+                             @Nonnull NPCComponent npc,
                              @Nonnull TameworkRideMountComponent mount,
                              @Nonnull CommandBuffer<EntityStore> commandBuffer) {
         commandBuffer.run(bufferStore -> {
@@ -180,7 +180,7 @@ public final class MountedRideCleanupSystem extends EntityTickingSystem<EntitySt
     }
 
     private void restoreNpcState(@Nonnull Ref<EntityStore> mountRef,
-                                 @Nonnull NPCEntity npc,
+                                 @Nonnull NPCComponent npc,
                                  @Nonnull TameworkRideMountComponent mount,
                                  @Nonnull Store<EntityStore> store) {
         MountedNpcStateRestorer.restore(

@@ -9,8 +9,9 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.RefSystem;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.RoleDebugFlags;
+import com.hypixel.hytale.server.npc.role.support.DebugSupport;
 import java.util.EnumSet;
 import javax.annotation.Nonnull;
 
@@ -22,9 +23,9 @@ import javax.annotation.Nonnull;
  * the role debug support to reactivate, preserving existing debug selections while restoring live updates.
  */
 public final class NpcDebugDisplayResumeOnLoadSystem extends RefSystem<EntityStore> {
-    private final ComponentType<EntityStore, NPCEntity> npcType;
+    private final ComponentType<EntityStore, NPCComponent> npcType;
 
-    public NpcDebugDisplayResumeOnLoadSystem(ComponentType<EntityStore, NPCEntity> npcType) {
+    public NpcDebugDisplayResumeOnLoadSystem(ComponentType<EntityStore, NPCComponent> npcType) {
         this.npcType = npcType;
     }
 
@@ -36,15 +37,19 @@ public final class NpcDebugDisplayResumeOnLoadSystem extends RefSystem<EntitySto
         if (npcType == null) {
             return;
         }
-        NPCEntity npc = store.getComponent(reference, npcType);
+        NPCComponent npc = store.getComponent(reference, npcType);
         if (npc == null || npc.getRole() == null) {
             return;
         }
-        EnumSet<RoleDebugFlags> flags = npc.getRoleDebugFlags();
+        // 0.8 keeps the flags on the DebugSupport component; NPCComponent#getRoleDebugFlags asserts it exists.
+        if (store.getComponent(reference, DebugSupport.getComponentType()) == null) {
+            return;
+        }
+        EnumSet<RoleDebugFlags> flags = npc.getRoleDebugFlags(reference, store);
         if (flags == null || flags.isEmpty() || !flags.contains(RoleDebugFlags.DisplayState)) {
             return;
         }
-        npc.setRoleDebugFlags(EnumSet.copyOf(flags));
+        npc.setRoleDebugFlags(reference, EnumSet.copyOf(flags), store);
     }
 
     @Override

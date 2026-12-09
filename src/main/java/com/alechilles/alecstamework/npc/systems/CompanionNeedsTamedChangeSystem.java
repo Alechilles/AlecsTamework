@@ -9,7 +9,8 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.RefChangeSystem;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Objects;
 import java.util.UUID;
 import javax.annotation.Nonnull;
@@ -19,13 +20,13 @@ import javax.annotation.Nullable;
 public final class CompanionNeedsTamedChangeSystem
         extends RefChangeSystem<EntityStore, TameworkTamedComponent> {
     private final CompanionNeedsRuntimeRegistry registry;
-    private final ComponentType<EntityStore, NPCEntity> npcType;
+    private final ComponentType<EntityStore, NPCComponent> npcType;
     private final ComponentType<EntityStore, TameworkTamedComponent> tamedType;
     private final Query<EntityStore> query;
 
     public CompanionNeedsTamedChangeSystem(
             @Nonnull CompanionNeedsRuntimeRegistry registry,
-            @Nonnull ComponentType<EntityStore, NPCEntity> npcType,
+            @Nonnull ComponentType<EntityStore, NPCComponent> npcType,
             @Nonnull ComponentType<EntityStore, TameworkTamedComponent> tamedType) {
         this.registry = Objects.requireNonNull(registry, "registry");
         this.npcType = Objects.requireNonNull(npcType, "npcType");
@@ -87,8 +88,12 @@ public final class CompanionNeedsTamedChangeSystem
 
     @Nullable
     private UUID npcId(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
-        NPCEntity npc = store.getComponent(ref, npcType);
-        return npc == null ? null : npc.getUuid();
+        NPCComponent npc = store.getComponent(ref, npcType);
+        if (npc == null) {
+            return null;
+        }
+        UUIDComponent uuidComponent = store.getComponent(ref, UUIDComponent.getComponentType());
+        return uuidComponent != null ? uuidComponent.getUuid() : null;
     }
 
     @Override

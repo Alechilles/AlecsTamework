@@ -20,7 +20,7 @@ import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
 import com.hypixel.hytale.server.core.modules.entity.player.PlayerSystems;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Level;
@@ -35,7 +35,7 @@ public final class MountedRideRiderCleanupSystem extends EntityTickingSystem<Ent
     private final ComponentType<EntityStore, TameworkRideRiderComponent> rideRiderComponentType;
     private final ComponentType<EntityStore, TameworkRideMountComponent> rideMountComponentType;
     private final ComponentType<EntityStore, UUIDComponent> uuidComponentType;
-    private final ComponentType<EntityStore, NPCEntity> npcComponentType;
+    private final ComponentType<EntityStore, NPCComponent> npcComponentType;
     private final ComponentType<EntityStore, DeathComponent> deathComponentType;
     private final Query<EntityStore> query;
     private final Set<Dependency<EntityStore>> dependencies = Set.of(
@@ -48,7 +48,7 @@ public final class MountedRideRiderCleanupSystem extends EntityTickingSystem<Ent
             @Nonnull ComponentType<EntityStore, TameworkRideRiderComponent> rideRiderComponentType,
             @Nonnull ComponentType<EntityStore, TameworkRideMountComponent> rideMountComponentType,
             @Nonnull ComponentType<EntityStore, UUIDComponent> uuidComponentType,
-            @Nonnull ComponentType<EntityStore, NPCEntity> npcComponentType,
+            @Nonnull ComponentType<EntityStore, NPCComponent> npcComponentType,
             @Nonnull ComponentType<EntityStore, DeathComponent> deathComponentType) {
         this.mountedComponentType = mountedComponentType;
         this.rideRiderComponentType = rideRiderComponentType;
@@ -140,7 +140,7 @@ public final class MountedRideRiderCleanupSystem extends EntityTickingSystem<Ent
                 if (riderRef.isValid()) {
                     MountedRideClientAttachment.placeRiderAtMountAnchor(bufferStore, riderRef, mountRef, mount);
                 }
-                NPCEntity npc = bufferStore.getComponent(mountRef, npcComponentType);
+                NPCComponent npc = bufferStore.getComponent(mountRef, npcComponentType);
                 if (npc != null) {
                     restoreNpcState(mountRef, npc, mount, bufferStore);
                 }
@@ -172,7 +172,7 @@ public final class MountedRideRiderCleanupSystem extends EntityTickingSystem<Ent
     }
 
     private void restoreNpcState(@Nonnull Ref<EntityStore> mountRef,
-                                 @Nonnull NPCEntity npc,
+                                 @Nonnull NPCComponent npc,
                                  @Nonnull TameworkRideMountComponent mount,
                                  @Nonnull Store<EntityStore> store) {
         MountedNpcStateRestorer.restore(

@@ -10,6 +10,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.SystemGroup;
 import com.hypixel.hytale.component.query.Query;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageEventSystem;
@@ -18,7 +19,7 @@ import com.hypixel.hytale.server.core.modules.time.WorldTimeResource;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Locale;
 import java.util.UUID;
 import javax.annotation.Nonnull;
@@ -135,8 +136,16 @@ public final class DamageTargetMemorySystem extends DamageEventSystem {
 
     @Nullable
     private UUID resolveNpcUuid(@Nonnull Ref<EntityStore> victimRef, @Nonnull Store<EntityStore> store) {
-        NPCEntity victimNpc = store.getComponent(victimRef, NPCEntity.getComponentType());
-        return victimNpc != null ? victimNpc.getUuid() : null;
+        if (store.getComponent(victimRef, NPCComponent.getComponentType()) == null) {
+            return null;
+        }
+        return entityUuid(victimRef, store);
+    }
+
+    @Nullable
+    private static UUID entityUuid(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        UUIDComponent uuid = store.getComponent(ref, UUIDComponent.getComponentType());
+        return uuid != null ? uuid.getUuid() : null;
     }
 
     @Nullable
@@ -154,10 +163,11 @@ public final class DamageTargetMemorySystem extends DamageEventSystem {
                     nowMs
             );
         }
-        NPCEntity attackerNpc = store.getComponent(attackerRef, NPCEntity.getComponentType());
-        if (attackerNpc != null && attackerNpc.getUuid() != null) {
+        NPCComponent attackerNpc = store.getComponent(attackerRef, NPCComponent.getComponentType());
+        UUID attackerNpcUuid = attackerNpc != null ? entityUuid(attackerRef, store) : null;
+        if (attackerNpcUuid != null) {
             return new DamageTargetMemoryService.RecentAttackerSnapshot(
-                    attackerNpc.getUuid(),
+                    attackerNpcUuid,
                     DamageTargetMemoryService.AttackerKind.NPC,
                     resolveNpcDisplayName(attackerRef, store, attackerNpc),
                     nowMs
@@ -169,14 +179,10 @@ public final class DamageTargetMemorySystem extends DamageEventSystem {
     @Nonnull
     private String resolveNpcDisplayName(@Nonnull Ref<EntityStore> npcRef,
                                          @Nonnull Store<EntityStore> store,
-                                         @Nonnull NPCEntity npc) {
+                                         @Nonnull NPCComponent npc) {
         String componentName = NpcDisplayNameComponentService.resolvePersistentOrRuntimeName(npcRef, store);
         if (!isBlank(componentName)) {
             return componentName;
-        }
-        String legacy = npc.getLegacyDisplayName();
-        if (!isBlank(legacy)) {
-            return legacy;
         }
         String roleId = npc.getRoleName();
         if (isBlank(roleId) && npc.getRoleIndex() >= 0) {

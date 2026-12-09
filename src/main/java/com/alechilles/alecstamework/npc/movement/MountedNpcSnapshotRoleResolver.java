@@ -1,7 +1,7 @@
 package com.alechilles.alecstamework.npc.movement;
 
-import com.alechilles.alecstamework.avatarflight.AvatarFlightSnapshotRoleResolver;
-import com.alechilles.alecstamework.avatarflight.AvatarFlightSourceComponent;
+import com.alechilles.alecstamework.mountedflight.MountedFlightSnapshotRoleResolver;
+import com.alechilles.alecstamework.mountedflight.MountedFlightSourceComponent;
 import com.alechilles.alecstamework.companion.identity.CanonicalCompanionRolePolicy;
 import com.hypixel.hytale.builtin.mounts.NPCMountComponent;
 import com.hypixel.hytale.component.ComponentType;
@@ -19,19 +19,19 @@ public final class MountedNpcSnapshotRoleResolver {
     private MountedNpcSnapshotRoleResolver() {
     }
 
-    /** Resolves avatar-flight and native-mount parking without changing a real live role. */
+    /** Resolves mounted-flight and native-mount parking without changing a real live role. */
     @Nonnull
     public static Resolution resolve(@Nullable String liveRoleId,
                                      @Nonnull Ref<EntityStore> npcRef,
                                      @Nonnull Store<EntityStore> store) {
         String liveRole = clean(liveRoleId);
-        ComponentType<EntityStore, AvatarFlightSourceComponent> sourceType =
-                AvatarFlightSourceComponent.getComponentType();
-        AvatarFlightSourceComponent source = sourceType == null
+        ComponentType<EntityStore, MountedFlightSourceComponent> sourceType =
+                MountedFlightSourceComponent.getComponentType();
+        MountedFlightSourceComponent source = sourceType == null
                 ? null : store.getComponent(npcRef, sourceType);
-        String avatarRole = AvatarFlightSnapshotRoleResolver.resolve(liveRole, source);
-        if (!Objects.equals(liveRole, avatarRole)) {
-            return new Resolution(avatarRole, true);
+        String flightRole = MountedFlightSnapshotRoleResolver.resolve(liveRole, source);
+        if (!Objects.equals(liveRole, flightRole)) {
+            return new Resolution(flightRole, true);
         }
 
         ComponentType<EntityStore, NPCMountComponent> mountType =
@@ -40,14 +40,14 @@ public final class MountedNpcSnapshotRoleResolver {
                 ? null : store.getComponent(npcRef, mountType);
         int originalRoleIndex = mount == null ? -1 : mount.getOriginalRoleIndex();
         return resolveNativeParking(
-                avatarRole,
+                flightRole,
                 originalRoleIndex,
                 MountedNpcSnapshotRoleResolver::registeredRoleId
         );
     }
 
     /**
-     * The NPC's durable role: its live role, or the original role hidden by mount or avatar-flight
+     * The NPC's durable role: its live role, or the original role hidden by mount or mounted-flight
      * parking. Null while parked in Empty_Role with no known original, so callers keep the role
      * they already have instead of recording the parking role.
      */

@@ -10,7 +10,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.RefSystem;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.DisplayNameSupport;
 import javax.annotation.Nonnull;
 
@@ -19,10 +19,10 @@ import javax.annotation.Nonnull;
  */
 public final class NpcNamePersistenceSystem extends RefSystem<EntityStore> {
     private final ComponentType<EntityStore, TameworkNpcNameComponent> nameType;
-    private final ComponentType<EntityStore, NPCEntity> npcType;
+    private final ComponentType<EntityStore, NPCComponent> npcType;
 
     public NpcNamePersistenceSystem(ComponentType<EntityStore, TameworkNpcNameComponent> nameType,
-                                    ComponentType<EntityStore, NPCEntity> npcType) {
+                                    ComponentType<EntityStore, NPCComponent> npcType) {
         this.nameType = nameType;
         this.npcType = npcType;
     }

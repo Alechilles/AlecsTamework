@@ -162,15 +162,15 @@ config assets reapplies the active `TwDebugConfig` defaults.
 | `NeedsTelemetry` | `/tw debug telemetry needs [on\|off]` |
 | `Harvest` | `/tw debug log harvest [on\|off]` |
 | `FlyingCompanion` | `/tw debug log companion flight [on\|off]` |
-| `AvatarFlight` | `/tw debug log avatar-flight [on\|off]` |
+| `MountedFlight` | `/tw debug log mounted-flight [on\|off]` |
 | `RespawnTrace` | `/tw debug log respawn-trace [on\|off]` |
 
 `Spawner` also seeds `/tw debug log spawner-location [on|off]`, which can be
 changed independently at runtime. `DespawnRoleFilter` selects a role by name;
 `all` or `clear` removes that filter.
 
-`AvatarFlight` controls diagnostic logging. Controller tick logs also require
-`Debug.LogControllerTicks` in the active avatar-flight config. `NeedsTelemetry`
+`MountedFlight` controls mounted-flight diagnostic logging. Its lines also require
+`Debug.LogControllerTicks` in the flight's mounted-flight config. `NeedsTelemetry`
 still requires Tamework telemetry to be enabled.
 
 Additional runtime diagnostics include:
@@ -206,6 +206,8 @@ Additional runtime diagnostics include:
   owner's animals for them, without the owner's confirmation, from the console too. Each change is written to the server log with the admin who
   made it.
 - `/tw debug avatar input [on|off|status]`
+- `/tw debug avatar dragon-flight status | off | inputprobe [on|off|toggle|status]`: reports the caller's mounted
+  flight, ends it through the normal cleanup, or switches the caller's input probe
 - `/tw debug avatar player-model unsafe [ModelId] [scale] | reset | status`
 
 `/tw debug log respawn-trace` logs the stored and normalized health and needs values,

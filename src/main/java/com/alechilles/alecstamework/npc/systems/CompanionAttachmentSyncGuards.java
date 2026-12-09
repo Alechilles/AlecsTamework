@@ -6,7 +6,7 @@ import com.alechilles.alecstamework.npc.actions.HarvestAlarmTimeBasis;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.util.Alarm;
 import java.time.Instant;
 import javax.annotation.Nullable;
@@ -21,7 +21,7 @@ final class CompanionAttachmentSyncGuards {
     }
 
     static boolean shouldDeferForHarvestCooldown(@Nullable Ref<EntityStore> npcRef,
-                                                 @Nullable NPCEntity npc,
+                                                 @Nullable NPCComponent npc,
                                                  @Nullable Store<EntityStore> store) {
         if (npcRef == null || !npcRef.isValid() || npc == null) {
             return false;

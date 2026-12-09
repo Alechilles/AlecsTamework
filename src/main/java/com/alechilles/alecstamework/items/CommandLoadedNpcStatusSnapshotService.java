@@ -39,12 +39,13 @@ import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.asset.type.item.config.Item;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatMap;
 import com.hypixel.hytale.server.core.modules.entitystats.EntityStatValue;
 import com.hypixel.hytale.server.core.modules.entitystats.asset.EntityStatType;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.builtin.mounts.MountedComponent;
 import java.util.ArrayList;
 import java.util.List;
@@ -94,14 +95,16 @@ public final class CommandLoadedNpcStatusSnapshotService {
         if (npcRef == null || !npcRef.isValid() || store == null) {
             return null;
         }
-        NPCEntity npc = safeGetComponent(store, npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = safeGetComponent(store, npcRef, NPCComponent.getComponentType());
         if (npc == null) {
             return null;
         }
         SnapshotOptions resolvedOptions = options != null ? options : SnapshotOptions.linkedPanel();
         String language = player != null && player.getPlayerRef() != null ? player.getPlayerRef().getLanguage() : null;
-        NpcStatusContext resolvedContext = context != null ? context : NpcStatusContext.empty(npc.getUuid());
-        UUID npcUuid = resolvedContext.npcUuid() != null ? resolvedContext.npcUuid() : npc.getUuid();
+        UUIDComponent uuidComponent = safeGetComponent(store, npcRef, UUIDComponent.getComponentType());
+        UUID componentUuid = uuidComponent != null ? uuidComponent.getUuid() : null;
+        NpcStatusContext resolvedContext = context != null ? context : NpcStatusContext.empty(componentUuid);
+        UUID npcUuid = resolvedContext.npcUuid() != null ? resolvedContext.npcUuid() : componentUuid;
         MountedNpcSnapshotRoleResolver.Resolution roleResolution =
                 resolveSpeciesRole(npcRef, store, npc, resolvedContext.cachedRoleId());
         String resolvedRoleId = normalize(roleResolution.roleId());
@@ -916,7 +919,7 @@ public final class CommandLoadedNpcStatusSnapshotService {
     private MountedNpcSnapshotRoleResolver.Resolution resolveSpeciesRole(
             Ref<EntityStore> npcRef,
             Store<EntityStore> store,
-            NPCEntity npc,
+            NPCComponent npc,
             @Nullable String fallbackRoleId
     ) {
         String liveRoleId = firstNonBlank(

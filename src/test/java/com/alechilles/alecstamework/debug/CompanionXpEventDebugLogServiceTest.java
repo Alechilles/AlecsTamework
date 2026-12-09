@@ -98,7 +98,7 @@ class CompanionXpEventDebugLogServiceTest {
     }
 
     @Test
-    void enabledServiceLabelsAvatarFlightXpEvents() {
+    void enabledServiceLabelsMountedFlightXpEvents() {
         TameworkEventBus bus = new TameworkEventBus(null);
         CompanionProgressionSignalBus signals = new CompanionProgressionSignalBus();
         List<String> logs = new ArrayList<>();
@@ -109,10 +109,10 @@ class CompanionXpEventDebugLogServiceTest {
         );
 
         assertTrue(service.setEnabled(true));
-        CompanionProgressionSignalTestSupport.publish(signals, event(CompanionXpSource.AVATAR_FLIGHT, 1.5));
+        CompanionProgressionSignalTestSupport.publish(signals, event(CompanionXpSource.MOUNTED_FLIGHT, 1.5));
 
         assertEquals(1L, service.getEventCount());
-        assertTrue(logs.stream().anyMatch(line -> line.contains("source=AVATAR_FLIGHT")));
+        assertTrue(logs.stream().anyMatch(line -> line.contains("source=MOUNTED_FLIGHT")));
     }
 
     @Test

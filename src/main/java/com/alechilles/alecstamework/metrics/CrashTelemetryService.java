@@ -38,6 +38,7 @@ import java.util.stream.Stream;
 public final class CrashTelemetryService {
 
     private static final String TAMEWORK_PROJECT_ID = "alecs-tamework";
+    private static final String TAMEWORK_DISPLAY_NAME = "Alec's Tamework!";
     private static final String LEGACY_SETTINGS_FILE_NAME = "crash-telemetry.json";
 
     private final EmbeddedRuntime telemetry;
@@ -65,7 +66,7 @@ public final class CrashTelemetryService {
                 TameworkSettingsStore.loadGlobalSettings(globalSettingsPath, logger);
         boolean telemetryEnabled = settings.telemetryEnabled();
         boolean breadcrumbsEnabled = settings.telemetryBreadcrumbsEnabled();
-        EmbeddedTelemetryService embeddedTelemetry = EmbeddedTelemetryBootstrap.bootstrap(plugin);
+        EmbeddedTelemetryService embeddedTelemetry = bootstrapEmbeddedTelemetry(plugin, logger);
         CrashTelemetryService service = new CrashTelemetryService(
                 telemetryEnabled,
                 breadcrumbsEnabled,
@@ -78,6 +79,28 @@ public final class CrashTelemetryService {
                 logger
         );
         return service;
+    }
+
+    /**
+     * Telemetry is optional. A bundled runtime built for another server version can fail to link, for example
+     * when the server removed a field it uses. Tamework must still start, so that failure disables telemetry
+     * for the session instead of aborting plugin start.
+     */
+    @Nonnull
+    private static EmbeddedTelemetryService bootstrapEmbeddedTelemetry(@Nonnull Tamework plugin,
+                                                                       @Nonnull HytaleLogger logger) {
+        try {
+            return EmbeddedTelemetryBootstrap.bootstrap(plugin);
+        } catch (LinkageError | RuntimeException failure) {
+            logger.at(Level.WARNING).withCause(failure).log(
+                    "Embedded telemetry runtime failed to start; telemetry is disabled for this session.");
+            return EmbeddedTelemetryService.disabled(
+                    TAMEWORK_PROJECT_ID,
+                    TAMEWORK_DISPLAY_NAME,
+                    logger,
+                    "Embedded telemetry runtime failed to start: " + failure
+            );
+        }
     }
 
     CrashTelemetryService(boolean enabled,

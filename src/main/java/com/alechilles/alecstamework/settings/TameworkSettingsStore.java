@@ -252,8 +252,8 @@ public final class TameworkSettingsStore {
         document.commandPanel = new CommandPanelSection();
         document.commandPanel.cardsPerPage = clampCommandPanelCardsPerPage(snapshot.commandPanelCardsPerPage());
 
-        document.avatarFlight = new AvatarFlightSection();
-        document.avatarFlight.unlimitedVigour = snapshot.avatarFlightUnlimitedVigour();
+        document.mountedFlight = new MountedFlightSection();
+        document.mountedFlight.unlimitedVigour = snapshot.mountedFlightUnlimitedVigour();
 
         document.telemetry = new TelemetrySection();
         document.telemetry.enabled = snapshot.telemetryEnabled();
@@ -478,8 +478,8 @@ public final class TameworkSettingsStore {
         document.commandPanel = new CommandPanelSection();
         document.commandPanel.cardsPerPage = 50;
 
-        document.avatarFlight = new AvatarFlightSection();
-        document.avatarFlight.unlimitedVigour = false;
+        document.mountedFlight = new MountedFlightSection();
+        document.mountedFlight.unlimitedVigour = false;
 
         document.telemetry = new TelemetrySection();
         document.telemetry.enabled = true;
@@ -647,7 +647,7 @@ public final class TameworkSettingsStore {
         TravelSection travel = document.travel;
         CommandPanelSection commandPanel = document.commandPanel;
         TelemetrySection telemetry = document.telemetry;
-        AvatarFlightSection avatarFlight = document.avatarFlight;
+        MountedFlightSection mountedFlight = document.mountedFlight;
 
         return new GlobalOverrides(
                 population != null ? population.limitPerPlayerOwnedTotal : null,
@@ -714,7 +714,7 @@ public final class TameworkSettingsStore {
                 commandPanel != null ? commandPanel.cardsPerPage : null,
                 ownershipCapture != null ? trimToNull(ownershipCapture.captureItemOwnership) : null,
                 population != null ? population.limitPerPlayerDeployedTotal : null,
-                avatarFlight != null ? avatarFlight.unlimitedVigour : null,
+                mountedFlight != null ? mountedFlight.unlimitedVigour : null,
                 ownershipDamageProtection != null
                         ? ownershipDamageProtection.blockNonOwnerPlayerDamage
                         : null,
@@ -877,7 +877,7 @@ public final class TameworkSettingsStore {
                                           boolean animalOldAgeDeathEnabled,
                                           int commandPanelCardsPerPage,
                                          int populationLimitPerPlayerDeployedTotal,
-                                         boolean avatarFlightUnlimitedVigour,
+                                         boolean mountedFlightUnlimitedVigour,
                                          boolean blockNonOwnerPlayerDamage,
                                          boolean sharingEnabled,
                                          @Nonnull String sharingHighestLevel,
@@ -925,7 +925,7 @@ public final class TameworkSettingsStore {
                                       boolean animalOldAgeDeathEnabled,
                                       int commandPanelCardsPerPage,
                                       int populationLimitPerPlayerDeployedTotal,
-                                      boolean avatarFlightUnlimitedVigour,
+                                      boolean mountedFlightUnlimitedVigour,
                                       boolean blockNonOwnerPlayerDamage,
                                       boolean sharingEnabled,
                                       @Nonnull String sharingHighestLevel) {
@@ -944,7 +944,7 @@ public final class TameworkSettingsStore {
                 traitsEnabled, levelingEnabled, talentsEnabled, reviveSystemEnabled,
                 recallTeleportingEnabled, telemetryEnabled, telemetryBreadcrumbsEnabled,
                 animalAgingMode, animalOldAgeDeathEnabled, commandPanelCardsPerPage,
-                populationLimitPerPlayerDeployedTotal, avatarFlightUnlimitedVigour,
+                populationLimitPerPlayerDeployedTotal, mountedFlightUnlimitedVigour,
                 blockNonOwnerPlayerDamage, sharingEnabled, sharingHighestLevel,
                 ClaimModChoice.AUTOMATIC.toConfigValue());
         }
@@ -991,7 +991,7 @@ public final class TameworkSettingsStore {
                                       boolean animalOldAgeDeathEnabled,
                                       int commandPanelCardsPerPage,
                                       int populationLimitPerPlayerDeployedTotal,
-                                      boolean avatarFlightUnlimitedVigour,
+                                      boolean mountedFlightUnlimitedVigour,
                                       boolean blockNonOwnerPlayerDamage) {
             this(populationLimitPerPlayerOwnedTotal, populationPerPlayerLimitScope,
                     simpleClaimsEnabled, simpleClaimsLimitPerClaimChunk,
@@ -1008,7 +1008,7 @@ public final class TameworkSettingsStore {
                     levelingEnabled, talentsEnabled, reviveSystemEnabled, recallTeleportingEnabled,
                     telemetryEnabled, telemetryBreadcrumbsEnabled, animalAgingMode,
                     animalOldAgeDeathEnabled, commandPanelCardsPerPage,
-                    populationLimitPerPlayerDeployedTotal, avatarFlightUnlimitedVigour,
+                    populationLimitPerPlayerDeployedTotal, mountedFlightUnlimitedVigour,
                     blockNonOwnerPlayerDamage, true, AccessLevel.MANAGER.name());
         }
 
@@ -1054,7 +1054,7 @@ public final class TameworkSettingsStore {
                                       boolean animalOldAgeDeathEnabled,
                                       int commandPanelCardsPerPage,
                                       int populationLimitPerPlayerDeployedTotal,
-                                      boolean avatarFlightUnlimitedVigour) {
+                                      boolean mountedFlightUnlimitedVigour) {
             this(populationLimitPerPlayerOwnedTotal, populationPerPlayerLimitScope,
                     simpleClaimsEnabled, simpleClaimsLimitPerClaimChunk,
                     simpleClaimsLimitPerClaimTotal, simpleClaimsBreedingRequiresClaim,
@@ -1070,7 +1070,7 @@ public final class TameworkSettingsStore {
                     levelingEnabled, talentsEnabled, reviveSystemEnabled, recallTeleportingEnabled,
                     telemetryEnabled, telemetryBreadcrumbsEnabled, animalAgingMode,
                     animalOldAgeDeathEnabled, commandPanelCardsPerPage,
-                    populationLimitPerPlayerDeployedTotal, avatarFlightUnlimitedVigour, false);
+                    populationLimitPerPlayerDeployedTotal, mountedFlightUnlimitedVigour, false);
         }
 
         /** Compatibility constructor for callers compiled before the unlimited flight Vigour setting: Vigour stays limited. */
@@ -1455,7 +1455,7 @@ public final class TameworkSettingsStore {
                                    @Nullable Integer commandPanelCardsPerPage,
                                    @Nullable String captureItemOwnership,
                                   @Nullable Integer populationLimitPerPlayerDeployedTotal,
-                                  @Nullable Boolean avatarFlightUnlimitedVigour,
+                                  @Nullable Boolean mountedFlightUnlimitedVigour,
                                   @Nullable Boolean blockNonOwnerPlayerDamage,
                                   @Nullable Boolean sharingEnabled,
                                   @Nullable String sharingHighestLevel,
@@ -1505,7 +1505,7 @@ public final class TameworkSettingsStore {
                                @Nullable Integer commandPanelCardsPerPage,
                                @Nullable String captureItemOwnership,
                                @Nullable Integer populationLimitPerPlayerDeployedTotal,
-                               @Nullable Boolean avatarFlightUnlimitedVigour,
+                               @Nullable Boolean mountedFlightUnlimitedVigour,
                                @Nullable Boolean blockNonOwnerPlayerDamage,
                                @Nullable Boolean sharingEnabled,
                                @Nullable String sharingHighestLevel) {
@@ -1525,7 +1525,7 @@ public final class TameworkSettingsStore {
                 recallTeleportingEnabled, telemetryEnabled, telemetryBreadcrumbsEnabled,
                 animalAgingMode, animalOldAgeDeathEnabled, commandPanelCardsPerPage,
                 captureItemOwnership, populationLimitPerPlayerDeployedTotal,
-                avatarFlightUnlimitedVigour, blockNonOwnerPlayerDamage, sharingEnabled,
+                mountedFlightUnlimitedVigour, blockNonOwnerPlayerDamage, sharingEnabled,
                 sharingHighestLevel, null);
         }
 
@@ -1573,7 +1573,7 @@ public final class TameworkSettingsStore {
                                @Nullable Integer commandPanelCardsPerPage,
                                @Nullable String captureItemOwnership,
                                @Nullable Integer populationLimitPerPlayerDeployedTotal,
-                               @Nullable Boolean avatarFlightUnlimitedVigour,
+                               @Nullable Boolean mountedFlightUnlimitedVigour,
                                @Nullable Boolean blockNonOwnerPlayerDamage) {
             this(populationLimitPerPlayerOwnedTotal, populationPerPlayerLimitScope,
                     simpleClaimsEnabled, simpleClaimsLimitPerClaimChunk,
@@ -1591,7 +1591,7 @@ public final class TameworkSettingsStore {
                     recallTeleportingEnabled, telemetryEnabled, telemetryBreadcrumbsEnabled,
                     animalAgingMode, animalOldAgeDeathEnabled, commandPanelCardsPerPage,
                     captureItemOwnership, populationLimitPerPlayerDeployedTotal,
-                    avatarFlightUnlimitedVigour, blockNonOwnerPlayerDamage, null, null);
+                    mountedFlightUnlimitedVigour, blockNonOwnerPlayerDamage, null, null);
         }
 
         /** Compatibility constructor for callers compiled before the non-owner player damage setting. */
@@ -1638,7 +1638,7 @@ public final class TameworkSettingsStore {
                                @Nullable Integer commandPanelCardsPerPage,
                                @Nullable String captureItemOwnership,
                                @Nullable Integer populationLimitPerPlayerDeployedTotal,
-                               @Nullable Boolean avatarFlightUnlimitedVigour) {
+                               @Nullable Boolean mountedFlightUnlimitedVigour) {
             this(populationLimitPerPlayerOwnedTotal, populationPerPlayerLimitScope,
                     simpleClaimsEnabled, simpleClaimsLimitPerClaimChunk,
                     simpleClaimsLimitPerClaimTotal, simpleClaimsBreedingRequiresClaim,
@@ -1655,7 +1655,7 @@ public final class TameworkSettingsStore {
                     recallTeleportingEnabled, telemetryEnabled, telemetryBreadcrumbsEnabled,
                     animalAgingMode, animalOldAgeDeathEnabled, commandPanelCardsPerPage,
                     captureItemOwnership, populationLimitPerPlayerDeployedTotal,
-                    avatarFlightUnlimitedVigour, null);
+                    mountedFlightUnlimitedVigour, null);
         }
 
         /** Compatibility constructor for callers compiled before the unlimited flight Vigour setting. */
@@ -2001,7 +2001,7 @@ public final class TameworkSettingsStore {
         private ReviveSection revive;
         private TravelSection travel;
         private CommandPanelSection commandPanel;
-        private AvatarFlightSection avatarFlight;
+        private MountedFlightSection mountedFlight;
         private TelemetrySection telemetry;
     }
 
@@ -2121,8 +2121,8 @@ public final class TameworkSettingsStore {
         private Integer cardsPerPage;
     }
 
-    private static final class AvatarFlightSection {
-        /** True makes avatar-flight launches, flaps and boosts cost no Vigour. Absent = false. */
+    private static final class MountedFlightSection {
+        /** True makes mounted-flight launches, flaps and boosts cost no Vigour. Absent = false. */
         private Boolean unlimitedVigour;
     }
 

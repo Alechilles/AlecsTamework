@@ -24,7 +24,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.TransformComponen
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -272,7 +272,7 @@ final class CommandLinkedNpcLocateService {
         if (world != null && store != null) {
             Ref<EntityStore> npcRef = world.getEntityRef(npcUuid);
             if (npcRef != null && npcRef.isValid()) {
-                NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+                NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
                 TransformComponent transform = store.getComponent(npcRef, TransformComponent.getComponentType());
                 if (npc != null && transform != null) {
                     return new LocationReport(

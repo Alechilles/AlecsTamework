@@ -7,7 +7,7 @@ import com.alechilles.alecstamework.npc.progression.CompanionLifeStageService;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.UUID;
 import java.util.function.Consumer;
 import javax.annotation.Nonnull;
@@ -109,7 +109,7 @@ final class BreedingOffspringPostSpawnService {
 
     record Request(
             @Nonnull Ref<EntityStore> childRef,
-            @Nonnull NPCEntity childNpc,
+            @Nonnull NPCComponent childNpc,
             @Nonnull Ref<EntityStore> parentARef,
             @Nonnull Ref<EntityStore> parentBRef,
             @Nonnull Store<EntityStore> store,

@@ -13,7 +13,8 @@ import com.hypixel.hytale.component.system.tick.TickingSystem;
 import com.hypixel.hytale.server.core.asset.type.model.config.Model;
 import com.hypixel.hytale.server.core.modules.entity.component.ModelComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -41,7 +42,7 @@ public final class CompanionAttachmentSyncSystem extends TickingSystem<EntitySto
         }
         tickState.nextSweepAtMs = nowMs + SWEEP_INTERVAL_MS;
 
-        ComponentType<EntityStore, NPCEntity> npcType = NPCEntity.getComponentType();
+        ComponentType<EntityStore, NPCComponent> npcType = NPCComponent.getComponentType();
         ComponentType<EntityStore, TameworkAttachmentsComponent> attachmentsType =
                 TameworkAttachmentsComponent.getComponentType();
         if (npcType == null || attachmentsType == null) {
@@ -58,13 +59,16 @@ public final class CompanionAttachmentSyncSystem extends TickingSystem<EntitySto
                     int size = chunk.size();
                     for (int i = 0; i < size; i++) {
                         Ref<EntityStore> ref = chunk.getReferenceTo(i);
-                        NPCEntity npc = chunk.getComponent(i, npcType);
+                        NPCComponent npc = chunk.getComponent(i, npcType);
                         TameworkAttachmentsComponent attachments = chunk.getComponent(i, attachmentsType);
                         if (ref == null || !ref.isValid() || attachments == null || attachments.getAttachmentIds().isEmpty()) {
                             continue;
                         }
-                        if (npc != null && npc.getUuid() != null) {
-                            activeNpcIds.add(npc.getUuid());
+                        UUIDComponent uuidComponent = npc != null
+                                ? chunk.getComponent(i, UUIDComponent.getComponentType())
+                                : null;
+                        if (uuidComponent != null && uuidComponent.getUuid() != null) {
+                            activeNpcIds.add(uuidComponent.getUuid());
                         }
                         candidates.add(ref);
                     }
@@ -75,7 +79,7 @@ public final class CompanionAttachmentSyncSystem extends TickingSystem<EntitySto
             if (ref == null || !ref.isValid()) {
                 continue;
             }
-            NPCEntity npc = store.getComponent(ref, npcType);
+            NPCComponent npc = store.getComponent(ref, npcType);
             if (CompanionAttachmentSyncGuards.shouldDeferForHarvestCooldown(ref, npc, store)) {
                 continue;
             }
@@ -100,9 +104,12 @@ public final class CompanionAttachmentSyncSystem extends TickingSystem<EntitySto
     @Nullable
     private static AttachmentSyncFingerprint buildFingerprint(@Nonnull Ref<EntityStore> ref,
                                                              @Nonnull Store<EntityStore> store,
-                                                             @Nullable NPCEntity npc,
+                                                             @Nullable NPCComponent npc,
                                                              @Nullable TameworkAttachmentsComponent attachments) {
-        UUID npcUuid = npc != null ? npc.getUuid() : null;
+        UUIDComponent uuidComponent = npc != null
+                ? store.getComponent(ref, UUIDComponent.getComponentType())
+                : null;
+        UUID npcUuid = uuidComponent != null ? uuidComponent.getUuid() : null;
         if (npcUuid == null || attachments == null || attachments.getAttachmentIds().isEmpty()) {
             return null;
         }

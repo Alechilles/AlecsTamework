@@ -16,8 +16,9 @@ import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.TestEntityComponentStore;
 import com.hypixel.hytale.event.IEventBus;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.util.Map;
@@ -146,10 +147,10 @@ class HusbandryOutcomeAnimalStateTest {
                 TwHappinessConfig.clearRoleCache();
                 store = new TestEntityComponentStore(new EntityStore(null));
                 ref = store.createReference();
-                NPCEntity npc = new NPCEntity();
-                npc.setLegacyUUID(COMPANION_ID);
+                NPCComponent npc = new NPCComponent();
                 npc.setRoleName(roleId);
-                store.put(ref, NPCEntity.getComponentType(), npc);
+                store.put(ref, NPCComponent.getComponentType(), npc);
+                store.put(ref, UUIDComponent.getComponentType(), new UUIDComponent(COMPANION_ID));
                 if (happiness != null) {
                     store.put(ref, type, new TameworkHappinessComponent("test-happiness", happiness,
                             System.currentTimeMillis()));

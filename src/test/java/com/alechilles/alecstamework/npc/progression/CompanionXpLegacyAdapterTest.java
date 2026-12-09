@@ -32,7 +32,7 @@ class CompanionXpLegacyAdapterTest {
                     CompanionXpSource.COMBAT_DAMAGE_DEALT,
                     CompanionXpSource.COMBAT_DAMAGE_TAKEN,
                     CompanionXpSource.CUSTOM,
-                    CompanionXpSource.AVATAR_FLIGHT,
+                    CompanionXpSource.MOUNTED_FLIGHT,
                     CompanionXpSource.SUMMONED)) {
                 signals.publish(transition(source, index++));
             }
@@ -48,7 +48,7 @@ class CompanionXpLegacyAdapterTest {
                     CompanionXpSource.COMBAT_DAMAGE_DEALT,
                     CompanionXpSource.COMBAT_DAMAGE_TAKEN,
                     CompanionXpSource.CUSTOM,
-                    CompanionXpSource.AVATAR_FLIGHT,
+                    CompanionXpSource.MOUNTED_FLIGHT,
                     CompanionXpSource.SUMMONED).get(index);
             assertEquals(NPC, event.npcUuid());
             assertEquals(OWNER, event.ownerUuid());

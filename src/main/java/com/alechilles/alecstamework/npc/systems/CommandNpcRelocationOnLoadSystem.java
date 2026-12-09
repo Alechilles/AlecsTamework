@@ -12,7 +12,8 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.RefSystem;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
@@ -37,7 +38,7 @@ public final class CommandNpcRelocationOnLoadSystem extends RefSystem<EntityStor
 
     private final CommandNpcRelocationService relocationService;
     private final CommandLinkedNpcStateSnapshotService stateSnapshotService;
-    private final ComponentType<EntityStore, NPCEntity> npcType;
+    private final ComponentType<EntityStore, NPCComponent> npcType;
 
     public CommandNpcRelocationOnLoadSystem(
             CommandNpcRelocationService relocationService,
@@ -45,7 +46,7 @@ public final class CommandNpcRelocationOnLoadSystem extends RefSystem<EntityStor
     ) {
         this.relocationService = relocationService;
         this.stateSnapshotService = stateSnapshotService;
-        this.npcType = NPCEntity.getComponentType();
+        this.npcType = NPCComponent.getComponentType();
     }
 
     @Override
@@ -83,8 +84,12 @@ public final class CommandNpcRelocationOnLoadSystem extends RefSystem<EntityStor
 
     @Nullable
     private UUID resolveNpcUuid(@Nonnull Ref<EntityStore> reference, @Nonnull Store<EntityStore> store) {
-        NPCEntity npc = store.getComponent(reference, NPCEntity.getComponentType());
-        return npc != null ? npc.getUuid() : null;
+        NPCComponent npc = store.getComponent(reference, NPCComponent.getComponentType());
+        if (npc == null) {
+            return null;
+        }
+        UUIDComponent uuidComponent = store.getComponent(reference, UUIDComponent.getComponentType());
+        return uuidComponent != null ? uuidComponent.getUuid() : null;
     }
 
     @Override
@@ -96,7 +101,7 @@ public final class CommandNpcRelocationOnLoadSystem extends RefSystem<EntityStor
         if (reference == null || !reference.isValid() || store == null) {
             return;
         }
-        NPCEntity npc = store.getComponent(reference, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(reference, NPCComponent.getComponentType());
         if (npc == null) {
             return;
         }

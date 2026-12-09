@@ -77,8 +77,8 @@ public final class TameworkSettingsResolver {
                 resolveNonNegativeInt(values.populationLimitPerPlayerDeployedTotal(),
                         defaults.populationLimitPerPlayerDeployedTotal() != null
                                 ? defaults.populationLimitPerPlayerDeployedTotal() : 0),
-                resolveBoolean(values.avatarFlightUnlimitedVigour(),
-                        Boolean.TRUE.equals(defaults.avatarFlightUnlimitedVigour())),
+                resolveBoolean(values.mountedFlightUnlimitedVigour(),
+                        Boolean.TRUE.equals(defaults.mountedFlightUnlimitedVigour())),
                 resolveBoolean(values.blockNonOwnerPlayerDamage(),
                         Boolean.TRUE.equals(defaults.blockNonOwnerPlayerDamage())),
                 resolveBoolean(values.sharingEnabled(), !Boolean.FALSE.equals(defaults.sharingEnabled())),

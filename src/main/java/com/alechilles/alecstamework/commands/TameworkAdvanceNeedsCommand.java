@@ -9,7 +9,7 @@ import com.hypixel.hytale.server.core.command.system.arguments.system.RequiredAr
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.commands.NPCMultiSelectCommandBase;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Locale;
 import javax.annotation.Nonnull;
 
@@ -31,7 +31,7 @@ public final class TameworkAdvanceNeedsCommand extends NPCMultiSelectCommandBase
     }
 
     @Override
-    protected void execute(@Nonnull CommandContext context, @Nonnull NPCEntity npc, @Nonnull World world,
+    protected void execute(@Nonnull CommandContext context, @Nonnull NPCComponent npc, @Nonnull World world,
                            @Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> npcRef) {
         double seconds = secondsArg.get(context);
         if (!Double.isFinite(seconds) || seconds <= 0.0 || seconds > MAX_SECONDS) {
@@ -45,11 +45,11 @@ public final class TameworkAdvanceNeedsCommand extends NPCMultiSelectCommandBase
                         npcRef, store, needsContext.roleId(), Math.round(seconds * 1000.0));
         if (result == null) {
             context.sendMessage(Message.translation("server.tamework.commands.setHunger.no.enabled.needs.config.resolved.for.npc")
-                    .param("0", String.valueOf(npc.getUuid())));
+                    .param("0", String.valueOf(TameworkCommandTargeting.npcUuid(store, npcRef))));
             return;
         }
         context.sendMessage(Message.translation("server.tamework.commands.advanceNeeds.advanced.needs.for.npc")
-                .param("0", String.valueOf(npc.getUuid()))
+                .param("0", String.valueOf(TameworkCommandTargeting.npcUuid(store, npcRef)))
                 .param("1", format(result.requestedMs() / 1000.0))
                 .param("2", format(result.countedMs() / 1000.0))
                 .param("3", format(result.hungerBefore()))

@@ -13,7 +13,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport;
 import java.util.ArrayList;
@@ -51,7 +51,7 @@ final class CommandLinkPolicyService {
     boolean matchesMembership(MembershipMode membershipMode,
                               boolean requireOwner,
                               Ref<EntityStore> npcRef,
-                              NPCEntity npc,
+                              NPCComponent npc,
                               Ref<EntityStore> playerRef,
                               UUID playerUuid,
                               String toolId,
@@ -95,7 +95,7 @@ final class CommandLinkPolicyService {
         return owner != null ? owner.getOwnerId() : null;
     }
 
-    String resolveRoleId(NPCEntity npc) {
+    String resolveRoleId(NPCComponent npc) {
         if (npc == null) {
             return null;
         }
@@ -238,7 +238,7 @@ final class CommandLinkPolicyService {
     }
 
     private boolean isMasterTargetedToPlayer(Ref<EntityStore> npcRef,
-                                             NPCEntity npc,
+                                             NPCComponent npc,
                                              Ref<EntityStore> playerRef,
                                              Store<EntityStore> store) {
         Role role = npc != null ? npc.getRole() : null;

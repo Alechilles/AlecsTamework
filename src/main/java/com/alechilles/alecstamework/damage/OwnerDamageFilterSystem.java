@@ -22,7 +22,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.TransformComponen
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageEventSystem;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageModule;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
@@ -44,7 +44,7 @@ public final class OwnerDamageFilterSystem extends DamageEventSystem {
     private final ComponentType<EntityStore, TameworkCommandLinksComponent> linksType;
     private final ComponentType<EntityStore, TameworkNpcNameComponent> npcNameType;
     private final ComponentType<EntityStore, TransformComponent> transformType;
-    private final ComponentType<EntityStore, NPCEntity> npcType;
+    private final ComponentType<EntityStore, NPCComponent> npcType;
     private final HytaleLogger logger;
     private final SimpleClaimsTamedDamagePolicy damagePolicy;
     private final DamageAttackerAttributionResolver attackerAttributionResolver;
@@ -60,7 +60,7 @@ public final class OwnerDamageFilterSystem extends DamageEventSystem {
         this.linksType = TameworkCommandLinksComponent.getComponentType();
         this.npcNameType = TameworkNpcNameComponent.getComponentType();
         this.transformType = TransformComponent.getComponentType();
-        this.npcType = NPCEntity.getComponentType();
+        this.npcType = NPCComponent.getComponentType();
         this.logger = logger;
         this.damagePolicy = damagePolicy;
         this.attackerAttributionResolver = new DamageAttackerAttributionResolver();

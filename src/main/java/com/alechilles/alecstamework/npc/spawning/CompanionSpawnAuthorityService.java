@@ -14,8 +14,8 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.flock.StoredFlock;
 import com.hypixel.hytale.server.npc.components.SpawnBeaconReference;
 import com.hypixel.hytale.server.npc.components.SpawnMarkerReference;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
-import com.hypixel.hytale.server.spawning.beacons.LegacySpawnBeaconEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
+import com.hypixel.hytale.server.spawning.beacons.LegacySpawnBeaconComponent;
 import com.hypixel.hytale.server.spawning.spawnmarkers.SpawnMarkerEntity;
 import java.time.Duration;
 import java.time.Instant;
@@ -194,7 +194,7 @@ public final class CompanionSpawnAuthorityService {
             Store<EntityStore> store,
             @Nullable ComponentType<EntityStore, SpawnBeaconReference>
                     referenceType,
-            @Nullable ComponentType<EntityStore, LegacySpawnBeaconEntity>
+            @Nullable ComponentType<EntityStore, LegacySpawnBeaconComponent>
                     beaconType
     ) {
         if (referenceType == null) {
@@ -207,7 +207,7 @@ public final class CompanionSpawnAuthorityService {
             return false;
         }
         Ref<EntityStore> beaconRef = reference.getReference().getEntity(store);
-        LegacySpawnBeaconEntity beacon = beaconRef == null || beaconType == null
+        LegacySpawnBeaconComponent beacon = beaconRef == null || beaconType == null
                 ? null
                 : store.getComponent(beaconRef, beaconType);
         if (beacon != null && beacon.getSpawnController() != null) {
@@ -229,9 +229,9 @@ public final class CompanionSpawnAuthorityService {
     static boolean disableNpcSpawnState(
             Ref<EntityStore> npcRef,
             Store<EntityStore> store,
-            @Nullable ComponentType<EntityStore, NPCEntity> npcType
+            @Nullable ComponentType<EntityStore, NPCComponent> npcType
     ) {
-        NPCEntity npc = npcType == null
+        NPCComponent npc = npcType == null
                 ? null
                 : store.getComponent(npcRef, npcType);
         if (npc == null) {
@@ -368,20 +368,20 @@ public final class CompanionSpawnAuthorityService {
 
     private record Types(
             ComponentType<EntityStore, UUIDComponent> uuid,
-            ComponentType<EntityStore, NPCEntity> npc,
+            ComponentType<EntityStore, NPCComponent> npc,
             ComponentType<EntityStore, SpawnMarkerReference> markerReference,
             ComponentType<EntityStore, SpawnBeaconReference> beaconReference,
             ComponentType<EntityStore, SpawnMarkerEntity> markerEntity,
-            ComponentType<EntityStore, LegacySpawnBeaconEntity> beaconEntity
+            ComponentType<EntityStore, LegacySpawnBeaconComponent> beaconEntity
     ) {
         private static Types resolve() {
             return new Types(
                     componentType(UUIDComponent::getComponentType),
-                    componentType(NPCEntity::getComponentType),
+                    componentType(NPCComponent::getComponentType),
                     componentType(SpawnMarkerReference::getComponentType),
                     componentType(SpawnBeaconReference::getComponentType),
                     componentType(SpawnMarkerEntity::getComponentType),
-                    componentType(LegacySpawnBeaconEntity::getComponentType)
+                    componentType(LegacySpawnBeaconComponent::getComponentType)
             );
         }
     }

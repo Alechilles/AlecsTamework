@@ -57,7 +57,7 @@ If you are a player looking for gameplay built on Tamework, start with [Alec's A
   backups include them. There is no database.
 
 ## Requirements and Upgrades
-- Tamework 5.0 requires Hytale server 0.6.0 or later.
+- Tamework 6 requires Hytale 0.8 (Update 8). On Hytale 0.7, use Tamework 5.
 - Back up the world's `universe` folder before updating.
 - The first start on a 3.x or 4.x world imports all companion data
   automatically before worlds load. The old database files are only read and

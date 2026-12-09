@@ -7,7 +7,8 @@ import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Locale;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -155,8 +156,11 @@ public final class CompanionGenderService {
     private static double stableGenderRoll(@Nullable Ref<EntityStore> npcRef, @Nullable Store<EntityStore> store) {
         long seed = 0L;
         if (npcRef != null && npcRef.isValid() && store != null) {
-            NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
-            UUID uuid = npc != null ? npc.getUuid() : null;
+            NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
+            UUIDComponent uuidComponent = npc != null
+                    ? store.getComponent(npcRef, UUIDComponent.getComponentType())
+                    : null;
+            UUID uuid = uuidComponent != null ? uuidComponent.getUuid() : null;
             if (uuid != null) {
                 seed = uuid.getMostSignificantBits() ^ Long.rotateLeft(uuid.getLeastSignificantBits(), 17);
             }

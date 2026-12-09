@@ -12,7 +12,7 @@ import com.hypixel.hytale.server.core.command.system.basecommands.AbstractWorldC
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionController;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
@@ -47,7 +47,7 @@ public final class TameworkGetWanderCommand extends AbstractWorldCommand {
         List<Ref<EntityStore>> matches = new ArrayList<>();
         store.forEachChunk(Query.any(), (ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> buffer) -> {
             for (int i = 0; i < chunk.size(); i++) {
-                NPCEntity npc = chunk.getComponent(i, NPCEntity.getComponentType());
+                NPCComponent npc = chunk.getComponent(i, NPCComponent.getComponentType());
                 String roleName = npc != null ? npc.getRoleName() : null;
                 if (roleName != null && roleName.toLowerCase(Locale.ROOT).contains(needle)) {
                     matches.add(chunk.getReferenceTo(i));
@@ -76,7 +76,7 @@ public final class TameworkGetWanderCommand extends AbstractWorldCommand {
         if (!ref.isValid()) {
             return null;
         }
-        NPCEntity npc = store.getComponent(ref, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(ref, NPCComponent.getComponentType());
         TransformComponent transform = store.getComponent(ref, TransformComponent.getComponentType());
         if (npc == null || transform == null) {
             return null;
@@ -91,7 +91,7 @@ public final class TameworkGetWanderCommand extends AbstractWorldCommand {
         double dz = pos.z() - leash.z();
         return String.format(Locale.ROOT,
                 "%s role=%s state=%s pos=%.1f,%.1f,%.1f leash=%.1f,%.1f,%.1f distToLeash=%.1f inWater=%s",
-                npc.getUuid(),
+                TameworkCommandTargeting.npcUuid(store, ref),
                 npc.getRoleName(),
                 state != null && !state.isBlank() ? state : "<unknown>",
                 pos.x(), pos.y(), pos.z(),

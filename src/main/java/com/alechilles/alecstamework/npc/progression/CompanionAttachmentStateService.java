@@ -7,7 +7,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.Set;
@@ -215,7 +215,7 @@ public final class CompanionAttachmentStateService {
     private static void applyResolvedSelections(@Nonnull Ref<EntityStore> npcRef,
                                                 @Nonnull Store<EntityStore> store,
                                                 @Nonnull Map<String, String> attachments) {
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         CompanionModelAttachmentService.applyAttachments(npcRef, npc, store, attachments);
     }
 }

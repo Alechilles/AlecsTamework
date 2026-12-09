@@ -4,7 +4,6 @@ import com.alechilles.alecstamework.Tamework;
 import com.alechilles.alecstamework.metrics.CrashTelemetryDiagnostics;
 import com.alechilles.alecstamework.metrics.CrashTelemetryService;
 import com.alechilles.alecstamework.metrics.TameworkTelemetryEvents;
-import com.hypixel.hytale.server.core.HytaleServer;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.command.system.CommandContext;
 
@@ -13,6 +12,7 @@ import javax.annotation.Nullable;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -107,12 +107,17 @@ public final class TameworkDebugCrashTelemetryCommand extends AbstractTameworkSe
                 thread.setDaemon(true);
                 thread.start();
                 commandContext.sender().sendMessage(Message.translation("server.tamework.commands.debugCrashTelemetry.simulated.uncaught.tamework.crash.dispatched.token").param("0", String.valueOf(token)));
-                if (HytaleServer.SCHEDULED_EXECUTOR != null) {
-                    HytaleServer.SCHEDULED_EXECUTOR.schedule(
+                // Hytale 0.8 removed HytaleServer.SCHEDULED_EXECUTOR; the plugin's task registry
+                // owns delayed tasks now and cancels them on shutdown.
+                try {
+                    plugin.getTaskRegistry().schedule(
                             crashTelemetryService::triggerFlushAsync,
                             1L,
                             TimeUnit.SECONDS
                     );
+                } catch (RejectedExecutionException | IllegalStateException schedulerUnavailable) {
+                    // The plugin is shutting down or the pool has not started: skip the early flush,
+                    // as the old code did when the shared executor was missing.
                 }
             }
         } else if (action != null) {

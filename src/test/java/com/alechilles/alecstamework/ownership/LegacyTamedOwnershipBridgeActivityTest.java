@@ -26,7 +26,7 @@ import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.modules.entity.EntityModule;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
@@ -61,9 +61,9 @@ class LegacyTamedOwnershipBridgeActivityTest {
             try (TestEntityComponentStore store = new TestEntityComponentStore(
                     new EntityStore(null))) {
                 Ref<EntityStore> npcRef = store.createReference();
-                NPCEntity npc = new NPCEntity();
+                NPCComponent npc = new NPCComponent();
                 npc.setRoleName("Tamed_RoleA");
-                store.put(npcRef, NPCEntity.getComponentType(), npc);
+                store.put(npcRef, NPCComponent.getComponentType(), npc);
                 store.put(npcRef, uuidType, new UUIDComponent(companion));
                 Player player = (Player) unsafe().allocateInstance(Player.class);
                 player.setLegacyUUID(owner);
@@ -101,9 +101,9 @@ class LegacyTamedOwnershipBridgeActivityTest {
             try (TestEntityComponentStore store = new TestEntityComponentStore(
                     new EntityStore(null))) {
                 Ref<EntityStore> npcRef = store.createReference();
-                NPCEntity npc = new NPCEntity();
+                NPCComponent npc = new NPCComponent();
                 npc.setRoleName("Tamed_RoleA");
-                store.put(npcRef, NPCEntity.getComponentType(), npc);
+                store.put(npcRef, NPCComponent.getComponentType(), npc);
                 store.put(npcRef, uuidType, new UUIDComponent(UUID.randomUUID()));
 
                 assertTrue(LegacyTamedOwnershipBridge.isClaimableByInteraction(npcRef, store));

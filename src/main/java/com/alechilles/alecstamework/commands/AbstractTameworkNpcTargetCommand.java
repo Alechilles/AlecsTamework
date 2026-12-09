@@ -7,7 +7,7 @@ import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.commands.NPCWorldCommandBase;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import javax.annotation.Nonnull;
 
 /**
@@ -43,9 +43,9 @@ abstract class AbstractTameworkNpcTargetCommand extends NPCWorldCommandBase {
         TameworkCommandTargeting.Candidate candidate = playerRef.getStore() == store
                 ? TameworkCommandTargeting.findTargetNpc(store, playerRef)
                 : null;
-        NPCEntity npc = candidate == null || candidate.ref == null || !candidate.ref.isValid()
+        NPCComponent npc = candidate == null || candidate.ref == null || !candidate.ref.isValid()
                 ? null
-                : store.getComponent(candidate.ref, NPCEntity.getComponentType());
+                : store.getComponent(candidate.ref, NPCComponent.getComponentType());
         if (npc == null) {
             context.sendMessage(Message.translation(noTargetKey));
             return;

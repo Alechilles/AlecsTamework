@@ -11,7 +11,7 @@ import com.hypixel.hytale.server.core.modules.interaction.interaction.CooldownHa
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.SimpleInteraction;
 import javax.annotation.Nonnull;
 
-/** Q boost for a native aquatic mount, independent of held items and avatar flight. */
+/** Q boost for a native aquatic mount, independent of held items and mounted flight. */
 public final class TameworkNativeSwimBoostInteraction extends SimpleInteraction {
     public static final BuilderCodec<TameworkNativeSwimBoostInteraction> CODEC = BuilderCodec.builder(
             TameworkNativeSwimBoostInteraction.class, TameworkNativeSwimBoostInteraction::new,

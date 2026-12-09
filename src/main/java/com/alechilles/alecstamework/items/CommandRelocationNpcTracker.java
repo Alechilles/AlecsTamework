@@ -5,10 +5,11 @@ import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.RemoveReason;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -78,8 +79,10 @@ final class CommandRelocationNpcTracker {
     @Nullable
     private TrackedNpc resolve(@Nullable Ref<EntityStore> reference,
                                @Nullable Store<EntityStore> store) {
-        NPCEntity npc = safeGetComponent(store, reference, NPCEntity.getComponentType());
-        UUID npcUuid = npc != null ? npc.getUuid() : null;
+        NPCComponent npc = safeGetComponent(store, reference, NPCComponent.getComponentType());
+        UUIDComponent uuid = npc != null
+                ? safeGetComponent(store, reference, UUIDComponent.getComponentType()) : null;
+        UUID npcUuid = uuid != null ? uuid.getUuid() : null;
         if (npcUuid == null) {
             return null;
         }

@@ -10,7 +10,8 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 
 import java.util.Locale;
 import java.util.UUID;
@@ -582,8 +583,11 @@ public final class NeedsResourceTargetCacheAdapter {
         if (npcRef == null || store == null || !npcRef.isValid()) {
             return;
         }
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
-        UUID npcUuid = npc == null ? null : npc.getUuid();
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
+        UUIDComponent uuidComponent = npc == null
+                ? null
+                : store.getComponent(npcRef, UUIDComponent.getComponentType());
+        UUID npcUuid = uuidComponent == null ? null : uuidComponent.getUuid();
         releaseTarget(npcUuid, resolveWorldName(store), resourceKind, target);
     }
     static void releaseTarget(@Nullable UUID npcUuid, @Nullable String worldName, @Nullable String resourceKind,
@@ -603,14 +607,18 @@ public final class NeedsResourceTargetCacheAdapter {
         if (npcRef == null || store == null || !npcRef.isValid()) {
             return false;
         }
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
-        if (npc == null || npc.getUuid() == null) {
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
+        UUIDComponent uuidComponent = npc == null
+                ? null
+                : store.getComponent(npcRef, UUIDComponent.getComponentType());
+        UUID npcUuid = uuidComponent == null ? null : uuidComponent.getUuid();
+        if (npcUuid == null) {
             return false;
         }
-        FastConsumeTarget marker = FAST_CONSUME_TARGETS.get(npc.getUuid());
+        FastConsumeTarget marker = FAST_CONSUME_TARGETS.get(npcUuid);
         if (marker == null || nowMs >= marker.expiresAtMs()) {
             if (marker != null) {
-                FAST_CONSUME_TARGETS.remove(npc.getUuid(), marker);
+                FAST_CONSUME_TARGETS.remove(npcUuid, marker);
             }
             return false;
         }

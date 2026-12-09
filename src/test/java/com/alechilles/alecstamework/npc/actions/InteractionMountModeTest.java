@@ -9,13 +9,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Characterizes stable role-parameter routing across every mount implementation. */
 class InteractionMountModeTest {
     @Test
-    void preservesExistingAndAvatarModeMappings() {
+    void preservesExistingAndMountedFlightModeMappings() {
         assertEquals(InteractionMountMode.NATIVE, InteractionMountMode.parse(""));
         assertEquals(InteractionMountMode.TAMEWORK_RIDE, InteractionMountMode.parse("TameworkRide"));
         assertEquals(InteractionMountMode.TAMEWORK_MOUNTED_GLIDE,
                 InteractionMountMode.parse("TameworkMountedGlide"));
-        assertEquals(InteractionMountMode.TAMEWORK_AVATAR_FLIGHT,
-                InteractionMountMode.parse("TameworkAvatarFlight"));
+        assertEquals(InteractionMountMode.TAMEWORK_MOUNTED_FLIGHT,
+                InteractionMountMode.parse("TameworkMountedFlight"));
     }
 
     @Test
@@ -38,7 +38,7 @@ class InteractionMountModeTest {
         dispatcher.dispatch(InteractionMountMode.NATIVE, null);
         dispatcher.dispatch(InteractionMountMode.TAMEWORK_RIDE, null);
         dispatcher.dispatch(InteractionMountMode.TAMEWORK_MOUNTED_GLIDE, null);
-        dispatcher.dispatch(InteractionMountMode.TAMEWORK_AVATAR_FLIGHT, null);
+        dispatcher.dispatch(InteractionMountMode.TAMEWORK_MOUNTED_FLIGHT, null);
 
         assertEquals("NRGA", calls.toString());
     }

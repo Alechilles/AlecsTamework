@@ -46,7 +46,7 @@ public final class CompanionBodyFacts {
         TameworkNpcNameComponent name = get(store, ref, TameworkNpcNameComponent.getComponentType());
         TameworkCommandLinksComponent links = get(store, ref, TameworkCommandLinksComponent.getComponentType());
         String liveRole = CompanionRoleIdResolver.resolveRoleId(ref, store);
-        // Mounting and avatar-flight parking swap the role to Empty_Role; record the real one.
+        // Mounting and mounted-flight parking swap the role to Empty_Role; record the real one.
         String roleId = liveRole == null || liveRole.isBlank() ? CompanionTransitions.UNKNOWN_ROLE
                 : MountedNpcSnapshotRoleResolver.durableRoleId(liveRole, ref, store);
         String displayName = name == null ? null : name.getName();

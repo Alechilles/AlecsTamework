@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import com.alechilles.alecstamework.npc.compat.NpcSupportTestFixture;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderManager;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderSupport;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.RoleStats;
 import com.hypixel.hytale.server.npc.util.expression.ExecutionContext;
@@ -42,7 +42,7 @@ class ActionTameworkHarvestDropActivityTest {
         BuilderActionTameworkHarvestDrop builder = new BuilderActionTameworkHarvestDrop();
         BuilderSupport support = new BuilderSupport(
                 new BuilderManager(),
-                new NPCEntity(),
+                new NPCComponent(),
                 null,
                 new ExecutionContext(),
                 builder,

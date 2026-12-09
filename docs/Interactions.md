@@ -110,15 +110,16 @@ Common fields:
 
 Behavior:
 - Attempts mount via `NPCMountComponent`.
-- Uses mount anchor params.
+- Seats the rider on a node of the NPC's model. Role param `MountAnchorNodeName` names the node and defaults to `Mount-Attachment`, the node vanilla's mount models use. A model with no node of that name seats the rider at the model's origin.
+- Hytale 0.8 takes a node name here and no longer an offset, so `MountAnchorX`, `MountAnchorY` and `MountAnchorZ` do not move the rider of a native or mounted glide mount. To keep an old offset, give the model a node whose rest position, measured from the model's origin, is `(-X, Y, -Z) * 64 / model scale`. The node needs no shape.
 - Hides active custom nameplates while mounted and restores on dismount.
 - Roles can opt into Tamework's beta mounted glide controller by setting role param `MountMode` to `TameworkMountedGlide`. Mounted glide still attaches through `NPCMountComponent`, uses native mount movement while grounded, and applies flight movement to the rider's velocity after jump launch or mid-air mounting.
 - `MountGlideMovementConfig` is optional and defaults to `Mount`. Use a custom movement config only when the role should override normal grounded mount movement.
 - Existing legacy `TameworkMountedGlide` motion controller or body motion entries may remain in older templates for compatibility, but current mounted glide behavior does not require authors to add them.
 - See [Mounted Glide Controller](Mounted-Glide.md) for the full setup and tuning fields.
-- Roles can use transformed-player flight by setting `MountMode` to `TameworkAvatarFlight` and `AvatarFlightConfig` to an enabled config asset id. Prompt and action eligibility both reject missing configs, dead participants, and existing native/ride/glide/avatar mount state.
-- NPC-backed avatar flight hides and parks the same companion entity until dismount. Press F to dismount immediately, including while airborne; airborne normal dismount restores the companion at the current flight position. Grounded back+crouch remains an alternate hold input controlled by `Mounting.RequireGroundedDismount`. Clean disconnects queue normal lifecycle cleanup, missing riders restore through the source watchdog, and server restarts invalidate persisted mount pairs before either side can resume. Forced cleanup also covers death, world transfer, missing sources, disabled configs, and orphaned sessions.
-- See [Avatar Flight](Avatar-Flight.md) for setup, controls, lifecycle behavior, and config fields.
+- Roles can use mounted flight by setting `MountMode` to `TameworkMountedFlight` and `MountedFlightConfig` to an enabled config asset id. Prompt and action eligibility both reject a missing flight model, dead participants, and existing native, ride, glide, or mounted-flight mount state. The player must also hold Flightmaster's Talisman when mounting.
+- In mounted flight the server flies the same companion entity and the player rides it as a passenger. The dismount key (F by default) ends the flight at once, also in the air; a normal dismount in the air restores the companion where it is. Holding back and descend on the ground is an alternate dismount, controlled by `Mounting.DismountHoldMs` and `Mounting.RequireGroundedDismount`. A clean disconnect ends the flight through the normal cleanup, a companion whose rider is gone is restored by the source watchdog, and a server restart makes saved mount pairs stale before either side can resume. Forced cleanup also covers death, world transfer, a missing companion, and orphaned sessions.
+- See [Mounted Flight](Mounted-Flight.md) for setup, controls, lifecycle behavior, and config fields.
 
 ### ModeCycle
 Common fields:

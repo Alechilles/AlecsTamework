@@ -14,7 +14,7 @@ import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.modules.entity.component.Interactable;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -23,12 +23,12 @@ import javax.annotation.Nullable;
  * This prevents cross-store owner refs from crashing vanilla mount cleanup paths.
  */
 public final class MountedOwnerReferenceSanitySystem extends RefSystem<EntityStore> {
-    private final ComponentType<EntityStore, NPCEntity> npcType;
+    private final ComponentType<EntityStore, NPCComponent> npcType;
     private final ComponentType<EntityStore, NPCMountComponent> mountType;
     private final ComponentType<EntityStore, Player> playerType;
     private final ComponentType<EntityStore, Interactable> interactableType;
 
-    public MountedOwnerReferenceSanitySystem(ComponentType<EntityStore, NPCEntity> npcType,
+    public MountedOwnerReferenceSanitySystem(ComponentType<EntityStore, NPCComponent> npcType,
                                              ComponentType<EntityStore, NPCMountComponent> mountType,
                                              ComponentType<EntityStore, Player> playerType,
                                              ComponentType<EntityStore, Interactable> interactableType) {

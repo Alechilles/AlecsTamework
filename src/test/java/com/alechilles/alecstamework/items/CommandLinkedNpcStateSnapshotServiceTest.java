@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Regression coverage for operation-owned projection profile persistence. */
 class CommandLinkedNpcStateSnapshotServiceTest {
     @Test
-    void parkedAvatarFlightSnapshotKeepsOriginalProfilePresentation() {
+    void parkedMountedFlightSnapshotKeepsOriginalProfilePresentation() {
         UUID npcUuid = UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
         CommandLinkedNpcStateSnapshotService.LiveLinkedNpcSnapshot original = snapshot(
                 npcUuid, "Tamed_Dragon_Frost", "Glacier", "Frost Dragon", true);

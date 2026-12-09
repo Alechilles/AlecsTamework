@@ -10,10 +10,12 @@ import com.hypixel.hytale.component.RemoveReason;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.RefSystem;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Objects;
+import java.util.UUID;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -22,13 +24,13 @@ import javax.annotation.Nullable;
  */
 public final class OwnerPopulationEntitySystem extends RefSystem<EntityStore> {
     private final OwnerPopulationLiveIndex index;
-    private final ComponentType<EntityStore, NPCEntity> npcType;
+    private final ComponentType<EntityStore, NPCComponent> npcType;
     private final ComponentType<EntityStore, TameworkOwnerComponent> ownerType;
     private final Query<EntityStore> query;
 
     public OwnerPopulationEntitySystem(
             @Nonnull OwnerPopulationLiveIndex index,
-            @Nonnull ComponentType<EntityStore, NPCEntity> npcType,
+            @Nonnull ComponentType<EntityStore, NPCComponent> npcType,
             @Nonnull ComponentType<EntityStore, TameworkOwnerComponent> ownerType
     ) {
         this.index = Objects.requireNonNull(index, "index");
@@ -50,19 +52,27 @@ public final class OwnerPopulationEntitySystem extends RefSystem<EntityStore> {
                                @Nonnull RemoveReason reason,
                                @Nonnull Store<EntityStore> store,
                                @Nonnull CommandBuffer<EntityStore> commandBuffer) {
-        NPCEntity npc = store.getComponent(reference, npcType);
-        index.remove(npc == null ? null : npc.getUuid());
+        index.remove(npcUuid(reference, store));
     }
 
     private void observe(Ref<EntityStore> reference, Store<EntityStore> store) {
-        NPCEntity npc = store.getComponent(reference, npcType);
         TameworkOwnerComponent owner = store.getComponent(reference, ownerType);
         index.observe(
-                npc == null ? null : npc.getUuid(),
+                npcUuid(reference, store),
                 owner == null ? null : owner.getOwnerId(),
                 worldName(store),
                 CompanionRoleIdResolver.resolveRoleId(reference, store)
         );
+    }
+
+    /** The NPC's UUID, or null when the entity has no NPC component or no UUID component. */
+    @Nullable
+    private UUID npcUuid(Ref<EntityStore> reference, Store<EntityStore> store) {
+        if (store.getComponent(reference, npcType) == null) {
+            return null;
+        }
+        UUIDComponent uuid = store.getComponent(reference, UUIDComponent.getComponentType());
+        return uuid == null ? null : uuid.getUuid();
     }
 
     @Nullable

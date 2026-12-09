@@ -1,6 +1,6 @@
 package com.alechilles.alecstamework.npc.systems;
 
-import com.alechilles.alecstamework.avatarflight.AvatarFlightSourceComponent;
+import com.alechilles.alecstamework.mountedflight.MountedFlightSourceComponent;
 import com.alechilles.alecstamework.npc.components.TameworkLevelingComponent;
 import com.alechilles.alecstamework.npc.components.TameworkMountedGlideComponent;
 import com.alechilles.alecstamework.npc.components.TameworkTalentsComponent;
@@ -34,7 +34,7 @@ final class CompanionMovementSpeedInputFingerprint {
         signature = mix(signature, hasComponent(
                 npcRef, store, TameworkMountedGlideComponent.getComponentType()));
         signature = mix(signature, hasComponent(
-                npcRef, store, AvatarFlightSourceComponent.getComponentType()));
+                npcRef, store, MountedFlightSourceComponent.getComponentType()));
 
         ModelComponent model = store.getComponent(npcRef, ModelComponent.getComponentType());
         Map<String, String> attachments = model == null || model.getModel() == null

@@ -149,7 +149,7 @@ public final class LegacyBodyLocate {
                         .currentNpcUuid(saved.npcUuid())
                         .summary(body.summary())
                         .lastSnapshotAtMs(now);
-                // Mounting and avatar-flight parking swap a body's role to Empty_Role; keep the real one.
+                // Mounting and mounted-flight parking swap a body's role to Empty_Role; keep the real one.
                 if (bodyRole != null && !bodyRole.isBlank() && !"Empty_Role".equalsIgnoreCase(bodyRole.trim())) {
                     b.roleId(bodyRole.trim());
                 }

@@ -19,9 +19,11 @@ import com.hypixel.hytale.server.core.command.system.arguments.system.OptionalAr
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.commands.NPCMultiSelectCommandBase;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Locale;
+import java.util.UUID;
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import static com.hypixel.hytale.server.core.command.system.arguments.types.ArgTypes.STRING;
 
@@ -45,7 +47,7 @@ public final class TameworkSetBreedingReadyCommand extends NPCMultiSelectCommand
 
     @Override
     protected void execute(@Nonnull CommandContext context,
-                           @Nonnull NPCEntity npc,
+                           @Nonnull NPCComponent npc,
                            @Nonnull World world,
                            @Nonnull Store<EntityStore> store,
                            @Nonnull Ref<EntityStore> npcRef) {
@@ -60,7 +62,7 @@ public final class TameworkSetBreedingReadyCommand extends NPCMultiSelectCommand
             return;
         }
         MutationResult result = applyMutation(npcRef, npc, store, breedingType, mode);
-        sendResult(context, npc, result);
+        sendResult(context, TameworkCommandTargeting.npcUuid(store, npcRef), result);
     }
 
     private static void applyReadyHappiness(@Nonnull Ref<EntityStore> npcRef,
@@ -92,7 +94,7 @@ public final class TameworkSetBreedingReadyCommand extends NPCMultiSelectCommand
 
     @Nonnull
     private MutationResult applyMutation(@Nonnull Ref<EntityStore> npcRef,
-                                         @Nonnull NPCEntity npc,
+                                         @Nonnull NPCComponent npc,
                                          @Nonnull Store<EntityStore> store,
                                          @Nonnull ComponentType<EntityStore, TameworkBreedingComponent> breedingType,
                                          @Nonnull ReadyMode mode) {
@@ -141,17 +143,17 @@ public final class TameworkSetBreedingReadyCommand extends NPCMultiSelectCommand
     }
 
     private static void sendResult(@Nonnull CommandContext context,
-                                   @Nonnull NPCEntity npc,
+                                   @Nullable UUID npcUuid,
                                    @Nonnull MutationResult result) {
         if (result.status == MutationStatus.SKIPPED) {
-            context.sendMessage(Message.translation("server.tamework.commands.setBreedingReady.npc.has.no.enabled.breeding.state").param("0", String.valueOf(npc.getUuid())));
+            context.sendMessage(Message.translation("server.tamework.commands.setBreedingReady.npc.has.no.enabled.breeding.state").param("0", String.valueOf(npcUuid)));
             return;
         }
         if (result.status == MutationStatus.ALARM_CLEAR_FAILED) {
-            context.sendMessage(Message.translation("server.tamework.commands.setBreedingReady.could.not.clear.the.breeding.cooldown.alarm").param("0", String.valueOf(npc.getUuid())));
+            context.sendMessage(Message.translation("server.tamework.commands.setBreedingReady.could.not.clear.the.breeding.cooldown.alarm").param("0", String.valueOf(npcUuid)));
             return;
         }
-        context.sendMessage(Message.translation("server.tamework.commands.setBreedingReady.set.breeding.readiness.for.npc.readynow").param("0", String.valueOf(npc.getUuid())).param("1", String.valueOf(result.readyBefore)).param("2", String.valueOf(result.readyAfter)));
+        context.sendMessage(Message.translation("server.tamework.commands.setBreedingReady.set.breeding.readiness.for.npc.readynow").param("0", String.valueOf(npcUuid)).param("1", String.valueOf(result.readyBefore)).param("2", String.valueOf(result.readyAfter)));
     }
 
     private static ReadyMode parseMode(String raw) {

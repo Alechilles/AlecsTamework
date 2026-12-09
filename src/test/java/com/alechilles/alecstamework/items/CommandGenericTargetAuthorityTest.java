@@ -31,6 +31,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.TestEntityComponentStore;
 import com.hypixel.hytale.math.vector.Rotation3f;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.entity.LivingEntity;
 import com.hypixel.hytale.server.core.inventory.Inventory;
@@ -44,7 +45,8 @@ import com.hypixel.hytale.server.core.modules.entity.EntityModule;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.NPCPlugin;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.protocol.ToClientPacket;
 import com.hypixel.hytale.protocol.ToServerPacket;
 import com.hypixel.hytale.protocol.io.ChannelConnection;
@@ -612,7 +614,8 @@ class CommandGenericTargetAuthorityTest {
                     null, records, null).queryRecipients(context);
 
             assertEquals(List.of(ordinary.uuid), recipients.stream()
-                    .map(candidate -> candidate.npc.getUuid()).toList());
+                    .map(candidate -> scope.store.getComponent(
+                    candidate.ref, scope.uuidType).getUuid()).toList());
         }
     }
 
@@ -638,7 +641,8 @@ class CommandGenericTargetAuthorityTest {
                     false, 0D, 0D, 0L, 0D, 0D);
             CommandRecipientService service = new CommandRecipientService(null, records, preferences);
             assertEquals(List.of(ordinary.uuid), service.queryRecipients(context).stream()
-                    .map(candidate -> candidate.npc.getUuid()).toList());
+                    .map(candidate -> scope.store.getComponent(
+                    candidate.ref, scope.uuidType).getUuid()).toList());
             scope.store.getComponent(ordinary.reference, scope.ownerType).setOwnerId(UUID.randomUUID());
             assertTrue(service.queryRecipients(context).isEmpty());
         }
@@ -1199,7 +1203,10 @@ class CommandGenericTargetAuthorityTest {
         private final List<Ref<EntityStore>> removedEntities = new java.util.ArrayList<>();
         private final Object oldTamework;
         private final Object oldEntityModule;
-        private final ComponentType<EntityStore, NPCEntity> npcType =
+        private Object oldNpcPlugin;
+        private final ComponentType<EntityStore, NPCComponent> npcType =
+                new ComponentType<>();
+        private final ComponentType<EntityStore, UUIDComponent> uuidType =
                 new ComponentType<>();
         private static final UUID BONDED_PROFILE =
                 UUID.fromString("73000000-0000-0000-0000-0000000000b0");
@@ -1257,10 +1264,16 @@ class CommandGenericTargetAuthorityTest {
             EntityModule module = (EntityModule) unsafe().allocateInstance(
                     EntityModule.class);
             Map<Class<?>, ComponentType<EntityStore, ?>> types = new HashMap<>();
-            types.put(NPCEntity.class, scope.npcType);
+            types.put(NPCComponent.class, scope.npcType);
             types.put(TransformComponent.class, scope.transformType);
             setField(module, EntityModule.class, "classToComponentType", types);
+            setField(module, EntityModule.class, "uuidComponentType", scope.uuidType);
             entityModule.set(null, module);
+            Field npcPluginInstance = staticField(NPCPlugin.class, "instance");
+            scope.oldNpcPlugin = npcPluginInstance.get(null);
+            NPCPlugin npcPlugin = (NPCPlugin) unsafe().allocateInstance(NPCPlugin.class);
+            setField(npcPlugin, NPCPlugin.class, "npcComponentType", scope.npcType);
+            npcPluginInstance.set(null, npcPlugin);
             Tamework tamework = (Tamework) unsafe().allocateInstance(
                     Tamework.class);
             setField(tamework, Tamework.class,
@@ -1302,6 +1315,7 @@ class CommandGenericTargetAuthorityTest {
             staticField(Tamework.class, "instance").set(null, oldTamework);
             staticField(EntityModule.class, "instance").set(null,
                     oldEntityModule);
+            staticField(NPCPlugin.class, "instance").set(null, oldNpcPlugin);
         }
 
         private LiveTarget liveBondedTarget() throws Exception {
@@ -1322,9 +1336,9 @@ class CommandGenericTargetAuthorityTest {
                 throws Exception {
             UUID owner = UUID.fromString("73000000-0000-0000-0000-000000000001");
             Ref<EntityStore> reference = store.createReference();
-            NPCEntity npc = new NPCEntity();
-            npc.setLegacyUUID(uuid);
+            NPCComponent npc = new NPCComponent();
             store.put(reference, npcType, npc);
+            store.put(reference, uuidType, new UUIDComponent(uuid));
             store.put(reference, stampType, new TameworkCompanionComponent(
                     bonded ? BONDED_PROFILE : ROSTER_PROFILE, 0L));
             store.put(reference, transformType, new TransformComponent());
@@ -1404,7 +1418,7 @@ class CommandGenericTargetAuthorityTest {
     }
 
     private record LiveTarget(Player player, Ref<EntityStore> reference,
-                              UUID owner, UUID uuid, NPCEntity npc) {
+                              UUID owner, UUID uuid, NPCComponent npc) {
     }
 
     private static PlayerRef playerRef(UUID owner) throws Exception {

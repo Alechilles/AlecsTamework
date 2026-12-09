@@ -3,7 +3,7 @@ package com.alechilles.alecstamework.npc.actions;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionController;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionControllerWalk;
 import com.hypixel.hytale.server.npc.role.Role;
@@ -27,7 +27,7 @@ public final class ActionTameworkConfirmLanding extends TameworkActionBase {
         MotionController controller = role.getActiveMotionController();
         return controller != null
                 && LandingContactTransition.canConfirm(controller.getType(), controller.onGround())
-                && store.getComponent(npcRef, NPCEntity.getComponentType()) != null;
+                && store.getComponent(npcRef, NPCComponent.getComponentType()) != null;
     }
 
     @Override
@@ -40,7 +40,7 @@ public final class ActionTameworkConfirmLanding extends TameworkActionBase {
             return false;
         }
         MotionController controller = role.getActiveMotionController();
-        NPCEntity npc = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(npcRef, NPCComponent.getComponentType());
         if (controller == null || npc == null) {
             return false;
         }

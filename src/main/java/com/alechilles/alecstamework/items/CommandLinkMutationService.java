@@ -16,12 +16,13 @@ import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import org.joml.Vector3d;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
 import java.util.ArrayList;
 import java.util.List;
@@ -90,7 +91,7 @@ final class CommandLinkMutationService {
                 targetRef, store)) {
             return LinkToggleResult.notToggled();
         }
-        NPCEntity npc = store.getComponent(targetRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(targetRef, NPCComponent.getComponentType());
         if (npc == null) {
             return LinkToggleResult.notToggled();
         }
@@ -132,7 +133,7 @@ final class CommandLinkMutationService {
         if (!linkPolicyService.isRoleAllowed(linkPolicyService.resolveRoleId(npc), config, tamed)) {
             return LinkToggleResult.roleNotAllowed();
         }
-        UUID npcUuid = npc.getUuid();
+        UUID npcUuid = npcUuid(targetRef, store);
         if (npcUuid == null || workingItem == null || workingItem.isEmpty()) {
             return LinkToggleResult.notToggled();
         }
@@ -252,6 +253,15 @@ final class CommandLinkMutationService {
         return record == null ? null : record.profileId().toString();
     }
 
+    @Nullable
+    private static UUID npcUuid(@Nullable Ref<EntityStore> ref, Store<EntityStore> store) {
+        if (ref == null || !ref.isValid()) {
+            return null;
+        }
+        UUIDComponent uuid = store.getComponent(ref, UUIDComponent.getComponentType());
+        return uuid == null ? null : uuid.getUuid();
+    }
+
     /** A refresh fills in a missing profile id but never replaces the one an item record already has. */
     private boolean missingProfileId(List<LinkedNpcRecord> records, UUID npcUuid) {
         LinkedNpcRecord existing = linkedNpcRecordStore.find(records, npcUuid);
@@ -274,7 +284,8 @@ final class CommandLinkMutationService {
         ItemStack updated = stack;
         List<LinkedNpcRecord> known = linkedNpcRecordStore.read(stack);
         for (Candidate candidate : recipients) {
-            if (candidate == null || candidate.ref == null || candidate.npc == null || candidate.npc.getUuid() == null) {
+            UUID npcUuid = candidate == null || candidate.npc == null ? null : npcUuid(candidate.ref, store);
+            if (npcUuid == null) {
                 continue;
             }
             if (!CommandGenericTargetAuthority.allowsGenericTargetMutation(
@@ -286,12 +297,12 @@ final class CommandLinkMutationService {
             String worldName = resolveWorldName(store, null);
             TameworkCommandLinksComponent links = store.getComponent(candidate.ref, TameworkCommandLinksComponent.getComponentType());
             Vector3d homePosition = links != null && links.hasHome() ? links.getHomePosition() : null;
-            String commandState = stateOverrides.get(candidate.npc.getUuid());
+            String commandState = stateOverrides.get(npcUuid);
             updated = linkedNpcRecordStore.upsert(
                     updated,
-                    missingProfileId(known, candidate.npc.getUuid())
-                            ? resolveProfileId(candidate.ref, store, candidate.npc.getUuid()) : null,
-                    candidate.npc.getUuid(),
+                    missingProfileId(known, npcUuid)
+                            ? resolveProfileId(candidate.ref, store, npcUuid) : null,
+                    npcUuid,
                     position,
                     worldName,
                     homePosition,
@@ -320,7 +331,7 @@ final class CommandLinkMutationService {
         return world.getName();
     }
 
-    private String resolveCachedRoleId(NPCEntity npc) {
+    private String resolveCachedRoleId(NPCComponent npc) {
         String roleId = linkPolicyService.resolveRoleId(npc);
         if (roleId != null && !roleId.isBlank()) {
             return roleId;
@@ -329,7 +340,7 @@ final class CommandLinkMutationService {
     }
 
     private String resolveCachedCommandState(Ref<EntityStore> npcRef,
-                                             NPCEntity npc,
+                                             NPCComponent npc,
                                              Store<EntityStore> store) {
         if (npc == null || npc.getRole() == null) {
             return null;

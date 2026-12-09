@@ -28,7 +28,7 @@ import com.hypixel.hytale.server.core.modules.entity.tracker.NetworkId;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionController;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
@@ -51,7 +51,7 @@ final class InteractionMountEffects {
     private static final String MOUNT_GLIDE_MOVEMENT_CONFIG_PARAM = "MountGlideMovementConfig";
     private static final String DEFAULT_MOUNT_GLIDE_MOVEMENT_CONFIG_ID = DEFAULT_MOUNT_MOVEMENT_CONFIG_ID;
     private static final String MOUNT_MODE_PARAM = "MountMode";
-    static final String AVATAR_FLIGHT_CONFIG_PARAM = "AvatarFlightConfig";
+    static final String MOUNTED_FLIGHT_CONFIG_PARAM = "MountedFlightConfig";
     private static final String MOUNT_RIDE_STATE_PARAM = "MountRideState";
     private static final String MOUNT_GLIDE_STATE_PARAM = "MountGlideState";
     private static final String MOUNT_GLIDE_CONTROLLER_PARAM = "MountGlideController";
@@ -59,7 +59,7 @@ final class InteractionMountEffects {
     private static final String MOUNT_FLIGHT_CONTROLLER_PARAM = "MountFlightController";
 
     private final ActionTameworkInteract owner;
-    private final AvatarFlightMountStarter avatarFlightStarter = new AvatarFlightMountStarter();
+    private final MountedFlightMountStarter mountedFlightStarter = new MountedFlightMountStarter();
     private final NativeMountMovementApplication nativeMountMovementApplication;
     private final InteractionMountModeDispatcher dispatcher;
     private final CommandActiveNpcHighlightMountCleanupService highlightCleanup =
@@ -74,7 +74,7 @@ final class InteractionMountEffects {
                         request.npcRef(), request.playerRef(), request.role(), request.store()),
                 request -> applyTameworkMountedGlideMount(
                         request.npcRef(), request.playerRef(), request.role(), request.store()),
-                this::applyAvatarFlightMount
+                this::applyMountedFlightMount
         );
     }
 
@@ -111,9 +111,9 @@ final class InteractionMountEffects {
                 npcRef, playerRef, role, store, mountMode == null ? "" : mountMode));
     }
 
-    private boolean applyAvatarFlightMount(InteractionMountRequest request) {
-        String configId = owner.getRoleStringParam(request.role(), AVATAR_FLIGHT_CONFIG_PARAM);
-        return avatarFlightStarter.start(
+    private boolean applyMountedFlightMount(InteractionMountRequest request) {
+        String configId = owner.getRoleStringParam(request.role(), MOUNTED_FLIGHT_CONFIG_PARAM);
+        return mountedFlightStarter.start(
                 request.store(), request.npcRef(), request.playerRef(), request.role(), configId);
     }
 
@@ -151,7 +151,7 @@ final class InteractionMountEffects {
         UUIDComponent riderUuid = store.getComponent(playerRef, UUIDComponent.getComponentType());
         PlayerRef playerRefComponent = store.getComponent(playerRef, PlayerRef.getComponentType());
         Player playerComponent = store.getComponent(playerRef, Player.getComponentType());
-        NPCEntity npcComponent = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npcComponent = store.getComponent(npcRef, NPCComponent.getComponentType());
         NetworkId npcNetworkId = store.getComponent(npcRef, NetworkId.getComponentType());
         TransformComponent npcTransform = store.getComponent(npcRef, TransformComponent.getComponentType());
         boolean npcTransformReady = npcTransform != null
@@ -224,9 +224,7 @@ final class InteractionMountEffects {
 
         TameworkMountedGlideRiderComponent glideRider =
                 new TameworkMountedGlideRiderComponent(npcUuid.getUuid().toString());
-        float anchorX = (float) owner.getRoleNumberParam(role, DEFAULT_MOUNT_ANCHOR_X_PARAM, 0.0);
-        float anchorY = (float) owner.getRoleNumberParam(role, DEFAULT_MOUNT_ANCHOR_Y_PARAM, 0.0);
-        float anchorZ = (float) owner.getRoleNumberParam(role, DEFAULT_MOUNT_ANCHOR_Z_PARAM, 0.0);
+        String anchorNodeName = NativeMountMovementApplication.resolveAnchorNodeName(owner, role);
         String movementConfigId = resolveGlideMovementConfigId(role);
         int originalRoleIndex = NPCPlugin.get().getIndex(role.getRoleName());
         int emptyRoleIndex = NPCPlugin.get().getIndex(EMPTY_ROLE_ID);
@@ -239,9 +237,10 @@ final class InteractionMountEffects {
         if (createdMount == null) {
             return failMount(role, "mounted_glide", "ensure_npc_mount_failed");
         }
-        createdMount.setOriginalRoleIndex(originalRoleIndex);
+        // Hytale 0.8 stores the original role by id and resolves its index on restore.
+        createdMount.setOriginalRoleName(role.getRoleName());
         createdMount.setOwnerPlayerRef(playerRefComponent);
-        createdMount.setAnchor(anchorX, anchorY, anchorZ);
+        createdMount.setAnchorNodeName(anchorNodeName);
 
         store.putComponent(npcRef, glideMountType, glideMount);
         store.putComponent(playerRef, glideRiderType, glideRider);
@@ -250,23 +249,19 @@ final class InteractionMountEffects {
         boolean movementConfigApplied =
                 applyMovementConfig(playerRef, playerRefComponent, playerComponent, store, movementConfigId);
         logMountDebug(role, "mounted_glide", "native_npc_mount_attach",
-                "networkId=%s anchor=%s/%s/%s nativeMount=%s",
+                "networkId=%s anchorNode=%s nativeMount=%s",
                 npcNetworkId.getId(),
-                anchorX,
-                anchorY,
-                anchorZ,
+                anchorNodeName,
                 true);
         logMountDebug(role, "mounted_glide", "applied",
-                "npcUuid=%s riderUuid=%s networkId=%s state=%s controller=%s config=%s anchor=%s/%s/%s movementConfig=%s movementConfigApplied=%s",
+                "npcUuid=%s riderUuid=%s networkId=%s state=%s controller=%s config=%s anchorNode=%s movementConfig=%s movementConfigApplied=%s",
                 npcUuid.getUuid(),
                 riderUuid.getUuid(),
                 npcNetworkId.getId(),
                 glideState,
                 glideController,
                 config.getId(),
-                anchorX,
-                anchorY,
-                anchorZ,
+                anchorNodeName,
                 movementConfigId,
                 movementConfigApplied);
         return true;
@@ -363,7 +358,7 @@ final class InteractionMountEffects {
                 || store.getComponent(playerRef, rideRiderType) != null) {
             return false;
         }
-        NPCEntity npcComponent = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npcComponent = store.getComponent(npcRef, NPCComponent.getComponentType());
         Player playerComponent = store.getComponent(playerRef, Player.getComponentType());
         if (npcComponent == null || playerComponent == null) {
             return false;
@@ -549,7 +544,7 @@ final class InteractionMountEffects {
                         && !rideRiderMatchesMount(rider, existingMountRef, store)
         );
         if (existingMountRef != null && existingMountRef.isValid() && existingMount != null) {
-            NPCEntity npc = store.getComponent(existingMountRef, NPCEntity.getComponentType());
+            NPCComponent npc = store.getComponent(existingMountRef, NPCComponent.getComponentType());
             if (npc != null) {
                 restoreTameworkRideNpc(existingMountRef, npc, existingMount, store);
             }
@@ -594,7 +589,7 @@ final class InteractionMountEffects {
     }
 
     private void restoreTameworkRideNpc(@Nonnull Ref<EntityStore> mountRef,
-                                        @Nonnull NPCEntity npc,
+                                        @Nonnull NPCComponent npc,
                                         @Nonnull TameworkRideMountComponent mount,
                                         @Nonnull Store<EntityStore> store) {
         clearStatusAnimation(mountRef, npc, store);
@@ -693,7 +688,7 @@ final class InteractionMountEffects {
     }
 
     private void clearStatusAnimation(Ref<EntityStore> npcRef,
-                                      NPCEntity npcComponent,
+                                      NPCComponent npcComponent,
                                       Store<EntityStore> store) {
         if (npcRef == null || npcComponent == null || store == null) {
             return;

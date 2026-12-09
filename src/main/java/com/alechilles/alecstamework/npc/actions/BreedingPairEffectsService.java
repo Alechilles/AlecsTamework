@@ -9,12 +9,14 @@ import com.hypixel.hytale.component.Component;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.role.support.MarkedEntitySupport;
 import com.hypixel.hytale.server.npc.role.support.StateSupport;
+import java.util.UUID;
 import java.util.logging.Level;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -32,17 +34,17 @@ final class BreedingPairEffectsService {
     boolean apply(@Nonnull EffectContext context) {
         cooldownService.applyParentCooldown(
                 context.sourceRef(), context.sourceBreeding(), context.sourceNpc(),
-                context.partnerNpc().getUuid(), context.sourceCooldown().durationMs(), context.nowMs(),
+                npcUuid(context.partnerRef(), context.store()), context.sourceCooldown().durationMs(), context.nowMs(),
                 context.happinessUpdatedAtMs(), context.store(), context.commandBuffer()
         );
         cooldownService.applyParentCooldown(
                 context.partnerRef(), context.partnerBreeding(), context.partnerNpc(),
-                context.sourceNpc().getUuid(), context.partnerCooldown().durationMs(), context.nowMs(),
+                npcUuid(context.sourceRef(), context.store()), context.partnerCooldown().durationMs(), context.nowMs(),
                 context.happinessUpdatedAtMs(), context.store(), context.commandBuffer()
         );
         moveParents(context);
-        logCooldown(context.sourceNpc(), context.sourceOwner(), context.sourceCooldown());
-        logCooldown(context.partnerNpc(), context.partnerOwner(), context.partnerCooldown());
+        logCooldown(npcUuid(context.sourceRef(), context.store()), context.sourceOwner(), context.sourceCooldown());
+        logCooldown(npcUuid(context.partnerRef(), context.store()), context.partnerOwner(), context.partnerCooldown());
         return true;
     }
 
@@ -59,7 +61,7 @@ final class BreedingPairEffectsService {
         moveParent(context.partnerNpc(), context.partnerRef(), targets.partner(), context);
     }
 
-    private void setLookTarget(NPCEntity npc,
+    private void setLookTarget(NPCComponent npc,
                                Ref<EntityStore> npcRef,
                                Ref<EntityStore> target,
                                Store<EntityStore> store) {
@@ -70,7 +72,7 @@ final class BreedingPairEffectsService {
         }
     }
 
-    private void moveParent(NPCEntity npc,
+    private void moveParent(NPCComponent npc,
                             Ref<EntityStore> ref,
                             Vector3d target,
                             EffectContext context) {
@@ -79,7 +81,7 @@ final class BreedingPairEffectsService {
         }
     }
 
-    private boolean applyPairHook(NPCEntity npc,
+    private boolean applyPairHook(NPCComponent npc,
                                   Ref<EntityStore> ref,
                                   Vector3d target,
                                   EffectContext context) {
@@ -138,7 +140,7 @@ final class BreedingPairEffectsService {
         }
     }
 
-    private void logCooldown(NPCEntity npc,
+    private void logCooldown(@Nullable UUID npcUuid,
                              BreedingOffspringProgressionService.OwnerSnapshot owner,
                              BreedingParentCooldownResolver.ResolvedCooldown cooldown) {
         Tamework plugin = Tamework.getInstance();
@@ -147,17 +149,26 @@ final class BreedingPairEffectsService {
         }
         plugin.getLogger().at(Level.INFO).log(String.format(
                 "Breeding cooldown applied: npc=%s owner=%s basis=%s base=%ds random=%ds traitMult=%.3f gameMs=%d.",
-                npc.getUuid(), owner.ownerId(), cooldown.basis(), cooldown.baseSeconds(),
+                npcUuid, owner.ownerId(), cooldown.basis(), cooldown.baseSeconds(),
                 cooldown.randomDelaySeconds(), cooldown.traitMultiplier(), cooldown.durationMs()
         ));
     }
 
+    @Nullable
+    private static UUID npcUuid(@Nullable Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+        if (ref == null || !ref.isValid()) {
+            return null;
+        }
+        UUIDComponent component = store.getComponent(ref, UUIDComponent.getComponentType());
+        return component == null ? null : component.getUuid();
+    }
+
     record EffectContext(
             Ref<EntityStore> sourceRef,
-            NPCEntity sourceNpc,
+            NPCComponent sourceNpc,
             TameworkBreedingComponent sourceBreeding,
             Ref<EntityStore> partnerRef,
-            NPCEntity partnerNpc,
+            NPCComponent partnerNpc,
             TameworkBreedingComponent partnerBreeding,
             BreedingParentCooldownResolver.ResolvedCooldown sourceCooldown,
             BreedingParentCooldownResolver.ResolvedCooldown partnerCooldown,

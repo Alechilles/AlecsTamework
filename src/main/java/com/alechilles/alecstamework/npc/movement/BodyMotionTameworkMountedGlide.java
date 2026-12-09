@@ -9,7 +9,7 @@ import com.hypixel.hytale.math.vector.Rotation3f;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.corecomponents.builders.BuilderBodyMotionBase;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.movement.Steering;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionController;
 import com.hypixel.hytale.server.npc.role.Role;
@@ -103,7 +103,7 @@ public final class BodyMotionTameworkMountedGlide extends TameworkBodyMotionBase
         if (isActiveController(active, controller)) {
             return active;
         }
-        NPCEntity npc = componentAccessor.getComponent(ref, NPCEntity.getComponentType());
+        NPCComponent npc = componentAccessor.getComponent(ref, NPCComponent.getComponentType());
         if (npc == null || controller.isBlank()) {
             return active;
         }

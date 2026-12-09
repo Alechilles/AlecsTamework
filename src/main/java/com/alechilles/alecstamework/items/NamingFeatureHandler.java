@@ -30,7 +30,7 @@ import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.support.DisplayNameSupport;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -94,7 +94,7 @@ public final class NamingFeatureHandler {
         if (store == null || !targetRef.isValid()) {
             return false;
         }
-        NPCEntity npc = store.getComponent(targetRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(targetRef, NPCComponent.getComponentType());
         if (npc == null) {
             return false;
         }
@@ -167,7 +167,7 @@ public final class NamingFeatureHandler {
             return CardRenameAvailability.OFF;
         }
         UUID playerUuid = player.getUuid();
-        NPCEntity npc = loadedNpc(npcRef, store);
+        NPCComponent npc = loadedNpc(npcRef, store);
         if (playerUuid == null || npc == null) {
             return CardRenameAvailability.NOT_ALLOWED;
         }
@@ -221,7 +221,7 @@ public final class NamingFeatureHandler {
         if (playerUuid == null) {
             return false;
         }
-        NPCEntity npc = loadedNpc(npcRef, store);
+        NPCComponent npc = loadedNpc(npcRef, store);
         if (npc == null) {
             sendMessageKey(player, "tamework.ui.notifications.name.targetUnavailable");
             return false;
@@ -324,11 +324,11 @@ public final class NamingFeatureHandler {
     }
 
     @Nullable
-    private static NPCEntity loadedNpc(Ref<EntityStore> npcRef, Store<EntityStore> store) {
+    private static NPCComponent loadedNpc(Ref<EntityStore> npcRef, Store<EntityStore> store) {
         if (npcRef == null || !npcRef.isValid() || npcRef.getStore() != store) {
             return null;
         }
-        return store.getComponent(npcRef, NPCEntity.getComponentType());
+        return store.getComponent(npcRef, NPCComponent.getComponentType());
     }
 
     /**
@@ -431,7 +431,7 @@ public final class NamingFeatureHandler {
 
     private boolean openNamingInputPage(Player player,
                                         Store<EntityStore> store,
-                                        NPCEntity npc,
+                                        NPCComponent npc,
                                         NamingRules rules,
                                         PendingNameRequest request,
                                         Runnable closed) {
@@ -588,7 +588,7 @@ public final class NamingFeatureHandler {
             return;
         }
         Store<EntityStore> store = target.store();
-        NPCEntity npc = target.npc();
+        NPCComponent npc = target.npc();
         NamingRules rules = target.rules();
         UUID ownerUuid = target.ownerUuid();
         UUID playerUuid = request.playerUuid;
@@ -709,7 +709,7 @@ public final class NamingFeatureHandler {
             sendMessageKey(player, "tamework.ui.notifications.name.targetUnavailable");
             return null;
         }
-        NPCEntity npc = store.getComponent(request.npcRef, NPCEntity.getComponentType());
+        NPCComponent npc = store.getComponent(request.npcRef, NPCComponent.getComponentType());
         if (npc == null) {
             sendMessageKey(player, "tamework.ui.notifications.name.targetUnavailable");
             return null;
@@ -787,7 +787,7 @@ public final class NamingFeatureHandler {
     }
 
     /** Reads what the naming checks need from the target. Read-only. */
-    private TargetFacts targetFacts(Ref<EntityStore> npcRef, Store<EntityStore> store, NPCEntity npc) {
+    private TargetFacts targetFacts(Ref<EntityStore> npcRef, Store<EntityStore> store, NPCComponent npc) {
         return new TargetFacts(
                 npcInfoService.resolveRoleId(npc),
                 npcInfoService.isTamed(npcRef, store),
@@ -846,7 +846,7 @@ public final class NamingFeatureHandler {
                             Denial denial,
                             Ref<EntityStore> npcRef,
                             Store<EntityStore> store,
-                            NPCEntity npc,
+                            NPCComponent npc,
                             @Nullable UUID ownerUuid) {
         switch (denial) {
             case ROLE_NOT_ALLOWED -> sendMessageKey(player, "tamework.ui.notifications.name.targetNotAllowed");
@@ -1064,7 +1064,7 @@ public final class NamingFeatureHandler {
 
     /** A checked target, plus the stack a successful naming spends ({@code itemContainer} null for none). */
     private record NamingTarget(Store<EntityStore> store,
-                                NPCEntity npc,
+                                NPCComponent npc,
                                 NamingRules rules,
                                 @Nullable UUID ownerUuid,
                                 @Nullable ItemContainer itemContainer,

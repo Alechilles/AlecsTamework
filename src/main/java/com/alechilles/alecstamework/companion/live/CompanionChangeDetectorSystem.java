@@ -11,7 +11,7 @@ import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
 import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.util.Objects;
 import java.util.function.LongSupplier;
 import java.util.logging.Level;
@@ -38,7 +38,7 @@ public final class CompanionChangeDetectorSystem extends EntityTickingSystem<Ent
     // Shared by every world that ticks this system; only read and written on the failure path.
     private volatile long nextWarnAtMs = Long.MIN_VALUE;
 
-    public CompanionChangeDetectorSystem(@Nonnull ComponentType<EntityStore, NPCEntity> npcType,
+    public CompanionChangeDetectorSystem(@Nonnull ComponentType<EntityStore, NPCComponent> npcType,
                                          @Nonnull ComponentType<EntityStore, TameworkOwnerComponent> ownerType,
                                          @Nonnull ComponentType<EntityStore, CompanionChangeTracker> trackerType,
                                          @Nonnull CompanionFingerprints fingerprints,

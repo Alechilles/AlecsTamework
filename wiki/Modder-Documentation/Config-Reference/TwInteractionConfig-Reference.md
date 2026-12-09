@@ -142,6 +142,8 @@ Fields:
 
 Use this preset for rideable NPCs that should require ownership, crouching, or a mountable flag.
 
+The rider sits on a node of the NPC's model. Role param `MountAnchorNodeName` names the node and defaults to `Mount-Attachment`, the node vanilla's mount models use. A model with no node of that name seats the rider at its origin. On Hytale 0.8 the old `MountAnchorX`, `MountAnchorY` and `MountAnchorZ` offsets do not move the rider.
+
 ### `ModeCycle`
 Fields:
 - `RequireTamed`
