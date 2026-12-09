@@ -3,6 +3,7 @@ package com.alechilles.alecstamework.items.locate;
 import com.alechilles.alecstamework.compat.HytaleBlockStateAccess;
 import com.alechilles.alecstamework.items.locate.CapturedItemLocationIndex.*;
 import com.alechilles.alecstamework.items.locate.CapturedItemLocationIndex.Holder;
+import com.alechilles.alecstamework.runtime.StoreShutdownSystem;
 import com.hypixel.hytale.component.*;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.RefSystem;
@@ -16,12 +17,11 @@ import com.hypixel.hytale.server.core.modules.block.BlockModule;
 import com.hypixel.hytale.server.core.modules.block.components.ItemContainerBlock;
 import com.hypixel.hytale.server.core.modules.block.system.ItemContainerSystems;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -34,7 +34,6 @@ public final class CapturedItemContainerSystem extends RefSystem<ChunkStore> {
     // Keyed by the Ref itself: its index shifts whenever another chunk entity is removed.
     private final Map<Ref<ChunkStore>, Registration> registrations
             = new ConcurrentHashMap<>();
-    private final Set<Store<ChunkStore>> seenStores = Collections.newSetFromMap(new WeakHashMap<>());
     public CapturedItemContainerSystem(CapturedItemTracker tracker) {
         this.tracker = tracker;
         tracker.onClose(() -> {
@@ -48,7 +47,6 @@ public final class CapturedItemContainerSystem extends RefSystem<ChunkStore> {
     @Override public Set<Dependency<ChunkStore>> getDependencies() { return DEPENDENCIES; }
     @Override public void onEntityAdded(@Nonnull Ref<ChunkStore> ref, @Nonnull AddReason reason,
             @Nonnull Store<ChunkStore> store, @Nonnull CommandBuffer<ChunkStore> buffer) {
-        forgetRemovedWorlds(store);
         Holder holder = holder(ref, store, buffer);
         var block = buffer.getComponent(ref, ItemContainerBlock.getComponentType());
         if (holder == null || block == null || block.getItemContainer() == null) return;
@@ -71,19 +69,21 @@ public final class CapturedItemContainerSystem extends RefSystem<ChunkStore> {
     }
     /**
      * A removed world shuts its store down without calling onEntityRemove, and each key holds its
-     * store, so drop the entries of shut-down stores whenever a new store first adds a container.
+     * store, so drop that store's entries when it shuts down.
      */
-    private void forgetRemovedWorlds(Store<ChunkStore> store) {
-        synchronized (seenStores) {
-            if (!seenStores.add(store)) return;
-            seenStores.removeIf(Store::isShutdown);
-        }
+    public void forgetStore(Store<ChunkStore> store) {
         registrations.entrySet().removeIf(entry -> {
-            if (!entry.getKey().getStore().isShutdown()) return false;
+            if (entry.getKey().getStore() != store) return false;
             entry.getValue().event().unregister();
             tracker.index().unload(entry.getValue().holder());
             return true;
         });
+    }
+    /** Runs {@link #forgetStore} for this system when a chunk store shuts down. */
+    public static final class StoreShutdown extends StoreShutdownSystem<ChunkStore> {
+        public StoreShutdown(@Nonnull Consumer<Store<ChunkStore>> onStoreRemoved) {
+            super(onStoreRemoved);
+        }
     }
     private record Registration(Holder holder, EventRegistration<Void, ItemContainer.ItemContainerChangeEvent> event) { }
     @Nullable private Holder holder(Ref<ChunkStore> ref, Store<ChunkStore> store, CommandBuffer<ChunkStore> buffer) {

@@ -12,12 +12,12 @@ import org.joml.Vector3d;
  */
 final class CommandRelocationLocationTracker {
     private final Map<UUID, Vector3d> lastKnownByNpc;
-    private final Map<UUID, World> knownWorldByNpc;
+    private final Map<UUID, String> knownWorldByNpc;
     private final CommandRelocationWorldAccess worldAccess;
 
     CommandRelocationLocationTracker(
             Map<UUID, Vector3d> lastKnownByNpc,
-            Map<UUID, World> knownWorldByNpc,
+            Map<UUID, String> knownWorldByNpc,
             CommandRelocationWorldAccess worldAccess
     ) {
         this.lastKnownByNpc = Objects.requireNonNull(
@@ -43,7 +43,7 @@ final class CommandRelocationLocationTracker {
         }
         World sourceWorld = worldAccess.resolveLoadedWorld(worldName);
         if (sourceWorld != null) {
-            knownWorldByNpc.putIfAbsent(npcUuid, sourceWorld);
+            knownWorldByNpc.putIfAbsent(npcUuid, sourceWorld.getName());
         }
     }
 
@@ -55,12 +55,11 @@ final class CommandRelocationLocationTracker {
         Vector3d position = npcUuid == null
                 ? null
                 : lastKnownByNpc.get(npcUuid);
-        World world = npcUuid == null
+        String knownWorldName = npcUuid == null
                 ? null
                 : knownWorldByNpc.get(npcUuid);
-        String worldName = world == null
-                ? worldAccess.normalizeWorldName(fallbackWorldName)
-                : worldAccess.normalizeWorldName(world.getName());
+        String worldName = worldAccess.normalizeWorldName(
+                knownWorldName == null ? fallbackWorldName : knownWorldName);
         return new Location(
                 worldName,
                 position == null

@@ -19,14 +19,15 @@ import org.joml.Vector3d;
  * Tracks the last observed world, position, and owner of NPCs used by command relocation.
  *
  * <p>This is a process-local routing aid only. It never infers durable lifecycle state from
- * unload, absence, world removal, or retry timeout.</p>
+ * unload, absence, world removal, or retry timeout. It keeps world names, not worlds, because
+ * unloaded NPCs stay tracked and a removed world must not stay reachable through them.</p>
  */
 final class CommandRelocationNpcTracker {
     private final Map<UUID, Vector3d> lastKnownByNpc;
-    private final Map<UUID, World> knownWorldByNpc;
+    private final Map<UUID, String> knownWorldByNpc;
 
     CommandRelocationNpcTracker(Map<UUID, Vector3d> lastKnownByNpc,
-                                Map<UUID, World> knownWorldByNpc) {
+                                Map<UUID, String> knownWorldByNpc) {
         this.lastKnownByNpc = lastKnownByNpc;
         this.knownWorldByNpc = knownWorldByNpc;
     }
@@ -63,7 +64,7 @@ final class CommandRelocationNpcTracker {
             return;
         }
         if (observedWorld != null) {
-            knownWorldByNpc.put(npcUuid, observedWorld);
+            knownWorldByNpc.put(npcUuid, observedWorld.getName());
         }
     }
 
@@ -72,7 +73,7 @@ final class CommandRelocationNpcTracker {
             lastKnownByNpc.put(tracked.npcUuid(), new Vector3d(tracked.position()));
         }
         if (tracked.world() != null) {
-            knownWorldByNpc.put(tracked.npcUuid(), tracked.world());
+            knownWorldByNpc.put(tracked.npcUuid(), tracked.world().getName());
         }
     }
 

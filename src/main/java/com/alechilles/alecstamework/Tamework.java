@@ -4,6 +4,7 @@ import java.util.Set;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Level;
 import java.nio.file.Path;
 
@@ -85,6 +86,7 @@ import com.alechilles.alecstamework.config.assets.TwNamesConfig;
 import com.alechilles.alecstamework.config.assets.TwSpawnerConfig;
 import com.alechilles.alecstamework.config.assets.TwTalentConfig;
 import com.alechilles.alecstamework.config.assets.TwTraitConfig;
+import com.alechilles.alecstamework.damage.DamageTargetMemoryService;
 import com.alechilles.alecstamework.damage.DamageTargetMemorySystem;
 import com.alechilles.alecstamework.damage.OwnerDamageFilterSystem;
 import com.alechilles.alecstamework.damage.CompanionHappinessDamageImpulseSystem;
@@ -1006,9 +1008,22 @@ public class Tamework extends JavaPlugin {
         deferEntitySystem(TameworkRuntimeModule.COMMAND_ITEMS, "capture-item-dropped-locations",
                 () -> new com.alechilles.alecstamework.items.locate.CapturedItemDropSystem(
                         commandItemFeatureHandler.capturedItemTracker(), destroyedCaptureItems));
+        AtomicReference<com.alechilles.alecstamework.items.locate.CapturedItemContainerSystem>
+                capturedItemContainers = new AtomicReference<>();
         deferChunkSystem(TameworkRuntimeModule.COMMAND_ITEMS, "capture-item-container-locations",
-                () -> new com.alechilles.alecstamework.items.locate.CapturedItemContainerSystem(
-                        commandItemFeatureHandler.capturedItemTracker()));
+                () -> {
+                    var system = new com.alechilles.alecstamework.items.locate.CapturedItemContainerSystem(
+                            commandItemFeatureHandler.capturedItemTracker());
+                    capturedItemContainers.set(system);
+                    return system;
+                });
+        deferChunkSystem(TameworkRuntimeModule.COMMAND_ITEMS, "capture-item-container-store-shutdown",
+                () -> new com.alechilles.alecstamework.items.locate.CapturedItemContainerSystem.StoreShutdown(store -> {
+                    var system = capturedItemContainers.get();
+                    if (system != null) {
+                        system.forgetStore(store);
+                    }
+                }));
         CommandWorldChangeTravelEventHandler commandWorldChangeTravelEventHandler =
                 new CommandWorldChangeTravelEventHandler(commandItemFeatureHandler);
         deferEntitySystem(TameworkRuntimeModule.COMMAND_ITEMS,
@@ -1307,8 +1322,20 @@ public class Tamework extends JavaPlugin {
         deferEntitySystem(TameworkRuntimeModule.MOUNTED_FLIGHT,
                 "mounted-flight-rider-visibility",
                 () -> new MountedFlightRiderVisibilityFilter(mountedFlightComponentType));
+        AtomicReference<FeedTroughFoodStateSyncSystem> feedTroughFoodStateSync = new AtomicReference<>();
         deferChunkSystem(TameworkRuntimeModule.FOOD,
-                "feed-trough-food-state-sync", FeedTroughFoodStateSyncSystem::new);
+                "feed-trough-food-state-sync", () -> {
+                    FeedTroughFoodStateSyncSystem system = new FeedTroughFoodStateSyncSystem();
+                    feedTroughFoodStateSync.set(system);
+                    return system;
+                });
+        deferChunkSystem(TameworkRuntimeModule.FOOD,
+                "feed-trough-food-state-store-shutdown", () -> new FeedTroughFoodStateSyncSystem.StoreShutdown(store -> {
+                    FeedTroughFoodStateSyncSystem system = feedTroughFoodStateSync.get();
+                    if (system != null) {
+                        system.forgetStore(store);
+                    }
+                }));
         deferEntitySystem(TameworkRuntimeModule.CORE_OWNERSHIP,
                 "turn-in-place-animation", () -> new com.alechilles.alecstamework.npc.turning.TurnInPlaceAnimationSystem(
                         com.alechilles.alecstamework.npc.turning.TurnInPlaceState.getComponentType()));
@@ -1320,6 +1347,8 @@ public class Tamework extends JavaPlugin {
                 "damage-event-type", Damage.class);
         deferEntitySystem(TameworkRuntimeModule.CORE_OWNERSHIP,
                 "damage-target-memory", DamageTargetMemorySystem::new);
+        deferEntitySystem(TameworkRuntimeModule.CORE_OWNERSHIP,
+                "damage-target-memory-store-shutdown", DamageTargetMemoryService.StoreShutdown::new);
         deferEntitySystem(TameworkRuntimeModule.CAPTURE,
                 "tranquilized-sleep-animation-restore", TranquilizedSleepAnimationRestoreSystem::new);
         deferEntitySystem(TameworkRuntimeModule.CORE_OWNERSHIP,

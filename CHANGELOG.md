@@ -12,6 +12,9 @@
   `Contribution replay rollback failed`. This happened with mods that declare mod settings, such as Animal
   Husbandry, because Tamework regenerates its patches once those settings load. Shutdown now waits up to 30
   seconds for that pass to finish.
+- Removed worlds are freed from memory. A mod that creates and removes worlds, such as an instance world per
+  dungeon floor, no longer keeps every removed world loaded until restart. Tamework kept a link to the world through
+  its animals, storage containers, feed troughs and recent hits.
 
 ## 6.0.0 - Update 8 and Mounted Flight - 2026-12-08
 
