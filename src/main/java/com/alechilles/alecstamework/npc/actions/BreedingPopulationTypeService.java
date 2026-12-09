@@ -36,6 +36,33 @@ final class BreedingPopulationTypeService {
         return canonicalRole.trim().toLowerCase(Locale.ROOT);
     }
 
+    /**
+     * How many more animals of {@code typeRoleId}'s type the pairing cap of {@code pairingRoleId}
+     * allows within its breed radius of {@code center}, or {@link Integer#MAX_VALUE} when uncapped.
+     */
+    int nearbyHeadroom(@Nullable Store<EntityStore> store,
+                       @Nullable Vector3d center,
+                       @Nullable TwBreedingConfig config,
+                       @Nullable String pairingRoleId,
+                       @Nullable String typeRoleId) {
+        TwBreedingConfig.PairingSettings pairing = config == null
+                ? null
+                : config.resolvePairing(pairingRoleId);
+        if (pairing == null) {
+            return Integer.MAX_VALUE;
+        }
+        int maxNearby = pairing.resolveMaxNearbySameType(pairingRoleId);
+        String typeKey = resolveTypeKey(typeRoleId, config);
+        if (maxNearby <= 0 || typeKey == null || typeKey.isBlank()) {
+            return Integer.MAX_VALUE;
+        }
+        double radius = pairing.getBreedRadius();
+        if (!Double.isFinite(radius) || radius <= 0.0) {
+            radius = 10.0;
+        }
+        return Math.max(0, maxNearby - countNearbyOfType(store, center, radius, config, typeKey));
+    }
+
     int countNearbyOfType(@Nullable Store<EntityStore> store,
                           @Nullable Vector3d center,
                           double radius,

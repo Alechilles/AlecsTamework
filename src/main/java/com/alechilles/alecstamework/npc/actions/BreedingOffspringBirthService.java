@@ -2,14 +2,11 @@ package com.alechilles.alecstamework.npc.actions;
 
 import com.alechilles.alecstamework.Tamework;
 import com.alechilles.alecstamework.activity.ActivityRuntime;
-import com.alechilles.alecstamework.companion.index.CompanionLocation;
-import com.alechilles.alecstamework.companion.index.CompanionRecord;
 import com.alechilles.alecstamework.config.assets.TwBreedingConfig;
 import com.alechilles.alecstamework.math.TameworkRotationUtil;
 import com.alechilles.alecstamework.npc.progression.CompanionLevelingService;
 import com.alechilles.alecstamework.npc.progression.CompanionLifeStageService;
 import com.alechilles.alecstamework.ownership.OwnerMessageUtil;
-import com.alechilles.alecstamework.ownership.OwnerPopulationCapService;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.math.vector.Rotation3f;
@@ -22,9 +19,7 @@ import com.hypixel.hytale.server.npc.NPCPlugin;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import it.unimi.dsi.fastutil.Pair;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.logging.Level;
@@ -38,7 +33,8 @@ import org.joml.Vector3d;
  * <p>Capacity is checked against the released SimpleClaims scan and the current
  * nearby same-type population immediately before the litter is spawned. The litter is then
  * admitted as a whole against the owner and population-group caps, and against the admission
- * provider of a managed role.
+ * provider of a managed role. The parents' breeding cooldowns start only when at least one baby
+ * is born; a litter blocked by a cap or a failed spawn leaves them free to breed again.
  */
 final class BreedingOffspringBirthService {
     private static final double SPAWN_HEIGHT_OFFSET = 1.0;
@@ -62,6 +58,8 @@ final class BreedingOffspringBirthService {
             );
     private final BreedingSpawnCompletionGuard completionGuard =
             new BreedingSpawnCompletionGuard();
+    private final BreedingLitterCommitService litterCommit =
+            new BreedingLitterCommitService();
 
     BreedingOffspringBirthService(
             @Nonnull BreedingClaimLimitPolicyService limitPolicy
@@ -204,8 +202,7 @@ final class BreedingOffspringBirthService {
 
     /**
      * Admits the litter against the owner and population-group caps as a whole before any child
-     * spawns (spec 8.11). A refused litter is not born and the owner is told why. Only children
-     * that will be tamed with an owner count, as only they get a companion record. Each child's
+     * spawns (spec 8.11). A refused litter is not born and the owner is told why. Each child's
      * tame stamping still re-checks under the index lock.
      */
     @Nonnull
@@ -217,56 +214,18 @@ final class BreedingOffspringBirthService {
             @Nonnull BirthAllowance allowance,
             @Nonnull List<BreedingResolvedSpawnRole> roles
     ) {
-        String worldName = world.getName();
-        if (allowance.count() <= 0 || worldName == null || worldName.isBlank()) {
+        BreedingLitterOwnerAdmission.Refusal refusal = BreedingLitterOwnerAdmission.refusal(
+                world.getName(), setup.position(), setup.config(), context, roles, allowance.count()
+        );
+        if (refusal == null) {
             return allowance;
         }
-        Map<UUID, List<CompanionRecord>> candidatesByOwner = new LinkedHashMap<>();
-        for (int index = 0; index < allowance.count(); index++) {
-            BreedingResolvedSpawnRole role = roles.get(index);
-            UUID owner = role == null ? null : litterOwner(setup.config(), role, context);
-            if (owner == null) {
-                continue;
-            }
-            Vector3d at = setup.position();
-            candidatesByOwner.computeIfAbsent(owner, ignored -> new ArrayList<>()).add(
-                    CompanionRecord.builder(
-                                    UUID.randomUUID(), role.roleId(),
-                                    CompanionLocation.live(worldName, at.x, at.y, at.z))
-                            .ownerUuid(owner).homeWorld(worldName).build()
-            );
+        logBlocked(context, refusal.decision().reason());
+        Player owner = resolveOnlinePlayer(world, store, refusal.ownerId());
+        if (owner != null) {
+            OwnerMessageUtil.sendAcquisitionDenied(owner, refusal.decision());
         }
-        for (Map.Entry<UUID, List<CompanionRecord>> entry : candidatesByOwner.entrySet()) {
-            OwnerPopulationCapService.Decision decision =
-                    OwnerPopulationCapService.evaluateBatch(entry.getKey(), entry.getValue());
-            if (!decision.allowed()) {
-                logBlocked(context, decision.reason());
-                Player owner = resolveOnlinePlayer(world, store, entry.getKey());
-                if (owner != null) {
-                    OwnerMessageUtil.sendAcquisitionDenied(owner, decision);
-                }
-                return BirthAllowance.none();
-            }
-        }
-        return allowance;
-    }
-
-    /** The owner a child of {@code role} will be tamed for, or null when it will get no companion record. */
-    @Nullable
-    private static UUID litterOwner(
-            @Nullable TwBreedingConfig config,
-            @Nonnull BreedingResolvedSpawnRole role,
-            @Nonnull BreedingPairContext context
-    ) {
-        TwBreedingConfig.InheritanceSettings inheritance = config == null
-                ? null
-                : config.resolveInheritance(role.roleId());
-        boolean tamed = (inheritance == null || inheritance.isInheritTamed())
-                && (context.parentATamed() || context.parentBTamed());
-        return tamed
-                ? BreedingInheritedOwnerResolver.resolve(
-                        config, role.roleId(), context.parentAOwner(), context.parentBOwner()).ownerId()
-                : null;
+        return BirthAllowance.none();
     }
 
     @Nullable
@@ -401,7 +360,16 @@ final class BreedingOffspringBirthService {
             @Nonnull List<UUID> offspring
     ) {
         int spawnedCount = offspring.size();
-        if (spawnedCount > 0) {
+        if (spawnedCount <= 0) {
+            logInfo(String.format(
+                    "Breeding birth produced no baby; parents stay off cooldown: parentA=%s parentB=%s.",
+                    context.parentAUuid(), context.parentBUuid()
+            ));
+        } else {
+            litterCommit.applyBirthCooldowns(
+                    parents.parentA(), parents.parentB(), store, setup.config(),
+                    context.parentAOwner(), context.parentBOwner()
+            );
             CompanionLevelingService.awardBreedingXp(parents.parentA(), store);
             CompanionLevelingService.awardBreedingXp(parents.parentB(), store);
             ActivityRuntime.publishBreeding(
