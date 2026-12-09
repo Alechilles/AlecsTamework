@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- A server stopped within about 15 seconds of booting no longer logs "Patchwork did not shut down cleanly" with
+  `Contribution replay rollback failed`. This happened with mods that declare mod settings, such as Animal
+  Husbandry, because Tamework regenerates its patches once those settings load. Shutdown now waits up to 30
+  seconds for that pass to finish.
+
 ## 5.16.0 - Turn Crash Fixes - 2026-12-06
 
 ### Added
