@@ -1,18 +1,29 @@
 package com.alechilles.alecstamework.npc.actions;
 
 import com.alechilles.alecstamework.config.assets.TwBreedingConfig;
+import com.alechilles.alecstamework.npc.components.TameworkBreedingComponent;
 import com.alechilles.alecstamework.npc.progression.BreedingTimeService;
 import com.hypixel.hytale.component.CommandBuffer;
+import com.hypixel.hytale.component.ComponentType;
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-/** Applies the pairing effects and cooldowns to both parents of a litter. */
+/**
+ * Applies the pairing effects and cooldowns to both parents of a litter. Parents of a litter that
+ * will be born only approach each other at pairing; their cooldowns start once a baby is born, so
+ * a birth blocked by a population cap costs them nothing.
+ */
 final class BreedingLitterCommitService {
     private final BreedingParentCooldownResolver cooldowns =
             new BreedingParentCooldownResolver();
     private final BreedingPairEffectsService effects =
             new BreedingPairEffectsService();
 
+    /** Cooldowns and approach for a pairing that rolled no offspring. */
     boolean applyPairEffects(
             BreedingPairCandidate candidate,
             @Nullable TwBreedingConfig config,
@@ -48,6 +59,63 @@ final class BreedingLitterCommitService {
                 System.currentTimeMillis(),
                 candidate.store(),
                 commandBuffer
+        ));
+    }
+
+    /** Moves both parents together for a litter that will be born after the pairing animation. */
+    void startPairing(
+            BreedingPairCandidate candidate,
+            @Nullable CommandBuffer<EntityStore> commandBuffer
+    ) {
+        effects.moveParents(
+                candidate.sourceRef(),
+                candidate.sourceNpc(),
+                candidate.partnerRef(),
+                candidate.partnerNpc(),
+                candidate.store(),
+                commandBuffer
+        );
+    }
+
+    /**
+     * Starts both parents' cooldowns once their litter has at least one live baby. Runs in the
+     * world task that spawned the litter, so it writes to the store directly.
+     */
+    void applyBirthCooldowns(
+            @Nonnull Ref<EntityStore> parentA,
+            @Nonnull Ref<EntityStore> parentB,
+            @Nonnull Store<EntityStore> store,
+            @Nullable TwBreedingConfig config,
+            @Nonnull BreedingOffspringProgressionService.OwnerSnapshot parentAOwner,
+            @Nonnull BreedingOffspringProgressionService.OwnerSnapshot parentBOwner
+    ) {
+        ComponentType<EntityStore, TameworkBreedingComponent> type =
+                TameworkBreedingComponent.getComponentType();
+        if (type == null || !parentA.isValid() || !parentB.isValid()) {
+            return;
+        }
+        NPCEntity npcA = store.getComponent(parentA, NPCEntity.getComponentType());
+        NPCEntity npcB = store.getComponent(parentB, NPCEntity.getComponentType());
+        TameworkBreedingComponent breedingA = store.getComponent(parentA, type);
+        TameworkBreedingComponent breedingB = store.getComponent(parentB, type);
+        if (npcA == null || npcB == null || breedingA == null || breedingB == null) {
+            return;
+        }
+        effects.applyCooldowns(new BreedingPairEffectsService.EffectContext(
+                parentA,
+                npcA,
+                breedingA,
+                parentB,
+                npcB,
+                breedingB,
+                cooldowns.resolve(config, parentA, store),
+                cooldowns.resolve(config, parentB, store),
+                parentAOwner,
+                parentBOwner,
+                BreedingTimeService.resolveCurrentTimeMs(store),
+                System.currentTimeMillis(),
+                store,
+                null
         ));
     }
 }
