@@ -11,8 +11,14 @@ import com.google.gson.JsonElement;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.logging.Level;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -21,7 +27,14 @@ import java.util.function.Supplier;
  * are installed.
  */
 public final class TameworkPatchworkRuntime implements AutoCloseable {
+    /**
+     * How long close waits for a regeneration pass Tamework requested. A full pass can take
+     * several seconds after boot; while one runs, Patchwork cannot unregister the contribution.
+     */
+    private static final long REGENERATION_CLOSE_WAIT_SECONDS = 30L;
+
     private final JavaPlugin plugin;
+    private final Set<CompletableFuture<?>> regenerationsInFlight = ConcurrentHashMap.newKeySet();
     private final Function<JavaPlugin, EmbeddedPatchworkService> bootstrap;
     private final Function<JavaPlugin, PatchworkHostContribution> contributionFactory;
     private EmbeddedPatchworkService service;
@@ -94,7 +107,10 @@ public final class TameworkPatchworkRuntime implements AutoCloseable {
         if (current == null) {
             return CompletableFuture.completedFuture(ModSettingsService.ApplyOutcome.NOT_REGENERATED);
         }
-        return current.requestRegeneration().thenApply(TameworkPatchworkRuntime::outcome);
+        CompletableFuture<PatchworkRegenerationResult> pass = current.requestRegeneration().toCompletableFuture();
+        regenerationsInFlight.add(pass);
+        pass.whenComplete((ignoredResult, ignoredFailure) -> regenerationsInFlight.remove(pass));
+        return pass.thenApply(TameworkPatchworkRuntime::outcome);
     }
 
     static ModSettingsService.ApplyOutcome outcome(PatchworkRegenerationResult result) {
@@ -116,12 +132,33 @@ public final class TameworkPatchworkRuntime implements AutoCloseable {
         }
 
         if (contributionHandle != null) {
+            // Unregistering replays contributions, which fails while a pass is still running.
+            awaitRegenerationsInFlight();
             contributionHandle.close();
             contributionHandle = null;
         }
         service.close();
         service = null;
         closed = true;
+    }
+
+    private void awaitRegenerationsInFlight() {
+        CompletableFuture<?>[] pending = regenerationsInFlight.toArray(CompletableFuture[]::new);
+        if (pending.length == 0) {
+            return;
+        }
+        if (plugin != null) {
+            plugin.getLogger().at(Level.INFO).log(
+                    "Waiting up to %d s for the Patchwork regeneration pass to finish before shutdown.",
+                    REGENERATION_CLOSE_WAIT_SECONDS);
+        }
+        try {
+            CompletableFuture.allOf(pending).get(REGENERATION_CLOSE_WAIT_SECONDS, TimeUnit.SECONDS);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        } catch (ExecutionException | TimeoutException ignored) {
+            // A failed pass is reported to its requester; a pass still running makes close fail and retry.
+        }
     }
 
     private static void closeFailedCandidate(EmbeddedPatchworkService candidate, Throwable startFailure) {

@@ -8,6 +8,10 @@
   nearby same-type limit, or fails to spawn, are not put on cooldown and can breed again once there is room. A pair
   that rolls no offspring still goes on cooldown. Breeding an animal in an area already at its nearby same-type limit
   now says there is not enough capacity, before the pair walks together or shows hearts.
+- A server stopped within about 15 seconds of booting no longer logs "Patchwork did not shut down cleanly" with
+  `Contribution replay rollback failed`. This happened with mods that declare mod settings, such as Animal
+  Husbandry, because Tamework regenerates its patches once those settings load. Shutdown now waits up to 30
+  seconds for that pass to finish.
 
 ## 6.0.0 - Update 8 and Mounted Flight - 2026-12-08
 

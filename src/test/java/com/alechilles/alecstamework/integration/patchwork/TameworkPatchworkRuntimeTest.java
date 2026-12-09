@@ -3,12 +3,15 @@ package com.alechilles.alecstamework.integration.patchwork;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.alechilles.patchwork.embedded.EmbeddedPatchworkService;
 import com.alechilles.patchwork.embedded.PatchworkContributionHandle;
 import com.alechilles.patchwork.embedded.PatchworkHostContribution;
+import com.alechilles.patchwork.embedded.PatchworkRegenerationResult;
 import com.alechilles.patchwork.embedded.PatchworkReloadObservation;
 import java.nio.file.Path;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
@@ -147,6 +150,25 @@ class TameworkPatchworkRuntimeTest {
         assertEquals("start,register,contribution-close,contribution-close,service-close", service.lifecycle.toString());
     }
 
+    @Test
+    void closeWaitsForARequestedRegenerationBeforeUnregisteringTheContribution() throws InterruptedException {
+        RecordingService service = new RecordingService(Path.of("generated"));
+        CompletableFuture<PatchworkRegenerationResult> pass = new CompletableFuture<>();
+        service.regeneration = pass;
+        TameworkPatchworkRuntime runtime = new TameworkPatchworkRuntime(null, ignored -> service, ignored -> new TameworkPatchworkContribution("test"));
+        runtime.start();
+        runtime.requestRegeneration();
+
+        Thread closer = Thread.ofPlatform().start(runtime::close);
+        closer.join(300);
+        assertTrue(closer.isAlive(), "close must wait while the requested pass is running");
+        assertEquals("start,register", service.lifecycle.toString());
+
+        pass.complete(new PatchworkRegenerationResult(true, 0, 0, 0));
+        closer.join(5_000);
+        assertEquals("start,register,contribution-close,service-close", service.lifecycle.toString());
+    }
+
     private static final class RecordingService implements EmbeddedPatchworkService {
         private final Path generatedRoot;
         private int starts;
@@ -155,6 +177,8 @@ class TameworkPatchworkRuntimeTest {
         private int closeFailuresRemaining;
         private RuntimeException startFailure;
         private RuntimeException registrationFailure;
+        private CompletableFuture<PatchworkRegenerationResult> regeneration =
+                CompletableFuture.completedFuture(new PatchworkRegenerationResult(false, 0, 0, 0));
         private final StringBuilder lifecycle = new StringBuilder();
         private final RecordingContributionHandle contributionHandle = new RecordingContributionHandle(this);
 
@@ -193,8 +217,7 @@ class TameworkPatchworkRuntimeTest {
 
         @Override
         public java.util.concurrent.CompletionStage<com.alechilles.patchwork.embedded.PatchworkRegenerationResult> requestRegeneration() {
-            return java.util.concurrent.CompletableFuture.completedFuture(
-                    new com.alechilles.patchwork.embedded.PatchworkRegenerationResult(false, 0, 0, 0));
+            return regeneration;
         }
 
         @Override
