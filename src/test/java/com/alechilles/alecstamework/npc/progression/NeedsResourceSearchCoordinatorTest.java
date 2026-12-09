@@ -25,6 +25,7 @@ import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class NeedsResourceSearchCoordinatorTest {
@@ -33,6 +34,9 @@ class NeedsResourceSearchCoordinatorTest {
     private final NeedsResourceSearchCoordinator coordinator =
             NeedsResourceSearchCoordinator.getInstance();
 
+    // The pressure service is global: another test class in the same JVM may leave search work
+    // recorded, and WARM pressure refuses odd world ticks. Start and end every test at NORMAL.
+    @BeforeEach
     @AfterEach
     void clearPressure() {
         TameworkRuntimePressureService.getInstance().clearForTests();
