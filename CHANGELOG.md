@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 6.0.1 - Breeding and Shutdown Fixes - 2026-12-10
 
 ### Fixed
 
