@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 6.0.3 - Whole Litters - 2026-12-12
+
+### Added
+
+- `tw debug set breedingready --mode=enable` switches breeding on for an animal and makes it ready, as the owner's
+  breeding toggle in the command panel does, so test setups can breed console-spawned animals.
 
 ### Changed
 
