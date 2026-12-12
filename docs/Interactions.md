@@ -170,9 +170,10 @@ Behavior:
 - `Cooldowns.MinDelaySeconds` and `MaxDelaySeconds` define random cooldown jitter.
   They do not delay the current offspring spawn.
 - Fertility intentionally resolves a litter of zero through four offspring. Tamework multiplies the two resolved parent fertility factors, clamps the expected litter to four, guarantees the whole-number portion, and uses one fractional roll for at most one additional child. Similar-looking siblings from one admitted litter are not duplicate callbacks.
-- `Pairing.MaxNearbySameType` is checked against nearby live NPCs. Passive
-  sweeps reserve the maximum possible litter, and delayed births recheck live
-  headroom immediately before spawning.
+- `Pairing.MaxNearbySameType` is checked against nearby live NPCs before a pair
+  starts breeding. Passive sweeps reserve the maximum possible litter so one
+  sweep does not start more pairs than the area allows. The delayed birth does
+  not recheck it: a pair that bred gets its whole litter.
 - A parent can belong to only one queued manual or passive pairing at a time;
   the admission is released when the delayed birth completes or is canceled.
 - Delayed births refresh both parent owners before spawning. When
