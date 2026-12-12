@@ -179,8 +179,9 @@ final class BreedingHytalePairingService {
     }
 
     /**
-     * True when the pair's same-type nearby cap is already full, so no baby could be born. The
-     * pair is refused before it approaches or shows hearts; the birth checks the cap again.
+     * True when the pair's same-type nearby cap is already full: an overcrowded pen does not breed.
+     * The pair is refused before it approaches or shows hearts. The cap only gates breeding: once a
+     * pair has bred, its whole litter is born, even past the cap.
      */
     private boolean nearbyFull(
             @Nonnull BreedingPairCandidate candidate,

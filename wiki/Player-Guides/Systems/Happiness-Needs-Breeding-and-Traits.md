@@ -66,7 +66,7 @@ modes stay unchanged. **Custom** leaves the form unchanged.
 - Can require adulthood, tame state, wakefulness, or other gates
 - Some mods expose breed toggles or breeding status in the linked panel
 - Fertility can intentionally produce a litter of zero through four offspring. Several similar-looking siblings from one pairing are not automatically duplicates.
-- Manual and passive pairing use the same nearby-cap rules. Nearby creatures and already-pending offspring count toward `MaxNearbySameType`, so a litter can be reduced or refused when the area is full.
+- Manual and passive pairing use the same nearby-cap rules: animals in a crowded area (`MaxNearbySameType` of their type nearby, babies included) do not breed. The cap never shrinks a litter: once a pair breeds, every baby its fertility rolled is born.
 - Each parent can participate in only one active birth job, and the delayed birth can execute only once.
 
 ## Life stage

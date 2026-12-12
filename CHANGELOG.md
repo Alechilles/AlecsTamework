@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The nearby same-type cap (`MaxNearbySameType`) no longer shrinks litters. It still stops animals in a crowded area
+  from breeding, but once a pair breeds, every baby its fertility rolled is born. Before, a pen one animal short of
+  the cap only ever had single babies, however fertile the parents.
+
 ## 6.0.2 - Patchwork 1.7.0 - 2026-12-12
 
 ### Added

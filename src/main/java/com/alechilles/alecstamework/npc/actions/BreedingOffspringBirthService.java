@@ -42,10 +42,6 @@ final class BreedingOffspringBirthService {
     private final BreedingOffspringSpawnService spawnService =
             new BreedingOffspringSpawnService(new BreedingOffspringRoleResolver());
     private final BreedingClaimLimitPolicyService limitPolicy;
-    private final BreedingPopulationTypeService populationTypeService =
-            new BreedingPopulationTypeService();
-    private final BreedingNearbyPopulationAllowance nearbyAllowance =
-            new BreedingNearbyPopulationAllowance();
     private final BreedingCooldownService cooldownService =
             new BreedingCooldownService();
     private final BreedingPairingEffectsService effectsService =
@@ -196,7 +192,6 @@ final class BreedingOffspringBirthService {
         int count = decision.capEnforced()
                 ? Math.min(requested, decision.remainingHeadroom())
                 : requested;
-        count = limitByNearbyPopulation(store, setup, firstRole, count);
         return new BirthAllowance(Math.max(0, count), firstRole);
     }
 
@@ -243,43 +238,6 @@ final class BreedingOffspringBirthService {
         } catch (IllegalStateException ignored) {
             return null;
         }
-    }
-
-    private int limitByNearbyPopulation(
-            @Nonnull Store<EntityStore> store,
-            @Nonnull SpawnSetup setup,
-            @Nonnull BreedingResolvedSpawnRole firstRole,
-            int requested
-    ) {
-        TwBreedingConfig config = setup.config();
-        String pairingRole = firstNonBlank(
-                setup.parentARole(), firstRole.roleId()
-        );
-        TwBreedingConfig.PairingSettings pairing = config == null
-                ? null
-                : config.resolvePairing(pairingRole);
-        if (pairing == null) {
-            return requested;
-        }
-        int maxNearby = pairing.resolveMaxNearbySameType(pairingRole);
-        String typeKey = populationTypeService.resolveTypeKey(
-                firstRole.roleId(), config
-        );
-        if (maxNearby <= 0 || typeKey == null || typeKey.isBlank()) {
-            return requested;
-        }
-        double radius = sanitizeRadius(pairing.getBreedRadius());
-        int existing = populationTypeService.countNearbyOfType(
-                store, setup.position(), radius, config, typeKey
-        );
-        int allowed = nearbyAllowance.limit(requested, existing, maxNearby);
-        if (allowed < requested) {
-            logInfo(String.format(
-                    "Breeding litter limited by nearby population: type=%s existing=%d max=%d requested=%d allowed=%d.",
-                    typeKey, existing, maxNearby, requested, allowed
-            ));
-        }
-        return allowed;
     }
 
     private List<UUID> spawnChildren(
@@ -496,10 +454,6 @@ final class BreedingOffspringBirthService {
         return first != null && !first.isBlank()
                 ? first
                 : second != null && !second.isBlank() ? second : null;
-    }
-
-    private static double sanitizeRadius(double radius) {
-        return !Double.isFinite(radius) || radius <= 0.0 ? 10.0 : radius;
     }
 
     @Nonnull

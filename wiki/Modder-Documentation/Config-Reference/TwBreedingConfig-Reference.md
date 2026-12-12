@@ -96,7 +96,7 @@ Each `RoleMaxNearbySameType` entry supports:
 - `RoleId`
 - `MaxNearbySameType`
 
-`MaxNearbySameType` is a hard admission and execution limit, not only a partner-search hint. Manual and passive breeding share the same capacity service. Live nearby NPCs and children already admitted by pending litters both consume headroom, and the delayed spawn rechecks capacity before applying. A litter can therefore be partially admitted or rejected rather than exceeding the configured cap.
+`MaxNearbySameType` decides whether a pair may breed, not how many babies are born. Manual and passive breeding share the same check: a pair whose area already holds the cap of its type (babies included) does not start breeding, and one passive sweep also counts the litters it has just started nearby. Once a pair has bred, its whole litter is born, so a litter of twins or more can take the area past the cap. Further breeding there then stops until the area thins out.
 
 ### `Cooldowns`
 - `BaseCooldownSeconds`: base breeding cooldown in seconds.
