@@ -1,5 +1,22 @@
 # Changelog
 
+## 6.0.2 - Patchwork 1.7.0 - 2026-12-12
+
+### Added
+
+- Animal and patch packs can use Patchwork's new `Wrap` operation, which puts an existing value, such as an
+  interaction, inside a new one without replacing what another mod put there.
+
+### Changed
+
+- Embeds Patchwork 1.7.0 and Beacon 2.1.1. The Tamework jar is smaller: it no longer carries its own copy of Gson,
+  which the Hytale server already provides, and Beacon's embedded runtime is smaller.
+
+### Fixed
+
+- Editing a Patchwork patch file or a patched asset in a directory pack on a running server regenerates the patches
+  again about a second later, without `/patchwork reload` or a restart.
+
 ## 6.0.1 - Breeding and Shutdown Fixes - 2026-12-10
 
 ### Fixed

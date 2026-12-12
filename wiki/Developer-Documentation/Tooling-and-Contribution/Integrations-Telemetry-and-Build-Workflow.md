@@ -44,7 +44,7 @@ Parent: [Tooling and Contribution](/mod/alecs-tamework/tooling-and-contribution)
 - Resources include Java code plus `src/main/resources`
 - Manifest versioning is filtered from Maven properties
 - Maven Shade includes Creditor from Cursemaven and filters Creditor's root `manifest.json` so it cannot replace Tamework's plugin manifest.
-- Gradle packages Tamework's direct Beacon edge and Patchwork's transitive edge at the aligned `2.0.0` runtime. `patchwork_version=1.4.1` and `beacon_version=2.0.0` are the source-of-truth properties.
+- Gradle packages Tamework's direct Beacon edge and Patchwork's transitive edge at the aligned `2.1.1` runtime. `patchwork_version=1.7.0` and `beacon_version=2.1.1` are the source-of-truth properties.
 - `packagingTest` runs an isolated packaged behavior smoke for Patchwork's version and graceful no-host telemetry path; it does not assert raw shaded-jar entry inventories.
 - `install-plugin`, `run-server`, and `prerelease` are the main build profiles called out in the repo docs
 
