@@ -38,6 +38,7 @@ public final class TameworkSetBreedingReadyCommand extends NPCMultiSelectCommand
         suggestions.suggest("true");
         suggestions.suggest("false");
         suggestions.suggest("toggle");
+        suggestions.suggest("enable");
     });
     private final BreedingCooldownResetService cooldownResetService = new BreedingCooldownResetService();
 
@@ -100,12 +101,16 @@ public final class TameworkSetBreedingReadyCommand extends NPCMultiSelectCommand
                                          @Nonnull ReadyMode mode) {
         CompanionProgressionBootstrapService.ensureProgressionComponents(npcRef, store);
         TameworkBreedingComponent breeding = store.getComponent(npcRef, breedingType);
+        if (breeding != null && mode == ReadyMode.ENABLE && !breeding.isEnabled()) {
+            // Test setup: what the owner's breeding toggle in the command panel does.
+            breeding.setEnabled(true);
+        }
         if (breeding == null || !breeding.isEnabled()) {
             return MutationResult.skipped();
         }
         long now = BreedingTimeService.resolveCurrentTimeMs(store);
         boolean readyBefore = breeding.isReady() && !breeding.isCooldownActive(now);
-        boolean nextReady = mode == ReadyMode.TOGGLE ? !readyBefore : mode == ReadyMode.TRUE;
+        boolean nextReady = mode == ReadyMode.TOGGLE ? !readyBefore : mode != ReadyMode.FALSE;
         if (nextReady) {
             if (!cooldownResetService.forceReady(npcRef, npc, breeding, store)) {
                 return MutationResult.alarmClearFailed(readyBefore);
@@ -164,11 +169,12 @@ public final class TameworkSetBreedingReadyCommand extends NPCMultiSelectCommand
             case "true", "on", "1", "yes" -> ReadyMode.TRUE;
             case "false", "off", "0", "no" -> ReadyMode.FALSE;
             case "toggle" -> ReadyMode.TOGGLE;
+            case "enable" -> ReadyMode.ENABLE;
             default -> null;
         };
     }
 
-    private enum ReadyMode { TRUE, FALSE, TOGGLE }
+    private enum ReadyMode { TRUE, FALSE, TOGGLE, ENABLE }
 
     private enum MutationStatus { APPLIED, SKIPPED, ALARM_CLEAR_FAILED }
 

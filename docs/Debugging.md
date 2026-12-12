@@ -428,6 +428,7 @@ morning.
 | Force needs (setup) | `tw debug set hunger <value> --entity <uuid>`, `tw debug set thirst <value> --entity <uuid>`, `tw debug set needs <hunger> <thirst> --entity <uuid>` | |
 | Force harvest readiness (setup: a step reached this way is UNTESTED) | `tw debug set harvestready --mode=true\|false\|toggle --entity <uuid>` | `Set harvest readiness for NPC <uuid>: false -> true (alarm Harvest_Ready).` |
 | Force breeding readiness, life stage (setup) | `tw debug set breedingready --entity <uuid>`, `tw debug set lifestage <stage> --entity <uuid>` | `Set life stage for NPC <uuid>: Baby -> Adult.` |
+| Turn breeding on and make the animal ready (setup; what the owner's breeding toggle in the command panel does, which a console-spawned animal starts without) | `tw debug set breedingready --mode=enable --entity <uuid>` | `Set breeding readiness for NPC <uuid>: false -> true.` |
 | Force NPC state (setup) | `tw debug set state <uuid> <State>` | `Set NPC <uuid> to state <State>.` |
 | Grant a stored bonded companion (player online) | `tw bonded grant <player\|uuid> <rosterId> <roleId> [name]` | |
 | Log published activities | `tw debug log xp-events on` | one `[Tamework XP Event Debug] activity=...` log line per activity, with owner and actor |
