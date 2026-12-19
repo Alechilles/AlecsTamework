@@ -4,6 +4,12 @@ Tamework builds one immutable runtime plan after the initial asset load. The
 plan starts only the modules required by effective content, early public
 capability requests, durable state, and module dependencies.
 
+The plan is built and its systems are registered in the last `LoadAssetEvent`
+handler: after every asset and NPC role is loaded, and before plugin start, when
+the engine begins loading worlds on their own threads. Registering a system also
+updates every existing world store, which fails when a store is half added or
+shut down. If Tamework is loaded on a running server, this happens in `start()`.
+
 Passive compatibility registrations stay available. These include codecs,
 component types, asset stores, and NPC builders. A dormant module installs no
 ECS or chunk system, feature listener, asset subscription, worker, scheduler,

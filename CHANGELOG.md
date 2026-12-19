@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Tamework could fail to start with `ArrayIndexOutOfBoundsException` or `Store is shutdown!` when a world was
+  loading or had failed to load at the same moment. It now registers its systems before the server loads any world.
+
 ## 6.0.3 - Whole Litters - 2026-12-12
 
 ### Added
