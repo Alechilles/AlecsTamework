@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Updated the embedded Beacon telemetry runtime to 2.1.2, which no longer reports an error when it tries to add
+  the `/beacon` command while this mod is still starting or already shut down.
+
 ## 6.0.3 - Whole Litters - 2026-12-12
 
 ### Added
