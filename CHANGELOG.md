@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 6.0.4 - Cross-World Damage Crash Fix - 2026-12-19
 
 ### Changed
 
