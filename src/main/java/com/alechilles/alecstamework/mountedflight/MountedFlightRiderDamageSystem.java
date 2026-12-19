@@ -60,7 +60,9 @@ public final class MountedFlightRiderDamageSystem extends DamageEventSystem {
             return;
         }
         Ref<EntityStore> mountRef = attacker.getRef();
-        if (mountRef == null || !mountRef.isValid()) {
+        // An effect's source can outlive a world change and point into another world's store.
+        // Only a mount in this world can be flying here, so skip it instead of crashing the world.
+        if (mountRef == null || !mountRef.isValid() || mountRef.getStore() != store) {
             return;
         }
         MountedFlightSourceComponent source = commandBuffer.getComponent(mountRef, sourceType);
