@@ -7,6 +7,19 @@
 - Tamework could fail to start with `ArrayIndexOutOfBoundsException` or `Store is shutdown!` when a world was
   loading or had failed to load at the same moment. It now registers its systems before the server loads any world.
 
+## 6.0.4 - Cross-World Damage Crash Fix - 2026-12-19
+
+### Changed
+
+- Updated the embedded Beacon telemetry runtime to 2.1.2, which no longer reports an error when it tries to add
+  the `/beacon` command while this mod is still starting or already shut down.
+
+### Fixed
+
+- A world no longer crashes with "Incorrect store for entity reference" when an effect deals damage after the entity
+  that caused it has moved to another world. Tamework's mounted flight damage check now skips that damage. This could
+  happen even when nobody was flying.
+
 ## 6.0.3 - Whole Litters - 2026-12-12
 
 ### Added
