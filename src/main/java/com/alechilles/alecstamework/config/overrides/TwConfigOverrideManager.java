@@ -15,6 +15,7 @@ import java.nio.file.DirectoryStream;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -1114,7 +1115,7 @@ public final class TwConfigOverrideManager {
     }
 
     @Nonnull
-    private Path createBackupSnapshot(@Nonnull Path overrideRoot) throws IOException {
+    static Path createBackupSnapshot(@Nonnull Path overrideRoot) throws IOException {
         Files.createDirectories(overrideRoot);
         Path snapshotsRoot = overrideRoot.resolve(SNAPSHOT_DIR_NAME);
         Files.createDirectories(snapshotsRoot);
@@ -1140,7 +1141,7 @@ public final class TwConfigOverrideManager {
         return snapshotDirectory;
     }
 
-    private void restoreBackupSnapshot(@Nonnull Path overrideRoot, @Nullable Path snapshotDirectory) throws IOException {
+    static void restoreBackupSnapshot(@Nonnull Path overrideRoot, @Nullable Path snapshotDirectory) throws IOException {
         Files.createDirectories(overrideRoot);
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(overrideRoot)) {
             for (Path child : stream) {
@@ -1229,13 +1230,14 @@ public final class TwConfigOverrideManager {
         }
     }
 
+    // Keeps modified times: computeBaselineHash compares them, so a rollback must not look like an outside edit.
     private static void copyRecursively(@Nonnull Path source, @Nonnull Path destination) throws IOException {
         if (Files.isRegularFile(source)) {
             Path parent = destination.getParent();
             if (parent != null) {
                 Files.createDirectories(parent);
             }
-            Files.copy(source, destination);
+            Files.copy(source, destination, StandardCopyOption.COPY_ATTRIBUTES);
             return;
         }
         try (java.util.stream.Stream<Path> walk = Files.walk(source)) {
@@ -1249,7 +1251,7 @@ public final class TwConfigOverrideManager {
                     if (parent != null) {
                         Files.createDirectories(parent);
                     }
-                    Files.copy(current, target);
+                    Files.copy(current, target, StandardCopyOption.COPY_ATTRIBUTES);
                 }
             }
         }
