@@ -341,6 +341,7 @@ public final class TameworkConfigEditorPage
                         refreshUi();
                         return;
                     }
+                    TwConfigOverrideManager.ReloadResult failedReload = result.getReloadResult();
                     plugin.getTelemetryEvents().recordError(
                             "config_editor_apply_failed",
                             null,
@@ -349,6 +350,14 @@ public final class TameworkConfigEditorPage
                                     .detail("changedFileCountBucket", TameworkTelemetryContext.countBucket(changedFileCountAtSubmit))
                                     .detail("failureType", result.isStale() ? "stale" : "apply_failed")
                                     .detail("result", result.isStale() ? "stale" : "failed")
+                                    .detail("failedFamilies", failedReload.getFailedFamilies().isEmpty()
+                                            ? "none"
+                                            : TameworkTelemetryContext.bounded(
+                                                    String.join("+", failedReload.getFailedFamilies()), 120))
+                                    .detail("reloadErrorCount", failedReload.getErrors().size())
+                                    .detail("failedKeyCount", failedReload.getFailedKeyCount())
+                                    .detail("failedPathCount", failedReload.getFailedPathCount())
+                                    .detail("rollbackErrorCount", result.getRollbackReloadResult().getErrors().size())
                                     .build()
                     );
                     statusLine = "";

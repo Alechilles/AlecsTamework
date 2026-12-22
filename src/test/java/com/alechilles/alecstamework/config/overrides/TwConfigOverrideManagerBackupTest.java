@@ -2,6 +2,7 @@ package com.alechilles.alecstamework.config.overrides;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -10,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Verifies rolling backup retention for override snapshots. */
+/** Verifies backup, rollback and retention for override snapshots. */
 class TwConfigOverrideManagerBackupTest {
 
     @TempDir
@@ -36,5 +37,23 @@ class TwConfigOverrideManagerBackupTest {
         assertFalse(names.contains("20260101-120001-01"));
         assertFalse(names.contains("20260101-120002-02"));
         assertTrue(names.contains("20260101-120012-12"));
+    }
+
+    /** A changed modified time makes the editor reject the next apply as stale. Only fails on Linux and macOS. */
+    @Test
+    void rollbackRestoresOverrideContentAndModifiedTime() throws Exception {
+        Path overrideRoot = tempDir.resolve("overrides");
+        Path override = overrideRoot.resolve("Pack").resolve("Needs").resolve("Cow.json");
+        Files.createDirectories(override.getParent());
+        Files.writeString(override, "{\"A\":1}");
+        FileTime original = FileTime.fromMillis(1_700_000_000_000L);
+        Files.setLastModifiedTime(override, original);
+
+        Path backup = TwConfigOverrideManager.createBackupSnapshot(overrideRoot);
+        Files.writeString(override, "{\"A\":2}");
+        TwConfigOverrideManager.restoreBackupSnapshot(overrideRoot, backup);
+
+        assertEquals("{\"A\":1}", Files.readString(override));
+        assertEquals(original.toMillis(), Files.getLastModifiedTime(override).toMillis());
     }
 }

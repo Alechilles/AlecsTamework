@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- After `/tw config` failed to apply a change and rolled it back, trying again could be refused with "Config files
+  changed on disk since this editor session opened", even though nothing else had touched the files. This affected
+  servers running on Linux that already had saved overrides.
+
 ## 6.0.4 - Cross-World Damage Crash Fix - 2026-12-19
 
 ### Changed
