@@ -31,6 +31,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
@@ -237,6 +238,9 @@ public final class TwConfigOverrideManager {
                     .resolve("reload-" + UUID.randomUUID())
                     .normalize();
             ArrayList<String> errors = new ArrayList<>();
+            TreeSet<String> failedFamilies = new TreeSet<>();
+            int failedKeys = 0;
+            int failedPaths = 0;
             LinkedHashMap<LoadTarget, Integer> stagedTargets = new LinkedHashMap<>();
             LinkedHashSet<String> stagedPackKeys = new LinkedHashSet<>();
             int loadedDirectories = 0;
@@ -264,6 +268,7 @@ public final class TwConfigOverrideManager {
                 StoreBinding binding = bindingByFamilyKey.get(descriptor.familyKey());
                 if (binding == null || binding.store == null) {
                     errors.add("No asset store binding found for family " + descriptor.familyDisplayName() + ".");
+                    failedFamilies.add(descriptor.familyKey());
                     continue;
                 }
                 JsonObject sourceJson = readEffectiveSourceJson(descriptor);
@@ -284,6 +289,7 @@ public final class TwConfigOverrideManager {
                     stagedPackKeys.add(descriptor.sourcePackKey());
                 } catch (IOException ex) {
                     errors.add("Failed staging merged override for " + descriptor.assetId() + ".");
+                    failedFamilies.add(descriptor.familyKey());
                     plugin.getLogger().at(Level.WARNING).withCause(ex).log(
                             "Failed staging merged override for family %s asset %s pack %s.",
                             descriptor.familyDisplayName(),
@@ -339,6 +345,9 @@ public final class TwConfigOverrideManager {
                                     + " paths="
                                     + result.getFailedToLoadPaths().size();
                             errors.add(detail);
+                            failedFamilies.add(binding.familyKey);
+                            failedKeys += result.getFailedToLoadKeys().size();
+                            failedPaths += result.getFailedToLoadPaths().size();
                             plugin.getLogger().at(Level.WARNING).log(detail);
                         }
                         plugin.getLogger().at(Level.INFO).log(
@@ -352,6 +361,7 @@ public final class TwConfigOverrideManager {
                                 + " pack="
                                 + target.sourcePackKey();
                         errors.add(detail);
+                        failedFamilies.add(binding.familyKey);
                         plugin.getLogger().at(Level.WARNING).withCause(ex).log(detail);
                     }
                 }
@@ -374,7 +384,8 @@ public final class TwConfigOverrideManager {
                             + ", errors=" + errors.size()
                             + ", elapsed=" + elapsedMillis(reloadStartedNanos) + "ms."
             );
-            return new ReloadResult(loadedDirectories, loadedPacks, errors);
+            return new ReloadResult(
+                    loadedDirectories, loadedPacks, errors, List.copyOf(failedFamilies), failedKeys, failedPaths);
         }
     }
 
@@ -1386,11 +1397,26 @@ public final class TwConfigOverrideManager {
         private final int loadedDirectories;
         private final int loadedPacks;
         private final List<String> errors;
+        private final List<String> failedFamilies;
+        private final int failedKeyCount;
+        private final int failedPathCount;
 
         public ReloadResult(int loadedDirectories, int loadedPacks, @Nonnull List<String> errors) {
+            this(loadedDirectories, loadedPacks, errors, List.of(), 0, 0);
+        }
+
+        private ReloadResult(int loadedDirectories,
+                             int loadedPacks,
+                             @Nonnull List<String> errors,
+                             @Nonnull List<String> failedFamilies,
+                             int failedKeyCount,
+                             int failedPathCount) {
             this.loadedDirectories = loadedDirectories;
             this.loadedPacks = loadedPacks;
             this.errors = List.copyOf(errors);
+            this.failedFamilies = failedFamilies;
+            this.failedKeyCount = failedKeyCount;
+            this.failedPathCount = failedPathCount;
         }
 
         @Nonnull
@@ -1413,6 +1439,22 @@ public final class TwConfigOverrideManager {
 
         public boolean hasErrors() {
             return !errors.isEmpty();
+        }
+
+        /** Sorted ids of the config families that had errors. */
+        @Nonnull
+        public List<String> getFailedFamilies() {
+            return failedFamilies;
+        }
+
+        /** Asset keys the asset stores reported as failed. */
+        public int getFailedKeyCount() {
+            return failedKeyCount;
+        }
+
+        /** Asset files the asset stores reported as failed. */
+        public int getFailedPathCount() {
+            return failedPathCount;
         }
     }
 
