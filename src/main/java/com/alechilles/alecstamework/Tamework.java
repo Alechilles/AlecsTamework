@@ -289,6 +289,8 @@ import com.alechilles.alecstamework.companion.store.CompanionStorage;
 import com.alechilles.alecstamework.companion.store.HytaleCompanionFileIo;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.event.events.ShutdownEvent;
+import com.hypixel.hytale.server.core.Options;
+import com.hypixel.hytale.server.core.asset.LoadAssetEvent;
 import java.nio.file.Files;
 import com.hypixel.hytale.server.npc.components.SpawnBeaconReference;
 import com.hypixel.hytale.server.npc.components.SpawnMarkerReference;
@@ -396,6 +398,11 @@ public class Tamework extends JavaPlugin {
     private TameworkRuntimeActivationState runtimeActivationState;
     private TameworkRuntimeDiagnostics runtimeStartupDiagnostics;
     private TameworkRuntimeHandle runtimeHandle;
+    /** Set once the runtime's systems are registered, normally before any world exists. */
+    private boolean runtimeStarted;
+    /** Why the runtime failed to start after the asset load; {@link #start()} rethrows it. */
+    @Nullable
+    private Throwable runtimeStartFailure;
     private final TameworkRuntimeCapabilityRequests runtimeCapabilityRequests =
             new TameworkRuntimeCapabilityRequests();
     private TameworkRuntimeParticipantRegistry runtimeParticipants;
@@ -525,6 +532,8 @@ public class Tamework extends JavaPlugin {
     @Override
     protected void setup() {
         setupInternal();
+        // Last, so every asset and NPC role the activation plan reads is loaded.
+        getEventRegistry().register(Short.MAX_VALUE, LoadAssetEvent.class, this::startRuntimeBeforeWorlds);
     }
 
     private void setupInternal() {
@@ -1557,28 +1566,41 @@ public class Tamework extends JavaPlugin {
         }
     }
 
+    /**
+     * Registers Tamework's systems between the asset load and plugin start. The engine starts loading
+     * worlds during plugin start, each on its own thread. A system registered then also updates every
+     * world's store, and throws when one is half added or already shut down, which failed Tamework's
+     * start. No world exists yet here.
+     */
+    private void startRuntimeBeforeWorlds(@Nonnull LoadAssetEvent event) {
+        var options = Options.getOptionSet();
+        if (event.isShouldShutdown() || HytaleServer.get().isShuttingDown()
+                || options.has(Options.SHUTDOWN_AFTER_VALIDATE)
+                || options.has(Options.GENERATE_ASSET_SCHEMA)
+                || options.has(Options.GENERATE_CONFIG_SCHEMA)) {
+            // This boot stops before plugins start, so do not open the companion store.
+            return;
+        }
+        try {
+            startRuntime();
+        } catch (RuntimeException | Error failure) {
+            // The event bus would only log it. start() rethrows it, so the engine fails this plugin.
+            runtimeStartFailure = failure;
+        }
+    }
+
     private void startInternal() {
         requireNpcComponentType("at start");
-        prepareRuntimeActivation();
-        if (runtimeStartupPlan.isActive(TameworkRuntimeModule.CORE_OWNERSHIP)) {
-            diagnosticRuntime = TameworkDiagnosticRuntime.create(this);
-            if (diagnosticRuntime != null) {
-                diagnosticRuntime.start();
-            }
+        if (runtimeStartFailure instanceof Error error) {
+            throw error;
         }
-        TameworkActiveAssetInitializer.initialize(
-                runtimeStartupPlan,
-                () -> {
-                    populationGroupAssetRegistrar.initialize();
-                    managedActivityAssetRegistrar.initialize();
-                },
-                this::rebuildCapturePolicyIndex, this::rebuildBondedCompanionRosterIndex);
-        // Seen on live servers: the type was present above and gone here, because Hytale:NPC was
-        // disabled on another thread mid-start. Name that instead of failing on a null query.
-        requireNpcComponentType("after it was present at start");
-        preflightDeclaredRuntimeParticipants();
-        initializeRuntimeServices();
-        registerRuntimeParticipants();
+        if (runtimeStartFailure != null) {
+            throw (RuntimeException) runtimeStartFailure;
+        }
+        if (!runtimeStarted) {
+            // Loaded on a running server: the asset load event has already passed.
+            startRuntime();
+        }
         admitCompanionsAlreadyLoaded();
         startLegacyBodyLocate();
         runtimeActivationState = TameworkRuntimeActivationState.of(
@@ -1604,6 +1626,32 @@ public class Tamework extends JavaPlugin {
         if (PluginManager.get().getState() == PluginState.SHUTDOWN) {
             throw new IllegalStateException("The server began shutting down while Alec's Tamework! was starting.");
         }
+    }
+
+    /** Builds the activation plan from the loaded assets, starts its services and registers its systems. */
+    private void startRuntime() {
+        requireNpcComponentType("before the runtime starts");
+        prepareRuntimeActivation();
+        if (runtimeStartupPlan.isActive(TameworkRuntimeModule.CORE_OWNERSHIP)) {
+            diagnosticRuntime = TameworkDiagnosticRuntime.create(this);
+            if (diagnosticRuntime != null) {
+                diagnosticRuntime.start();
+            }
+        }
+        TameworkActiveAssetInitializer.initialize(
+                runtimeStartupPlan,
+                () -> {
+                    populationGroupAssetRegistrar.initialize();
+                    managedActivityAssetRegistrar.initialize();
+                },
+                this::rebuildCapturePolicyIndex, this::rebuildBondedCompanionRosterIndex);
+        // Seen on live servers: the type was present above and gone here, because Hytale:NPC was
+        // disabled on another thread mid-start. Name that instead of failing on a null query.
+        requireNpcComponentType("after it was present at start");
+        preflightDeclaredRuntimeParticipants();
+        initializeRuntimeServices();
+        registerRuntimeParticipants();
+        runtimeStarted = true;
     }
 
     private void registerCommandRoot() {
@@ -2231,7 +2279,8 @@ public class Tamework extends JavaPlugin {
     /**
      * Registers one system while no world thread can touch its stores.
      *
-     * <p>Worlds load on their own threads while plugins start, and the engine's
+     * <p>Normally no world exists yet, see {@link #startRuntimeBeforeWorlds}. This matters when
+     * Tamework is loaded on a running server. Worlds run on their own threads, and the engine's
      * {@code Store.findOrCreateArchetypeChunk} raises the archetype count before it grows the
      * chunk array. A registration that reads the store between those two steps throws
      * {@code ArrayIndexOutOfBoundsException} and leaves the registry half updated. A world thread

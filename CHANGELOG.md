@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- Tamework could fail to start with `ArrayIndexOutOfBoundsException` or `Store is shutdown!` when a world was
+  loading or had failed to load at the same moment. It now registers its systems before the server loads any world.
 - After `/tw config` failed to apply a change and rolled it back, trying again could be refused with "Config files
   changed on disk since this editor session opened", even though nothing else had touched the files. This affected
   servers running on Linux that already had saved overrides.
