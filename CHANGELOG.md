@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 6.0.5 - Startup and Config Apply Fixes - 2026-12-23
 
 ### Fixed
 
