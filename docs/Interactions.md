@@ -281,6 +281,9 @@ For replacement and empty-hand removal, use the exchange requirement and effect 
 }
 ```
 
+To give the equipped item a gameplay effect, such as damage resistance, map the same slot in a
+`TwAttachmentEffectConfig`.
+
 ### `TameworkCullNpc`
 
 `TameworkCullNpc` is a terminal item interaction that kills one targeted NPC

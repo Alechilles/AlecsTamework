@@ -6,6 +6,7 @@ This document explains where Tamework config assets live and how each family res
 - `TwGlobalConfig`: `<ModRoot>/Server/Tamework/Global/*.json`
 - `TwCompanionConfig`: `<ModRoot>/Server/Tamework/Companion/*.json`
 - `TwCompanionMovementConfig`: `<ModRoot>/Server/Tamework/CompanionMovement/*.json`
+- `TwAttachmentEffectConfig`: `<ModRoot>/Server/Tamework/AttachmentEffects/*.json`
 - `TwInteractionConfig`: `<ModRoot>/Server/Tamework/Interactions/*.json`
 - `TwDynamicIconConfig`: `<ModRoot>/Server/Tamework/DynamicIcons/*.json`
 - `TwSpawnerConfig`: `<ModRoot>/Server/Tamework/Items/Spawners/*.json`
@@ -77,6 +78,11 @@ Resolved by role id + `Priority`:
 - `TwCompanionMovementConfig` selects one enabled config per normalized role id: higher `Priority`, then case-insensitive lowest asset id.
 - Its multiplier starts with `BaseMoveSpeedMultiplier`, multiplies matching attachment modifiers and the shared progression `MoveSpeedMultiplier`, then clamps to the configured bounds.
 - Unmounted companions use the clamped value quantized to 5% steps through a static entity effect. `MountMovementConfig` supplies native mount controls; natively ridden companions instead scale the rider's runtime movement settings with the exact clamped value.
+
+### Attachment effect family
+- `TwAttachmentEffectConfig` maps the values of one attachment slot to entity effects. All enabled configs contribute; there is no priority or role scope.
+- `CompanionMovementSpeedSyncSystem` compares the granted effects with the live ones on its existing sweep of tamed companions, so this family activates the `companion-movement` module and adds no scan of its own.
+- Effects named by this family are owned by Tamework, including effects of configs removed since startup, so they can be taken off again.
 
 ### Attachment display family
 - `TwAttachmentDisplayConfig` resolves friendly attachment names from all enabled configs and entries.
