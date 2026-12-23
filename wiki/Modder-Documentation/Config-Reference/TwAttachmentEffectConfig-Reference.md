@@ -75,7 +75,7 @@ This gives two barding tiers different protection. It assumes the horse model ha
 }
 ```
 
-`Amount` `0.2` with `Percent` means 20% less damage. `Flat` subtracts a fixed amount instead. List every damage cause you want to reduce: an effect's `Physical` entry does not also cover `Slashing` or other causes that inherit from it.
+`Amount` `0.2` with `Percent` means 20% less damage. `Flat` subtracts a fixed amount instead. Hytale rounds the final damage to a whole number, so a small percentage may not change a weak hit. List every damage cause you want to reduce: an effect's `Physical` entry does not also cover `Slashing` or other causes that inherit from it.
 
 ## Related Pages
 - [TwCompanionMovementConfig Reference](/mod/alecs-tamework/twcompanionmovementconfig-reference) for equipment that changes speed
