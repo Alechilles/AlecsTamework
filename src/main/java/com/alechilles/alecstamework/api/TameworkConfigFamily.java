@@ -27,6 +27,7 @@ public enum TameworkConfigFamily {
     CAPTURE_POLICY,
     POPULATION_GROUP,
     MANAGED_ACTIVITY,
-    DYNAMIC_ICONS
+    DYNAMIC_ICONS,
+    ATTACHMENT_EFFECT
 }
 

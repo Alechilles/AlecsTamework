@@ -3,6 +3,7 @@ package com.alechilles.alecstamework.ui;
 import com.alechilles.alecstamework.config.overrides.TwConfigAssetDescriptor;
 import com.alechilles.alecstamework.config.overrides.TwConfigFamily;
 import com.alechilles.alecstamework.config.assets.TwAttachmentDisplayConfig;
+import com.alechilles.alecstamework.config.assets.TwAttachmentEffectConfig;
 import com.alechilles.alecstamework.config.assets.TwAttachmentMigrationConfig;
 import com.alechilles.alecstamework.config.assets.TwMountedFlightConfig;
 import com.alechilles.alecstamework.config.assets.TwBreedingConfig;
@@ -161,6 +162,7 @@ final class TwConfigSchemaAdapter {
             case MANAGED_ACTIVITY -> TwManagedActivityConfig.CODEC;
             case ATTACHMENT_MIGRATION -> TwAttachmentMigrationConfig.CODEC;
             case ATTACHMENT_DISPLAY -> TwAttachmentDisplayConfig.CODEC;
+            case ATTACHMENT_EFFECT -> TwAttachmentEffectConfig.CODEC;
             case DYNAMIC_ICONS -> TwDynamicIconConfig.CODEC;
             case DYNAMIC_ATTACHMENTS -> TwDynamicAttachmentsConfig.CODEC;
             case COMPANION_MOVEMENT -> TwCompanionMovementConfig.CODEC;

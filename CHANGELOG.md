@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Equipment on tamed animals can now have gameplay effects. The new `TwAttachmentEffectConfig` keeps an entity effect
+  active while a model attachment is equipped, so mods can add things like horse armor that reduces damage. Several
+  mods can add equipment for the same animal without replacing each other's configs.
+
 ## 6.0.5 - Startup and Config Apply Fixes - 2026-12-23
 
 ### Fixed

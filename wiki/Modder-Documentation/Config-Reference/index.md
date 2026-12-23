@@ -28,6 +28,7 @@ This subsection contains one page per `Tw*Config` asset family.
 - [TwAttachmentMigrationConfig Reference](/mod/alecs-tamework/twattachmentmigrationconfig-reference)
 - [TwDynamicAttachmentsConfig Reference](/mod/alecs-tamework/twdynamicattachmentsconfig-reference)
 - [TwAttachmentDisplayConfig Reference](/mod/alecs-tamework/twattachmentdisplayconfig-reference)
+- [TwAttachmentEffectConfig Reference](/mod/alecs-tamework/twattachmenteffectconfig-reference)
 - [TwTraitConfig Reference](/mod/alecs-tamework/twtraitconfig-reference)
 - [TwCoopConfig Reference](/mod/alecs-tamework/twcoopconfig-reference)
 - [TwDebugConfig Reference](/mod/alecs-tamework/twdebugconfig-reference)

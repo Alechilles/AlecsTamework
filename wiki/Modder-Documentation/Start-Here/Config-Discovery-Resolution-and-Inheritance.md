@@ -151,6 +151,7 @@ Everything else refreshes through normal asset loaded and removed events:
 - [TwBreedingConfig Reference](/mod/alecs-tamework/twbreedingconfig-reference)
 - [TwAttachmentMigrationConfig Reference](/mod/alecs-tamework/twattachmentmigrationconfig-reference)
 - [TwDynamicAttachmentsConfig Reference](/mod/alecs-tamework/twdynamicattachmentsconfig-reference)
+- [TwAttachmentEffectConfig Reference](/mod/alecs-tamework/twattachmenteffectconfig-reference)
 - [TwPopulationGroupConfig Reference](/mod/alecs-tamework/twpopulationgroupconfig-reference)
 
 
