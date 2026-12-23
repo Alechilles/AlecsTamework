@@ -6,6 +6,7 @@ import com.alechilles.alecstamework.npc.TamedStateResolver;
 import com.alechilles.alecstamework.npc.components.TameworkMountedGlideComponent;
 import com.alechilles.alecstamework.npc.components.TameworkTamedComponent;
 import com.alechilles.alecstamework.npc.movement.NativeMountMovementSettingsService;
+import com.alechilles.alecstamework.npc.progression.CompanionAttachmentEffectService;
 import com.alechilles.alecstamework.npc.progression.CompanionModelAttachmentService;
 import com.alechilles.alecstamework.npc.progression.CompanionMovementSpeedEffectService;
 import com.alechilles.alecstamework.npc.progression.CompanionMovementSpeedResolver;
@@ -38,7 +39,10 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 /**
- * Converges companion movement-speed effects and native rider settings after lifecycle changes.
+ * Converges companion movement-speed effects, attachment effects, and native rider settings after lifecycle changes.
+ *
+ * <p>Attachment effects are compared on every sweep instead of through the movement fingerprint, so an effect that
+ * something else cleared comes back without forcing a movement refresh.
  */
 public final class CompanionMovementSpeedSyncSystem extends TickingSystem<EntityStore> {
     private static final long SWEEP_INTERVAL_MS = 750L;
@@ -62,6 +66,9 @@ public final class CompanionMovementSpeedSyncSystem extends TickingSystem<Entity
     public void refreshImmediately(@Nullable Ref<EntityStore> npcRef, @Nullable Store<EntityStore> store) {
         if (npcRef == null || !npcRef.isValid() || store == null) {
             return;
+        }
+        if (hasRegisteredTamedType()) {
+            CompanionAttachmentEffectService.sync(npcRef, store);
         }
         if (refreshCompanion(npcRef, store)) {
             commitFingerprint(statesByStore.get(store), buildFingerprint(npcRef, store));
@@ -104,6 +111,17 @@ public final class CompanionMovementSpeedSyncSystem extends TickingSystem<Entity
                 }
                 UUID npcId = uuidComponent.getUuid();
                 activeIds.add(npcId);
+                if (CompanionAttachmentEffectService.needsSync(npcRef, store)) {
+                    buffer.run(bufferStore -> {
+                        try {
+                            if (npcRef.isValid()) {
+                                CompanionAttachmentEffectService.sync(npcRef, bufferStore);
+                            }
+                        } catch (RuntimeException | LinkageError ignored) {
+                            // The next sweep compares the live effects again and retries.
+                        }
+                    });
+                }
                 if (!hasInputChanged(
                         state.lastFingerprintByNpc.get(npcId), npcRef, npcId, npc.getRoleIndex(), store,
                         levelingEnabled, talentsEnabled, configRevision)) {

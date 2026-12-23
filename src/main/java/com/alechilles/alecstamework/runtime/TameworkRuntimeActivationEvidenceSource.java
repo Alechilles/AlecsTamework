@@ -76,6 +76,10 @@ public final class TameworkRuntimeActivationEvidenceSource {
         addRoleFact(facts, TameworkRuntimeModule.COMPANION_MOVEMENT,
                 "Tamework/CompanionMovement", TwCompanionMovementConfig.getAssetMap(),
                 TwCompanionMovementConfig::isEnabled, config -> Arrays.asList(config.getRoleIds()));
+        // The movement sync system also keeps attachment effects applied.
+        addEnabledFact(facts, TameworkRuntimeModule.COMPANION_MOVEMENT,
+                "Tamework/AttachmentEffects", TwAttachmentEffectConfig.getAssetMap(),
+                TwAttachmentEffectConfig::isEnabled, TwAttachmentEffectConfig::hasEffects);
         addRoleFact(facts, TameworkRuntimeModule.ATTACHMENTS,
                 "Tamework/Attachments/Migration", TwAttachmentMigrationConfig.getAssetMap(),
                 TwAttachmentMigrationConfig::isEnabled, config -> Arrays.asList(config.getRoleIds()));

@@ -2,6 +2,7 @@ package com.alechilles.alecstamework.config.overrides;
 
 import com.alechilles.alecstamework.config.assets.TwAttachmentMigrationConfig;
 import com.alechilles.alecstamework.config.assets.TwAttachmentDisplayConfig;
+import com.alechilles.alecstamework.config.assets.TwAttachmentEffectConfig;
 import com.alechilles.alecstamework.config.assets.TwMountedFlightConfig;
 import com.alechilles.alecstamework.config.assets.TwBreedingConfig;
 import com.alechilles.alecstamework.config.assets.TwCapturePolicyConfig;
@@ -64,6 +65,7 @@ public enum TwConfigFamily {
     ),
     ATTACHMENT_MIGRATION("attachment-migration", "Attachment Migrations", "Tamework/AttachmentMigrations", true, true),
     ATTACHMENT_DISPLAY("attachment-display", "Attachment Displays", "Tamework/AttachmentDisplays", true, true),
+    ATTACHMENT_EFFECT("attachment-effect", "Attachment Effects", "Tamework/AttachmentEffects", true, true),
     DYNAMIC_ICONS("dynamic-icons", "Dynamic Icons", "Tamework/DynamicIcons", true, true),
     DYNAMIC_ATTACHMENTS("dynamic-attachments", "Dynamic Attachments", "Tamework/DynamicAttachments", true, true),
     COMPANION_MOVEMENT("companion-movement", "Companion Movement", "Tamework/CompanionMovement", true, true),
@@ -176,6 +178,8 @@ public enum TwConfigFamily {
                     (AssetStore<String, ?, ? extends AssetMap<String, ?>>) TwAttachmentMigrationConfig.getAssetStore();
             case ATTACHMENT_DISPLAY ->
                     (AssetStore<String, ?, ? extends AssetMap<String, ?>>) TwAttachmentDisplayConfig.getAssetStore();
+            case ATTACHMENT_EFFECT ->
+                    (AssetStore<String, ?, ? extends AssetMap<String, ?>>) TwAttachmentEffectConfig.getAssetStore();
             case DYNAMIC_ICONS ->
                     (AssetStore<String, ?, ? extends AssetMap<String, ?>>) TwDynamicIconConfig.getAssetStore();
             case DYNAMIC_ATTACHMENTS ->

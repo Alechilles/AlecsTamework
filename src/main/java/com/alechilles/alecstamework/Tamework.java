@@ -59,6 +59,7 @@ import com.alechilles.alecstamework.config.managed.ManagedActivityConfigRegistry
 import com.alechilles.alecstamework.config.population.PopulationGroupAssetRegistrar;
 import com.alechilles.alecstamework.config.population.PopulationGroupConfigRegistry;
 import com.alechilles.alecstamework.config.assets.TwAttachmentDisplayConfig;
+import com.alechilles.alecstamework.config.assets.TwAttachmentEffectConfig;
 import com.alechilles.alecstamework.config.assets.TwAttachmentMigrationConfig;
 import com.alechilles.alecstamework.config.assets.TwMountedFlightConfig;
 import com.alechilles.alecstamework.config.assets.TwBreedingConfig;
@@ -436,6 +437,7 @@ public class Tamework extends JavaPlugin {
     private boolean dynamicIconAssetsRegistered;
     private boolean dynamicAttachmentsAssetsRegistered;
     private boolean companionMovementAssetsRegistered;
+    private boolean attachmentEffectAssetsRegistered;
     private boolean levelingAssetsRegistered;
     private boolean traitAssetsRegistered;
     private boolean talentAssetsRegistered;
@@ -638,6 +640,7 @@ public class Tamework extends JavaPlugin {
         registerDynamicIconAssets();
         registerDynamicAttachmentsAssets();
         registerCompanionMovementAssets();
+        registerAttachmentEffectAssets();
         registerLevelingAssets();
         registerTraitAssets();
         registerTalentAssets();
@@ -3452,6 +3455,32 @@ public class Tamework extends JavaPlugin {
         companionMovementAssetsRegistered = true;
     }
 
+    private void registerAttachmentEffectAssets() {
+        if (attachmentEffectAssetsRegistered) {
+            return;
+        }
+        getAssetRegistry().register(
+                HytaleAssetStore.builder(TwAttachmentEffectConfig.class, new DefaultAssetMap<>())
+                        .setPath("Tamework/AttachmentEffects")
+                        .setCodec(TwAttachmentEffectConfig.CODEC)
+                        .setKeyFunction(TwAttachmentEffectConfig::getId)
+                        .build()
+        );
+        deferAssetSubscription(TameworkRuntimeModule.COMPANION_MOVEMENT, "attachment-effect-assets-loaded",
+                () -> getEventRegistry().register(
+                        LoadedAssetsEvent.class,
+                        TwAttachmentEffectConfig.class,
+                        this::onAttachmentEffectAssetsLoaded
+                ));
+        deferAssetSubscription(TameworkRuntimeModule.COMPANION_MOVEMENT, "attachment-effect-assets-removed",
+                () -> getEventRegistry().register(
+                        RemovedAssetsEvent.class,
+                        TwAttachmentEffectConfig.class,
+                        this::onAttachmentEffectAssetsRemoved
+                ));
+        attachmentEffectAssetsRegistered = true;
+    }
+
     private void registerLevelingAssets() {
         if (levelingAssetsRegistered) {
             return;
@@ -3999,6 +4028,22 @@ public class Tamework extends JavaPlugin {
         TwCompanionMovementConfig.clearRoleCache();
         CompanionMovementSpeedSyncSystem.invalidateConfigRevision();
         emitExperimentalConfigReload(TameworkConfigFamily.COMPANION_MOVEMENT, event.getRemovedAssets());
+    }
+
+    private void onAttachmentEffectAssetsLoaded(
+            LoadedAssetsEvent<String, TwAttachmentEffectConfig,
+                    DefaultAssetMap<String, TwAttachmentEffectConfig>> event) {
+        TwAttachmentEffectConfig.refreshIndex();
+        if (!event.isInitial()) {
+            emitExperimentalConfigReload(TameworkConfigFamily.ATTACHMENT_EFFECT, event.getLoadedAssets().keySet());
+        }
+    }
+
+    private void onAttachmentEffectAssetsRemoved(
+            RemovedAssetsEvent<String, TwAttachmentEffectConfig,
+                    DefaultAssetMap<String, TwAttachmentEffectConfig>> event) {
+        TwAttachmentEffectConfig.refreshIndex();
+        emitExperimentalConfigReload(TameworkConfigFamily.ATTACHMENT_EFFECT, event.getRemovedAssets());
     }
 
     private void onLevelingAssetsLoaded(
