@@ -67,7 +67,7 @@ public final class CompanionMovementSpeedSyncSystem extends TickingSystem<Entity
         if (npcRef == null || !npcRef.isValid() || store == null) {
             return;
         }
-        if (hasRegisteredTamedType()) {
+        if (hasRegisteredTamedType() && TamedStateResolver.isTamed(npcRef, store)) {
             CompanionAttachmentEffectService.sync(npcRef, store);
         }
         if (refreshCompanion(npcRef, store)) {
