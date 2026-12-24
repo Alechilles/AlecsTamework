@@ -8,6 +8,12 @@
   active while a model attachment is equipped, so mods can add things like horse armor that reduces damage. Several
   mods can add equipment for the same animal without replacing each other's configs.
 
+### Fixed
+
+- Sheared sheep now stay sheared until they can be sheared again when a skin pack is used without Animal Husbandry.
+  Tamework was putting the wool back within a second, which made it flicker and then stay, and also put it back when
+  the sheep was reloaded.
+
 ## 6.0.5 - Startup and Config Apply Fixes - 2026-12-23
 
 ### Fixed

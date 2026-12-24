@@ -105,7 +105,9 @@ public final class CompanionProgressionBootstrapOnLoadSystem extends RefSystem<E
             CompanionProgressionBootstrapService.ensureTraitComponents(reference, store, roleId);
         }
         if (decision.attachmentRepair()) {
-            CompanionAttachmentStateService.seedStoredAttachmentsOnLoad(reference, store);
+            boolean harvestCooldownActive = CompanionAttachmentSyncGuards.shouldDeferForHarvestCooldown(
+                    reference, store.getComponent(reference, npcType), store);
+            CompanionAttachmentStateService.seedStoredAttachmentsOnLoad(reference, store, harvestCooldownActive);
         } else if (decision.progressionRepair()) {
             CompanionAttachmentStateService.seedStoredAttachments(reference, store);
         }

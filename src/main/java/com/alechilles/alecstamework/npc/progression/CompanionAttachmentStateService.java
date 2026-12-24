@@ -23,17 +23,23 @@ public final class CompanionAttachmentStateService {
 
     public static void seedStoredAttachments(@Nullable Ref<EntityStore> npcRef,
                                              @Nullable Store<EntityStore> store) {
-        seedStoredAttachments(npcRef, store, false);
+        seedStoredAttachments(npcRef, store, false, false);
     }
 
+    /**
+     * @param harvestCooldownActive keeps the harvested look (for example a sheared fleece) that the model was
+     *                              saved with; the sync system applies the stored choices once the cooldown ends
+     */
     public static void seedStoredAttachmentsOnLoad(@Nullable Ref<EntityStore> npcRef,
-                                                   @Nullable Store<EntityStore> store) {
-        seedStoredAttachments(npcRef, store, true);
+                                                   @Nullable Store<EntityStore> store,
+                                                   boolean harvestCooldownActive) {
+        seedStoredAttachments(npcRef, store, true, harvestCooldownActive);
     }
 
     private static void seedStoredAttachments(@Nullable Ref<EntityStore> npcRef,
                                               @Nullable Store<EntityStore> store,
-                                              boolean forceApplyPersistedSelections) {
+                                              boolean forceApplyPersistedSelections,
+                                              boolean harvestCooldownActive) {
         if (npcRef == null || !npcRef.isValid() || store == null) {
             return;
         }
@@ -55,7 +61,9 @@ public final class CompanionAttachmentStateService {
                 persistAttachments(npcRef, store, type, persisted != null ? persisted.getConfigId() : null, expected);
             }
             // A loaded model can have matching IDs but stale rendered attachments.
-            applyResolvedSelections(npcRef, store, expected);
+            applyResolvedSelections(npcRef, store, harvestCooldownActive
+                    ? keepHarvestedLook(expected, current, CompanionModelAttachmentService.resolveAttachmentOptionIds(modelAsset))
+                    : expected);
             return;
         }
         if (persisted != null && !persisted.getAttachmentIds().isEmpty()) {
@@ -111,6 +119,17 @@ public final class CompanionAttachmentStateService {
             }
         }
         return Map.copyOf(selections);
+    }
+
+    /** Prefers what the saved model shows, using the resolved choice only where a shown option no longer exists. */
+    @Nonnull
+    static Map<String, String> keepHarvestedLook(@Nonnull Map<String, String> expected,
+                                                 @Nonnull Map<String, String> current,
+                                                 @Nonnull Map<String, Set<String>> options) {
+        HashMap<String, String> shown = new HashMap<>(expected);
+        shown.keySet().retainAll(current.keySet());
+        shown.putAll(CompanionModelAttachmentService.filterAttachmentSelections(current, options));
+        return Map.copyOf(shown);
     }
 
     public static void replaceStoredAttachmentsWithCurrent(@Nullable Ref<EntityStore> npcRef,

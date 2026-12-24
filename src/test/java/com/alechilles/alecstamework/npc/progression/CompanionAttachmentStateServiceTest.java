@@ -70,6 +70,16 @@ class CompanionAttachmentStateServiceTest {
         assertEquals(Map.of("Fluff", "Brown", "Wool", "Brown"), resolved);
     }
 
+    @Test
+    void shearedSlotStaysEmptyOnReloadDuringHarvestCooldown() {
+        Map<String, String> shown = CompanionAttachmentStateService.keepHarvestedLook(
+                Map.of("Fluff", "Brown", "Wool", "Brown"),
+                Map.of("Fluff", "RemovedOption"),
+                CompanionModelAttachmentService.resolveAttachmentOptionIds(sheepModel()));
+
+        assertEquals(Map.of("Fluff", "Brown"), shown);
+    }
+
     private static TwAttachmentMigrationConfig linkedFluffWool() {
         return TwAttachmentMigrationConfig.CODEC.decode(BsonDocument.parse("""
                 {"Rules":[{"SourceSlot":"Fluff","TargetSlot":"Wool","Mode":"Linked",
