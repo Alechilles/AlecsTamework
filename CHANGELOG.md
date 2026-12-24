@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 6.1.0 - Equipment Effects and Shearing Fix - 2026-12-24
 
 ### Added
 
