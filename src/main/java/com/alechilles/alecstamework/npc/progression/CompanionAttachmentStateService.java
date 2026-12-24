@@ -27,8 +27,8 @@ public final class CompanionAttachmentStateService {
     }
 
     /**
-     * @param harvestCooldownActive keeps the harvested look (for example a sheared fleece) that the model was
-     *                              saved with; the sync system applies the stored choices once the cooldown ends
+     * @param harvestCooldownActive keeps harvested slots (for example a sheared fleece) empty; the sync system
+     *                              fills them again once the cooldown ends
      */
     public static void seedStoredAttachmentsOnLoad(@Nullable Ref<EntityStore> npcRef,
                                                    @Nullable Store<EntityStore> store,
@@ -62,7 +62,7 @@ public final class CompanionAttachmentStateService {
             }
             // A loaded model can have matching IDs but stale rendered attachments.
             applyResolvedSelections(npcRef, store, harvestCooldownActive
-                    ? keepHarvestedLook(expected, current, CompanionModelAttachmentService.resolveAttachmentOptionIds(modelAsset))
+                    ? withoutHarvestedSlots(expected, persisted != null ? persisted.getAttachmentIds() : null, current)
                     : expected);
             return;
         }
@@ -121,14 +121,18 @@ public final class CompanionAttachmentStateService {
         return Map.copyOf(selections);
     }
 
-    /** Prefers what the saved model shows, using the resolved choice only where a shown option no longer exists. */
+    /**
+     * Leaves out slots that harvesting emptied: stored before, but missing from the saved model. Slots still shown
+     * and slots a pack added since get the resolved choice. With nothing stored, a missing slot could be either, so
+     * it stays empty until the cooldown ends.
+     */
     @Nonnull
-    static Map<String, String> keepHarvestedLook(@Nonnull Map<String, String> expected,
-                                                 @Nonnull Map<String, String> current,
-                                                 @Nonnull Map<String, Set<String>> options) {
+    static Map<String, String> withoutHarvestedSlots(@Nonnull Map<String, String> expected,
+                                                     @Nullable Map<String, String> stored,
+                                                     @Nonnull Map<String, String> current) {
+        boolean nothingStored = stored == null || stored.isEmpty();
         HashMap<String, String> shown = new HashMap<>(expected);
-        shown.keySet().retainAll(current.keySet());
-        shown.putAll(CompanionModelAttachmentService.filterAttachmentSelections(current, options));
+        shown.keySet().removeIf(slot -> !current.containsKey(slot) && (nothingStored || stored.containsKey(slot)));
         return Map.copyOf(shown);
     }
 

@@ -72,12 +72,23 @@ class CompanionAttachmentStateServiceTest {
 
     @Test
     void shearedSlotStaysEmptyOnReloadDuringHarvestCooldown() {
-        Map<String, String> shown = CompanionAttachmentStateService.keepHarvestedLook(
-                Map.of("Fluff", "Brown", "Wool", "Brown"),
-                Map.of("Fluff", "RemovedOption"),
-                CompanionModelAttachmentService.resolveAttachmentOptionIds(sheepModel()));
+        Map<String, String> resolved = Map.of("Fluff", "Brown", "Wool", "Brown");
 
-        assertEquals(Map.of("Fluff", "Brown"), shown);
+        assertEquals(Map.of("Fluff", "Brown"), CompanionAttachmentStateService.withoutHarvestedSlots(
+                resolved, resolved, Map.of("Fluff", "Brown")));
+        // Sheared before a pack added Fluff: the new slot shows, the wool stays off.
+        assertEquals(Map.of("Fluff", "Brown"), CompanionAttachmentStateService.withoutHarvestedSlots(
+                resolved, Map.of("Wool", "White"), Map.of()));
+    }
+
+    @Test
+    void woolStillShownDuringHarvestCooldownFollowsLinkedFluffOnReload() {
+        Map<String, String> resolved = Map.of("Fluff", "Brown", "Wool", "Brown");
+
+        assertEquals(resolved, CompanionAttachmentStateService.withoutHarvestedSlots(
+                resolved, resolved, Map.of("Fluff", "Brown", "Wool", "White")));
+        assertEquals(resolved, CompanionAttachmentStateService.withoutHarvestedSlots(
+                resolved, Map.of("Wool", "White"), Map.of("Wool", "White")));
     }
 
     private static TwAttachmentMigrationConfig linkedFluffWool() {

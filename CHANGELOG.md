@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Sheep that still showed white wool during their harvest cooldown now pick up the matching wool color when they are
+  loaded. In 6.1.0 they stayed white, or missed layers a skin pack had added, until the cooldown ended.
+
 ## 6.1.0 - Equipment Effects and Shearing Fix - 2026-12-24
 
 ### Added
