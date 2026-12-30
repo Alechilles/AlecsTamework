@@ -1,0 +1,17 @@
+{
+  "Enabled": true,
+  "RoleIds": [
+    "Rig_Evolution_Baby",
+    "Rig_Evolution_Adult"
+  ],
+  "OffspringLifecycle": {
+    "Enabled": true,
+    "Families": [
+      {
+        "AdultRoleId": "Rig_Evolution_Adult",
+        "BabyRoleId": "Rig_Evolution_Baby",
+        "TimeToFullGrownMinutes": 60
+      }
+    ]
+  }
+}

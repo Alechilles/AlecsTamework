@@ -348,7 +348,7 @@ def rig_tool(t, *args, timeout=600):
     t.progress("rig.py " + " ".join(args))
     t.busy_until = time.time() + timeout + 5
     try:
-        r = subprocess.run([sys.executable, "-I", os.path.join(here, "rig.py"), *args], capture_output=True, text=True,
+        r = subprocess.run([sys.executable, "-I", "-B", os.path.join(here, "rig.py"), *args], capture_output=True, text=True,
                            cwd=os.path.dirname(here), timeout=timeout)
     finally:
         t.busy_until = 0.0

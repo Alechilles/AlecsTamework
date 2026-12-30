@@ -1,0 +1,30 @@
+{
+  "Enabled": true,
+  "RoleIds": [
+    "Rig_Evolution_Baby",
+    "Rig_Evolution_Adult"
+  ],
+  "Levels": {
+    "MaxLevel": 20,
+    "BaseXp": 100.0,
+    "GrowthFactor": 1.0
+  },
+  "XpSources": {
+    "Combat": {
+      "Enabled": true,
+      "DamageTakenXpPerPoint": 1.0,
+      "DamageDealtXpPerPoint": 1.0,
+      "MinimumDamageEvent": 0.1,
+      "AwardVsPlayers": true,
+      "AwardVsOwnedAllies": true
+    }
+  },
+  "StatGrowth": {
+    "Effects": [
+      {
+        "EffectKey": "MaxHealthMultiplier",
+        "PerLevel": 0.05
+      }
+    ]
+  }
+}

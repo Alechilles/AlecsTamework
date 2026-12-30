@@ -1,0 +1,16 @@
+{
+  "Group": "Alechilles",
+  "Name": "Tamework Rig Evolution",
+  "Version": "1.0.0",
+  "Description": "Test roles for rigtests/evolution.py.",
+  "Authors": [
+    {
+      "Name": "Alec (Alechilles)"
+    }
+  ],
+  "ServerVersion": "*",
+  "Dependencies": {
+    "Alechilles:Alec's Tamework!": "*"
+  },
+  "IncludesAssetPack": true
+}
