@@ -2,6 +2,7 @@ package com.alechilles.alecstamework.ui;
 
 import com.alechilles.alecstamework.config.overrides.TwConfigAssetDescriptor;
 import com.alechilles.alecstamework.config.overrides.TwConfigFamily;
+import com.alechilles.alecstamework.config.overrides.TwConfigJsonUtil;
 import com.alechilles.alecstamework.config.overrides.TwConfigSnapshot;
 import com.alechilles.alecstamework.config.assets.TwBreedingConfig;
 import com.alechilles.alecstamework.config.assets.TwGlobalConfig;
@@ -56,7 +57,7 @@ final class TwConfigEditorFieldPolicy {
         if (descriptor == null) {
             return List.of();
         }
-        List<EditorFieldSpec> schemaFields = TwConfigSchemaAdapter.fieldsFor(descriptor);
+        List<EditorFieldSpec> schemaFields = expandListEntries(TwConfigSchemaAdapter.fieldsFor(descriptor), effectiveJson);
         List<EditorFieldSpec> fallbackFields = buildFallbackFieldsFromJson(effectiveJson);
         List<EditorFieldSpec> resolved;
         if (schemaFields.isEmpty()) {
@@ -67,6 +68,52 @@ final class TwConfigEditorFieldPolicy {
             resolved = mergeSchemaAndFallbackFields(schemaFields, fallbackFields);
         }
         return applyKnownOptionInference(descriptor.family(), filterHiddenFields(descriptor.family(), resolved));
+    }
+
+    /** Turns each schema field inside a list into one field per entry that the config currently has. */
+    @Nonnull
+    private static List<EditorFieldSpec> expandListEntries(@Nonnull List<EditorFieldSpec> schemaFields,
+                                                           @Nullable JsonObject effectiveJson) {
+        ArrayList<EditorFieldSpec> out = new ArrayList<>(schemaFields.size());
+        for (EditorFieldSpec field : schemaFields) {
+            expandListEntries(field, effectiveJson, out);
+        }
+        return List.copyOf(out);
+    }
+
+    private static void expandListEntries(@Nonnull EditorFieldSpec field,
+                                          @Nullable JsonObject effectiveJson,
+                                          @Nonnull List<EditorFieldSpec> out) {
+        int marker = field.path().indexOf(TwConfigSchemaAdapter.LIST_ENTRY);
+        if (marker < 0) {
+            out.add(field);
+            return;
+        }
+        String listPath = field.path().substring(0, marker);
+        String rest = field.path().substring(marker + TwConfigSchemaAdapter.LIST_ENTRY.length());
+        JsonElement list = TwConfigJsonUtil.getPath(effectiveJson, listPath);
+        if (list == null || !list.isJsonArray()) {
+            return;
+        }
+        for (int i = 0; i < list.getAsJsonArray().size(); i++) {
+            if (!list.getAsJsonArray().get(i).isJsonObject()) {
+                continue;
+            }
+            String path = listPath + "[" + i + "]" + rest;
+            expandListEntries(new EditorFieldSpec(
+                    path.toLowerCase(Locale.ROOT),
+                    field.label(),
+                    path,
+                    field.section(),
+                    field.type(),
+                    field.editable(),
+                    field.handoffOnly(),
+                    field.parentSelector(),
+                    field.options(),
+                    field.tooltip(),
+                    field.depth()
+            ), effectiveJson, out);
+        }
     }
 
     @Nonnull
@@ -420,6 +467,11 @@ final class TwConfigEditorFieldPolicy {
                         "",
                         depth
                 ));
+                for (int i = 0; i < array.size(); i++) {
+                    if (array.get(i).isJsonObject()) {
+                        collectFallbackFields(array.get(i).getAsJsonObject(), path + "[" + i + "]", depth + 1, out);
+                    }
+                }
                 continue;
             }
 

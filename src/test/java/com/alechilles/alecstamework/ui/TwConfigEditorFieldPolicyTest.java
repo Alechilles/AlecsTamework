@@ -6,6 +6,7 @@ import com.alechilles.alecstamework.config.overrides.TwConfigSnapshot;
 import com.alechilles.alecstamework.settings.TameworkSettingsOwnedField;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -325,7 +326,7 @@ class TwConfigEditorFieldPolicyTest {
     }
 
     @Test
-    void objectListInsideRoleOverrideIsOneReadOnlyRow() {
+    void objectListInsideRoleOverrideShowsFieldsOfEveryEntry() {
         JsonObject effective = new JsonObject();
         JsonObject roleOverrides = new JsonObject();
         JsonObject bisonOverride = new JsonObject();
@@ -336,6 +337,7 @@ class TwConfigEditorFieldPolicyTest {
         firstFamily.addProperty("BabyRoleId", "Tamed_Bison_Calf");
         firstFamily.addProperty("TimeToFullGrownMinutes", 150);
         families.add(firstFamily);
+        families.add(firstFamily.deepCopy());
         offspringLifecycle.add("Families", families);
         bisonOverride.add("OffspringLifecycle", offspringLifecycle);
         roleOverrides.add("Tamed_Bison", bisonOverride);
@@ -352,7 +354,30 @@ class TwConfigEditorFieldPolicyTest {
                 TwConfigEditorFieldPolicy.findField(fields, listPath);
         assertNotNull(familyList);
         assertFalse(familyList.isEditableValue());
-        assertTrue(fields.stream().noneMatch(field -> field.path().startsWith(listPath + "[")));
+        for (String entry : List.of("[0]", "[1]")) {
+            TwConfigEditorFieldPolicy.EditorFieldSpec minutes =
+                    TwConfigEditorFieldPolicy.findField(fields, listPath + entry + ".TimeToFullGrownMinutes");
+            assertNotNull(minutes);
+            assertEquals(TwConfigEditorFieldPolicy.EditorFieldType.INTEGER, minutes.type());
+        }
+    }
+
+    @Test
+    void everyInteractionOffersItsCooldownEvenWhenUnset() {
+        JsonObject effective = JsonParser.parseString(
+                "{\"Interactions\":[{\"Type\":\"Harvest\"},{\"Type\":\"Feed\",\"Heal\":10}]}").getAsJsonObject();
+
+        List<TwConfigEditorFieldPolicy.EditorFieldSpec> fields = TwConfigEditorFieldPolicy.fieldsFor(
+                descriptor(TwConfigFamily.INTERACTION, true, true), null, effective);
+
+        for (String entry : List.of("Interactions[0]", "Interactions[1]")) {
+            TwConfigEditorFieldPolicy.EditorFieldSpec cooldown =
+                    TwConfigEditorFieldPolicy.findField(fields, entry + ".CooldownSeconds");
+            assertNotNull(cooldown);
+            assertTrue(cooldown.isEditableValue());
+            assertEquals(TwConfigEditorFieldPolicy.EditorFieldType.INTEGER, cooldown.type());
+        }
+        assertTrue(fields.stream().noneMatch(field -> field.path().contains("[]")));
     }
 
     private static TwConfigAssetDescriptor descriptor(TwConfigFamily family,

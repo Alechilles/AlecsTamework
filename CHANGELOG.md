@@ -10,9 +10,10 @@
   away as you type, names the config that has the bad value, and gives examples of valid numbers.
 - In `/tw config open`, emptying a number box now returns it to its default instead of blocking Apply, and Refresh
   clears old errors.
-- `/tw config open` now shows each list of entries, such as interactions or offspring families, as one read-only row.
-  Editing a field inside a list replaced the whole list, so the change failed to apply or dropped the other entries.
-  Edit these lists in the override file instead. Reset still removes an existing override.
+- Settings inside lists, such as interactions and offspring families, can now be edited safely in `/tw config open`.
+  Every entry has its own section, and an interaction's cooldown can be set even if the mod did not set one. Before,
+  changing one entry replaced the whole list, so the change failed to apply or dropped the other entries.
+- `/tw config open` now shows values changed by asset patches instead of the mod's original values.
 
 ## 6.1.0 - Equipment Effects and Shearing Fix - 2026-12-24
 

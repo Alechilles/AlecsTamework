@@ -55,6 +55,8 @@ import javax.annotation.Nullable;
  * Builds editor field descriptors from Tw config codec schema metadata.
  */
 final class TwConfigSchemaAdapter {
+    /** Marks a list entry in a field path. The field policy replaces it with the index of each real entry. */
+    static final String LIST_ENTRY = "[]";
     private static final int MAX_RECURSION_DEPTH = 8;
     private static final ConcurrentHashMap<TwConfigFamily, List<TwConfigEditorFieldPolicy.EditorFieldSpec>> FIELD_CACHE =
             new ConcurrentHashMap<>();
@@ -313,9 +315,7 @@ final class TwConfigSchemaAdapter {
                 ));
                 continue;
             }
-            // One read-only row per list: an override replaces the whole list, so a row for a field inside an entry
-            // would drop every other entry.
-            if (resolved instanceof ArraySchema) {
+            if (resolved instanceof ArraySchema arraySchema) {
                 out.add(newField(
                         path,
                         label,
@@ -328,6 +328,7 @@ final class TwConfigSchemaAdapter {
                         tooltip,
                         depth
                 ));
+                collectListEntryFields(arraySchema, path + LIST_ENTRY, currentSection, depth + 1, definitions, out);
                 continue;
             }
             if (resolved instanceof ObjectSchema resolvedObjectSchema) {
@@ -362,6 +363,47 @@ final class TwConfigSchemaAdapter {
                     depth
             ));
         }
+    }
+
+    /** Adds one field per entry property, with {@link #LIST_ENTRY} standing in for the entry's index. */
+    private static void collectListEntryFields(@Nonnull ArraySchema arraySchema,
+                                               @Nonnull String entryPath,
+                                               @Nonnull String section,
+                                               int depth,
+                                               @Nonnull Map<String, Schema> definitions,
+                                               @Nonnull List<TwConfigEditorFieldPolicy.EditorFieldSpec> out) {
+        if (depth > MAX_RECURSION_DEPTH || !(arraySchema.getItems() instanceof Schema itemSchema)) {
+            return;
+        }
+        Schema item = unwrapCompositeSchema(
+                resolveSchema(itemSchema, definitions, new HashSet<>()), definitions, new HashSet<>());
+        if (item instanceof ObjectSchema objectSchema) {
+            collectObjectFields(objectSchema, entryPath, section, depth, definitions, out);
+            return;
+        }
+        if (item == null || !hasEntries(item.getAnyOf())) {
+            return;
+        }
+        // Entries of several types, such as interactions: offer the plain fields that every type has.
+        List<TwConfigEditorFieldPolicy.EditorFieldSpec> shared = null;
+        for (Schema variant : item.getAnyOf()) {
+            if (!(resolveSchema(variant, definitions, new HashSet<>()) instanceof ObjectSchema objectSchema)) {
+                return;
+            }
+            ArrayList<TwConfigEditorFieldPolicy.EditorFieldSpec> fields = new ArrayList<>();
+            collectObjectFields(objectSchema, entryPath, section, depth, definitions, fields);
+            fields.removeIf(field -> !field.isEditableValue()
+                    || field.path().indexOf('.', entryPath.length() + 1) >= 0
+                    || field.path().indexOf('[', entryPath.length()) >= 0);
+            if (shared == null) {
+                shared = fields;
+            } else {
+                shared.removeIf(field -> fields.stream().noneMatch(other -> other.path().equals(field.path())
+                        && other.type() == field.type()
+                        && other.options().equals(field.options())));
+            }
+        }
+        out.addAll(shared);
     }
 
     private static boolean isSimpleStringSchema(@Nullable Schema schema) {

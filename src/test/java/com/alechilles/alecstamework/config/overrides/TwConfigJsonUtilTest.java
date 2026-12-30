@@ -1,6 +1,7 @@
 package com.alechilles.alecstamework.config.overrides;
 
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.net.URI;
@@ -125,5 +126,30 @@ class TwConfigJsonUtilTest {
         assertTrue(TwConfigJsonUtil.removePath(root, "RoleOverrides.Tamed_Bison.OffspringLifecycle.Families[0].BabyRoleId"));
         assertFalse(TwConfigJsonUtil.hasPath(root, "RoleOverrides.Tamed_Bison.OffspringLifecycle.Families[0].BabyRoleId"));
         assertTrue(root.entrySet().isEmpty());
+    }
+
+    @Test
+    void editingOneListEntryKeepsTheOthersAndResettingRemovesTheOverride() {
+        JsonObject inherited = JsonParser.parseString(
+                "{\"Interactions\":[{\"Type\":\"Harvest\"},{\"Type\":\"Feed\",\"Heal\":10}]}").getAsJsonObject();
+        JsonObject override = new JsonObject();
+
+        TwConfigJsonUtil.setOverrideValue(
+                override, inherited, "Interactions[0].CooldownSeconds", new JsonPrimitive(30));
+        TwConfigJsonUtil.setOverrideValue(override, inherited, "Interactions[1].Heal", new JsonPrimitive(5));
+
+        assertEquals(JsonParser.parseString("{\"Interactions\":[{\"Type\":\"Harvest\",\"CooldownSeconds\":30},"
+                + "{\"Type\":\"Feed\",\"Heal\":5}]}"), TwConfigJsonUtil.merge(inherited, override));
+        JsonObject changed = TwConfigJsonUtil.changedValues(override, inherited);
+        assertTrue(TwConfigJsonUtil.hasPath(changed, "Interactions[0].CooldownSeconds"));
+        assertFalse(TwConfigJsonUtil.hasPath(changed, "Interactions[0].Type"));
+
+        TwConfigJsonUtil.resetOverrideValue(override, inherited, "Interactions[1].Heal");
+        assertFalse(TwConfigJsonUtil.hasPath(
+                TwConfigJsonUtil.changedValues(override, inherited), "Interactions[1].Heal"));
+        assertTrue(TwConfigJsonUtil.hasPath(override, "Interactions[0].CooldownSeconds"));
+
+        TwConfigJsonUtil.resetOverrideValue(override, inherited, "Interactions[0].CooldownSeconds");
+        assertTrue(TwConfigJsonUtil.isEmptyObject(override));
     }
 }

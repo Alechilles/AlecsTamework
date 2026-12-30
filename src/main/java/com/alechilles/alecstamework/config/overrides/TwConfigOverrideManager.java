@@ -88,16 +88,11 @@ public final class TwConfigOverrideManager {
 
     @Nonnull
     public JsonObject readSourceJson(@Nonnull TwConfigAssetDescriptor descriptor) {
-        return TwConfigJsonUtil.readObjectOrEmpty(descriptor.sourcePath());
-    }
-
-    @Nonnull
-    private JsonObject readEffectiveSourceJson(@Nonnull TwConfigAssetDescriptor descriptor) {
         Path generatedPatchPath = resolveGeneratedPatchPath(resolveGeneratedPatchCacheRoot(), descriptor);
         if (generatedPatchPath != null && Files.isRegularFile(generatedPatchPath)) {
             return TwConfigJsonUtil.readObjectOrEmpty(generatedPatchPath);
         }
-        return readSourceJson(descriptor);
+        return TwConfigJsonUtil.readObjectOrEmpty(descriptor.sourcePath());
     }
 
     @Nonnull
@@ -271,7 +266,7 @@ public final class TwConfigOverrideManager {
                     failedFamilies.add(descriptor.familyKey());
                     continue;
                 }
-                JsonObject sourceJson = readEffectiveSourceJson(descriptor);
+                JsonObject sourceJson = readSourceJson(descriptor);
                 JsonObject overrideJson = readOverrideJson(world, descriptor);
                 if (TwConfigJsonUtil.isEmptyObject(sourceJson) && TwConfigJsonUtil.isEmptyObject(overrideJson)) {
                     continue;

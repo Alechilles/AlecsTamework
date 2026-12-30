@@ -80,7 +80,7 @@ class TwConfigSchemaAdapterTest {
     }
 
     @Test
-    void schemaShowsObjectListsAsOneReadOnlyRow() {
+    void schemaKeepsListRowReadOnly() {
         assertEquals("Tamework/DynamicAttachments", TwConfigFamily.DYNAMIC_ATTACHMENTS.getStorePath());
 
         TwConfigAssetDescriptor descriptor =
@@ -94,7 +94,6 @@ class TwConfigSchemaAdapterTest {
                 TwConfigEditorFieldPolicy.findField(fields, "Rules");
         assertNotNull(rules);
         assertFalse(rules.isEditableValue());
-        assertTrue(fields.stream().noneMatch(field -> field.path().startsWith("Rules.")));
     }
 
     @Test

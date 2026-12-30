@@ -34,6 +34,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -538,7 +539,8 @@ public final class TameworkConfigEditorPage
         commandBuilder.set("#TwConfigSelectedAssetChain.Text", inheritanceChainText(selected));
         DescriptorLayout layout = layoutFor(selected);
         JsonObject source = TwConfigJsonUtil.copyObject(sourceByKey.get(selected.descriptorKey()));
-        JsonObject draft = draft(selected.descriptorKey());
+        JsonObject draft = TwConfigJsonUtil.changedValues(
+                draft(selected.descriptorKey()), inheritedJson(selected.descriptorKey(), new HashSet<>()));
         commandBuilder.set(
                 "#TwConfigSelectedAssetFieldSummary.Text",
                 tr(
@@ -563,8 +565,9 @@ public final class TameworkConfigEditorPage
         String descriptorKey = descriptor.descriptorKey();
         JsonObject effective = effectiveJson(descriptorKey, new HashSet<>());
         JsonObject merged = mergedCurrentJson(descriptorKey);
-        JsonObject draft = draft(descriptorKey);
-        JsonObject disk = disk(descriptorKey);
+        JsonObject inherited = inheritedJson(descriptorKey, new HashSet<>());
+        JsonObject draft = TwConfigJsonUtil.changedValues(draft(descriptorKey), inherited);
+        JsonObject disk = TwConfigJsonUtil.changedValues(disk(descriptorKey), inherited);
         JsonObject source = TwConfigJsonUtil.copyObject(sourceByKey.get(descriptorKey));
         List<RowDef> visibleRows = visibleRows(layout);
 
@@ -662,7 +665,7 @@ public final class TameworkConfigEditorPage
             JsonElement value = fieldValue(field, draft, effective, merged, descriptor);
             String textValue = fieldDisplayValue(field, value, descriptorKey);
             boolean hasBufferedInput = inputs(descriptorKey).containsKey(field.path);
-            SourceBadge sourceBadge = sourceBadgeForField(field, descriptor, draft, merged);
+            SourceBadge sourceBadge = sourceBadgeForField(field, descriptor, draft, source);
             TwConfigEditorFieldPolicy.EditorFieldSpec fieldSpec = layout.specByPath.get(field.path);
             String fieldTooltip = fieldSpec == null ? "" : tooltipForUi(fieldSpec.tooltip());
             boolean hasFieldTooltip = !fieldTooltip.isBlank();
@@ -976,7 +979,7 @@ public final class TameworkConfigEditorPage
         LinkedHashMap<String, TwConfigEditorFieldPolicy.EditorFieldSpec> specByPath = new LinkedHashMap<>();
         LinkedHashMap<String, String> tooltipByPath = new LinkedHashMap<>();
         LinkedHashSet<String> knownTopLevelKeys = new LinkedHashSet<>();
-        ArrayList<RowDef> rows = new ArrayList<>();
+        HashMap<String, List<RowDef>> rowsBySection = new HashMap<>();
 
         for (TwConfigEditorFieldPolicy.EditorFieldSpec spec : schemaSpecs) {
             if (spec == null || spec.path() == null) {
@@ -1005,7 +1008,8 @@ public final class TameworkConfigEditorPage
                 continue;
             }
             String path = spec.path().trim();
-            String[] segments = path.split("\\.");
+            // A list entry is a section of its own: "Interactions[0].Type" becomes Interactions, [0], Type.
+            String[] segments = path.replace("[", ".[").split("\\.");
             String sectionId = null;
             if (segments.length > 1) {
                 StringBuilder prefix = new StringBuilder();
@@ -1015,21 +1019,23 @@ public final class TameworkConfigEditorPage
                     if (segment.isBlank()) {
                         continue;
                     }
-                    if (prefix.length() > 0) {
+                    boolean listEntry = segment.startsWith("[");
+                    if (prefix.length() > 0 && !listEntry) {
                         prefix.append('.');
                     }
-                    prefix.append(segment.toLowerCase(Locale.ROOT));
-                    String id = prefix.toString();
+                    prefix.append(segment);
+                    String id = prefix.toString().toLowerCase(Locale.ROOT);
                     if (!sections.containsKey(id)) {
                         SectionDef section = new SectionDef(
                                 id,
-                                humanize(segment),
+                                listEntry ? listEntryLabel(effective, prefix.toString()) : humanize(segment),
                                 i,
                                 parentSectionId,
                                 tooltipByPath.getOrDefault(id, "")
                         );
                         sections.put(id, section);
-                        rows.add(RowDef.section(section));
+                        rowsBySection.computeIfAbsent(parentSectionId, key -> new ArrayList<>())
+                                .add(RowDef.section(section));
                     }
                     parentSectionId = id;
                 }
@@ -1048,7 +1054,7 @@ public final class TameworkConfigEditorPage
             );
             fields.put(path, field);
             specByPath.put(path, spec);
-            rows.add(RowDef.field(field));
+            rowsBySection.computeIfAbsent(sectionId, key -> new ArrayList<>()).add(RowDef.field(field));
             knownTopLevelKeys.add(segments[0]);
         }
 
@@ -1057,6 +1063,8 @@ public final class TameworkConfigEditorPage
             collapseState.putIfAbsent(section.id, true);
         }
 
+        ArrayList<RowDef> rows = new ArrayList<>();
+        appendSectionRows(null, rowsBySection, rows);
         return new DescriptorLayout(
                 List.copyOf(rows),
                 Collections.unmodifiableMap(fields),
@@ -1064,6 +1072,34 @@ public final class TameworkConfigEditorPage
                 Collections.unmodifiableSet(knownTopLevelKeys),
                 Collections.unmodifiableMap(specByPath)
         );
+    }
+
+    /** Fields of one section can arrive in any order, so rows are grouped here before they are drawn. */
+    private static void appendSectionRows(@Nullable String sectionId,
+                                          @Nonnull Map<String, List<RowDef>> rowsBySection,
+                                          @Nonnull List<RowDef> out) {
+        for (RowDef row : rowsBySection.getOrDefault(sectionId, List.of())) {
+            out.add(row);
+            if (row.section != null) {
+                appendSectionRows(row.section.id, rowsBySection, out);
+            }
+        }
+    }
+
+    /** Names a list entry by its position and first text value, such as "3. Harvest". */
+    @Nonnull
+    private static String listEntryLabel(@Nonnull JsonObject effective, @Nonnull String entryPath) {
+        String position = String.valueOf(Integer.parseInt(
+                entryPath.substring(entryPath.lastIndexOf('[') + 1, entryPath.length() - 1)) + 1);
+        JsonElement entry = TwConfigJsonUtil.getPath(effective, entryPath);
+        if (entry != null && entry.isJsonObject()) {
+            for (Map.Entry<String, JsonElement> value : entry.getAsJsonObject().entrySet()) {
+                if (value.getValue().isJsonPrimitive() && value.getValue().getAsJsonPrimitive().isString()) {
+                    return position + ". " + value.getValue().getAsString();
+                }
+            }
+        }
+        return position + ".";
     }
 
     @Nonnull
@@ -1220,7 +1256,7 @@ public final class TameworkConfigEditorPage
             return;
         }
         String key = descriptor.descriptorKey();
-        TwConfigJsonUtil.removePath(draft(key), field.path);
+        TwConfigJsonUtil.resetOverrideValue(draft(key), inheritedJson(key, new HashSet<>()), field.path);
         clearFieldInputState(key, field.path);
         statusLine = tr("tamework.ui.configEditor.status.resetToInherited", labelForPath(field.path));
         warningLine = "";
@@ -1247,14 +1283,15 @@ public final class TameworkConfigEditorPage
         try {
             JsonElement parsed = parseInput(field, raw, optionsFor(layout, field, descriptor));
             if (parsed == null) {
-                TwConfigJsonUtil.removePath(draft(key), field.path);
+                TwConfigJsonUtil.resetOverrideValue(draft(key), inheritedJson(key, new HashSet<>()), field.path);
                 errors.remove(field.path);
                 input.remove(field.path);
                 statusLine = tr("tamework.ui.configEditor.status.setToInherited", labelForPath(field.path));
                 warningLine = "";
                 return;
             }
-            TwConfigJsonUtil.setPath(draft(key), field.path, parsed);
+            TwConfigJsonUtil.setOverrideValue(
+                    draft(key), inheritedJson(key, new HashSet<>()), field.path, parsed);
             errors.remove(field.path);
             if (field.kind != FieldKind.STRING) {
                 input.remove(field.path);
@@ -1469,23 +1506,24 @@ public final class TameworkConfigEditorPage
 
     @Nonnull
     private JsonObject effectiveJson(@Nonnull String descriptorKey, @Nonnull Set<String> visited) {
-        if (!visited.add(descriptorKey)) {
-            return mergedCurrentJson(descriptorKey);
-        }
+        return TwConfigJsonUtil.merge(inheritedJson(descriptorKey, visited), draftByKey.get(descriptorKey));
+    }
+
+    /** The values this config has without its local override: its own file on top of its parents. */
+    @Nonnull
+    private JsonObject inheritedJson(@Nonnull String descriptorKey, @Nonnull Set<String> visited) {
+        JsonObject source = TwConfigJsonUtil.copyObject(sourceByKey.get(descriptorKey));
         TwConfigAssetDescriptor descriptor = descriptorByKey.get(descriptorKey);
-        if (descriptor == null) {
-            return new JsonObject();
+        if (descriptor == null || !visited.add(descriptorKey)) {
+            return source;
         }
-        JsonObject ownMerged = mergedCurrentJson(descriptorKey);
-        String parentId = parentId(ownMerged, descriptor);
-        if (parentId == null || parentId.isBlank()) {
-            return ownMerged;
-        }
-        TwConfigAssetDescriptor parent = findParent(descriptor, parentId);
-        if (parent == null) {
-            return ownMerged;
-        }
-        return TwConfigJsonUtil.merge(effectiveJson(parent.descriptorKey(), visited), ownMerged);
+        String parentId = parentId(mergedCurrentJson(descriptorKey), descriptor);
+        TwConfigAssetDescriptor parent = parentId == null || parentId.isBlank()
+                ? null
+                : findParent(descriptor, parentId);
+        return parent == null
+                ? source
+                : TwConfigJsonUtil.merge(effectiveJson(parent.descriptorKey(), visited), source);
     }
 
     @Nonnull
@@ -1533,7 +1571,7 @@ public final class TameworkConfigEditorPage
     private SourceBadge sourceBadgeForField(@Nonnull FieldDef field,
                                             @Nonnull TwConfigAssetDescriptor descriptor,
                                             @Nonnull JsonObject draft,
-                                            @Nonnull JsonObject merged) {
+                                            @Nonnull JsonObject source) {
         if (TwConfigJsonUtil.hasPath(draft, field.path)) {
             return new SourceBadge(
                     tr("tamework.ui.configEditor.source.local.label"),
@@ -1541,7 +1579,7 @@ public final class TameworkConfigEditorPage
             );
         }
         if ("Parent".equalsIgnoreCase(field.path)) {
-            JsonElement explicitParent = TwConfigJsonUtil.getPath(merged, "Parent");
+            JsonElement explicitParent = TwConfigJsonUtil.getPath(source, "Parent");
             if (explicitParent != null && explicitParent.isJsonPrimitive()) {
                 String value = explicitParent.getAsString();
                 if (value != null && !value.isBlank()) {
@@ -1562,7 +1600,7 @@ public final class TameworkConfigEditorPage
                     tr("tamework.ui.configEditor.source.noParentConfigured")
             );
         }
-        if (TwConfigJsonUtil.hasPath(merged, field.path)) {
+        if (TwConfigJsonUtil.hasPath(source, field.path)) {
             return new SourceBadge(
                     tr("tamework.ui.configEditor.source.asset.label"),
                     tr("tamework.ui.configEditor.source.definedOnAsset", descriptor.assetId())

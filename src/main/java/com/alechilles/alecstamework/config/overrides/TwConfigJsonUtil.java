@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
@@ -327,6 +328,109 @@ public final class TwConfigJsonUtil {
             current = parentContainer;
         }
         return true;
+    }
+
+    /**
+     * Sets a value in an override. Overrides replace lists as a whole, so a value inside a list entry first copies the
+     * inherited list into the override. An override list that ends up equal to the inherited one is removed.
+     */
+    public static void setOverrideValue(@Nonnull JsonObject override,
+                                        @Nonnull JsonObject inherited,
+                                        @Nonnull String path,
+                                        @Nonnull JsonElement value) {
+        String listPath = outerListPath(path);
+        if (listPath == null) {
+            setPath(override, path, value);
+            return;
+        }
+        JsonElement current = getPath(override, listPath);
+        JsonElement inheritedList = getPath(inherited, listPath);
+        if ((current == null || !current.isJsonArray()) && inheritedList != null) {
+            setPath(override, listPath, inheritedList);
+        }
+        setPath(override, path, value);
+        removeInheritedList(override, inherited, listPath);
+    }
+
+    /** Returns a value in an override to the inherited one, keeping other edits to the same list. */
+    public static void resetOverrideValue(@Nonnull JsonObject override,
+                                          @Nonnull JsonObject inherited,
+                                          @Nonnull String path) {
+        String listPath = outerListPath(path);
+        if (listPath == null) {
+            removePath(override, path);
+            return;
+        }
+        if (!hasPath(override, listPath)) {
+            return;
+        }
+        JsonElement inheritedValue = getPath(inherited, path);
+        if (inheritedValue == null) {
+            removePath(override, path);
+        } else {
+            setPath(override, path, inheritedValue);
+        }
+        removeInheritedList(override, inherited, listPath);
+    }
+
+    /**
+     * Returns a copy of an override in which list-entry values equal to the inherited ones are null, so that
+     * {@link #hasPath} is true only for the values the override really changes.
+     */
+    @Nonnull
+    public static JsonObject changedValues(@Nonnull JsonObject override, @Nonnull JsonObject inherited) {
+        return blankInheritedListValues(override, inherited, false).getAsJsonObject();
+    }
+
+    @Nonnull
+    private static JsonElement blankInheritedListValues(@Nonnull JsonElement value,
+                                                        @Nullable JsonElement inherited,
+                                                        boolean insideList) {
+        if (value.isJsonObject()) {
+            JsonObject out = new JsonObject();
+            for (Map.Entry<String, JsonElement> entry : value.getAsJsonObject().entrySet()) {
+                JsonElement inheritedChild = inherited != null && inherited.isJsonObject()
+                        ? inherited.getAsJsonObject().get(entry.getKey())
+                        : null;
+                out.add(entry.getKey(), blankInheritedListValues(entry.getValue(), inheritedChild, insideList));
+            }
+            return out;
+        }
+        if (value.isJsonArray() && containsObject(value.getAsJsonArray())) {
+            JsonArray out = new JsonArray();
+            for (int i = 0; i < value.getAsJsonArray().size(); i++) {
+                JsonElement inheritedChild = inherited != null && inherited.isJsonArray()
+                        && i < inherited.getAsJsonArray().size()
+                        ? inherited.getAsJsonArray().get(i)
+                        : null;
+                out.add(blankInheritedListValues(value.getAsJsonArray().get(i), inheritedChild, true));
+            }
+            return out;
+        }
+        return insideList && value.equals(inherited) ? JsonNull.INSTANCE : value.deepCopy();
+    }
+
+    private static boolean containsObject(@Nonnull JsonArray array) {
+        for (JsonElement element : array) {
+            if (element.isJsonObject()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void removeInheritedList(@Nonnull JsonObject override,
+                                            @Nonnull JsonObject inherited,
+                                            @Nonnull String listPath) {
+        if (Objects.equals(getPath(override, listPath), getPath(inherited, listPath))) {
+            removePath(override, listPath);
+        }
+    }
+
+    @Nullable
+    private static String outerListPath(@Nonnull String path) {
+        int open = path.indexOf('[');
+        return open < 0 ? null : path.substring(0, open);
     }
 
     public static void writeObjectAtomic(@Nonnull Path path, @Nonnull JsonObject object) throws IOException {
