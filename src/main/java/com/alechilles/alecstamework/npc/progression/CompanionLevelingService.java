@@ -524,6 +524,13 @@ public final class CompanionLevelingService {
                 && !config.getId().equalsIgnoreCase(component.getConfigId());
     }
 
+    /** The level and progress of {@code component} on another config's XP curve. */
+    @Nonnull
+    public static TameworkLevelingComponent onConfig(@Nonnull TameworkLevelingComponent component,
+                                                     @Nonnull TwLevelingConfig config) {
+        return normalizeComponent(component, config);
+    }
+
     /**
      * The component as {@code config} counts it. The level follows from the total XP, so an edited curve
      * moves it. A component that comes from another config (the companion changed role) keeps its level and

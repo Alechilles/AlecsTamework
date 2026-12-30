@@ -993,6 +993,33 @@ public final class CompanionLifeStageService {
         return changed;
     }
 
+    /** True while the companion has not reached its adult stage. */
+    public static boolean isGrowing(@Nullable TameworkLifeStageComponent component) {
+        String stage = component == null ? null : normalizeStage(component.getStage());
+        return STAGE_BABY.equals(stage) || STAGE_ADOLESCENT.equals(stage);
+    }
+
+    /**
+     * The life stage of an adult that was put in {@code roleId} on purpose: that is its adult role from now on, and
+     * its younger roles are those of the role's own family, or none. Without this the next refresh would switch the
+     * companion back to the role it grew into.
+     */
+    @Nonnull
+    public static TameworkLifeStageComponent settledInRole(@Nonnull TameworkLifeStageComponent component,
+                                                           @Nonnull String roleId) {
+        TwBreedingConfig config = TwBreedingConfig.resolveForRole(roleId);
+        TwBreedingConfig.RoleFamily family = null;
+        if (config != null && config.isEnabled()) {
+            family = config.resolveLifecycleLineFamilyForRole(roleId);
+            family = family != null ? family : config.resolveLifecycleFamilyForRole(roleId);
+        }
+        TameworkLifeStageComponent settled = component.clone();
+        settled.setAdultRoleId(roleId);
+        settled.setBabyRoleId(family == null ? null : blankToNull(family.getBabyRoleId()));
+        settled.setAdolescentRoleId(family == null ? null : blankToNull(family.getAdolescentRoleId()));
+        return settled;
+    }
+
     @Nullable
     private static String blankToNull(@Nullable String value) {
         return value == null || value.isBlank() ? null : value;

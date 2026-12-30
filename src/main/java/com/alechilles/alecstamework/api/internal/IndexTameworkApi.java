@@ -23,6 +23,7 @@ import com.alechilles.alecstamework.api.TameworkEventsApi;
 import com.alechilles.alecstamework.api.TraitEffectApi;
 import com.alechilles.alecstamework.api.commandhud.CommandHudApi;
 import com.alechilles.alecstamework.api.commandui.CommandUiApi;
+import com.alechilles.alecstamework.companion.form.CompanionRoleUpdates;
 import com.alechilles.alecstamework.companion.leveling.CompanionLevelingUpdates;
 import com.alechilles.alecstamework.config.ItemFeatureRegistry;
 import com.alechilles.alecstamework.config.managed.ManagedActivityConfigRegistry;
@@ -126,6 +127,11 @@ public final class IndexTameworkApi implements TameworkApi, AutoCloseable {
     /** Sets what makes XP and level changes; with it, {@code COMPANION_LEVELING} is advertised. */
     public void useLevelingUpdates(@Nonnull CompanionLevelingUpdates updates) {
         base.useLevelingUpdates(updates);
+    }
+
+    /** Sets what changes a companion's role; with it, {@code COMPANION_ROLE_CHANGE} is advertised. */
+    public void useRoleUpdates(@Nonnull CompanionRoleUpdates updates) {
+        base.useRoleUpdates(updates);
     }
 
     /** Sets the shared access facade this API hands out; with one, {@code SHARED_ACCESS} is advertised. */

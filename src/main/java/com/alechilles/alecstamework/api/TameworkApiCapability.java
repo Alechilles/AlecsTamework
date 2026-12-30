@@ -81,6 +81,8 @@ public enum TameworkApiCapability {
     /** Harvest, cull and breeding outcome contexts include the animal's happiness and age stage. */
     HUSBANDRY_OUTCOME_ANIMAL_STATE,
     /** XP awards and level changes for companions, loaded or not. */
-    COMPANION_LEVELING
+    COMPANION_LEVELING,
+    /** Role changes for companions, loaded or not. */
+    COMPANION_ROLE_CHANGE
 }
 

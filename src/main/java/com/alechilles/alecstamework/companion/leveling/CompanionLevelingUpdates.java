@@ -197,15 +197,16 @@ public final class CompanionLevelingUpdates {
                 ? CompanionTalentService.refunded(talents, tree) : null;
     }
 
+    /** A role's enabled talent tree, or null. */
     @Nullable
-    private static TwTalentConfig enabledTree(String roleId) {
+    public static TwTalentConfig enabledTree(@Nonnull String roleId) {
         TwTalentConfig tree = roleId.isBlank() ? null : TwTalentConfig.resolveForRole(roleId);
         return tree != null && tree.isEnabled() ? tree : null;
     }
 
     /** The leveling config a change is made under, or null when the role does not level. */
     @Nullable
-    static TwLevelingConfig enabledConfig(@Nullable String roleId) {
+    public static TwLevelingConfig enabledConfig(@Nullable String roleId) {
         if (roleId == null || roleId.isBlank() || !CompanionProgressionSettings.isLevelingEnabled()) {
             return null;
         }
@@ -239,7 +240,9 @@ public final class CompanionLevelingUpdates {
     }
 
     /** The snapshot with its level replaced and everything else kept, in the format it came in. */
-    private static SnapshotEnvelope withLeveling(SnapshotEnvelope snapshot, TameworkLevelingComponent leveling) {
+    @Nonnull
+    public static SnapshotEnvelope withLeveling(@Nonnull SnapshotEnvelope snapshot,
+                                                @Nonnull TameworkLevelingComponent leveling) {
         if (snapshot.format() == SnapshotEnvelope.FORMAT_IMPORTED_STATE) {
             JsonObject state = JsonParser.parseString(snapshot.importedStateJson()).getAsJsonObject();
             state.add(IMPORTED_LEVELING, GSON.toJsonTree(leveling, TameworkLevelingComponent.class));
@@ -251,7 +254,9 @@ public final class CompanionLevelingUpdates {
     }
 
     /** The summary with the new level and XP; stored companions are listed from it. */
-    private static CompanionSummary withLeveling(CompanionSummary s, TameworkLevelingComponent leveling) {
+    @Nonnull
+    public static CompanionSummary withLeveling(@Nonnull CompanionSummary s,
+                                                @Nonnull TameworkLevelingComponent leveling) {
         return new CompanionSummary(s.customName(), s.nameKey(), s.roleId(), s.iconId(), s.healthCurrent(),
                 s.healthMax(), s.happinessConfigId(), s.happiness(), s.needsConfigId(), s.hunger(), s.thirst(),
                 s.breedingPresent(), s.breedingEnabled(), s.breedingCooldownUntilMs(), s.breedingCooldownStartedAtMs(),

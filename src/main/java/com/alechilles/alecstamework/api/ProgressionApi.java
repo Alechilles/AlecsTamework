@@ -96,6 +96,39 @@ public interface ProgressionApi {
         return levelingUnavailable();
     }
 
+    /**
+     * Turns a companion into another NPC role: an evolution, a curse, a seasonal form. It stays the same
+     * companion, with its owner, name, traits and links, and works wherever {@link #awardXp(String, double)}
+     * does. Its level and its progress to the next one move to the new role's XP curve. Bought talents are given
+     * back when the new role has another talent tree. Its health keeps the same percentage.
+     *
+     * <p>Check {@link TameworkApiCapability#COMPANION_ROLE_CHANGE} first. The rules for threads and the future are
+     * those of {@link #awardXp(String, double)}. A loaded companion changes at once, in front of its players; to
+     * play an animation or effect first, start it yourself and call this when it ends. The body gets a new
+     * entity reference but keeps its NPC UUID. A stored companion shows its new form when it next comes out.</p>
+     *
+     * @param roleId the exact id of a role that can be spawned
+     * @return {@code APPLIED}, also when it already has the role; {@code LIMIT_REACHED} when a population group or
+     *         an admission provider refuses the role for this owner; {@code UNSUPPORTED} for a companion that is
+     *         growing up, ridden or dying, or a bonded one when the role is outside its family; see
+     *         {@link CompanionRoleChangeStatus} for the rest
+     */
+    @Nonnull
+    default CompletableFuture<CompanionRoleChangeResult> changeRole(String profileId, String roleId) {
+        return roleChangeUnavailable();
+    }
+
+    /** {@link #changeRole(String, String)} for the companion whose current body has this UUID. */
+    @Nonnull
+    default CompletableFuture<CompanionRoleChangeResult> changeRole(UUID npcUuid, String roleId) {
+        return roleChangeUnavailable();
+    }
+
+    private static CompletableFuture<CompanionRoleChangeResult> roleChangeUnavailable() {
+        return CompletableFuture.completedFuture(CompanionRoleChangeResult.notApplied(
+                CompanionRoleChangeStatus.UNSUPPORTED, "Companion role changes are not available."));
+    }
+
     private static CompletableFuture<CompanionLevelingResult> levelingUnavailable() {
         return CompletableFuture.completedFuture(CompanionLevelingResult.notApplied(
                 ProgressionMutationStatus.UNSUPPORTED, "Companion leveling changes are not available."));

@@ -15,10 +15,12 @@ import com.alechilles.alecstamework.items.CoopResidentStateRestorer;
 import com.alechilles.alecstamework.items.CoopResidentStateSnapshotService.CoopResidentStateSnapshot;
 import com.alechilles.alecstamework.items.RespawnTraceLogSupport;
 import com.alechilles.alecstamework.npc.progression.AnimalProgressionClock;
+import com.alechilles.alecstamework.npc.progression.CompanionFormService;
 import com.alechilles.alecstamework.npc.progression.CompanionHealthStateService;
 import com.alechilles.alecstamework.npc.progression.CompanionModelAttachmentService;
 import com.alechilles.alecstamework.npc.progression.CompanionProgressionBootstrapService;
 import com.alechilles.alecstamework.npc.spawning.CompanionSpawnAuthorityService;
+import com.alechilles.alecstamework.npc.components.TameworkAttachmentsComponent;
 import com.alechilles.alecstamework.npc.components.TameworkCommandLinksComponent;
 import com.alechilles.alecstamework.npc.components.TameworkOwnerComponent;
 import com.alechilles.alecstamework.npc.components.TameworkTamedComponent;
@@ -221,6 +223,7 @@ public final class HytaleCompanionSpawner implements RestoreFlow.Spawner {
         UUID npcUuid = unowned ? UUID.randomUUID() : committed.currentNpcUuid();
         Ref<EntityStore> ref = null;
         long worldGameTimeMs = 0L;
+        TameworkAttachmentsComponent savedAttachments = null;
         try {
             CompanionRecord now = currentRecord.apply(profileId);
             if (!RestoreFlow.sameHolder(committed, now)) {
@@ -255,6 +258,8 @@ public final class HytaleCompanionSpawner implements RestoreFlow.Spawner {
                     npcUuid, profileId, committed.generation());
             repointMountedFlightOrigin(holder, destination);
             applyOwnership(holder, committed, unowned, stampType);
+            savedAttachments = CompanionFormService.savedAttachments(holder.getComponent(
+                    TameworkAttachmentsComponent.getComponentType()));
             ref = new Ref<>(store);
             if (store.addEntity(holder, ref, AddReason.LOAD) == null) {
                 warn(profileId, "the world rejected the respawned body", null);
@@ -268,6 +273,17 @@ public final class HytaleCompanionSpawner implements RestoreFlow.Spawner {
             }
         }
         recordSpawn(world, profileId, npcUuid, branch(reason), committed.ownerUuid(), committed.roleId());
+        CompanionSnapshots.NewForm newForm = CompanionSnapshots.newForm(snapshot);
+        if (newForm != null) {
+            // Before the steps below, whose snapshot must hold the new form.
+            try {
+                CompanionFormService.show(ref, ref.getStore());
+                CompanionFormService.settle(ref, ref.getStore(), savedAttachments,
+                        reason == RestoreRules.Reason.REVIVE ? null : newForm.healthPercent());
+            } catch (RuntimeException | LinkageError failure) {
+                warn(profileId, "the new form of the restored body could not be applied", failure);
+            }
+        }
         finishAddedBody(ref, ref.getStore(), committed, world.getName(), worldGameTimeMs, reason, snapshots,
                 queueSnapshot, !unowned);
         if (unowned) {

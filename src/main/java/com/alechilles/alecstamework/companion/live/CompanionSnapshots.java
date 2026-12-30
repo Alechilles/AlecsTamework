@@ -14,6 +14,7 @@ import java.util.logging.Level;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import org.bson.BsonDocument;
+import org.bson.BsonDouble;
 import org.bson.BsonInt64;
 import org.bson.BsonString;
 
@@ -26,6 +27,8 @@ import org.bson.BsonString;
  */
 public final class CompanionSnapshots {
     public static final int FORMAT = 1;
+    private static final String NEW_FORM = "NewForm";
+    private static final String HEALTH_PERCENT = "HealthPercent";
     private static final HytaleLogger LOGGER = HytaleLogger.forEnclosingClass();
 
     private final Function<Holder<EntityStore>, BsonDocument> serializer;
@@ -95,5 +98,35 @@ public final class CompanionSnapshots {
 
     public static long gameTimeMs(@Nonnull SnapshotEnvelope envelope) {
         return envelope.data().get("GameTimeMs").asNumber().longValue();
+    }
+
+    /**
+     * The mark of a companion whose role was changed while it was stored: its saved model is still the old one.
+     * The snapshot taken of the restored body has no mark, so the new form is set up once.
+     *
+     * @param healthPercent the health to come back with, or null to leave it as saved
+     */
+    public record NewForm(@Nullable Double healthPercent) {
+    }
+
+    /** The snapshot with {@code entity}, marked as a {@link NewForm}. */
+    @Nonnull
+    public static SnapshotEnvelope withNewForm(@Nonnull SnapshotEnvelope envelope, @Nonnull BsonDocument entity,
+                                               @Nullable Double healthPercent) {
+        BsonDocument data = envelope.data().clone();
+        data.put("Entity", entity);
+        data.put(NEW_FORM, healthPercent == null ? new BsonDocument()
+                : new BsonDocument(HEALTH_PERCENT, new BsonDouble(healthPercent)));
+        return new SnapshotEnvelope(envelope.profileId(), envelope.format(), envelope.generation(), data);
+    }
+
+    /** The snapshot's mark, or null when its body comes back in the form it was saved in. */
+    @Nullable
+    public static NewForm newForm(@Nonnull SnapshotEnvelope envelope) {
+        if (!envelope.data().isDocument(NEW_FORM)) {
+            return null;
+        }
+        BsonDocument mark = envelope.data().getDocument(NEW_FORM);
+        return new NewForm(mark.isNumber(HEALTH_PERCENT) ? mark.getNumber(HEALTH_PERCENT).doubleValue() : null);
     }
 }

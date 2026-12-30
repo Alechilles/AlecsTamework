@@ -161,9 +161,19 @@ public final class ProviderAdmission {
      */
     @Nonnull
     public Outcome decide(@Nullable CompanionRecord before, @Nonnull CompanionRecord after) {
-        if (!needsAdmission(before, after)) {
-            return NOT_ASKED;
-        }
+        return needsAdmission(before, after) ? ask(before, after) : NOT_ASKED;
+    }
+
+    /**
+     * As {@link #decide}, for a companion that takes another role where it is: the new role's provider is
+     * always asked, because its claims differ from the ones stored for the old role.
+     */
+    @Nonnull
+    public Outcome decideRoleChange(@Nonnull CompanionRecord before, @Nonnull CompanionRecord after) {
+        return after.countsAsOwned() ? ask(before, after) : NOT_ASKED;
+    }
+
+    private Outcome ask(@Nullable CompanionRecord before, CompanionRecord after) {
         Managed managed = managedForRole.apply(after.roleId());
         if (managed == null) {
             return NOT_ASKED;

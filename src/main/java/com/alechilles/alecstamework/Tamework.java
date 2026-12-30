@@ -884,6 +884,11 @@ public class Tamework extends JavaPlugin {
             indexApi.useLevelingUpdates(new com.alechilles.alecstamework.companion.leveling.CompanionLevelingUpdates(
                     apiModule.index(), apiModule::readSnapshot, apiModule.writer()::queueSnapshot,
                     new com.alechilles.alecstamework.companion.leveling.HytaleLevelingBodies(apiModule.loaded()::get)));
+            indexApi.useRoleUpdates(new com.alechilles.alecstamework.companion.form.CompanionRoleUpdates(
+                    apiModule.index(), apiModule::readSnapshot, apiModule.writer()::queueSnapshot,
+                    new com.alechilles.alecstamework.companion.form.HytaleRoleBodies(apiModule.loaded()::get),
+                    new com.alechilles.alecstamework.companion.form.HytaleRoleRules(),
+                    admissionGate::admitRoleChange, bondedFamilies));
             if (network != null) {
                 indexApi.usePortableCompanions(new PortableCompanionsFacade(network));
             }

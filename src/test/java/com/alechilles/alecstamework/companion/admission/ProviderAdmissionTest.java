@@ -146,6 +146,18 @@ class ProviderAdmissionTest {
         }
     }
 
+    /** Where it is does not change, so the ordinary check would let it in without the new role's claims. */
+    @Test
+    void aCompanionThatTurnsIntoAManagedRoleIsPutToTheProvider() {
+        decision = allow(Set.of(new PopulationDomainClaim(BARN, 1, true, false)), Map.of(BARN, 10));
+        CompanionRecord sheep = cow(CompanionLocation.item()).toBuilder().roleId("Sheep").build();
+
+        ProviderAdmission.Outcome outcome = admission.decideRoleChange(sheep, sheep.toBuilder().roleId("Cow").build());
+
+        assertEquals(1, asked.size());
+        assertEquals(1, outcome.provided().claims().size());
+    }
+
     @Test
     void aDenyRefusesWithTheProvidersMessageKey() {
         decision = new PopulationAdmissionProviderDecision(PopulationAdmissionProviderStatus.DENY,

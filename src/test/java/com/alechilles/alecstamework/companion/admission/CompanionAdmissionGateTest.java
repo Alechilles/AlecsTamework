@@ -292,4 +292,20 @@ class CompanionAdmissionGateTest {
         assertNull(unlimited.precheck(owner, "Sheep", "w"));
         assertFalse(unlimited.ownerAway(owner, "Sheep"));
     }
+
+    @Test
+    void aRoleChangeIntoAFullGroupIsRefusedAndOneWithinItsGroupIsNot() {
+        own("Dragon_Ice", CompanionLocation.stored(StoredReason.ROSTER));
+        own("Dragon_Fire", CompanionLocation.stored(StoredReason.ROSTER));
+        own("Sheep", CompanionLocation.stored(StoredReason.ROSTER));
+
+        assertEquals(CompanionAdmission.Refusal.GROUP_OWNED, changeRole("Sheep", "Dragon_Fire").denial().refusal());
+        assertNull(changeRole("Dragon_Ice", "Dragon_Storm").denial());
+    }
+
+    private CompanionAdmissionGate.Admission changeRole(String from, String to) {
+        CompanionRecord before = index.fileRecords(owner).stream().filter(r -> r.roleId().equals(from))
+                .findFirst().orElseThrow();
+        return gate.admitRoleChange(before, before.toBuilder().roleId(to).build());
+    }
 }

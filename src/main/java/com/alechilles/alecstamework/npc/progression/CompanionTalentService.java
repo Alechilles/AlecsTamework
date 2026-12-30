@@ -338,7 +338,7 @@ public final class CompanionTalentService {
     }
 
     /** Resets a loaded companion's talents when {@code level} no longer allows them; true when it did. */
-    static boolean resetTalentsAboveLevel(@Nonnull Ref<EntityStore> npcRef, @Nonnull Store<EntityStore> store,
+    public static boolean resetTalentsAboveLevel(@Nonnull Ref<EntityStore> npcRef, @Nonnull Store<EntityStore> store,
                                           @Nullable String roleId, int level, @Nullable String levelingConfigId) {
         ComponentType<EntityStore, TameworkTalentsComponent> type = TameworkTalentsComponent.getComponentType();
         TameworkTalentsComponent existing = type == null ? null : store.getComponent(npcRef, type);

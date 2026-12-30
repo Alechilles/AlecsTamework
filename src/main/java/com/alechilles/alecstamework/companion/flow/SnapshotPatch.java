@@ -1,6 +1,8 @@
 package com.alechilles.alecstamework.companion.flow;
 
+import com.alechilles.alecstamework.companion.identity.CanonicalCompanionRolePolicy;
 import com.alechilles.alecstamework.npc.components.TameworkLevelingComponent;
+import com.alechilles.alecstamework.npc.components.TameworkLifeStageComponent;
 import com.alechilles.alecstamework.npc.components.TameworkTalentsComponent;
 import com.alechilles.alecstamework.npc.components.TameworkTamedComponent;
 import com.alechilles.alecstamework.npc.progression.BreedingTimeService;
@@ -10,10 +12,12 @@ import java.time.DateTimeException;
 import java.time.Instant;
 import java.util.Map;
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import org.bson.BsonDocument;
 import org.bson.BsonDouble;
 import org.bson.BsonInt64;
 import org.bson.BsonInvalidOperationException;
+import org.bson.BsonString;
 import org.bson.BsonValue;
 
 /**
@@ -37,6 +41,14 @@ public final class SnapshotPatch {
     /** Public for readers of a stored companion's talents. */
     public static final String TALENTS = "TameworkTalents";
     public static final String LEVELING = "TameworkLeveling";
+    private static final String NPC = "NPC";
+    private static final String ROLE_NAME = "RoleName";
+    /** {@code NPCMountComponent}: a ridden body, whose role is restored from this component when it is added. */
+    private static final String NPC_MOUNT = "Mount";
+    /** {@code MountedFlightSourceComponent}: a body parked by mounted flight, restored in the same way. */
+    private static final String MOUNTED_FLIGHT_SOURCE = "TameworkMountedFlightSource";
+    /** {@code TameworkRideMountComponent}: it puts the old role's motion controller back before the body is added. */
+    private static final String RIDE_MOUNT = "TameworkRideMount";
     private static final String STATS = "EntityStats";
     private static final String STAT_VALUES = "Stats";
     private static final String HEALTH = "Health";
@@ -198,6 +210,51 @@ public final class SnapshotPatch {
     @Nonnull
     public static BsonDocument withLeveling(@Nonnull BsonDocument entity, @Nonnull TameworkLevelingComponent leveling) {
         return withComponent(entity, LEVELING, TameworkLevelingComponent.CODEC.encode(leveling, EmptyExtraInfo.EMPTY));
+    }
+
+    /** True when the body was saved while ridden, in a temporary role that turns back into its old one. */
+    public static boolean isParked(@Nonnull BsonDocument entity) {
+        if (!entity.isDocument(COMPONENTS)) {
+            return false;
+        }
+        BsonDocument components = entity.getDocument(COMPONENTS);
+        return components.containsKey(NPC_MOUNT) || components.containsKey(MOUNTED_FLIGHT_SOURCE)
+                || components.isDocument(NPC) && components.getDocument(NPC).isString(ROLE_NAME)
+                && CanonicalCompanionRolePolicy.isTemporaryParkingRole(
+                        components.getDocument(NPC).getString(ROLE_NAME).getValue());
+    }
+
+    /**
+     * Puts the entity in another role, as the engine's {@code RoleChangeSystem} does to a loaded one. The old
+     * role's motion controller, spawn role and repulsion go with it. The saved model is still the old one: the engine
+     * derives a model from the role only for a fresh spawn, so the restore sets it once the body is added.
+     */
+    @Nonnull
+    public static BsonDocument withRole(@Nonnull BsonDocument entity, @Nonnull String roleId) {
+        BsonDocument copy = entity.clone();
+        if (!copy.isDocument(COMPONENTS) || !copy.getDocument(COMPONENTS).isDocument(NPC)) {
+            throw new IllegalArgumentException("The snapshot has no NPC");
+        }
+        BsonDocument npc = copy.getDocument(COMPONENTS).getDocument(NPC);
+        npc.put(ROLE_NAME, new BsonString(roleId));
+        npc.remove("ActiveMC");
+        npc.remove("SpawnName");
+        copy.getDocument(COMPONENTS).remove(RIDE_MOUNT);
+        copy.getDocument(COMPONENTS).remove("Repulsion");
+        return copy;
+    }
+
+    /** The entity's serialized life stage, or null when it has none. */
+    @Nullable
+    public static BsonDocument lifeStage(@Nonnull BsonDocument entity) {
+        return entity.isDocument(COMPONENTS) && entity.getDocument(COMPONENTS).isDocument(LIFE_STAGE)
+                ? entity.getDocument(COMPONENTS).getDocument(LIFE_STAGE) : null;
+    }
+
+    /** Replaces the entity's life stage. */
+    @Nonnull
+    public static BsonDocument withLifeStage(@Nonnull BsonDocument entity, @Nonnull TameworkLifeStageComponent stage) {
+        return withComponent(entity, LIFE_STAGE, TameworkLifeStageComponent.CODEC.encode(stage, EmptyExtraInfo.EMPTY));
     }
 
     private static BsonDocument withComponent(BsonDocument entity, String id, BsonValue component) {

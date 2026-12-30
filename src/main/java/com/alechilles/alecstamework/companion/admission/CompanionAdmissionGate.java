@@ -12,6 +12,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -183,11 +184,23 @@ public final class CompanionAdmissionGate {
         if (after.ownerUuid() == null) {
             return new Admission(null, after);
         }
-        return admit(recordsOf.apply(after.ownerUuid()), before, after);
+        return admit(recordsOf.apply(after.ownerUuid()), before, after, providers::decide);
+    }
+
+    /**
+     * {@link #admit} for a companion that takes another role where it is. The claims stored for the old role do
+     * not carry over: {@link Admission#record} has the ones the new role's provider allowed, or none.
+     */
+    @Nonnull
+    public Admission admitRoleChange(@Nonnull CompanionRecord before, @Nonnull CompanionRecord after) {
+        CompanionRecord candidate = after.toBuilder().domainClaims(List.of()).build();
+        return after.ownerUuid() == null ? new Admission(null, candidate)
+                : admit(recordsOf.apply(after.ownerUuid()), before, candidate, providers::decideRoleChange);
     }
 
     private Admission admit(Collection<CompanionRecord> ownerRecords, @Nullable CompanionRecord before,
-                            CompanionRecord after) {
+                            CompanionRecord after,
+                            BiFunction<CompanionRecord, CompanionRecord, ProviderAdmission.Outcome> provider) {
         Denial blocked = deployDenial(before, after);
         if (blocked != null) {
             return new Admission(blocked, after);
@@ -202,7 +215,7 @@ public final class CompanionAdmissionGate {
         if (caps != null) {
             return new Admission(Denial.of(caps), after);
         }
-        ProviderAdmission.Outcome decision = providers.decide(before, after);
+        ProviderAdmission.Outcome decision = provider.apply(before, after);
         if (!decision.admitted()) {
             Denial builtIn = Denial.of(decision.refusal());
             return new Admission(decision.messageKey() == null ? builtIn
@@ -238,7 +251,7 @@ public final class CompanionAdmissionGate {
     public Denial denyBatch(@Nonnull UUID owner, @Nonnull List<CompanionRecord> candidates) {
         List<CompanionRecord> working = new ArrayList<>(recordsOf.apply(owner));
         for (CompanionRecord candidate : candidates) {
-            Admission admission = admit(working, null, candidate);
+            Admission admission = admit(working, null, candidate, providers::decide);
             if (!admission.admitted()) {
                 return admission.denial();
             }
@@ -335,7 +348,7 @@ public final class CompanionAdmissionGate {
                 ? CompanionLocation.live(world, 0, 0, 0) : CompanionLocation.item();
         CompanionRecord candidate = CompanionRecord.builder(UUID.randomUUID(), roleId, at)
                 .ownerUuid(owner).homeWorld(world).build();
-        return admit(recordsOf.apply(owner), null, candidate).denial();
+        return admit(recordsOf.apply(owner), null, candidate, providers::decide).denial();
     }
 
     /** The rules the gate checks with now, for callers that check a whole batch (a litter). */

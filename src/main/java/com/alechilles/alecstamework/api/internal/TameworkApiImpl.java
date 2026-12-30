@@ -5,6 +5,8 @@ import com.alechilles.alecstamework.api.CommandItemConfigView;
 import com.alechilles.alecstamework.api.CommandLinkView;
 import com.alechilles.alecstamework.api.CommandLinksApi;
 import com.alechilles.alecstamework.api.CompanionLevelingResult;
+import com.alechilles.alecstamework.api.CompanionRoleChangeResult;
+import com.alechilles.alecstamework.api.CompanionRoleChangeStatus;
 import com.alechilles.alecstamework.api.commandhud.CommandHudApi;
 import com.alechilles.alecstamework.api.commandui.CommandUiApi;
 import com.alechilles.alecstamework.api.DiagnosticsApi;
@@ -48,6 +50,7 @@ import com.alechilles.alecstamework.config.ItemFeatureRegistry;
 import com.alechilles.alecstamework.config.assets.TwBreedingConfig;
 import com.alechilles.alecstamework.config.assets.TwCommandItemConfig;
 import com.alechilles.alecstamework.config.assets.TwCompanionConfig;
+import com.alechilles.alecstamework.companion.form.CompanionRoleUpdates;
 import com.alechilles.alecstamework.companion.leveling.CompanionLevelingUpdates;
 import com.alechilles.alecstamework.companion.runtime.CompanionQueries;
 import com.alechilles.alecstamework.config.assets.TwGlobalConfig;
@@ -319,6 +322,35 @@ public final class TameworkApiImpl
             return byNpcUuid(npcUuid, profileId -> setLevel(profileId, level));
         }
 
+        @Override
+        public CompletableFuture<CompanionRoleChangeResult> changeRole(String profileId, String roleId) {
+            CompanionRoleUpdates updates = roleUpdates;
+            if (updates == null) {
+                return roleNotChanged(CompanionRoleChangeStatus.UNSUPPORTED, "Companion role changes are not available.");
+            }
+            try {
+                return updates.apply(UUID.fromString(profileId == null ? "" : profileId.trim()), roleId);
+            } catch (IllegalArgumentException malformed) {
+                return roleNotChanged(CompanionRoleChangeStatus.INVALID_ARGUMENT, "Profile id is not valid.");
+            }
+        }
+
+        @Override
+        public CompletableFuture<CompanionRoleChangeResult> changeRole(UUID npcUuid, String roleId) {
+            if (npcUuid == null) {
+                return roleNotChanged(CompanionRoleChangeStatus.INVALID_ARGUMENT, "NPC UUID is required.");
+            }
+            NpcProfileView profile = profilesApi.getByNpcUuid(npcUuid).orElse(null);
+            return profile != null ? changeRole(profile.profileId(), roleId)
+                    : roleNotChanged(CompanionRoleChangeStatus.NOT_FOUND,
+                            "No companion profile found for NPC '" + npcUuid + "'.");
+        }
+
+        private static CompletableFuture<CompanionRoleChangeResult> roleNotChanged(
+                CompanionRoleChangeStatus status, String message) {
+            return CompletableFuture.completedFuture(CompanionRoleChangeResult.notApplied(status, message));
+        }
+
         private CompletableFuture<CompanionLevelingResult> byNpcUuid(
                 @Nullable UUID npcUuid, Function<String, CompletableFuture<CompanionLevelingResult>> operation) {
             if (npcUuid == null) {
@@ -356,6 +388,15 @@ public final class TameworkApiImpl
         levelingUpdates = Objects.requireNonNull(updates, "updates");
         synchronized (capabilities) {
             capabilities.add(TameworkApiCapability.COMPANION_LEVELING);
+        }
+    }
+    @Nullable private volatile CompanionRoleUpdates roleUpdates;
+
+    /** Sets what changes a companion's role; with it, {@code COMPANION_ROLE_CHANGE} is advertised. */
+    void useRoleUpdates(@Nonnull CompanionRoleUpdates updates) {
+        roleUpdates = Objects.requireNonNull(updates, "updates");
+        synchronized (capabilities) {
+            capabilities.add(TameworkApiCapability.COMPANION_ROLE_CHANGE);
         }
     }
     private final EnumSet<TameworkApiCapability> capabilities = EnumSet.of(
