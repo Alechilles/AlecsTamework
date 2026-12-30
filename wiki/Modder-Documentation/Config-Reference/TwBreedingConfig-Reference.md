@@ -114,8 +114,10 @@ If both cooldown keys are present, the minutes key writes the same backing value
 - `Basis`: timer basis used for breeding cooldown and lifecycle timing.
 
 Accepted values for both timing sections:
-- `REAL_TIME`
-- `WORLD_TIME_SCALED`
+- `REAL_TIME`: durations are real time, whatever the length of the day.
+- `WORLD_TIME_SCALED`: durations are real time at the world's default day length, and get shorter or longer when the
+  world's day is made shorter or longer. They are not in-game minutes. At the default day length both values behave the
+  same.
 
 ### `Gender`
 Controls optional binary gender assignment and partner filtering. Omit this section, or set `Enabled` to `false`, to preserve existing ungendered behavior.
