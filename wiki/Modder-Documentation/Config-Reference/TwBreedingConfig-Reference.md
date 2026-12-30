@@ -115,9 +115,16 @@ If both cooldown keys are present, the minutes key writes the same backing value
 
 Accepted values for both timing sections:
 - `REAL_TIME`: durations are real time, whatever the length of the day.
+- `WORLD_TIME`: durations are in-game time. 60 minutes is one hour on the world clock, which is 2 real minutes at
+  Hytale's default day length of 48 real minutes. To keep the same speed when you switch from `WORLD_TIME_SCALED`,
+  multiply every cooldown, delay and growth time by 30. Needs Tamework 6.2.0; older versions read it as
+  `WORLD_TIME_SCALED`.
 - `WORLD_TIME_SCALED`: durations are real time at the world's default day length, and get shorter or longer when the
-  world's day is made shorter or longer. They are not in-game minutes. At the default day length both values behave the
-  same.
+  world's day is made shorter or longer. They are not in-game minutes. This is the default for `Timing`.
+
+When `Aging` is enabled, offspring growth uses real minutes with `REAL_TIME` and `WORLD_TIME_SCALED`. With `WORLD_TIME`,
+growth is in-game time, converted at the day length in effect when the baby starts growing. The `Aging` durations are
+always real minutes.
 
 ### `Gender`
 Controls optional binary gender assignment and partner filtering. Omit this section, or set `Enabled` to `false`, to preserve existing ungendered behavior.
@@ -311,16 +318,16 @@ Hytale world-time epoch values can be negative. `Timing` and `PassiveBreeding` s
     "MaxNearbySameType": 8
   },
   "Cooldowns": {
-    "BaseCooldownMinutes": 24,
+    "BaseCooldownMinutes": 720,
     "MinDelaySeconds": 0,
-    "MaxDelaySeconds": 300
+    "MaxDelaySeconds": 9000
   },
   "PassiveBreeding": {
     "SweepIntervalSeconds": 30,
     "Basis": "REAL_TIME"
   },
   "Timing": {
-    "Basis": "WORLD_TIME_SCALED"
+    "Basis": "WORLD_TIME"
   },
   "Inheritance": {
     "InheritOwner": true,
@@ -339,14 +346,14 @@ Hytale world-time epoch values can be negative. `Timing` and `PassiveBreeding` s
   },
   "OffspringLifecycle": {
     "Enabled": true,
-    "DefaultTimeToFullGrownMinutes": 7,
+    "DefaultTimeToFullGrownMinutes": 210,
     "DefaultBabyStartScale": 0.55,
     "DefaultAdolescentStartScale": 0.8,
     "Families": [
       {
         "AdultRoleId": "My_Tamed_Wolf",
         "BabyRoleId": "My_Tamed_Wolf_Baby",
-        "TimeToFullGrownMinutes": 48
+        "TimeToFullGrownMinutes": 1440
       }
     ]
   },
@@ -357,7 +364,7 @@ Hytale world-time epoch values can be negative. `Timing` and `PassiveBreeding` s
           {
             "AdultRoleId": "My_Tamed_Wolf",
             "BabyRoleId": "My_Tamed_Wolf_Baby",
-            "TimeToFullGrownMinutes": 48
+            "TimeToFullGrownMinutes": 1440
           }
         ]
       }

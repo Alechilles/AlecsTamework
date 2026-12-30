@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 6.2.0 - Unreleased
+
+### Added
+
+- Breeding configs have a new `WORLD_TIME` timer basis that counts in-game minutes, so 60 minutes is one hour on the
+  world clock. It covers breeding cooldowns, their random delay and growth. `WORLD_TIME_SCALED` works as before, so
+  existing configs and overrides do not change. Aging durations are always real minutes.
+- `/tw config open` explains what each breeding timer basis means.
 
 ### Fixed
 

@@ -145,13 +145,14 @@ public final class BreedingTimeService {
                 : TwBreedingConfig.TimerBasis.WORLD_TIME_SCALED;
         double gameSecondsPerRealSecond = switch (resolvedBasis) {
             case REAL_TIME -> currentGameSecondsPerRealSecond;
+            case WORLD_TIME -> 1.0;
             case WORLD_TIME_SCALED -> baselineGameSecondsPerRealSecond;
         };
         if (!Double.isFinite(gameSecondsPerRealSecond) || gameSecondsPerRealSecond <= 0.0) {
             gameSecondsPerRealSecond = DEFAULT_BASELINE_RATE;
         }
         double gameMillis = configuredSeconds * gameSecondsPerRealSecond * 1000.0;
-        if (resolvedBasis == TwBreedingConfig.TimerBasis.WORLD_TIME_SCALED
+        if (resolvedBasis != TwBreedingConfig.TimerBasis.REAL_TIME
                 && Double.isFinite(progressionScale)
                 && progressionScale > TameworkProgressionTimeScales.DEFAULT_SCALE) {
             gameMillis /= progressionScale;
@@ -163,6 +164,22 @@ public final class BreedingTimeService {
             return Long.MAX_VALUE;
         }
         return Math.max(0L, Math.round(gameMillis));
+    }
+
+    /**
+     * Converts a duration saved in real time by an old version. It is real time even when the config now counts in-game
+     * minutes.
+     */
+    static long legacyRealToGameDurationMs(double realSeconds,
+                                           @Nullable TwBreedingConfig.TimerBasis timerBasis,
+                                           @Nullable Store<EntityStore> store) {
+        return toGameDurationMs(
+                realSeconds,
+                timerBasis == TwBreedingConfig.TimerBasis.WORLD_TIME
+                        ? TwBreedingConfig.TimerBasis.REAL_TIME
+                        : timerBasis,
+                store
+        );
     }
 
     /**

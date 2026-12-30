@@ -97,8 +97,8 @@ Water-driven thirst refill:
 - `Basis`: duration basis for needs timers.
 
 Accepted values:
-- `REAL_TIME`
-- `WORLD_TIME_SCALED`
+- `REAL_TIME`: real time.
+- `WORLD_TIME_SCALED`: in-game time. For needs this already means minutes on the world clock.
 
 ### `TickPolicy`
 Legacy compatibility only. Owner-offline needs policy is controlled by `/tw settings`.

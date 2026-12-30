@@ -105,7 +105,9 @@ final class CompanionOffspringLifecycleComputation {
         TwBreedingConfig.TimerBasis timerBasis = breedingConfig != null
                 ? breedingConfig.resolveTiming(roleId).getTimerBasis()
                 : TwBreedingConfig.TimerBasis.WORLD_TIME_SCALED;
-        if (breedingConfig != null && breedingConfig.resolveAging(roleId).isEnabled()) {
+        // With aging enabled growth runs on the real-time progression clock, unless the config asks for in-game minutes.
+        if (timerBasis != TwBreedingConfig.TimerBasis.WORLD_TIME
+                && breedingConfig != null && breedingConfig.resolveAging(roleId).isEnabled()) {
             return Math.max(1L, Math.round(configuredSeconds * 1000.0
                     * BreedingTimeService.resolveCurrentGameSecondsPerRealSecond(store)));
         }

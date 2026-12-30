@@ -24,6 +24,16 @@ class BreedingTimeServiceTest {
     }
 
     @Test
+    void worldTimeCountsInGameMinutesAtAnyDayLength() {
+        for (double currentRate : new double[] {1.0, 30.0, 60.0}) {
+            assertEquals(3_600_000L, BreedingTimeService.toGameDurationMs(
+                    3600.0, TwBreedingConfig.TimerBasis.WORLD_TIME, currentRate, 30.0, 1.0));
+        }
+        assertEquals(120_000L, BreedingTimeService.toGameDurationMs(
+                3600.0, TwBreedingConfig.TimerBasis.WORLD_TIME, 30.0, 30.0, 30.0));
+    }
+
+    @Test
     void realTimeDurationsIgnoreProgressionScale() {
         long durationMs = BreedingTimeService.toGameDurationMs(
                 2700.0,

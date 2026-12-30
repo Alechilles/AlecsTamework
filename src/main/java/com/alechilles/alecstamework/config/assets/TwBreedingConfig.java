@@ -302,7 +302,7 @@ public final class TwBreedingConfig implements JsonAssetWithMap<String, DefaultA
             (settings, value) -> settings.timerBasis = TimerBasis.fromConfigValue(value),
             settings -> settings.getTimerBasis().toConfigValue()
         )
-        .documentation("Chooses which time basis this system uses.")
+        .documentation("REAL_TIME: real minutes. WORLD_TIME: in-game minutes, so 60 is one hour on the world clock. WORLD_TIME_SCALED: real minutes at the default day length, changing with the length of the day.")
         .add()
         .build();
 
@@ -315,7 +315,7 @@ public final class TwBreedingConfig implements JsonAssetWithMap<String, DefaultA
             (settings, value) -> settings.timerBasis = TimerBasis.fromConfigValue(value),
             settings -> settings.getTimerBasis().toConfigValue()
         )
-        .documentation("Chooses which time basis this system uses.")
+        .documentation("REAL_TIME: real minutes. WORLD_TIME: in-game minutes, so 60 is one hour on the world clock. WORLD_TIME_SCALED: real minutes at the default day length, changing with the length of the day.")
         .add()
         .build();
 
@@ -924,7 +924,7 @@ public final class TwBreedingConfig implements JsonAssetWithMap<String, DefaultA
                             ? null
                             : settings.timerBasis.toConfigValue()
                 )
-                .documentation("Chooses which time basis this system uses.")
+                .documentation("REAL_TIME: real minutes. WORLD_TIME: in-game minutes, so 60 is one hour on the world clock. WORLD_TIME_SCALED: real minutes at the default day length, changing with the length of the day.")
                 .add()
                 .build();
 
@@ -939,7 +939,7 @@ public final class TwBreedingConfig implements JsonAssetWithMap<String, DefaultA
                     : TimerBasis.fromConfigValue(value),
             settings -> settings.timerBasis == null ? null : settings.timerBasis.toConfigValue()
         )
-        .documentation("Chooses which time basis this system uses.")
+        .documentation("REAL_TIME: real minutes. WORLD_TIME: in-game minutes, so 60 is one hour on the world clock. WORLD_TIME_SCALED: real minutes at the default day length, changing with the length of the day.")
         .add()
         .build();
 
@@ -2757,7 +2757,11 @@ public final class TwBreedingConfig implements JsonAssetWithMap<String, DefaultA
 
     /** Duration basis for breeding cooldown and lifecycle timing conversion. */
     public enum TimerBasis {
+        /** Real durations at any day length. */
         REAL_TIME,
+        /** In-game durations: 60 minutes is one hour on the world clock. */
+        WORLD_TIME,
+        /** Real durations at the default day length, which speed up or slow down with the world's day. */
         WORLD_TIME_SCALED;
 
         public static TimerBasis fromConfigValue(@Nullable String value) {

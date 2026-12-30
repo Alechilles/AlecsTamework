@@ -125,7 +125,9 @@ public final class CompanionPassiveBreedingSystem extends TickingSystem<EntitySt
         }
         long gameDurationMs = BreedingTimeService.toGameDurationMs(
                 settings.intervalSeconds(),
-                TwBreedingConfig.TimerBasis.REAL_TIME,
+                settings.basis() == TwBreedingConfig.TimerBasis.WORLD_TIME
+                        ? TwBreedingConfig.TimerBasis.WORLD_TIME
+                        : TwBreedingConfig.TimerBasis.REAL_TIME,
                 store
         );
         if (gameDurationMs <= 0L) {

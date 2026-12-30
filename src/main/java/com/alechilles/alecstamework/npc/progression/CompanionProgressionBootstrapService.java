@@ -442,7 +442,7 @@ public final class CompanionProgressionBootstrapService {
         TwBreedingConfig.TimerBasis timerBasis = breedingConfig != null
                 ? breedingConfig.resolveTiming(roleId).getTimerBasis()
                 : TwBreedingConfig.TimerBasis.WORLD_TIME_SCALED;
-        long remainingGameMs = BreedingTimeService.toGameDurationMs(
+        long remainingGameMs = BreedingTimeService.legacyRealToGameDurationMs(
                 remainingRealMs / 1000.0,
                 timerBasis,
                 store

@@ -26,16 +26,16 @@
     "RoleCompatibility": "SameRole"
   },
   "Cooldowns": {
-    "BaseCooldownMinutes": 24,
+    "BaseCooldownMinutes": 720,
     "MinDelaySeconds": 0,
-    "MaxDelaySeconds": 300
+    "MaxDelaySeconds": 9000
   },
   "PassiveBreeding": {
     "SweepIntervalSeconds": 30,
     "Basis": "REAL_TIME"
   },
   "Timing": {
-    "Basis": "WORLD_TIME_SCALED"
+    "Basis": "WORLD_TIME"
   },
   "Inheritance": {
     "InheritOwner": true,
@@ -50,7 +50,7 @@
   },
   "OffspringLifecycle": {
     "Enabled": true,
-    "TimeToFullGrownMinutes": 7,
+    "TimeToFullGrownMinutes": 210,
     "BabyStartScale": 0.8,
     "AdolescentStartScale": 0.8,
     "AdultStartScale": 0.8,
@@ -64,7 +64,7 @@
           {
             "AdultRoleId": "Mob_Tamework_Example",
             "BabyRoleId": "Mob_Tamework_Example_Baby",
-            "TimeToFullGrownMinutes": 48
+            "TimeToFullGrownMinutes": 1440
           }
         ]
       }
@@ -75,7 +75,7 @@
           {
             "AdultRoleId": "Mob_Tamework_Example_Patch",
             "BabyRoleId": "Mob_Tamework_Example_Baby",
-            "TimeToFullGrownMinutes": 48
+            "TimeToFullGrownMinutes": 1440
           }
         ]
       }

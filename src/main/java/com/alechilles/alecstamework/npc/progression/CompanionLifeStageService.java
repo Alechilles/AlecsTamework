@@ -1156,7 +1156,7 @@ public final class CompanionLifeStageService {
             return legacyTimestampMs;
         }
         long deltaRealMs = legacyTimestampMs - nowRealMs;
-        long deltaGameMs = BreedingTimeService.toGameDurationMs(
+        long deltaGameMs = BreedingTimeService.legacyRealToGameDurationMs(
                 Math.abs(deltaRealMs) / 1000.0,
                 timerBasis,
                 store
