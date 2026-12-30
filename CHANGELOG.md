@@ -6,6 +6,13 @@
 
 - Sheep that still showed white wool during their harvest cooldown now pick up the matching wool color when they are
   loaded. In 6.1.0 they stayed white, or missed layers a skin pack had added, until the cooldown ended.
+- `/tw config open` no longer keeps showing "must be an integer" after you enter a valid number. The message now goes
+  away as you type, names the config that has the bad value, and gives examples of valid numbers.
+- In `/tw config open`, emptying a number box now returns it to its default instead of blocking Apply, and Refresh
+  clears old errors.
+- `/tw config open` now shows each list of entries, such as interactions or offspring families, as one read-only row.
+  Editing a field inside a list replaced the whole list, so the change failed to apply or dropped the other entries.
+  Edit these lists in the override file instead. Reset still removes an existing override.
 
 ## 6.1.0 - Equipment Effects and Shearing Fix - 2026-12-24
 

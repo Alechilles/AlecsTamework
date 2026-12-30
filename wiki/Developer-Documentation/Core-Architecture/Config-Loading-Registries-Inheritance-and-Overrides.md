@@ -28,6 +28,7 @@ These are the registries that `/tw config reload` refreshes directly.
 
 ## Editor schema support
 - `TwConfigSchemaAdapter` derives editable field descriptors from codec schema metadata
+- Lists of objects are one read-only row. Overrides replace a list as a whole, so edit the full list in the override file
 - `TwConfigEditorFieldPolicy` controls field presentation
 - `TameworkConfigEditorPage` is the UI entry point for in-game editing flows
 

@@ -313,7 +313,9 @@ final class TwConfigSchemaAdapter {
                 ));
                 continue;
             }
-            if (resolved instanceof ArraySchema arraySchema) {
+            // One read-only row per list: an override replaces the whole list, so a row for a field inside an entry
+            // would drop every other entry.
+            if (resolved instanceof ArraySchema) {
                 out.add(newField(
                         path,
                         label,
@@ -326,14 +328,6 @@ final class TwConfigSchemaAdapter {
                         tooltip,
                         depth
                 ));
-                collectArrayObjectFields(
-                        arraySchema,
-                        path,
-                        currentSection,
-                        depth + 1,
-                        definitions,
-                        out
-                );
                 continue;
             }
             if (resolved instanceof ObjectSchema resolvedObjectSchema) {
@@ -367,36 +361,6 @@ final class TwConfigSchemaAdapter {
                     tooltip,
                     depth
             ));
-        }
-    }
-
-    private static void collectArrayObjectFields(@Nonnull ArraySchema arraySchema,
-                                                 @Nonnull String path,
-                                                 @Nonnull String section,
-                                                 int depth,
-                                                 @Nonnull Map<String, Schema> definitions,
-                                                 @Nonnull List<TwConfigEditorFieldPolicy.EditorFieldSpec> out) {
-        if (depth > MAX_RECURSION_DEPTH || hasCompositeSchema(arraySchema)) {
-            return;
-        }
-        Object items = arraySchema.getItems();
-        if (!(items instanceof Schema itemSchema)) {
-            return;
-        }
-        Schema resolvedItem = unwrapCompositeSchema(
-                resolveSchema(itemSchema, definitions, new HashSet<>()),
-                definitions,
-                new HashSet<>()
-        );
-        if (resolvedItem instanceof ObjectSchema objectSchema) {
-            collectObjectFields(
-                    objectSchema,
-                    path,
-                    section,
-                    depth,
-                    definitions,
-                    out
-            );
         }
     }
 

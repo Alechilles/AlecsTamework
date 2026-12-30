@@ -80,7 +80,7 @@ class TwConfigSchemaAdapterTest {
     }
 
     @Test
-    void dynamicAttachmentsSchemaExposesRulesAndConditionDefaults() {
+    void schemaShowsObjectListsAsOneReadOnlyRow() {
         assertEquals("Tamework/DynamicAttachments", TwConfigFamily.DYNAMIC_ATTACHMENTS.getStorePath());
 
         TwConfigAssetDescriptor descriptor =
@@ -90,13 +90,11 @@ class TwConfigSchemaAdapterTest {
 
         assertFalse(fields.isEmpty());
         assertNotNull(TwConfigEditorFieldPolicy.findField(fields, "RoleIds"));
-        assertNotNull(TwConfigEditorFieldPolicy.findField(fields, "Rules"));
-        TwConfigEditorFieldPolicy.EditorFieldSpec ignoreCase =
-                TwConfigEditorFieldPolicy.findField(fields, "Rules.Conditions.IgnoreCase");
-        assertNotNull(ignoreCase);
-        assertEquals(TwConfigEditorFieldPolicy.EditorFieldType.BOOLEAN, ignoreCase.type());
-        assertNotNull(TwConfigEditorFieldPolicy.findField(fields, "Rules.Conditions.Values"));
-        assertNotNull(TwConfigEditorFieldPolicy.findField(fields, "Rules.Conditions.Percent"));
+        TwConfigEditorFieldPolicy.EditorFieldSpec rules =
+                TwConfigEditorFieldPolicy.findField(fields, "Rules");
+        assertNotNull(rules);
+        assertFalse(rules.isEditableValue());
+        assertTrue(fields.stream().noneMatch(field -> field.path().startsWith("Rules.")));
     }
 
     @Test

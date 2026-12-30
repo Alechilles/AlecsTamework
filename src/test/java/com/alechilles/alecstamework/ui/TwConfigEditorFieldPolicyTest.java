@@ -325,7 +325,7 @@ class TwConfigEditorFieldPolicyTest {
     }
 
     @Test
-    void roleOverrideFamiliesArrayExpandsIndexedNestedFields() {
+    void objectListInsideRoleOverrideIsOneReadOnlyRow() {
         JsonObject effective = new JsonObject();
         JsonObject roleOverrides = new JsonObject();
         JsonObject bisonOverride = new JsonObject();
@@ -347,28 +347,12 @@ class TwConfigEditorFieldPolicyTest {
                 effective
         );
 
-        TwConfigEditorFieldPolicy.EditorFieldSpec adultRoleId =
-                TwConfigEditorFieldPolicy.findField(
-                        fields,
-                        "RoleOverrides.Tamed_Bison.OffspringLifecycle.Families[0].AdultRoleId"
-                );
-        TwConfigEditorFieldPolicy.EditorFieldSpec babyRoleId =
-                TwConfigEditorFieldPolicy.findField(
-                        fields,
-                        "RoleOverrides.Tamed_Bison.OffspringLifecycle.Families[0].BabyRoleId"
-                );
-        TwConfigEditorFieldPolicy.EditorFieldSpec minutes =
-                TwConfigEditorFieldPolicy.findField(
-                        fields,
-                        "RoleOverrides.Tamed_Bison.OffspringLifecycle.Families[0].TimeToFullGrownMinutes"
-                );
-
-        assertNotNull(adultRoleId);
-        assertNotNull(babyRoleId);
-        assertNotNull(minutes);
-        assertEquals(TwConfigEditorFieldPolicy.EditorFieldType.STRING, adultRoleId.type());
-        assertEquals(TwConfigEditorFieldPolicy.EditorFieldType.STRING, babyRoleId.type());
-        assertEquals(TwConfigEditorFieldPolicy.EditorFieldType.INTEGER, minutes.type());
+        String listPath = "RoleOverrides.Tamed_Bison.OffspringLifecycle.Families";
+        TwConfigEditorFieldPolicy.EditorFieldSpec familyList =
+                TwConfigEditorFieldPolicy.findField(fields, listPath);
+        assertNotNull(familyList);
+        assertFalse(familyList.isEditableValue());
+        assertTrue(fields.stream().noneMatch(field -> field.path().startsWith(listPath + "[")));
     }
 
     private static TwConfigAssetDescriptor descriptor(TwConfigFamily family,

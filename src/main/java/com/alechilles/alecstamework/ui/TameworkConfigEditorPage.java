@@ -194,6 +194,8 @@ public final class TameworkConfigEditorPage
                     stageValue(data.path, incomingValue);
                     if (shouldRefreshAfterSetValue(field)) {
                         refreshUi();
+                    } else {
+                        refreshNotice();
                     }
                 }
                 default -> {
@@ -412,8 +414,9 @@ public final class TameworkConfigEditorPage
         }
 
         rebuildModViews();
-        inputByDescriptor.keySet().retainAll(descriptorByKey.keySet());
-        validationByDescriptor.keySet().retainAll(descriptorByKey.keySet());
+        // The drafts were just replaced from disk, so text typed into the old drafts and its errors no longer apply.
+        inputByDescriptor.clear();
+        validationByDescriptor.clear();
         collapsedSectionsByDescriptor.keySet().retainAll(descriptorByKey.keySet());
         ensureSelectedMod();
         ensureSelectedFamily();
@@ -511,10 +514,7 @@ public final class TameworkConfigEditorPage
         commandBuilder.set("#TwConfigAssetFamilyTitle.Text", tr("tamework.ui.configEditor.assets.title", familyLabel));
         commandBuilder.set("#TwConfigAssetScopeText.Text", tr("tamework.ui.configEditor.assets.scope", modLabel, familyLabel));
         renderAssetList(filteredDescriptors, commandBuilder, eventBuilder);
-        String resolvedWarning = resolvedWarningLine();
-        String inlineNotice = resolvedWarning.isBlank() ? statusLine : resolvedWarning;
-        commandBuilder.set("#TwConfigStatusLine.Text", inlineNotice);
-        commandBuilder.set("#TwConfigInlineNotice.Text", inlineNotice);
+        renderNotice(commandBuilder);
         commandBuilder.set("#TwConfigWarningLine.Text", "");
         commandBuilder.set("#TwConfigApplyConfirmOverlay.Visible", applyConfirmVisible);
         commandBuilder.set("#TwConfigApplyConfirmCount.Text", tr("tamework.ui.configEditor.pendingDraftCount", pendingDraftFileCount()));
@@ -691,7 +691,7 @@ public final class TameworkConfigEditorPage
             commandBuilder.set(root + " #FieldStateBadge.Visible", fieldShowBadge);
             commandBuilder.set(root + " #FieldStateBadgeCautionIcon.Visible", fieldHasStagedEdits);
             commandBuilder.set(root + " #FieldStateBadgeCheckIcon.Visible", fieldHasAppliedLocal);
-            commandBuilder.set(root + " #FieldResetButton.Visible", !field.handoffOnly && overridden);
+            commandBuilder.set(root + " #FieldResetButton.Visible", overridden);
             commandBuilder.set(host + " #FieldCheckBox.Visible", field.kind == FieldKind.BOOLEAN && !field.handoffOnly);
             commandBuilder.set(host + " #FieldTextInput.Visible", (field.kind == FieldKind.STRING || field.kind == FieldKind.INTEGER || field.kind == FieldKind.DOUBLE || field.kind == FieldKind.STRING_LIST) && !field.handoffOnly);
             commandBuilder.set(host + " #FieldDropdown.Visible", field.kind == FieldKind.OPTION && !field.handoffOnly);
@@ -733,17 +733,15 @@ public final class TameworkConfigEditorPage
                         false
                 );
             } else {
-                commandBuilder.set(host + " #FieldHandoff.Text", tr("tamework.ui.configEditor.field.handoffPath", field.path));
+                commandBuilder.set(host + " #FieldHandoff.Text", tr("tamework.ui.configEditor.field.fileOnly"));
             }
 
-            if (!field.handoffOnly) {
-                eventBuilder.addEventBinding(
-                        CustomUIEventBindingType.Activating,
-                        root + " #FieldResetButton",
-                        EventData.of(K_ACTION, A_RESET).append(K_PATH, field.path),
-                        false
-                );
-            }
+            eventBuilder.addEventBinding(
+                    CustomUIEventBindingType.Activating,
+                    root + " #FieldResetButton",
+                    EventData.of(K_ACTION, A_RESET).append(K_PATH, field.path),
+                    false
+            );
         }
     }
 
@@ -1218,7 +1216,7 @@ public final class TameworkConfigEditorPage
         }
         DescriptorLayout layout = layoutFor(descriptor);
         FieldDef field = layout.fieldByPath.get(trim(path));
-        if (field == null || field.handoffOnly) {
+        if (field == null) {
             return;
         }
         String key = descriptor.descriptorKey();
@@ -1251,6 +1249,7 @@ public final class TameworkConfigEditorPage
             if (parsed == null) {
                 TwConfigJsonUtil.removePath(draft(key), field.path);
                 errors.remove(field.path);
+                input.remove(field.path);
                 statusLine = tr("tamework.ui.configEditor.status.setToInherited", labelForPath(field.path));
                 warningLine = "";
                 return;
@@ -1263,8 +1262,10 @@ public final class TameworkConfigEditorPage
             statusLine = tr("tamework.ui.configEditor.status.staged", labelForPath(field.path));
             warningLine = "";
         } catch (IllegalArgumentException ex) {
-            errors.put(field.path, ex.getMessage());
-            warningLine = ex.getMessage();
+            // Apply checks every edited asset, so the message must say which one holds the bad value.
+            errors.put(field.path, tr(
+                    "tamework.ui.configEditor.validation.inAsset", descriptor.assetId(), ex.getMessage()));
+            warningLine = "";
             statusLine = "";
         }
     }
@@ -1304,7 +1305,7 @@ public final class TameworkConfigEditorPage
             }
             case INTEGER -> {
                 if (trimmed.isBlank()) {
-                    throw new IllegalArgumentException(tr("tamework.ui.configEditor.validation.mustBeInteger", labelForPath(field.path)));
+                    yield null;
                 }
                 try {
                     yield new JsonPrimitive(Integer.parseInt(trimmed));
@@ -1314,7 +1315,7 @@ public final class TameworkConfigEditorPage
             }
             case DOUBLE -> {
                 if (trimmed.isBlank()) {
-                    throw new IllegalArgumentException(tr("tamework.ui.configEditor.validation.mustBeNumber", labelForPath(field.path)));
+                    yield null;
                 }
                 try {
                     double parsed = Double.parseDouble(trimmed);
@@ -1533,12 +1534,6 @@ public final class TameworkConfigEditorPage
                                             @Nonnull TwConfigAssetDescriptor descriptor,
                                             @Nonnull JsonObject draft,
                                             @Nonnull JsonObject merged) {
-        if (field.handoffOnly || field.kind == FieldKind.HANDOFF) {
-            return new SourceBadge(
-                    tr("tamework.ui.configEditor.source.handoff.label"),
-                    tr("tamework.ui.configEditor.source.handoff.tooltip", field.path)
-            );
-        }
         if (TwConfigJsonUtil.hasPath(draft, field.path)) {
             return new SourceBadge(
                     tr("tamework.ui.configEditor.source.local.label"),
@@ -1679,6 +1674,13 @@ public final class TameworkConfigEditorPage
             }
         }
         return null;
+    }
+
+    private void renderNotice(@Nonnull UICommandBuilder commandBuilder) {
+        String resolvedWarning = resolvedWarningLine();
+        String inlineNotice = resolvedWarning.isBlank() ? statusLine : resolvedWarning;
+        commandBuilder.set("#TwConfigStatusLine.Text", inlineNotice);
+        commandBuilder.set("#TwConfigInlineNotice.Text", inlineNotice);
     }
 
     @Nonnull
@@ -2247,6 +2249,13 @@ public final class TameworkConfigEditorPage
             return "Tamework";
         }
         return segment;
+    }
+
+    /** Updates only the notice, because rebuilding the rows would interrupt typing in a text field. */
+    private void refreshNotice() {
+        UICommandBuilder commandBuilder = new UICommandBuilder();
+        renderNotice(commandBuilder);
+        sendUpdate(commandBuilder, new UIEventBuilder(), false);
     }
 
     private void refreshUi() {
