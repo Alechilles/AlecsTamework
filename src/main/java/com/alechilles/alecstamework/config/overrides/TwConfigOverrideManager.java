@@ -58,6 +58,8 @@ public final class TwConfigOverrideManager {
     private final Object reloadLock = new Object();
     private final Set<String> loadedOverrideSourcePackKeys = new HashSet<>();
     private final Map<String, Path> canonicalSourcePathsByDescriptorKey = new ConcurrentHashMap<>();
+    /** Assets a failed reload took out of their asset map, kept so that the next reload can load them again. */
+    private final Map<String, TwConfigAssetDescriptor> descriptorsRemovedByFailedReload = new ConcurrentHashMap<>();
 
     /** Creates an override manager without a generated-patch source. */
     public TwConfigOverrideManager(@Nonnull Tamework plugin) {
@@ -196,7 +198,12 @@ public final class TwConfigOverrideManager {
     @Nonnull
     public TwConfigSnapshot createSnapshot(@Nonnull World world) {
         List<StoreBinding> bindings = discoverStoreBindings();
-        List<TwConfigAssetDescriptor> discoveredDescriptors = discoverDescriptors(bindings);
+        List<TwConfigAssetDescriptor> discoveredDescriptors = new ArrayList<>(discoverDescriptors(bindings));
+        for (StoreBinding binding : bindings) {
+            descriptorsRemovedByFailedReload.values().removeIf(descriptor ->
+                    descriptor.familyKey().equals(binding.familyKey) && isLoaded(binding, descriptor.assetId()));
+        }
+        discoveredDescriptors.addAll(descriptorsRemovedByFailedReload.values());
         List<TwConfigAssetDescriptor> descriptors = finalizeDescriptors(world, bindings, discoveredDescriptors);
         LinkedHashMap<String, TwConfigSnapshot.FamilyView> families = new LinkedHashMap<>();
         for (StoreBinding binding : bindings) {
@@ -251,7 +258,9 @@ public final class TwConfigOverrideManager {
             LinkedHashSet<String> refreshPackKeys = new LinkedHashSet<>(loadedOverrideSourcePackKeys);
             for (TwConfigAssetDescriptor descriptor : snapshot.getDescriptors()) {
                 JsonObject overrideJson = readOverrideJson(world, descriptor);
-                if (!TwConfigJsonUtil.isEmptyObject(overrideJson) || hasGeneratedPatchForDescriptor(descriptor)) {
+                if (!TwConfigJsonUtil.isEmptyObject(overrideJson)
+                        || hasGeneratedPatchForDescriptor(descriptor)
+                        || descriptorsRemovedByFailedReload.containsKey(descriptor.descriptorKey())) {
                     refreshPackKeys.add(descriptor.sourcePackKey());
                 }
             }
@@ -365,6 +374,9 @@ public final class TwConfigOverrideManager {
                 plugin.endOverrideAssetEventSuppression();
             }
 
+            if (!errors.isEmpty()) {
+                rememberRemovedDescriptors(snapshot, bindingByFamilyKey);
+            }
             loadedPacks = loadedPackKeys.isEmpty() ? stagedPackKeys.size() : loadedPackKeys.size();
             loadedOverrideSourcePackKeys.clear();
             loadedOverrideSourcePackKeys.addAll(stagedPackKeys);
@@ -382,6 +394,25 @@ public final class TwConfigOverrideManager {
             return new ReloadResult(
                     loadedDirectories, loadedPacks, errors, List.copyOf(failedFamilies), failedKeys, failedPaths);
         }
+    }
+
+    /**
+     * The engine removes an asset that fails to decode, and every asset that inherits from it. Discovery reads the
+     * asset maps, so without this a rollback could not find the source files and loaded the override files alone.
+     */
+    private void rememberRemovedDescriptors(@Nonnull TwConfigSnapshot snapshot,
+                                            @Nonnull Map<String, StoreBinding> bindingByFamilyKey) {
+        for (TwConfigAssetDescriptor descriptor : snapshot.getDescriptors()) {
+            StoreBinding binding = bindingByFamilyKey.get(descriptor.familyKey());
+            if (binding != null && !descriptor.localOnly() && !isLoaded(binding, descriptor.assetId())) {
+                descriptorsRemovedByFailedReload.put(descriptor.descriptorKey(), descriptor);
+            }
+        }
+    }
+
+    private static boolean isLoaded(@Nonnull StoreBinding binding, @Nonnull String assetId) {
+        AssetMap<?, ?> assetMap = binding.store == null ? null : binding.store.getAssetMap();
+        return assetMap != null && assetMap.getAssetMap() != null && assetMap.getAssetMap().containsKey(assetId);
     }
 
     @Nonnull

@@ -20,6 +20,9 @@
 - Settings inside lists, such as interactions and offspring families, can now be edited safely in `/tw config open`.
   Every entry has its own section, and an interaction's cooldown can be set even if the mod did not set one. Before,
   changing one entry replaced the whole list, so the change failed to apply or dropped the other entries.
+- When `/tw config open` could not apply a change and rolled it back, the affected config lost everything except your
+  overrides until the world was restarted. For a breeding config this stopped breeding and hid the age bar. The
+  rollback now restores the whole config.
 - `/tw config open` now shows values changed by asset patches instead of the mod's original values.
 
 ## 6.1.0 - Equipment Effects and Shearing Fix - 2026-12-24
