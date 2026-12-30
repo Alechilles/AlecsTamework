@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Added
+
+- Public API: other mods can award XP to a companion or set its level with `progression().awardXp` and `setLevel`.
+  Both work whether the companion is out or stored, for uses such as quest rewards, XP potions and training. Mods can
+  check for the new `COMPANION_LEVELING` capability first.
+
+### Changed
+
+- `/tw debug set level` now refunds a companion's talents when the new level does not allow them. Before, a companion
+  moved to a low level kept every talent it had bought.
+
 ### Fixed
 
 - A companion that changes into a role with another leveling config, such as an evolved form, now keeps its level and

@@ -11,7 +11,7 @@ Parent: [API Reference](/mod/alecs-tamework/api-reference) | [Public API](/mod/a
 > **API `3.0.0`**
 > This reference tracks the current `progression()` contract in `TameworkApi`.
 
-Capabilities: `PROGRESSION`, `PROGRESSION_MUTATIONS`
+Capabilities: `PROGRESSION`, `PROGRESSION_MUTATIONS`, `COMPANION_LEVELING` (XP and level changes, unreleased)
 
 ## Entry Point
 `TameworkApi.progression() -> ProgressionApi`
@@ -30,6 +30,8 @@ Capabilities: `PROGRESSION`, `PROGRESSION_MUTATIONS`
 - `refreshLifeStage(profileId|npcUuid)`
 - `setStoredAttachments(profileId|npcUuid, attachmentSelections)`
 - `syncStoredAttachments(profileId|npcUuid)`
+- `awardXp(profileId|npcUuid, amount)` and `setLevel(profileId|npcUuid, level)`, see
+  [XP and level changes](#unreleased-xp-and-level-changes)
 
 ## `ProgressionMutationResult`
 - `status`: `APPLIED`, `NOT_FOUND`, `NOT_LOADED`, `INVALID_ARGUMENT`, `UNSUPPORTED`, `ERROR`
@@ -50,7 +52,7 @@ Each subview is optional and only present when the target NPC has that system ac
 
 ## Notes
 
-- Reads and mutations target live loaded NPC state.
+- Reads and mutations target live loaded NPC state, except `awardXp` and `setLevel`, which also reach stored companions.
 - Use `profileId` when you need stable targeting across UUID remaps.
 - Treat `UNSUPPORTED` and `NOT_LOADED` as expected runtime states, not fatal errors.
 - With the unreleased timed-happiness correction, `applyHappinessDelta` changes
@@ -58,6 +60,50 @@ Each subview is optional and only present when the target NPC has that system ac
   the change until an effect expires; ordinary environmental convergence still applies.
 - `setHappiness` explicitly rebases happiness and clears existing timed effects
   on reconciliation. Method signatures, capabilities, and mutation statuses are unchanged.
+
+## Unreleased: XP and level changes
+
+Use these for quest rewards, XP potions, training and similar features. Check the `COMPANION_LEVELING` capability first.
+
+- `CompletableFuture<CompanionLevelingResult> awardXp(String profileId | UUID npcUuid, double amount)`
+- `CompletableFuture<CompanionLevelingResult> setLevel(String profileId | UUID npcUuid, int level)`
+
+The same call works whether the companion is out in the world, stored, dead, lost, in a capture item or in a coop.
+Use the profile ID for one that may not be out, because only a companion in the world has an NPC UUID.
+
+```java
+api.progression().awardXp(profileId, 250.0).thenAccept(result -> {
+    if (result.applied() && result.after().level() > result.before().level()) {
+        world.execute(() -> announceLevelUp(playerId, result.after().level()));
+    }
+});
+```
+
+`CompanionLevelingResult` has `status`, `message`, the `LevelingView` `before` and `after` (null unless the status is
+`APPLIED`) and `talentsReset`.
+
+| Status | Meaning |
+| --- | --- |
+| `APPLIED` | The change was made. |
+| `NOT_FOUND` | No such profile, or the companion was released. |
+| `NOT_LOADED` | It is out in a part of the world that is not loaded, or it was never summoned. Nothing changed. |
+| `INVALID_ARGUMENT` | The amount is not above zero, the level is below 1, or the ID is not valid. |
+| `UNSUPPORTED` | Leveling is off, the role has no enabled leveling config, or the companion cannot level. |
+| `ERROR` | Nothing was applied; the server log has the cause when there is one. |
+
+- **Threads:** call from any thread, system callbacks included. Never block a world thread on the future: a loaded
+  companion is changed on its world's next free moment. The future completes on whichever thread made the change, so
+  use `world.execute` before you touch entities.
+- **Amount:** `awardXp` adds exactly `amount`. The config's `XpSources` settings do not change it. XP earned at the
+  maximum level still adds to the total.
+- **Level:** `setLevel` moves to the start of the level. A level above the role's maximum becomes the maximum.
+- **Talents:** when `setLevel` picks a level that does not allow the talents the companion has, all of them are
+  refunded and `talentsReset` is true.
+- **Events:** an award to a loaded companion sends the usual XP events with source `CUSTOM`. A listener that awards
+  companion XP itself should ignore that source, or it will answer its own awards. An award to a companion that is not
+  in the world sends no event, because the events name a live NPC. `setLevel` never sends an XP event.
+- **Capture items:** the level in a filled item's tooltip was written at capture, so it stays the old one until the
+  companion comes out. The companion itself has the new level.
 
 ## Unreleased: happiness explanation
 
