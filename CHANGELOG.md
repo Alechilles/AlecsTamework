@@ -23,6 +23,8 @@
 - When `/tw config open` could not apply a change and rolled it back, the affected config lost everything except your
   overrides until the world was restarted. For a breeding config this stopped breeding and hid the age bar. The
   rollback now restores the whole config.
+- Tamed animals spawned with the game's own `/npc spawn` command or menu now have their hunger, thirst and breeding bars
+  right away. Before, the bars stayed hidden until you interacted with the animal.
 - `/tw config open` now shows values changed by asset patches instead of the mod's original values.
 
 ## 6.1.0 - Equipment Effects and Shearing Fix - 2026-12-24

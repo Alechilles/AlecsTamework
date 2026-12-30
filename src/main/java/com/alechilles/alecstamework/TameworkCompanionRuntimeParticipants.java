@@ -270,8 +270,7 @@ public final class TameworkCompanionRuntimeParticipants {
                 () -> new CompanionTranquilizerPeakSystem(NPCComponent.getComponentType(),
                         EffectControllerComponent.getComponentType(), plugin.getTranquilizerPeakComponentType()));
         participants.entitySystem(TameworkRuntimeModule.NPC_LOAD_BOOTSTRAP, "companionprogressionbootstraponloadsystem",
-                () -> new CompanionProgressionBootstrapOnLoadSystem(NPCComponent.getComponentType(),
-                        plugin.getTamedComponentType()));
+                () -> new CompanionProgressionBootstrapOnLoadSystem(NPCComponent.getComponentType()));
         participants.entitySystem(TameworkRuntimeModule.CORE_OWNERSHIP, "companionspawnauthoritycleanupsystems-npc",
                 () -> new CompanionSpawnAuthorityCleanupSystems.Npc(NPCComponent.getComponentType(),
                         plugin.getTamedComponentType()));

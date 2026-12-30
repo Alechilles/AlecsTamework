@@ -6,12 +6,12 @@ import com.alechilles.alecstamework.config.assets.TwNeedsConfig;
 import com.alechilles.alecstamework.config.assets.TwTraitConfig;
 import com.alechilles.alecstamework.config.assets.TwTalentConfig;
 import com.alechilles.alecstamework.config.assets.TwAttachmentMigrationConfig;
+import com.alechilles.alecstamework.npc.TamedStateResolver;
 import com.alechilles.alecstamework.npc.components.TameworkAttachmentsComponent;
 import com.alechilles.alecstamework.npc.components.TameworkBreedingComponent;
 import com.alechilles.alecstamework.npc.components.TameworkHappinessComponent;
 import com.alechilles.alecstamework.npc.components.TameworkLifeStageComponent;
 import com.alechilles.alecstamework.npc.components.TameworkNeedsComponent;
-import com.alechilles.alecstamework.npc.components.TameworkTamedComponent;
 import com.alechilles.alecstamework.npc.components.TameworkTraitsComponent;
 import com.alechilles.alecstamework.npc.components.TameworkTalentsComponent;
 import com.alechilles.alecstamework.npc.progression.CompanionTalentService;
@@ -39,12 +39,9 @@ import javax.annotation.Nullable;
  */
 public final class CompanionProgressionBootstrapOnLoadSystem extends RefSystem<EntityStore> {
     private final ComponentType<EntityStore, NPCComponent> npcType;
-    private final ComponentType<EntityStore, TameworkTamedComponent> tamedType;
 
-    public CompanionProgressionBootstrapOnLoadSystem(ComponentType<EntityStore, NPCComponent> npcType,
-                                                     ComponentType<EntityStore, TameworkTamedComponent> tamedType) {
+    public CompanionProgressionBootstrapOnLoadSystem(ComponentType<EntityStore, NPCComponent> npcType) {
         this.npcType = npcType;
-        this.tamedType = tamedType;
     }
 
     @Override
@@ -117,9 +114,9 @@ public final class CompanionProgressionBootstrapOnLoadSystem extends RefSystem<E
                                            @Nonnull Store<EntityStore> store,
                                            @Nonnull String roleId,
                                            @Nonnull AddReason reason) {
-        TameworkTamedComponent tamed = tamedType != null ? store.getComponent(reference, tamedType) : null;
         CompanionTraitBootstrapPlan traitPlan = resolveTraitBootstrapPlan(reference, store, roleId);
-        boolean tamedNpc = isTamed(tamed);
+        // Animals from the game's own spawn command have a Tamed_* role but no tamed component.
+        boolean tamedNpc = TamedStateResolver.isTamed(reference, store);
         boolean progressionRepair = tamedNpc
                 && requiresNonTraitProgressionBootstrap(reference, store, roleId, traitPlan);
         boolean attachmentRepair = isAttachmentBootstrapRequired(reference, store, roleId, reason);
@@ -330,10 +327,6 @@ public final class CompanionProgressionBootstrapOnLoadSystem extends RefSystem<E
             return normalized.substring(separator + 1);
         }
         return normalized;
-    }
-
-    private static boolean isTamed(@Nullable TameworkTamedComponent tamed) {
-        return tamed != null && tamed.isTamed();
     }
 
     record LoadDecision(CompanionTraitBootstrapPlan traitPlan,
