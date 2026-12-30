@@ -337,6 +337,47 @@ public final class CompanionTalentService {
         return ResetResult.applied(component, resolveAvailablePoints(npcRef, store));
     }
 
+    /** Resets a loaded companion's talents when {@code level} no longer allows them; true when it did. */
+    static boolean resetTalentsAboveLevel(@Nonnull Ref<EntityStore> npcRef, @Nonnull Store<EntityStore> store,
+                                          @Nullable String roleId, int level, @Nullable String levelingConfigId) {
+        ComponentType<EntityStore, TameworkTalentsComponent> type = TameworkTalentsComponent.getComponentType();
+        TameworkTalentsComponent existing = type == null ? null : store.getComponent(npcRef, type);
+        return exceedsLevel(existing, resolveRoleConfig(roleId), level, levelingConfigId)
+                && resetTalents(npcRef, store).applied();
+    }
+
+    /**
+     * True when {@code level} could not have bought these talents: they cost more points than it earns, or one
+     * needs a higher level.
+     */
+    public static boolean exceedsLevel(@Nullable TameworkTalentsComponent talents, @Nullable TwTalentConfig config,
+                                       int level, @Nullable String levelingConfigId) {
+        if (talents == null) {
+            return false;
+        }
+        if (talents.getSpentPoints() > CompanionLevelingService.resolveEarnedTalentPoints(level, levelingConfigId)) {
+            return true;
+        }
+        for (String talentId : talents.getPurchasedTalentIds()) {
+            TwTalentConfig.TalentDefinition talent = config == null ? null : config.findTalent(talentId);
+            if (talent != null && level < talent.getMinLevel()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** {@code existing} with every talent refunded, under {@code config} when it is enabled. */
+    @Nonnull
+    public static TameworkTalentsComponent refunded(@Nonnull TameworkTalentsComponent existing,
+                                                    @Nullable TwTalentConfig config) {
+        // An allocation that no longer fits the tree comes back empty, which is what a reset wants.
+        TameworkTalentsComponent reset = reconcileAllocation(existing, config).clone();
+        reset.setSpentPoints(0);
+        reset.setPurchasedTalentIds(new String[0]);
+        return reset;
+    }
+
     public static double resolvePurchasedEffectMultiplier(@Nullable Ref<EntityStore> npcRef,
                                                           @Nullable Store<EntityStore> store,
                                                           @Nullable String effectKey,

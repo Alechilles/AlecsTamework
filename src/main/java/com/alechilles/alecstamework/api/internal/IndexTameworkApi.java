@@ -23,6 +23,7 @@ import com.alechilles.alecstamework.api.TameworkEventsApi;
 import com.alechilles.alecstamework.api.TraitEffectApi;
 import com.alechilles.alecstamework.api.commandhud.CommandHudApi;
 import com.alechilles.alecstamework.api.commandui.CommandUiApi;
+import com.alechilles.alecstamework.companion.leveling.CompanionLevelingUpdates;
 import com.alechilles.alecstamework.config.ItemFeatureRegistry;
 import com.alechilles.alecstamework.config.managed.ManagedActivityConfigRegistry;
 import com.alechilles.alecstamework.damage.SimpleClaimsTamedDamagePolicy;
@@ -120,6 +121,11 @@ public final class IndexTameworkApi implements TameworkApi, AutoCloseable {
      */
     public void useNetworkSettings(@Nullable NetworkSettingsApi networkSettings) {
         this.networkSettings = networkSettings;
+    }
+
+    /** Sets what makes XP and level changes; with it, {@code COMPANION_LEVELING} is advertised. */
+    public void useLevelingUpdates(@Nonnull CompanionLevelingUpdates updates) {
+        base.useLevelingUpdates(updates);
     }
 
     /** Sets the shared access facade this API hands out; with one, {@code SHARED_ACCESS} is advertised. */

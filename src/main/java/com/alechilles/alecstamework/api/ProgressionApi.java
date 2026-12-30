@@ -3,6 +3,8 @@ package com.alechilles.alecstamework.api;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 public interface ProgressionApi {
@@ -45,4 +47,57 @@ public interface ProgressionApi {
     ProgressionMutationResult syncStoredAttachments(String profileId);
 
     ProgressionMutationResult syncStoredAttachments(UUID npcUuid);
+
+    /**
+     * Gives a companion XP, out in the world or not: stored, dead, lost, in a capture item or in a coop.
+     * {@code amount} is final; the leveling config's XP source settings do not change it. XP earned at the
+     * maximum level still adds to the total.
+     *
+     * <p>Check {@link TameworkApiCapability#COMPANION_LEVELING} first. May be called from any thread,
+     * system callbacks included. The change is always made later, so do not block a world thread on the
+     * future: a loaded companion waits for its world's next tick. The future never fails, and it
+     * completes on the thread that made the change, so go back to your own world thread before touching
+     * entities.</p>
+     *
+     * <p>A loaded companion's award also sends the usual XP events with source {@code CUSTOM}. An award to
+     * one that is not in the world sends none, because those events name a live NPC.</p>
+     *
+     * @return {@code APPLIED} with the level data before and after; {@code NOT_FOUND} for an unknown or
+     *         released profile; {@code NOT_LOADED} when it is out in a part of the world that is not loaded,
+     *         or has never been summoned; {@code INVALID_ARGUMENT} for an amount that is not above zero;
+     *         {@code UNSUPPORTED} when leveling is off or its role does not level; {@code ERROR} otherwise
+     */
+    @Nonnull
+    default CompletableFuture<CompanionLevelingResult> awardXp(String profileId, double amount) {
+        return levelingUnavailable();
+    }
+
+    /** {@link #awardXp(String, double)} for the companion whose current body has this UUID. */
+    @Nonnull
+    default CompletableFuture<CompanionLevelingResult> awardXp(UUID npcUuid, double amount) {
+        return levelingUnavailable();
+    }
+
+    /**
+     * Moves a companion to the start of {@code level}, with the same reach, threads and results as
+     * {@link #awardXp(String, double)}. A level above the role's maximum becomes the maximum; one below 1 is
+     * {@code INVALID_ARGUMENT}. When the new level does not allow the talents it has bought, they are all
+     * refunded and {@link CompanionLevelingResult#talentsReset()} is true. Sends no XP event, because no XP
+     * was earned.
+     */
+    @Nonnull
+    default CompletableFuture<CompanionLevelingResult> setLevel(String profileId, int level) {
+        return levelingUnavailable();
+    }
+
+    /** {@link #setLevel(String, int)} for the companion whose current body has this UUID. */
+    @Nonnull
+    default CompletableFuture<CompanionLevelingResult> setLevel(UUID npcUuid, int level) {
+        return levelingUnavailable();
+    }
+
+    private static CompletableFuture<CompanionLevelingResult> levelingUnavailable() {
+        return CompletableFuture.completedFuture(CompanionLevelingResult.notApplied(
+                ProgressionMutationStatus.UNSUPPORTED, "Companion leveling changes are not available."));
+    }
 }

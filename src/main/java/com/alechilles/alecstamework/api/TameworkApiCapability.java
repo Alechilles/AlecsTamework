@@ -79,6 +79,8 @@ public enum TameworkApiCapability {
     /** Owners can share companions with players and registered groups at an access level. */
     SHARED_ACCESS,
     /** Harvest, cull and breeding outcome contexts include the animal's happiness and age stage. */
-    HUSBANDRY_OUTCOME_ANIMAL_STATE
+    HUSBANDRY_OUTCOME_ANIMAL_STATE,
+    /** XP awards and level changes for companions, loaded or not. */
+    COMPANION_LEVELING
 }
 

@@ -3,6 +3,7 @@ package com.alechilles.alecstamework.selftest;
 import com.alechilles.alecstamework.api.ClaimAccessDecisionView;
 import com.alechilles.alecstamework.api.CommandLinkView;
 import com.alechilles.alecstamework.api.CommandItemConfigView;
+import com.alechilles.alecstamework.api.CompanionLevelingResult;
 import com.alechilles.alecstamework.api.commandui.CommandUiActionResult;
 import com.alechilles.alecstamework.api.commandui.CommandUiApi;
 import com.alechilles.alecstamework.api.commandui.CommandUiContributorAction;
@@ -460,6 +461,13 @@ public final class ApiSelfTestRunner {
                 "setStoredAttachments rejects null map",
                 context.api().progression().setStoredAttachments(resolvedProfileId, null),
                 ProgressionMutationStatus.INVALID_ARGUMENT
+        ));
+        // Refused before any work is queued, so the result is ready and this world thread does not wait.
+        CompanionLevelingResult zeroXp = context.api().progression().awardXp(resolvedProfileId, 0.0).getNow(null);
+        assertions.add(check(
+                "awardXp rejects zero",
+                zeroXp != null && zeroXp.status() == ProgressionMutationStatus.INVALID_ARGUMENT,
+                String.valueOf(zeroXp)
         ));
 
         try {

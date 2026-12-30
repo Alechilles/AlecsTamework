@@ -52,7 +52,6 @@ import org.bson.BsonDocument;
  */
 public final class BondedTalentUpdates {
     private static final String COMPONENTS = "Components";
-    private static final String LEVELING = "TameworkLeveling";
     /** The talents member of the imported state JSON, as {@code CoopResidentStateSnapshotCodec} names it. */
     private static final String IMPORTED_TALENTS = "talents";
     private static final Gson GSON = new Gson();
@@ -229,8 +228,8 @@ public final class BondedTalentUpdates {
             BsonDocument entity = CompanionSnapshots.entity(snapshot);
             BsonDocument components = entity.isDocument(COMPONENTS) ? entity.getDocument(COMPONENTS) : new BsonDocument();
             return new Stored(
-                    components.isDocument(LEVELING)
-                            ? TameworkLevelingComponent.CODEC.decode(components.getDocument(LEVELING), new ExtraInfo())
+                    components.isDocument(SnapshotPatch.LEVELING)
+                            ? TameworkLevelingComponent.CODEC.decode(components.getDocument(SnapshotPatch.LEVELING), new ExtraInfo())
                             : null,
                     components.isDocument(SnapshotPatch.TALENTS)
                             ? TameworkTalentsComponent.CODEC.decode(components.getDocument(SnapshotPatch.TALENTS), new ExtraInfo())
@@ -275,7 +274,8 @@ public final class BondedTalentUpdates {
      * An imported state gets its {@code talents} member rewritten as its codec encodes that
      * component; {@link #decode} has already read that JSON, so it parses.
      */
-    private static SnapshotEnvelope withTalents(SnapshotEnvelope snapshot, TameworkTalentsComponent talents) {
+    @Nonnull
+    public static SnapshotEnvelope withTalents(@Nonnull SnapshotEnvelope snapshot, @Nonnull TameworkTalentsComponent talents) {
         if (snapshot.format() == SnapshotEnvelope.FORMAT_IMPORTED_STATE) {
             JsonObject state = JsonParser.parseString(snapshot.importedStateJson()).getAsJsonObject();
             state.add(IMPORTED_TALENTS, GSON.toJsonTree(talents, TameworkTalentsComponent.class));
@@ -287,7 +287,8 @@ public final class BondedTalentUpdates {
     }
 
     /** The summary with the spent points and tree of {@code talents}; stored companions are listed from it. */
-    private static CompanionSummary withTalents(CompanionSummary s, TameworkTalentsComponent talents) {
+    @Nonnull
+    public static CompanionSummary withTalents(@Nonnull CompanionSummary s, @Nonnull TameworkTalentsComponent talents) {
         return new CompanionSummary(s.customName(), s.nameKey(), s.roleId(), s.iconId(), s.healthCurrent(),
                 s.healthMax(), s.happinessConfigId(), s.happiness(), s.needsConfigId(), s.hunger(), s.thirst(),
                 s.breedingPresent(), s.breedingEnabled(), s.breedingCooldownUntilMs(), s.breedingCooldownStartedAtMs(),
@@ -313,11 +314,7 @@ public final class BondedTalentUpdates {
             if (existing == null || existing.getSpentPoints() <= 0 && existing.getPurchasedTalentIds().length == 0) {
                 return new Change(null, "No talent points are spent.");
             }
-            // An allocation that no longer fits the tree comes back empty, which is what a reset wants.
-            TameworkTalentsComponent reset = CompanionTalentService.reconcileAllocation(existing, config).clone();
-            reset.setSpentPoints(0);
-            reset.setPurchasedTalentIds(new String[0]);
-            return new Change(reset, null);
+            return new Change(CompanionTalentService.refunded(existing, config), null);
         }
         // An allocation made under another tree or allocation revision is dropped first, as on a live body.
         CompanionTalentService.PurchaseResult purchase = CompanionTalentService.purchase(

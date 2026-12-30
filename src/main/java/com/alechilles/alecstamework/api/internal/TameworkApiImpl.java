@@ -4,6 +4,7 @@ import com.alechilles.alecstamework.api.ClaimAccessDecisionView;
 import com.alechilles.alecstamework.api.CommandItemConfigView;
 import com.alechilles.alecstamework.api.CommandLinkView;
 import com.alechilles.alecstamework.api.CommandLinksApi;
+import com.alechilles.alecstamework.api.CompanionLevelingResult;
 import com.alechilles.alecstamework.api.commandhud.CommandHudApi;
 import com.alechilles.alecstamework.api.commandui.CommandUiApi;
 import com.alechilles.alecstamework.api.DiagnosticsApi;
@@ -47,6 +48,7 @@ import com.alechilles.alecstamework.config.ItemFeatureRegistry;
 import com.alechilles.alecstamework.config.assets.TwBreedingConfig;
 import com.alechilles.alecstamework.config.assets.TwCommandItemConfig;
 import com.alechilles.alecstamework.config.assets.TwCompanionConfig;
+import com.alechilles.alecstamework.companion.leveling.CompanionLevelingUpdates;
 import com.alechilles.alecstamework.companion.runtime.CompanionQueries;
 import com.alechilles.alecstamework.config.assets.TwGlobalConfig;
 import com.alechilles.alecstamework.config.assets.TwHappinessConfig;
@@ -120,6 +122,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.function.Function;
 import javax.annotation.Nonnull;
@@ -290,6 +293,69 @@ public final class TameworkApiImpl
         @Override
         public ProgressionMutationResult syncStoredAttachments(UUID npcUuid) {
             return syncStoredAttachmentsByNpcUuid(npcUuid);
+        }
+
+        @Override
+        public CompletableFuture<CompanionLevelingResult> awardXp(String profileId, double amount) {
+            return Double.isFinite(amount) && amount > 0.0
+                    ? changeLeveling(profileId, new CompanionLevelingUpdates.Change.AwardXp(amount))
+                    : levelingNotApplied(ProgressionMutationStatus.INVALID_ARGUMENT,
+                            "XP amount must be finite and above zero.");
+        }
+
+        @Override
+        public CompletableFuture<CompanionLevelingResult> awardXp(UUID npcUuid, double amount) {
+            return byNpcUuid(npcUuid, profileId -> awardXp(profileId, amount));
+        }
+
+        @Override
+        public CompletableFuture<CompanionLevelingResult> setLevel(String profileId, int level) {
+            return level >= 1 ? changeLeveling(profileId, new CompanionLevelingUpdates.Change.SetLevel(level))
+                    : levelingNotApplied(ProgressionMutationStatus.INVALID_ARGUMENT, "Level must be at least 1.");
+        }
+
+        @Override
+        public CompletableFuture<CompanionLevelingResult> setLevel(UUID npcUuid, int level) {
+            return byNpcUuid(npcUuid, profileId -> setLevel(profileId, level));
+        }
+
+        private CompletableFuture<CompanionLevelingResult> byNpcUuid(
+                @Nullable UUID npcUuid, Function<String, CompletableFuture<CompanionLevelingResult>> operation) {
+            if (npcUuid == null) {
+                return levelingNotApplied(ProgressionMutationStatus.INVALID_ARGUMENT, "NPC UUID is required.");
+            }
+            NpcProfileView profile = profilesApi.getByNpcUuid(npcUuid).orElse(null);
+            return profile != null ? operation.apply(profile.profileId())
+                    : levelingNotApplied(ProgressionMutationStatus.NOT_FOUND,
+                            "No companion profile found for NPC '" + npcUuid + "'.");
+        }
+
+        private CompletableFuture<CompanionLevelingResult> changeLeveling(
+                @Nullable String profileId, CompanionLevelingUpdates.Change change) {
+            CompanionLevelingUpdates updates = levelingUpdates;
+            if (updates == null) {
+                return levelingNotApplied(ProgressionMutationStatus.UNSUPPORTED,
+                        "Companion leveling changes are not available.");
+            }
+            try {
+                return updates.apply(UUID.fromString(profileId == null ? "" : profileId.trim()), change);
+            } catch (IllegalArgumentException malformed) {
+                return levelingNotApplied(ProgressionMutationStatus.INVALID_ARGUMENT, "Profile id is not valid.");
+            }
+        }
+
+        private static CompletableFuture<CompanionLevelingResult> levelingNotApplied(
+                ProgressionMutationStatus status, String message) {
+            return CompletableFuture.completedFuture(CompanionLevelingResult.notApplied(status, message));
+        }
+    }
+    @Nullable private volatile CompanionLevelingUpdates levelingUpdates;
+
+    /** Sets what makes XP and level changes; with it, {@code COMPANION_LEVELING} is advertised. */
+    void useLevelingUpdates(@Nonnull CompanionLevelingUpdates updates) {
+        levelingUpdates = Objects.requireNonNull(updates, "updates");
+        synchronized (capabilities) {
+            capabilities.add(TameworkApiCapability.COMPANION_LEVELING);
         }
     }
     private final EnumSet<TameworkApiCapability> capabilities = EnumSet.of(

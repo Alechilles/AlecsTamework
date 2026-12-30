@@ -10,7 +10,7 @@ class TameworkSetLevelCommandTest {
     @Test
     void resultMessageShowsAppliedLevelAndClamp() {
         CompanionLevelingService.SetLevelResult result =
-                new CompanionLevelingService.SetLevelResult(true, null, 2, 25, 25, 12345.4);
+                new CompanionLevelingService.SetLevelResult(true, null, 2, 25, 25, 12345.4, false);
 
         String message = TameworkSetLevelCommand.buildResultMessage(
                 "npc-1",

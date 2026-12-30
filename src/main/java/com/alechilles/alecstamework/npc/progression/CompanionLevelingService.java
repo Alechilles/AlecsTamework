@@ -195,24 +195,10 @@ public final class CompanionLevelingService {
         int previousLevel = component.getLevel();
         double previousTotalXp = component.getTotalXp();
         double previousCurrentXp = component.getCurrentXp();
-        double nextTotalXp = previousTotalXp + amount;
-        long nextFeedXpAwardedAtMs = feedXpAwardedAtMs != null
-                ? Math.max(0L, feedXpAwardedAtMs)
-                : component.getLastFeedXpAwardedAtMs();
-        TameworkLevelingComponent updated = normalizeComponent(
-                new TameworkLevelingComponent(
-                        component.getConfigId(),
-                        component.getLevel(),
-                        component.getCurrentXp(),
-                        nextTotalXp,
-                        nextFeedXpAwardedAtMs,
-                        component.getSummonedActiveSeconds(),
-                        component.getSummonedWindowAwardedXp(),
-                        component.getSummonedWindowStartedAtMs(),
-                        component.getSummonedLastSampleAtMs()
-                ),
-                config
-        );
+        TameworkLevelingComponent updated = withAwardedXp(component, config, amount);
+        if (feedXpAwardedAtMs != null) {
+            updated.setLastFeedXpAwardedAtMs(Math.max(0L, feedXpAwardedAtMs));
+        }
         if (!hasMeaningfulChange(component, updated)) {
             return AwardResult.notApplied();
         }
@@ -267,6 +253,13 @@ public final class CompanionLevelingService {
         if (config == null || !config.isEnabled()) {
             return null;
         }
+        return snapshotOf(component, config);
+    }
+
+    /** The level data {@code component} holds as {@code config} counts it; null is a companion with no XP yet. */
+    @Nonnull
+    public static LevelingSnapshot snapshotOf(@Nullable TameworkLevelingComponent component,
+                                              @Nonnull TwLevelingConfig config) {
         TameworkLevelingComponent normalized = component != null
                 ? normalizeComponent(component, config)
                 : new TameworkLevelingComponent(config.getId(), 1, 0.0, 0.0);
@@ -380,26 +373,39 @@ public final class CompanionLevelingService {
             return SetLevelResult.notApplied("leveling component is not available");
         }
 
-        int maxLevel = config.getLevels().getMaxLevel();
-        int appliedLevel = Math.max(1, Math.min(requestedLevel, maxLevel));
-        double totalXp = resolveCumulativeXpForLevel(config, appliedLevel);
         TameworkLevelingComponent previous = store.getComponent(npcRef, type);
         int previousLevel = previous != null ? normalizeComponent(previous, config).getLevel() : 1;
-        TameworkLevelingComponent updated = new TameworkLevelingComponent(
-                config.getId(),
-                appliedLevel,
-                0.0,
-                totalXp,
-                previous != null ? previous.getLastFeedXpAwardedAtMs() : 0L,
-                previous != null ? previous.getSummonedActiveSeconds() : 0.0,
-                previous != null ? previous.getSummonedWindowAwardedXp() : 0.0,
-                previous != null ? previous.getSummonedWindowStartedAtMs() : 0L,
-                previous != null ? previous.getSummonedLastSampleAtMs() : 0L
-        );
+        TameworkLevelingComponent updated = withLevel(previous, config, requestedLevel);
 
         store.putComponent(npcRef, type, updated);
+        boolean talentsReset = CompanionTalentService.resetTalentsAboveLevel(npcRef, store, roleId, updated.getLevel(),
+                config.getId());
         applyTraitModifiers(npcRef, store, null);
-        return new SetLevelResult(true, null, previousLevel, appliedLevel, maxLevel, totalXp);
+        return new SetLevelResult(true, null, previousLevel, updated.getLevel(), config.getLevels().getMaxLevel(),
+                updated.getTotalXp(), talentsReset);
+    }
+
+    /** {@code component} after earning {@code amount} XP under {@code config}; null is a companion with no XP yet. */
+    @Nonnull
+    public static TameworkLevelingComponent withAwardedXp(@Nullable TameworkLevelingComponent component,
+                                                          @Nonnull TwLevelingConfig config, double amount) {
+        TameworkLevelingComponent updated =
+                normalizeComponent(component != null ? component : new TameworkLevelingComponent(), config);
+        updated.setTotalXp(Math.min(Double.MAX_VALUE, updated.getTotalXp() + amount));
+        return normalizeComponent(updated, config);
+    }
+
+    /** {@code component} at the start of {@code level}, held between 1 and {@code config}'s maximum. */
+    @Nonnull
+    public static TameworkLevelingComponent withLevel(@Nullable TameworkLevelingComponent component,
+                                                      @Nonnull TwLevelingConfig config, int level) {
+        TameworkLevelingComponent updated =
+                normalizeComponent(component != null ? component : new TameworkLevelingComponent(), config);
+        int appliedLevel = Math.max(1, Math.min(level, config.getLevels().getMaxLevel()));
+        updated.setLevel(appliedLevel);
+        updated.setCurrentXp(0.0);
+        updated.setTotalXp(resolveCumulativeXpForLevel(config, appliedLevel));
+        return updated;
     }
 
     private static boolean isXpEligibleCompanion(@Nonnull Ref<EntityStore> npcRef, @Nonnull Store<EntityStore> store) {
@@ -832,10 +838,11 @@ public final class CompanionLevelingService {
                                  int previousLevel,
                                  int currentLevel,
                                  int maxLevel,
-                                 double totalXp) {
+                                 double totalXp,
+                                 boolean talentsReset) {
         @Nonnull
         static SetLevelResult notApplied(@Nonnull String reason) {
-            return new SetLevelResult(false, reason, 1, 1, 1, 0.0);
+            return new SetLevelResult(false, reason, 1, 1, 1, 0.0, false);
         }
     }
 

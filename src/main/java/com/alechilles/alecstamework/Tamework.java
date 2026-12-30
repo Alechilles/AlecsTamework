@@ -881,6 +881,9 @@ public class Tamework extends JavaPlugin {
                     managedActivityConfigRegistry);
             ActivityRuntime.install(indexApi.activityPublisher(), managedActivityConfigRegistry);
             indexApi.useBondedCompanions(bondedCompanionApi);
+            indexApi.useLevelingUpdates(new com.alechilles.alecstamework.companion.leveling.CompanionLevelingUpdates(
+                    apiModule.index(), apiModule::readSnapshot, apiModule.writer()::queueSnapshot,
+                    new com.alechilles.alecstamework.companion.leveling.HytaleLevelingBodies(apiModule.loaded()::get)));
             if (network != null) {
                 indexApi.usePortableCompanions(new PortableCompanionsFacade(network));
             }

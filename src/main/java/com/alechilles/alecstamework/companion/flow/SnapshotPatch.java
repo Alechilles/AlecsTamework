@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.companion.flow;
 
+import com.alechilles.alecstamework.npc.components.TameworkLevelingComponent;
 import com.alechilles.alecstamework.npc.components.TameworkTalentsComponent;
 import com.alechilles.alecstamework.npc.components.TameworkTamedComponent;
 import com.alechilles.alecstamework.npc.progression.BreedingTimeService;
@@ -21,8 +22,8 @@ import org.bson.BsonValue;
  * Tamework registrations: {@code DeathComponent} as "Death", {@code AlarmStore} as "AlarmStore",
  * {@code TameworkNeedsComponent} as "TameworkNeeds", {@code TameworkAlarmComponent} as
  * "TameworkAlarm", {@code TameworkBreedingComponent} as "TameworkBreeding" and
- * {@code TameworkLifeStageComponent} as "TameworkLifeStage", {@code TameworkTamedComponent} as "TameworkTamed"
- * and {@code TameworkTalentsComponent} as "TameworkTalents".
+ * {@code TameworkLifeStageComponent} as "TameworkLifeStage", {@code TameworkTamedComponent} as "TameworkTamed",
+ * {@code TameworkTalentsComponent} as "TameworkTalents" and {@code TameworkLevelingComponent} as "TameworkLeveling".
  */
 public final class SnapshotPatch {
     static final String COMPONENTS = "Components";
@@ -35,6 +36,7 @@ public final class SnapshotPatch {
     static final String TAMED = "TameworkTamed";
     /** Public for readers of a stored companion's talents. */
     public static final String TALENTS = "TameworkTalents";
+    public static final String LEVELING = "TameworkLeveling";
     private static final String STATS = "EntityStats";
     private static final String STAT_VALUES = "Stats";
     private static final String HEALTH = "Health";
@@ -186,12 +188,24 @@ public final class SnapshotPatch {
      */
     @Nonnull
     public static BsonDocument withTalents(@Nonnull BsonDocument entity, @Nonnull TameworkTalentsComponent talents) {
+        return withComponent(entity, TALENTS, TameworkTalentsComponent.CODEC.encode(talents, EmptyExtraInfo.EMPTY));
+    }
+
+    /**
+     * Replaces the entity's level and XP (changed while the companion is stored). Its stat growth is not
+     * in the snapshot's stats yet; the restore applies it from the level.
+     */
+    @Nonnull
+    public static BsonDocument withLeveling(@Nonnull BsonDocument entity, @Nonnull TameworkLevelingComponent leveling) {
+        return withComponent(entity, LEVELING, TameworkLevelingComponent.CODEC.encode(leveling, EmptyExtraInfo.EMPTY));
+    }
+
+    private static BsonDocument withComponent(BsonDocument entity, String id, BsonValue component) {
         BsonDocument copy = entity.clone();
         if (!copy.isDocument(COMPONENTS)) {
             copy.put(COMPONENTS, new BsonDocument());
         }
-        copy.getDocument(COMPONENTS).put(TALENTS,
-                TameworkTalentsComponent.CODEC.encode(talents, EmptyExtraInfo.EMPTY));
+        copy.getDocument(COMPONENTS).put(id, component);
         return copy;
     }
 }
