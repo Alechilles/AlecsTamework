@@ -19,6 +19,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.TestEntityComponentStore;
 import com.hypixel.hytale.event.IEventBus;
 import com.hypixel.hytale.server.core.entity.UUIDComponent;
+import com.hypixel.hytale.server.core.modules.entitystats.EntityStatsModule;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.components.NPCComponent;
 import java.lang.reflect.Field;
@@ -60,12 +61,42 @@ class CompanionLevelingServiceXpTransitionTest {
         }
     }
 
+    @Test
+    void roleWithASteeperCurveKeepsLevelAndProgress() throws Exception {
+        try (Fixture fixture = new Fixture(true)) {
+            // Level 5 and a quarter of the way to 6 on the flat 100 XP curve.
+            fixture.setLeveling(new TameworkLevelingComponent("test-leveling", 5, 25.0, 425.0));
+
+            TameworkLevelingComponent evolved = fixture.changeRole("Test_Evolved");
+
+            assertEquals("evolved-leveling", evolved.getConfigId());
+            assertEquals(5, evolved.getLevel());
+            assertEquals(250.0, evolved.getCurrentXp(), 0.001);   // a quarter of 1000
+            assertEquals(4250.0, evolved.getTotalXp(), 0.001);
+            assertEquals(5, fixture.changeRole("Test_Evolved").getLevel());
+        }
+    }
+
+    @Test
+    void roleWithALowerMaximumCapsTheLevel() throws Exception {
+        try (Fixture fixture = new Fixture(true)) {
+            fixture.setLeveling(new TameworkLevelingComponent("test-leveling", 15, 50.0, 1450.0));
+
+            TameworkLevelingComponent evolved = fixture.changeRole("Test_Evolved");
+
+            assertEquals(10, evolved.getLevel());
+            assertEquals(9000.0, evolved.getTotalXp(), 0.001);
+        }
+    }
+
     private static final class Fixture implements AutoCloseable {
         private final Tamework previousTamework = tameworkInstance();
         private final SimpleClaimsDamageHytaleFixture.HytaleModuleScope hytaleScope =
                 SimpleClaimsDamageHytaleFixture.HytaleModuleScope.install();
         private final Object previousAssetStore = staticField(
                 TwLevelingConfig.class, "ASSET_STORE").get(null);
+        private final Object previousStatsModule = staticField(
+                EntityStatsModule.class, "instance").get(null);
         private final ComponentType<EntityStore, TameworkLevelingComponent> levelingType =
                 new ComponentType<>();
         private final ComponentType<EntityStore, TameworkTamedComponent> tamedType =
@@ -80,6 +111,10 @@ class CompanionLevelingServiceXpTransitionTest {
             setField(tamework, "levelingComponentType", levelingType);
             setField(tamework, "tamedComponentType", tamedType);
             installConfig();
+            // A changed leveling config reapplies stat growth, which looks up the stat map.
+            EntityStatsModule stats = (EntityStatsModule) unsafe().allocateInstance(EntityStatsModule.class);
+            setField(stats, "entityStatMapComponentType", new ComponentType<>());
+            staticField(EntityStatsModule.class, "instance").set(null, stats);
 
             store.put(npcRef, tamedType, new TameworkTamedComponent(true));
             store.put(npcRef, levelingType,
@@ -105,6 +140,15 @@ class CompanionLevelingServiceXpTransitionTest {
             );
         }
 
+        private void setLeveling(TameworkLevelingComponent component) {
+            store.put(npcRef, levelingType, component);
+        }
+
+        private TameworkLevelingComponent changeRole(String roleId) {
+            CompanionLevelingService.ensureLevelingComponent(npcRef, store, roleId);
+            return leveling();
+        }
+
         private TameworkLevelingComponent leveling() {
             return store.getComponent(npcRef, levelingType);
         }
@@ -122,21 +166,28 @@ class CompanionLevelingServiceXpTransitionTest {
             store.close();
             staticField(TwLevelingConfig.class, "ASSET_STORE").set(null, previousAssetStore);
             TwLevelingConfig.clearRoleCache();
+            staticField(EntityStatsModule.class, "instance").set(null, previousStatsModule);
             setTameworkInstance(previousTamework);
             hytaleScope.close();
         }
 
         private static void installConfig() throws Exception {
-            TwLevelingConfig config = TwLevelingConfig.CODEC.decode(
-                    BsonDocument.parse("""
-                            {"Enabled":true,"RoleIds":["Test_Companion"],"Levels":{"MaxLevel":20,"BaseXp":100.0,"GrowthFactor":1.0}}
-                            """),
-                    new com.hypixel.hytale.codec.ExtraInfo());
-            setField(config, "id", "test-leveling");
             staticField(TwLevelingConfig.class, "ASSET_STORE").set(null,
                     new TestLevelingAssetStore(new DefaultAssetMap<>(Map.of(
-                            "test-leveling", config))));
+                            "test-leveling", config("test-leveling", ROLE_ID, 20, 100.0),
+                            "evolved-leveling", config("evolved-leveling", "Test_Evolved", 10, 1000.0)))));
             TwLevelingConfig.clearRoleCache();
+        }
+
+        private static TwLevelingConfig config(String id, String roleId, int maxLevel, double xpPerLevel)
+                throws Exception {
+            TwLevelingConfig config = TwLevelingConfig.CODEC.decode(
+                    BsonDocument.parse("""
+                            {"Enabled":true,"RoleIds":["%s"],"Levels":{"MaxLevel":%d,"BaseXp":%s,"GrowthFactor":1.0}}
+                            """.formatted(roleId, maxLevel, xpPerLevel)),
+                    new com.hypixel.hytale.codec.ExtraInfo());
+            setField(config, "id", id);
+            return config;
         }
     }
 

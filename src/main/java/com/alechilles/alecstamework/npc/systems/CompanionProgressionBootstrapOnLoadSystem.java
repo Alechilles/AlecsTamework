@@ -10,10 +10,12 @@ import com.alechilles.alecstamework.npc.TamedStateResolver;
 import com.alechilles.alecstamework.npc.components.TameworkAttachmentsComponent;
 import com.alechilles.alecstamework.npc.components.TameworkBreedingComponent;
 import com.alechilles.alecstamework.npc.components.TameworkHappinessComponent;
+import com.alechilles.alecstamework.npc.components.TameworkLevelingComponent;
 import com.alechilles.alecstamework.npc.components.TameworkLifeStageComponent;
 import com.alechilles.alecstamework.npc.components.TameworkNeedsComponent;
 import com.alechilles.alecstamework.npc.components.TameworkTraitsComponent;
 import com.alechilles.alecstamework.npc.components.TameworkTalentsComponent;
+import com.alechilles.alecstamework.npc.progression.CompanionLevelingService;
 import com.alechilles.alecstamework.npc.progression.CompanionTalentService;
 import com.alechilles.alecstamework.npc.progression.CompanionAttachmentStateService;
 import com.alechilles.alecstamework.npc.progression.CompanionModelAttachmentService;
@@ -146,7 +148,17 @@ public final class CompanionProgressionBootstrapOnLoadSystem extends RefSystem<E
         if (isTalentBootstrapRequired(reference, store, roleId)) {
             return true;
         }
-        return false;
+        return isLevelingBootstrapRequired(reference, store, roleId);
+    }
+
+    /** A role change can bring another leveling config; the saved level is converted to it at once. */
+    private boolean isLevelingBootstrapRequired(@Nonnull Ref<EntityStore> reference,
+                                                @Nonnull Store<EntityStore> store,
+                                                @Nonnull String roleId) {
+        ComponentType<EntityStore, TameworkLevelingComponent> levelingType =
+                TameworkLevelingComponent.getComponentType();
+        return levelingType != null
+                && CompanionLevelingService.needsConfigChange(store.getComponent(reference, levelingType), roleId);
     }
 
     private boolean isTalentBootstrapRequired(@Nonnull Ref<EntityStore> reference,

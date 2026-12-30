@@ -26,6 +26,8 @@ import javax.annotation.Nullable;
  */
 public final class CompanionLevelingService {
     private static final double EPSILON = 0.000001;
+    /** Keeps a converted companion just below its next level, so a role change never grants one. */
+    private static final double MAX_CONVERTED_PROGRESS = 0.999;
 
     private CompanionLevelingService() {
     }
@@ -76,8 +78,13 @@ public final class CompanionLevelingService {
             return created;
         }
         TameworkLevelingComponent normalized = normalizeComponent(existing, config);
-        if (hasMeaningfulChange(existing, normalized) || configIdChanged(existing, normalized)) {
+        boolean configChanged = configIdChanged(existing, normalized);
+        if (hasMeaningfulChange(existing, normalized) || configChanged) {
             putComponent(npcRef, store, commandBuffer, type, normalized);
+        }
+        if (configChanged) {
+            // The new config has its own stat growth per level.
+            applyTraitModifiers(npcRef, store, commandBuffer);
         }
         return normalized;
     }
@@ -501,10 +508,28 @@ public final class CompanionLevelingService {
         return roleId == null || roleId.isBlank() ? null : TwLevelingConfig.resolveForRole(roleId);
     }
 
+    /** True when the companion's saved level belongs to another leveling config than its role now uses. */
+    public static boolean needsConfigChange(@Nullable TameworkLevelingComponent component, @Nullable String roleId) {
+        if (component == null || roleId == null || roleId.isBlank() || !CompanionProgressionSettings.isLevelingEnabled()) {
+            return false;
+        }
+        TwLevelingConfig config = TwLevelingConfig.resolveForRole(roleId);
+        return config != null && config.isEnabled() && config.getId() != null
+                && !config.getId().equalsIgnoreCase(component.getConfigId());
+    }
+
+    /**
+     * The component as {@code config} counts it. The level follows from the total XP, so an edited curve
+     * moves it. A component that comes from another config (the companion changed role) keeps its level and
+     * its progress to the next one instead, and its total XP is converted to {@code config}'s curve. Only a
+     * lower maximum level takes levels away.
+     */
     @Nonnull
     private static TameworkLevelingComponent normalizeComponent(@Nonnull TameworkLevelingComponent component,
                                                                 @Nonnull TwLevelingConfig config) {
-        double totalXp = sanitizeXp(component.getTotalXp());
+        double totalXp = comesFromAnotherConfig(component, config)
+                ? convertTotalXp(component, config)
+                : sanitizeXp(component.getTotalXp());
         int resolvedLevel = resolveLevelFromTotalXp(config, totalXp);
         double currentXp = Math.max(0.0, totalXp - resolveCumulativeXpForLevel(config, resolvedLevel));
         return new TameworkLevelingComponent(
@@ -518,6 +543,26 @@ public final class CompanionLevelingService {
                 component.getSummonedWindowStartedAtMs(),
                 component.getSummonedLastSampleAtMs()
         );
+    }
+
+    private static boolean comesFromAnotherConfig(@Nonnull TameworkLevelingComponent component,
+                                                  @Nonnull TwLevelingConfig config) {
+        String previousId = component.getConfigId();
+        return previousId != null && !previousId.isBlank() && !previousId.equalsIgnoreCase(config.getId());
+    }
+
+    private static double convertTotalXp(@Nonnull TameworkLevelingComponent component, @Nonnull TwLevelingConfig config) {
+        int level = Math.max(1, component.getLevel());
+        double levelStartXp = resolveCumulativeXpForLevel(config, level);
+        if (level >= config.getLevels().getMaxLevel()) {
+            return levelStartXp;
+        }
+        // Without the old config (removed or renamed) the progress is unknown and starts over.
+        TwLevelingConfig previous = TwLevelingConfig.resolveById(component.getConfigId());
+        double previousDelta = previous == null ? 0.0 : nextLevelDeltaXp(previous, level);
+        double progress = previousDelta <= 0.0 ? 0.0
+                : Math.min(MAX_CONVERTED_PROGRESS, sanitizeXp(component.getCurrentXp()) / previousDelta);
+        return levelStartXp + progress * nextLevelDeltaXp(config, level);
     }
 
     private static boolean hasMeaningfulChange(@Nonnull TameworkLevelingComponent left,
