@@ -1744,14 +1744,12 @@ tamework.traits.description.size={direction} la taille du corps de {percent}%.
 tamework.traits.description.moveSpeed={direction} la vitesse de déplacement de {percent}%.
 tamework.traits.description.happinessGain={direction} le gain de bonheur de {percent}%; les multiplicateurs plus élevés atténuent aussi les pertes de bonheur.
 tamework.traits.description.happinessFlat={direction} le bonheur de {points} points.
-tamework.traits.description.fertility=Les deux parents influencent le nombre de petits.
+tamework.traits.description.fertility={signedPercent}% de taille moyenne de portée. Les deux parents comptent.
 tamework.traits.description.harvest=Accorde une chance de {percent}% d'obtenir une récolte supplémentaire ou de préserver le temps de recharge de la récolte, selon la créature.
 tamework.traits.description.hungerDecay={direction} la vitesse à laquelle la faim baisse de {percent}%.
 tamework.traits.description.thirstDecay={direction} la vitesse à laquelle la soif baisse de {percent}%.
 tamework.traits.description.harvestRecovery={direction} la vitesse à laquelle les récoltes repoussent de {percent}%.
 tamework.traits.description.fleeceYield={direction} le rendement de laine et de fibres de {percent}%.
-tamework.traits.description.fertilityPositive=Cet animal a souvent plus de petits. Les deux parents comptent.
-tamework.traits.description.fertilityNegative=Cet animal a souvent moins de petits. Les deux parents comptent.
 tamework.traits.description.fertilityNeutral=Cet animal n’a pas de bonus au nombre de petits.
 tamework.traits.description.productYield={direction} le rendement de laine, d’œufs et de lait de {percent}%.
 

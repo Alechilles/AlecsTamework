@@ -1700,14 +1700,12 @@ tamework.traits.description.size={direction} el tamaño corporal en un {percent}
 tamework.traits.description.moveSpeed={direction} la velocidad de movimiento en un {percent}%.
 tamework.traits.description.happinessGain={direction} la ganancia de felicidad en un {percent}%; los multiplicadores más altos también suavizan las pérdidas de felicidad.
 tamework.traits.description.happinessFlat={direction} la felicidad en {points} puntos.
-tamework.traits.description.fertility=Ambos padres influyen en la cantidad de crías.
+tamework.traits.description.fertility={signedPercent}% de tamaño medio de camada. Ambos padres importan.
 tamework.traits.description.harvest=Otorga una probabilidad del {percent}% de obtener una cosecha adicional o conservar el tiempo de reutilización de la cosecha, según la criatura.
 tamework.traits.description.hungerDecay={direction} la velocidad a la que baja el hambre en un {percent}%.
 tamework.traits.description.thirstDecay={direction} la velocidad a la que baja la sed en un {percent}%.
 tamework.traits.description.harvestRecovery={direction} la velocidad a la que vuelven a crecer las cosechas en un {percent}%.
 tamework.traits.description.fleeceYield={direction} el rendimiento de lana y fibra en un {percent}%.
-tamework.traits.description.fertilityPositive=Este animal suele tener más crías. Ambos padres importan.
-tamework.traits.description.fertilityNegative=Este animal suele tener menos crías. Ambos padres importan.
 tamework.traits.description.fertilityNeutral=Este animal no tiene bonificación a la cantidad de crías.
 tamework.traits.description.productYield={direction} el rendimiento de lana, huevos y leche en un {percent}%.
 

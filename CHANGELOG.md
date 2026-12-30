@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The Fertility trait tooltip in the animal panel now shows its amount, such as "+20% average litter size", like the
+  captured animal tooltip. Before, it only said whether the animal tends to have more or fewer babies.
+
 ## 6.2.0 - Config Editor Fixes and World Time Breeding - 2026-12-29
 
 ### Added

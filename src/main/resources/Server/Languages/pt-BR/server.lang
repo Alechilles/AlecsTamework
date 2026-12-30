@@ -1744,14 +1744,12 @@ tamework.traits.description.size={direction} o tamanho do corpo em {percent}%.
 tamework.traits.description.moveSpeed={direction} a velocidade de movimento em {percent}%.
 tamework.traits.description.happinessGain={direction} o ganho de felicidade em {percent}%; multiplicadores maiores também suavizam as perdas de felicidade.
 tamework.traits.description.happinessFlat={direction} a felicidade em {points} pontos.
-tamework.traits.description.fertility=Os dois pais afetam o número de filhotes.
+tamework.traits.description.fertility={signedPercent}% de tamanho médio da ninhada. Os dois pais importam.
 tamework.traits.description.harvest=Concede {percent}% de chance de obter produção extra na colheita ou preservar o tempo de recarga da colheita, dependendo da criatura.
 tamework.traits.description.hungerDecay={direction} a velocidade com que a fome diminui em {percent}%.
 tamework.traits.description.thirstDecay={direction} a velocidade com que a sede diminui em {percent}%.
 tamework.traits.description.harvestRecovery={direction} a velocidade com que as colheitas voltam a crescer em {percent}%.
 tamework.traits.description.fleeceYield={direction} o rendimento de lã e fibra em {percent}%.
-tamework.traits.description.fertilityPositive=Este animal costuma ter mais filhotes. Os dois pais importam.
-tamework.traits.description.fertilityNegative=Este animal costuma ter menos filhotes. Os dois pais importam.
 tamework.traits.description.fertilityNeutral=Este animal não tem bônus no número de filhotes.
 tamework.traits.description.productYield={direction} o rendimento de lã, ovos e leite em {percent}%.
 

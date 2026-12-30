@@ -1756,14 +1756,12 @@ tamework.traits.description.size={direction} body size by {percent}%.
 tamework.traits.description.moveSpeed={direction} movement speed by {percent}%.
 tamework.traits.description.happinessGain={direction} happiness gain by {percent}%; higher multipliers also soften happiness losses.
 tamework.traits.description.happinessFlat={direction} happiness by {points} points.
-tamework.traits.description.fertility=Both parents affect the number of babies.
+tamework.traits.description.fertility={signedPercent}% average litter size. Both parents matter.
 tamework.traits.description.harvest=Gives a {percent}% chance of bonus harvest output or preserving the harvest cooldown, depending on the creature.
 tamework.traits.description.hungerDecay={direction} how quickly hunger falls by {percent}%.
 tamework.traits.description.thirstDecay={direction} how quickly thirst falls by {percent}%.
 tamework.traits.description.harvestRecovery={direction} how quickly harvests grow back by {percent}%.
 tamework.traits.description.fleeceYield={direction} wool and fiber yield by {percent}%.
-tamework.traits.description.fertilityPositive=This animal tends to have more babies. Both parents matter.
-tamework.traits.description.fertilityNegative=This animal tends to have fewer babies. Both parents matter.
 tamework.traits.description.fertilityNeutral=This animal has no bonus to the number of babies.
 tamework.traits.description.productYield={direction} wool, egg, and milk yield by {percent}%.
 

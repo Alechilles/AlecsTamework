@@ -45,9 +45,9 @@ class TraitDescriptionFormatterTest {
                 describe(definition("FleeceFiberYieldMultiplier", null), 0.8));
         assertEquals("Strength\nIncreases wool, egg, and milk yield by 20%.",
                 describe(definition("AnimalProductYieldMultiplier", null), 1.2));
-        assertEquals("Strength\nThis animal tends to have more babies. Both parents matter.",
+        assertEquals("Strength\n+20% average litter size. Both parents matter.",
                 describe(definition("FertilityMultiplier", null), 1.2));
-        assertEquals("Strength\nThis animal tends to have fewer babies. Both parents matter.",
+        assertEquals("Strength\n-20% average litter size. Both parents matter.",
                 describe(definition("FertilityMultiplier", null), 0.8));
         assertEquals("Strength\nThis animal has no bonus to the number of babies.",
                 describe(definition("FertilityMultiplier", null), 1.0));

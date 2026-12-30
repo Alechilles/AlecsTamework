@@ -44,11 +44,8 @@ public final class TraitDescriptionFormatter {
             delta = Double.isFinite(inverse) ? inverse - 1.0 : 0.0;
         }
         String fallback = suffix == null ? "" : LocalizedText.resolve(language, "tamework.traits.description." + suffix);
-        if ("fertilitymultiplier".equals(effect)
-                && (definition.getDescription() == null || definition.getDescription().isBlank())) {
-            String fertilityState = delta > 0.0 ? "fertilityPositive"
-                    : delta < 0.0 ? "fertilityNegative" : "fertilityNeutral";
-            fallback = LocalizedText.resolve(language, "tamework.traits.description." + fertilityState);
+        if ("fertilitymultiplier".equals(effect) && delta == 0.0) {
+            fallback = LocalizedText.resolve(language, "tamework.traits.description.fertilityNeutral");
         }
         String template = LocalizedText.resolveConfigValue(language, definition.getDescription(), fallback);
         if (template.isBlank()) {
