@@ -1,6 +1,6 @@
 # Changelog
 
-## 6.2.0 - Unreleased
+## 6.2.0 - Config Editor Fixes and World Time Breeding - 2026-12-29
 
 ### Added
 
