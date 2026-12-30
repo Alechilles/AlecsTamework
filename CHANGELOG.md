@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 6.2.1 - Fertility Tooltip Amount - 2026-12-30
 
 ### Changed
 
