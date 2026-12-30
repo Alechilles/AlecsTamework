@@ -1,6 +1,7 @@
 package com.alechilles.alecstamework.npc.progression;
 
 import com.alechilles.alecstamework.config.assets.AnimalAgingSettings;
+import com.alechilles.alecstamework.companion.identity.CanonicalCompanionRolePolicy;
 import com.alechilles.alecstamework.config.assets.TwBreedingConfig;
 import com.alechilles.alecstamework.npc.actions.BreedingCooldownResetService;
 import com.alechilles.alecstamework.npc.components.TameworkBreedingComponent;
@@ -613,6 +614,10 @@ public final class CompanionLifeStageService {
             }
         }
 
+        if (STAGE_ADULT.equals(previousStage) && STAGE_ADULT.equals(resolvedStage) && !isMounted(npcRef, store)) {
+            adoptSettledAdultRole(stage, CompanionRoleIdResolver.resolveRoleId(npcRef, store));
+        }
+
         boolean roleChangeRequested = applyLifecycleRoleForStage(npcRef, npc, store, resolvedStage, stage);
         if (roleChangeRequested) {
             changed = true;
@@ -926,6 +931,31 @@ public final class CompanionLifeStageService {
         String stored = component.getAdultRoleId();
         if (stored == null || stored.isBlank()
                 || !family.matchesAdultRole(roleId) || family.matchesAdultRole(stored)) {
+            return false;
+        }
+        component.setAdultRoleId(roleId);
+        return true;
+    }
+
+    /**
+     * Makes the current role of an animal that was already an adult its stored adult role.
+     *
+     * <p>Growth picks a role once, when a juvenile becomes an adult. An adult in another role was changed
+     * afterwards on purpose (an evolution through the {@code Role} action or a {@code SetRole} effect), and the
+     * stored role would switch it back. {@link #adoptCurrentAdultRole} covers only a change into another
+     * breeding family; this also covers a role with no breeding config and another adult role of the same
+     * family. An adult still in its baby or adolescent role is waiting for its growth role (it was mounted when
+     * it grew up), so it keeps the stored one, and the temporary parking role of a mount is never adopted.
+     *
+     * @return true when the stored adult role changed
+     */
+    static boolean adoptSettledAdultRole(@Nonnull TameworkLifeStageComponent component, @Nullable String roleId) {
+        String stored = component.getAdultRoleId();
+        if (stored == null || stored.isBlank() || roleId == null || roleId.isBlank()
+                || CanonicalCompanionRolePolicy.isTemporaryParkingRole(roleId)
+                || roleIdsMatch(roleId, stored)
+                || roleIdsMatch(roleId, component.getBabyRoleId())
+                || roleIdsMatch(roleId, component.getAdolescentRoleId())) {
             return false;
         }
         component.setAdultRoleId(roleId);

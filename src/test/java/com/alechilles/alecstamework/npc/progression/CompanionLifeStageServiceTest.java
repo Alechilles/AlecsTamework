@@ -216,6 +216,24 @@ class CompanionLifeStageServiceTest {
         assertEquals("Tamed_Deer_Stag", fawn.getAdultRoleId());
     }
 
+    /** Regression: a bred adult that evolved was switched back to the adult role stored at birth. */
+    @Test
+    void adultKeepsTheRoleItWasChangedIntoAfterGrowingUp() {
+        TameworkLifeStageComponent bred = new TameworkLifeStageComponent();
+        bred.setBabyRoleId("Tamed_Cow_Calf");
+        bred.setAdolescentRoleId("Tamed_Cow_Yearling");
+        bred.setAdultRoleId("Tamed_Cow");
+
+        // Still waiting for its growth role (mounted when it grew up), or parked under a rider.
+        assertFalse(CompanionLifeStageService.adoptSettledAdultRole(bred, "Tamed_Cow_Calf"));
+        assertFalse(CompanionLifeStageService.adoptSettledAdultRole(bred, "Tamed_Cow_Yearling"));
+        assertFalse(CompanionLifeStageService.adoptSettledAdultRole(bred, "Empty_Role"));
+        assertEquals("Tamed_Cow", bred.getAdultRoleId());
+
+        assertTrue(CompanionLifeStageService.adoptSettledAdultRole(bred, "Evolved_Cow"));
+        assertEquals("Evolved_Cow", bred.getAdultRoleId());
+    }
+
     @Test
     void storedJuvenileRolesFollowRoleChangeToAnotherFamily() throws Exception {
         TwBreedingConfig.RoleFamily family = new TwBreedingConfig.RoleFamily();
