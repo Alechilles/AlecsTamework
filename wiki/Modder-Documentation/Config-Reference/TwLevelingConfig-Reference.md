@@ -57,6 +57,28 @@ Parent: [Config Reference](/mod/alecs-tamework/config-reference) | [Modder Docum
 ## `TalentPoints`
 - `PointsPerLevel`: talent points granted per level-up after level 1
 
+## Changing Roles
+A companion can change role while it is out, for example to evolve. Use the game's own `Role` NPC action, or the
+`SetRole` effect of a `TwInteractionConfig`. In a role, you can play an animation or particles first and delay the
+`Role` action with `Timeout`:
+
+```json
+"Actions": [
+  {
+    "Type": "Timeout",
+    "Delay": [2, 2],
+    "Action": { "Type": "Role", "Role": "My_Evolved_Role" }
+  }
+]
+```
+
+- If both roles use the same leveling config, nothing about the level changes.
+- If the new role uses another leveling config, the companion keeps its level and its progress to the next one. Its
+  total XP is converted to the new curve, and the new config's `StatGrowth` applies.
+- A lower `MaxLevel` caps the level. Changing back later does not restore the lost levels.
+- Talents are reset when the new role's talent tree does not match the old one.
+- A grown animal stays in its new role. Babies and adolescents still change role as they grow, so evolve adults only.
+
 ## Related Pages
 - [TwTalentConfig Reference](/mod/alecs-tamework/twtalentconfig-reference)
 - [Progression Systems Guide](/mod/alecs-tamework/progression-systems-guide)

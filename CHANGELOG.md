@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- A companion that changes into a role with another leveling config, such as an evolved form, now keeps its level and
+  its progress to the next one. Before, its total XP was counted on the new XP curve, so its level could drop or jump.
+- An animal that grew up from a baby and was then changed into another role now stays in that role. Before, it could
+  turn back into the adult it first grew into.
+
 ## 6.2.1 - Fertility Tooltip Amount - 2026-12-30
 
 ### Changed
