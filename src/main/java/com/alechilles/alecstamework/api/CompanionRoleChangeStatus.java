@@ -1,6 +1,6 @@
 package com.alechilles.alecstamework.api;
 
-/** How {@link ProgressionApi#changeRole} ended. Only {@link #APPLIED} changed anything. */
+/** How {@link ProgressionApi#changeRole} ended. Except for {@link #ERROR}, any other status than {@link #APPLIED} changed nothing. */
 public enum CompanionRoleChangeStatus {
     /** The companion has the new role. Also returned when it already had it. */
     APPLIED,
@@ -14,6 +14,9 @@ public enum CompanionRoleChangeStatus {
     LIMIT_REACHED,
     /** The companion is growing up, ridden or dying, or the role is outside its bonded family. */
     UNSUPPORTED,
-    /** Something went wrong and nothing was applied. */
+    /**
+     * Nothing was applied, or a loaded companion did not come back with its new role in time. Read its role before
+     * you try again.
+     */
     ERROR
 }

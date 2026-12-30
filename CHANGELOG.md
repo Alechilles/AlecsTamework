@@ -7,6 +7,9 @@
 - Public API: other mods can award XP to a companion or set its level with `progression().awardXp` and `setLevel`.
   Both work whether the companion is out or stored, for uses such as quest rewards, XP potions and training. Mods can
   check for the new `COMPANION_LEVELING` capability first.
+- Public API: other mods can turn a companion into another NPC role with `progression().changeRole`, for uses such as
+  evolutions. It works whether the companion is out, stored or dead, and keeps its owner, name, traits, level and
+  health percentage. Mods can check for the new `COMPANION_ROLE_CHANGE` capability first.
 
 ### Changed
 

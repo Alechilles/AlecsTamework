@@ -11,7 +11,8 @@ Parent: [API Reference](/mod/alecs-tamework/api-reference) | [Public API](/mod/a
 > **API `3.0.0`**
 > This reference tracks the current `progression()` contract in `TameworkApi`.
 
-Capabilities: `PROGRESSION`, `PROGRESSION_MUTATIONS`, `COMPANION_LEVELING` (XP and level changes, unreleased)
+Capabilities: `PROGRESSION`, `PROGRESSION_MUTATIONS`, `COMPANION_LEVELING` (XP and level changes, unreleased),
+`COMPANION_ROLE_CHANGE` (role changes, unreleased)
 
 ## Entry Point
 `TameworkApi.progression() -> ProgressionApi`
@@ -32,6 +33,7 @@ Capabilities: `PROGRESSION`, `PROGRESSION_MUTATIONS`, `COMPANION_LEVELING` (XP a
 - `syncStoredAttachments(profileId|npcUuid)`
 - `awardXp(profileId|npcUuid, amount)` and `setLevel(profileId|npcUuid, level)`, see
   [XP and level changes](#unreleased-xp-and-level-changes)
+- `changeRole(profileId|npcUuid, roleId)`, see [Role changes](#unreleased-role-changes)
 
 ## `ProgressionMutationResult`
 - `status`: `APPLIED`, `NOT_FOUND`, `NOT_LOADED`, `INVALID_ARGUMENT`, `UNSUPPORTED`, `ERROR`
@@ -52,7 +54,8 @@ Each subview is optional and only present when the target NPC has that system ac
 
 ## Notes
 
-- Reads and mutations target live loaded NPC state, except `awardXp` and `setLevel`, which also reach stored companions.
+- Reads and mutations target live loaded NPC state, except `awardXp`, `setLevel` and `changeRole`, which also reach
+  stored companions.
 - Use `profileId` when you need stable targeting across UUID remaps.
 - Treat `UNSUPPORTED` and `NOT_LOADED` as expected runtime states, not fatal errors.
 - With the unreleased timed-happiness correction, `applyHappinessDelta` changes
@@ -104,6 +107,54 @@ api.progression().awardXp(profileId, 250.0).thenAccept(result -> {
   in the world sends no event, because the events name a live NPC. `setLevel` never sends an XP event.
 - **Capture items:** the level in a filled item's tooltip was written at capture, so it stays the old one until the
   companion comes out. The companion itself has the new level.
+
+## Unreleased: role changes
+
+Use this for evolutions, curses, seasonal forms and similar features. Check the `COMPANION_ROLE_CHANGE` capability first.
+
+- `CompletableFuture<CompanionRoleChangeResult> changeRole(String profileId | UUID npcUuid, String roleId)`
+
+The companion turns into another NPC role and stays the same companion: owner, name, traits, links and profile ID are
+kept. The same call works whether it is out in the world, stored, dead, lost, in a capture item or in a coop. A stored
+companion shows its new form when it next comes out.
+
+```java
+api.progression().changeRole(profileId, "MyMod_Dragon_Adult").thenAccept(result -> {
+    if (result.status() == CompanionRoleChangeStatus.LIMIT_REACHED) {
+        world.execute(() -> tellPlayer(playerId, result.messageKey()));
+    }
+});
+```
+
+`CompanionRoleChangeResult` has `status`, `message`, `roleBefore`, `roleAfter`, `talentsReset` and `messageKey` (the
+translation key to show a player when a limit refuses the change).
+
+| Status | Meaning |
+| --- | --- |
+| `APPLIED` | The companion has the new role. Also returned when it already had it. |
+| `NOT_FOUND` | No such profile, or the companion was released. |
+| `NOT_LOADED` | It is out in a part of the world that is not loaded, or it was never summoned. Nothing changed. |
+| `INVALID_ARGUMENT` | The role does not exist or cannot be spawned, or the ID is not valid. |
+| `LIMIT_REACHED` | A population group or an admission provider refuses the new role for this owner. |
+| `UNSUPPORTED` | It is growing up, ridden or dying, or the role is outside its bonded family. |
+| `ERROR` | Nothing was applied, or a loaded companion did not come back with its new role in time. Read its role before you try again. |
+
+What changes with the role:
+
+- **Level:** the level and the progress to the next one stay, counted on the new role's XP curve. Only a lower maximum
+  level takes levels away.
+- **Talents:** kept when both roles use the same talent tree. Otherwise all points are refunded and `talentsReset` is
+  true.
+- **Health:** keeps its percentage of the new maximum.
+- **Look:** attachment choices stay where the new model has the same options.
+- **Growth:** the new role becomes its adult role, so growth does not switch it back. A baby or adolescent is refused
+  until it is an adult.
+- **Limits:** a full population group refuses the change. Moving within a group the companion is already in is fine.
+- **Entity:** a loaded companion keeps its NPC UUID but gets a new entity reference, so look it up again afterwards.
+- **Threads:** the same rules as `awardXp`. The role swap of a loaded companion takes a few ticks.
+
+`changeRole` plays no effect of its own. For an animation or particles, start them first and call it when they end.
+A role can also change itself in its own NPC behavior with the game's `Role` action, which needs no API call.
 
 ## Unreleased: happiness explanation
 
