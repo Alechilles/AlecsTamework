@@ -131,7 +131,8 @@ class TwConfigJsonUtilTest {
     @Test
     void editingOneListEntryKeepsTheOthersAndResettingRemovesTheOverride() {
         JsonObject inherited = JsonParser.parseString(
-                "{\"Interactions\":[{\"Type\":\"Harvest\"},{\"Type\":\"Feed\",\"Heal\":10}]}").getAsJsonObject();
+                "{\"Interactions\":[{\"Type\":\"Harvest\"},{\"Type\":\"Feed\",\"Heal\":10,\"Steps\":[{\"Id\":\"A\"}]}]}")
+                .getAsJsonObject();
         JsonObject override = new JsonObject();
 
         TwConfigJsonUtil.setOverrideValue(
@@ -139,10 +140,11 @@ class TwConfigJsonUtilTest {
         TwConfigJsonUtil.setOverrideValue(override, inherited, "Interactions[1].Heal", new JsonPrimitive(5));
 
         assertEquals(JsonParser.parseString("{\"Interactions\":[{\"Type\":\"Harvest\",\"CooldownSeconds\":30},"
-                + "{\"Type\":\"Feed\",\"Heal\":5}]}"), TwConfigJsonUtil.merge(inherited, override));
+                + "{\"Type\":\"Feed\",\"Heal\":5,\"Steps\":[{\"Id\":\"A\"}]}]}"), TwConfigJsonUtil.merge(inherited, override));
         JsonObject changed = TwConfigJsonUtil.changedValues(override, inherited);
         assertTrue(TwConfigJsonUtil.hasPath(changed, "Interactions[0].CooldownSeconds"));
         assertFalse(TwConfigJsonUtil.hasPath(changed, "Interactions[0].Type"));
+        assertFalse(TwConfigJsonUtil.hasPath(changed, "Interactions[1].Steps"));
 
         TwConfigJsonUtil.resetOverrideValue(override, inherited, "Interactions[1].Heal");
         assertFalse(TwConfigJsonUtil.hasPath(

@@ -386,6 +386,10 @@ public final class TwConfigJsonUtil {
     private static JsonElement blankInheritedListValues(@Nonnull JsonElement value,
                                                         @Nullable JsonElement inherited,
                                                         boolean insideList) {
+        // Checked first so that an unchanged list or object inside an entry does not count as changed either.
+        if (insideList && value.equals(inherited)) {
+            return JsonNull.INSTANCE;
+        }
         if (value.isJsonObject()) {
             JsonObject out = new JsonObject();
             for (Map.Entry<String, JsonElement> entry : value.getAsJsonObject().entrySet()) {
@@ -407,7 +411,7 @@ public final class TwConfigJsonUtil {
             }
             return out;
         }
-        return insideList && value.equals(inherited) ? JsonNull.INSTANCE : value.deepCopy();
+        return value.deepCopy();
     }
 
     private static boolean containsObject(@Nonnull JsonArray array) {
