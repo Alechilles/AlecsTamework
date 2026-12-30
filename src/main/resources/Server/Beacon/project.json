@@ -88,7 +88,12 @@
             "changedFileCount": { "type": "number" },
             "changedFileCountBucket": { "type": "enum", "values": ["0", "1", "2-3", "4-10", "11+"] },
             "failureType": { "type": "enum", "values": ["async", "stale", "apply_failed"] },
-            "result": { "type": "enum", "values": ["failed", "stale"] }
+            "result": { "type": "enum", "values": ["failed", "stale"] },
+            "failedFamilies": { "type": "string", "maxLength": 120 },
+            "reloadErrorCount": { "type": "number" },
+            "failedKeyCount": { "type": "number" },
+            "failedPathCount": { "type": "number" },
+            "rollbackErrorCount": { "type": "number" }
           }
         },
         "reload_config_failed": {
