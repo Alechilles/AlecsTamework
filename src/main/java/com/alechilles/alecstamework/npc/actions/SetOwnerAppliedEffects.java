@@ -1,5 +1,7 @@
 package com.alechilles.alecstamework.npc.actions;
 
+import com.alechilles.alecstamework.api.internal.ItemChanges;
+import com.alechilles.alecstamework.api.itemchange.ItemChangeReason;
 import com.alechilles.alecstamework.npc.compat.NpcSupportAccess;
 import com.alechilles.alecstamework.inventory.PlayerInventoryAccess;
 import com.hypixel.hytale.component.ComponentType;
@@ -69,7 +71,10 @@ final class SetOwnerAppliedEffects {
         }
         applyState(npcRef, store, role);
         if (consumeHeldItem && player != null && expectedHeldItemId != null) {
-            InteractionItemConsumption.removeHeldItemQuantity(player, expectedHeldItemId, 1);
+            try (ItemChanges.Scope change = ItemChanges.starting(
+                    ItemChangeReason.ANIMAL_CARE, role == null ? null : role.getRoleName())) {
+                InteractionItemConsumption.removeHeldItemQuantity(player, expectedHeldItemId, 1);
+            }
         }
         applyParticles(npcRef, store);
         applySound(npcRef, store, role);

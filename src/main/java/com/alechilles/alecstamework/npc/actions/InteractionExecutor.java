@@ -118,7 +118,7 @@ final class InteractionExecutor {
                         boolean tameRoleChanged = effects.applyTameRoleChange(
                                 tame, liveNpcRef, liveRole, liveStore, liveContext);
                         if (livePlayer != null) {
-                            feedHelper.consumeHeldItem(livePlayer, 1);
+                            feedHelper.consumeHeldItem(livePlayer, 1, liveRole);
                         }
                         String[] appliedRole = {
                                 tameRoleChanged ? targetRoleId : null};
@@ -170,7 +170,7 @@ final class InteractionExecutor {
             UUID operationId = UUID.randomUUID();
             boolean applied = effects.applyFeeding(
                     npcRef, store, healAmount, player, ctx);
-            feedHelper.consumeHeldItem(player, 1);
+            feedHelper.consumeHeldItem(player, 1, role);
             boolean customApplied = effects.applyCustomEffects(
                     interactionConfigId,
                     interactionIndex,

@@ -1,5 +1,7 @@
 package com.alechilles.alecstamework.companion.migrate;
 
+import com.alechilles.alecstamework.api.internal.ItemChanges;
+import com.alechilles.alecstamework.api.itemchange.ItemChangeReason;
 import com.alechilles.alecstamework.items.components.TameworkBondedReviveEscrowComponent;
 import com.alechilles.alecstamework.items.components.TameworkBondedReviveEscrowComponent.Phase;
 import com.hypixel.hytale.component.AddReason;
@@ -153,9 +155,11 @@ public final class EscrowRefund {
         ItemContainer held = escrow.getInventory();
         List<ItemStack> stacks = held == null ? List.of() : held.removeAllItemStacks();
         Settlement<ItemStack> settlement = settle(phase, stacks, ItemStack::getQuantity, stack -> {
-            ItemStackTransaction given = Player.giveItem(stack, ref, store);
-            ItemStack left = given == null ? stack : given.getRemainder();
-            return ItemStack.isEmpty(left) ? null : left;
+            try (ItemChanges.Scope change = ItemChanges.givingBack(ItemChangeReason.ANIMAL_CARE, null)) {
+                ItemStackTransaction given = Player.giveItem(stack, ref, store);
+                ItemStack left = given == null ? stack : given.getRemainder();
+                return ItemStack.isEmpty(left) ? null : left;
+            }
         }, overflow -> drop(store, ref, overflow));
         int keptQuantity = 0;
         for (ItemStack stack : settlement.kept()) {
@@ -192,6 +196,9 @@ public final class EscrowRefund {
         TransformComponent transform = store.getComponent(ref, TransformComponent.getComponentType());
         if (transform == null || transform.getPosition() == null) {
             return false;
+        }
+        for (ItemStack stack : overflow) {
+            ItemChanges.dropping(ItemChangeReason.ANIMAL_CARE, null, stack);
         }
         Holder<EntityStore>[] drops = ItemComponent.generateItemDrops(store, overflow,
                 new Vector3d(transform.getPosition()), Rotation3f.IDENTITY);

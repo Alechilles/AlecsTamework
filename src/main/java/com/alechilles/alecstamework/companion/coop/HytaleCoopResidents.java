@@ -562,12 +562,13 @@ public final class HytaleCoopResidents implements CoopRelease.Port {
         BsonDocument entity = entry.unownedEntity();
         if (entity == null) {
             CompanionRecord record = release.record(entry);
-            return new DirectLiveCoopProduceService.Resident(entry, record == null ? null : record.roleId());
+            return new DirectLiveCoopProduceService.Resident(entry, record == null ? null : record.roleId(),
+                    record == null ? null : record.ownerUuid());
         }
         BsonDocument components = document(entity, "Components");
         BsonDocument npc = document(components, "NPC");
         String role = npc != null && npc.isString("RoleName") ? npc.getString("RoleName").getValue() : null;
-        return new DirectLiveCoopProduceService.Resident(entry, role);
+        return new DirectLiveCoopProduceService.Resident(entry, role, null);
     }
 
     @Nullable

@@ -1,5 +1,7 @@
 package com.alechilles.alecstamework.items;
 
+import com.alechilles.alecstamework.api.internal.ItemChanges;
+import com.alechilles.alecstamework.api.itemchange.ItemChangeReason;
 import com.alechilles.alecstamework.config.assets.TwItemCostComponent;
 import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
@@ -50,12 +52,14 @@ final class CommandReviveCostInventory {
     /**
      * Removes every cost item, or nothing: the stacks are chosen first, so a shortage leaves the
      * inventory untouched. Items match by exact item id across backpack, storage and hotbar.
+     * {@code roleId} is the role of the companion paid for, told to an item change listener.
      */
     @Nonnull
     static Charge charge(
             @Nonnull Store<EntityStore> store,
             @Nonnull Ref<EntityStore> playerRef,
-            @Nonnull TwItemCostComponent[] costs
+            @Nonnull TwItemCostComponent[] costs,
+            @Nullable String roleId
     ) {
         CombinedItemContainer inventory = InventoryComponent.BACKPACK_STORAGE_HOTBAR == null
                 ? null
@@ -83,10 +87,12 @@ final class CommandReviveCostInventory {
         }
         List<ItemStack> paid = new ArrayList<>();
         for (Take take : takes) {
-            var transaction = inventory.removeItemStackFromSlot(take.slot(), take.stack().getQuantity());
-            if (transaction == null || !transaction.succeeded()) {
-                give(playerRef, store, paid);
-                return new Charge(Charge.Status.UNAVAILABLE, List.of());
+            try (ItemChanges.Scope change = ItemChanges.starting(ItemChangeReason.ANIMAL_CARE, roleId)) {
+                var transaction = inventory.removeItemStackFromSlot(take.slot(), take.stack().getQuantity());
+                if (transaction == null || !transaction.succeeded()) {
+                    give(playerRef, store, paid, roleId);
+                    return new Charge(Charge.Status.UNAVAILABLE, List.of());
+                }
             }
             paid.add(take.stack());
         }
@@ -123,17 +129,17 @@ final class CommandReviveCostInventory {
      * every second for a few seconds; a player still missing after that (for example one who left
      * the server) cannot be refunded, and the item ids are logged.
      */
-    static void refund(@Nonnull UUID playerUuid, @Nonnull List<ItemStack> paid) {
+    static void refund(@Nonnull UUID playerUuid, @Nonnull List<ItemStack> paid, @Nullable String roleId) {
         if (paid.isEmpty()) {
             return;
         }
-        dispatchRefund(playerUuid, paid, 1);
+        dispatchRefund(playerUuid, paid, roleId, 1);
     }
 
-    private static void dispatchRefund(UUID playerUuid, List<ItemStack> paid, int attempt) {
+    private static void dispatchRefund(UUID playerUuid, List<ItemStack> paid, @Nullable String roleId, int attempt) {
         World world = currentWorld(playerUuid);
         if (world == null) {
-            retryOrGiveUp(playerUuid, paid, attempt);
+            retryOrGiveUp(playerUuid, paid, roleId, attempt);
             return;
         }
         try {
@@ -141,10 +147,10 @@ final class CommandReviveCostInventory {
                 Ref<EntityStore> ref = world.getEntityRef(playerUuid);
                 if (ref == null || !ref.isValid()) {
                     // The player changed world between lookup and execution.
-                    retryOrGiveUp(playerUuid, paid, attempt);
+                    retryOrGiveUp(playerUuid, paid, roleId, attempt);
                     return;
                 }
-                give(ref, ref.getStore(), paid);
+                give(ref, ref.getStore(), paid, roleId);
             });
         } catch (RuntimeException failure) {
             LOGGER.at(Level.WARNING).withCause(failure).log("Revive refund could not be scheduled for player "
@@ -152,9 +158,9 @@ final class CommandReviveCostInventory {
         }
     }
 
-    private static void retryOrGiveUp(UUID playerUuid, List<ItemStack> paid, int attempt) {
+    private static void retryOrGiveUp(UUID playerUuid, List<ItemStack> paid, @Nullable String roleId, int attempt) {
         if (attempt < MAX_REFUND_ATTEMPTS) {
-            CompletableFuture.runAsync(() -> dispatchRefund(playerUuid, paid, attempt + 1),
+            CompletableFuture.runAsync(() -> dispatchRefund(playerUuid, paid, roleId, attempt + 1),
                     CompletableFuture.delayedExecutor(REFUND_RETRY_DELAY_MS, TimeUnit.MILLISECONDS));
             return;
         }
@@ -175,9 +181,10 @@ final class CommandReviveCostInventory {
         return world != null && world.isAlive() ? world : null;
     }
 
-    private static void give(Ref<EntityStore> ref, ComponentAccessor<EntityStore> accessor, List<ItemStack> stacks) {
+    private static void give(Ref<EntityStore> ref, ComponentAccessor<EntityStore> accessor, List<ItemStack> stacks,
+                             @Nullable String roleId) {
         for (ItemStack stack : stacks) {
-            try {
+            try (ItemChanges.Scope change = ItemChanges.givingBack(ItemChangeReason.ANIMAL_CARE, roleId)) {
                 ItemStack remainder = Player.giveItem(stack, ref, accessor).getRemainder();
                 if (!ItemStack.isEmpty(remainder)) {
                     ItemUtils.dropItem(ref, remainder, accessor);

@@ -105,7 +105,8 @@ final class InteractionHarvestEffects {
             return new HarvestContainerOutcome(HarvestContainerResult.NOT_CONFIGURED, false);
         }
         String activeItem = context != null ? context.activeItemId : null;
-        boolean transformed = transformHeldContainer(player, context, activeItem, bucketOutput, decoBucketOutput);
+        boolean transformed = transformHeldContainer(
+                player, role, context, activeItem, bucketOutput, decoBucketOutput);
         if (!transformed) {
             logContainer(role, context, HarvestContainerResult.FAILED,
                     bucketOutput, decoBucketOutput, null, false);
@@ -133,18 +134,21 @@ final class InteractionHarvestEffects {
     }
 
     private boolean transformHeldContainer(Player player,
+                                           Role role,
                                            InteractionContextSnapshot context,
                                            @Nullable String activeItem,
                                            @Nullable String bucketOutput,
                                            @Nullable String decoBucketOutput) {
+        String roleId = role == null ? null : role.getRoleName();
         if (!isBlank(bucketOutput) && CONTAINER_BUCKET_ITEM_ID.equalsIgnoreCase(activeItem)) {
             return inventoryEffects.replaceHeldItem(
-                    player, context, CONTAINER_BUCKET_ITEM_ID, bucketOutput
+                    player, roleId, context, CONTAINER_BUCKET_ITEM_ID, bucketOutput
             );
         }
         return !isBlank(decoBucketOutput)
                 && DECO_BUCKET_ITEM_ID.equalsIgnoreCase(activeItem)
-                && inventoryEffects.replaceHeldItem(player, context, DECO_BUCKET_ITEM_ID, decoBucketOutput);
+                && inventoryEffects.replaceHeldItem(
+                        player, roleId, context, DECO_BUCKET_ITEM_ID, decoBucketOutput);
     }
 
     private double resolveTimeoutSeconds(Role role, InteractionContextSnapshot context) {

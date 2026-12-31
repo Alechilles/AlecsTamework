@@ -4,6 +4,8 @@ import com.alechilles.alecstamework.api.InteractionEffectContext;
 import com.alechilles.alecstamework.api.InteractionEffectSpec;
 import com.alechilles.alecstamework.companion.flow.ReleaseFlow;
 import com.alechilles.alecstamework.companion.runtime.CompanionQueries;
+import com.alechilles.alecstamework.api.internal.ItemChanges;
+import com.alechilles.alecstamework.api.itemchange.ItemChangeReason;
 import com.alechilles.alecstamework.inventory.PlayerInventoryAccess;
 import com.alechilles.alecstamework.npc.TamedStateResolver;
 import com.alechilles.alecstamework.npc.components.TameworkOwnerComponent;
@@ -162,7 +164,11 @@ public final class OwnedNpcTransformationInteractionService {
             WorldPlayerResolver.ResolvedPlayer resolved = WorldPlayerResolver.resolve(world, request.actorId());
             if (resolved != null) {
                 // Authorization was captured before release; never charge a different live item.
-                PlayerInventoryAccess.removeActiveHotbarItem(resolved.player(), request.configuration().itemId(), 1);
+                try (ItemChanges.Scope change = ItemChanges.starting(
+                        ItemChangeReason.ANIMAL_CARE, request.originalRole())) {
+                    PlayerInventoryAccess.removeActiveHotbarItem(
+                            resolved.player(), request.configuration().itemId(), 1);
+                }
                 messages.showKey(resolved.player(), request.configuration().messageKey());
             }
         } catch (RuntimeException | LinkageError failure) {

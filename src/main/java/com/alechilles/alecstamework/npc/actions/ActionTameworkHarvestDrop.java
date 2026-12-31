@@ -2,6 +2,8 @@ package com.alechilles.alecstamework.npc.actions;
 
 import com.alechilles.alecstamework.Tamework;
 import com.alechilles.alecstamework.activity.ActivityRuntime;
+import com.alechilles.alecstamework.api.internal.ItemChanges;
+import com.alechilles.alecstamework.api.itemchange.ItemChangeReason;
 import com.alechilles.alecstamework.config.assets.TwGlobalConfig;
 import com.alechilles.alecstamework.debug.CompanionXpEventDebugLogService;
 import com.alechilles.alecstamework.npc.progression.CompanionLevelingService;
@@ -115,6 +117,7 @@ public final class ActionTameworkHarvestDrop extends ActionDropItem {
                 continue;
             }
             newDirection(ref, pickDistance(), height, store);
+            ItemChanges.dropping(ItemChangeReason.ANIMAL_PRODUCT, role == null ? null : role.getRoleName(), drop);
             ItemUtils.throwItem(ref, store, drop, this.dropDirection, this.throwSpeed);
             dropped = true;
             droppedCount++;

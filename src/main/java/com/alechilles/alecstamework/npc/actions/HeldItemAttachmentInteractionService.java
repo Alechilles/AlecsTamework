@@ -4,6 +4,8 @@ import com.alechilles.alecstamework.api.InteractionEffectContext;
 import com.alechilles.alecstamework.api.InteractionEffectSpec;
 import com.alechilles.alecstamework.api.InteractionRequirementContext;
 import com.alechilles.alecstamework.api.InteractionRequirementSpec;
+import com.alechilles.alecstamework.api.internal.ItemChanges;
+import com.alechilles.alecstamework.api.itemchange.ItemChangeReason;
 import com.alechilles.alecstamework.inventory.PlayerInventoryAccess;
 import com.alechilles.alecstamework.npc.components.TameworkAttachmentsComponent;
 import com.alechilles.alecstamework.npc.progression.CompanionModelAttachmentService;
@@ -155,7 +157,12 @@ public final class HeldItemAttachmentInteractionService {
                             updatedSelections
                     )
             );
-            if (InteractionItemConsumption.removeHeldItemQuantity(context.player(), heldItemId, 1)) {
+            boolean consumed;
+            try (ItemChanges.Scope change = ItemChanges.starting(
+                    ItemChangeReason.ANIMAL_CARE, context.role().getRoleName())) {
+                consumed = InteractionItemConsumption.removeHeldItemQuantity(context.player(), heldItemId, 1);
+            }
+            if (consumed) {
                 return completeCommittedMutation(
                         true,
                         String.valueOf(context.npcRef()),
@@ -213,7 +220,13 @@ public final class HeldItemAttachmentInteractionService {
                             updatedSelections
                     )
             );
-            if (exchangeInventory.apply(context.player(), plan)) {
+            boolean exchanged;
+            // What the player gets back is what putting it on once cost.
+            try (ItemChanges.Scope change = ItemChanges.givingBack(
+                    ItemChangeReason.ANIMAL_CARE, context.role().getRoleName())) {
+                exchanged = exchangeInventory.apply(context.player(), plan);
+            }
+            if (exchanged) {
                 return completeCommittedMutation(
                         true,
                         String.valueOf(context.npcRef()),

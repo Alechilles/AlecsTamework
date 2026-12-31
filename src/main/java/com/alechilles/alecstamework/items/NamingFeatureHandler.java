@@ -4,6 +4,8 @@ import com.alechilles.alecstamework.access.CompanionAccess;
 import com.alechilles.alecstamework.api.access.AccessAction;
 import com.alechilles.alecstamework.companioncard.CardRenameAvailability;
 import com.alechilles.alecstamework.companioncard.CompanionCardRenameMode;
+import com.alechilles.alecstamework.api.internal.ItemChanges;
+import com.alechilles.alecstamework.api.itemchange.ItemChangeReason;
 import com.alechilles.alecstamework.config.NameItemRegistry;
 import com.alechilles.alecstamework.config.assets.TwNameItemConfig;
 import com.alechilles.alecstamework.config.assets.TwNamesConfig;
@@ -1031,7 +1033,11 @@ public final class NamingFeatureHandler {
         if (target.itemContainer() == null || target.itemSlot() < 0) {
             return;
         }
-        NamingItemSlots.use(target.itemContainer(), target.itemSlot(), consumeItem, target.rules().getCooldownMs());
+        String roleId = target.npc() == null ? null : target.npc().getRoleName();
+        try (ItemChanges.Scope change = ItemChanges.starting(ItemChangeReason.ANIMAL_CARE, roleId)) {
+            NamingItemSlots.use(target.itemContainer(), target.itemSlot(), consumeItem,
+                    target.rules().getCooldownMs());
+        }
     }
 
     private void sendMessage(Player player, String message) {

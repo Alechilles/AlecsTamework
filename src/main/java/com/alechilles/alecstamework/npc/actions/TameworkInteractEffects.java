@@ -7,6 +7,8 @@ import com.alechilles.alecstamework.api.InteractionPresetDefinition;
 import com.alechilles.alecstamework.api.HusbandryOutcomeModifiers;
 import com.alechilles.alecstamework.api.internal.InteractionExtensionRuntime;
 import com.alechilles.alecstamework.api.internal.HusbandryYieldResolver;
+import com.alechilles.alecstamework.api.internal.ItemChanges;
+import com.alechilles.alecstamework.api.itemchange.ItemChangeReason;
 import com.alechilles.alecstamework.config.assets.TwInteractionConfig.AddItemInventoryEffect;
 import com.alechilles.alecstamework.config.assets.TwInteractionConfig.AddItemsHandEffect;
 import com.alechilles.alecstamework.config.assets.TwInteractionConfig.BreedInteraction;
@@ -280,21 +282,33 @@ final class TameworkInteractEffects {
         if (setState != null) {
             applied |= stateEffects.applySetState(setState, npcRef, role, store);
         }
+        // A harvest may take a container for its product; every other interaction spends items on the animal.
+        ItemChangeReason spentOn = harvestInteraction
+                ? ItemChangeReason.ANIMAL_PRODUCT : ItemChangeReason.ANIMAL_CARE;
+        String animalRoleId = role == null ? null : role.getRoleName();
         RemoveItemsHandEffect removeItemsHand = effects.getRemoveItemsHand();
         if (removeItemsHand != null) {
-            applied |= inventoryEffects.applyRemoveItemsHand(removeItemsHand, role, ctx, player);
+            try (ItemChanges.Scope change = ItemChanges.starting(spentOn, animalRoleId)) {
+                applied |= inventoryEffects.applyRemoveItemsHand(removeItemsHand, role, ctx, player);
+            }
         }
         AddItemsHandEffect addItemsHand = effects.getAddItemsHand();
         if (addItemsHand != null) {
-            applied |= inventoryEffects.applyAddItemsHand(addItemsHand, role, ctx, player);
+            try (ItemChanges.Scope change = ItemChanges.starting(ItemChangeReason.ANIMAL_PRODUCT, animalRoleId)) {
+                applied |= inventoryEffects.applyAddItemsHand(addItemsHand, role, ctx, player);
+            }
         }
         RemoveItemsInventoryEffect removeItemsInventory = effects.getRemoveItemsInventory();
         if (removeItemsInventory != null) {
-            applied |= inventoryEffects.applyRemoveItemsInventory(removeItemsInventory, role, ctx, player);
+            try (ItemChanges.Scope change = ItemChanges.starting(spentOn, animalRoleId)) {
+                applied |= inventoryEffects.applyRemoveItemsInventory(removeItemsInventory, role, ctx, player);
+            }
         }
         AddItemInventoryEffect addItemInventory = effects.getAddItemInventory();
         if (addItemInventory != null) {
-            applied |= inventoryEffects.applyAddItemInventory(addItemInventory, role, ctx, player);
+            try (ItemChanges.Scope change = ItemChanges.starting(ItemChangeReason.ANIMAL_PRODUCT, animalRoleId)) {
+                applied |= inventoryEffects.applyAddItemInventory(addItemInventory, role, ctx, player);
+            }
         }
         if (Boolean.TRUE.equals(effects.getMount())) {
             applied |= mountEffects.applyMount(npcRef, role, infoProvider, store);
@@ -609,10 +623,13 @@ final class TameworkInteractEffects {
                 baseQuantity, bonus, ThreadLocalRandom.current()::nextDouble) - baseQuantity);
         // Every extra copy fills another empty container of the kind just used - never one from nothing.
         String emptyContainer = ctx == null ? null : ctx.activeItemId;
-        int spare = takeEmptyContainers(player, emptyContainer, requestedCopies);
-        int committedCopies = inventoryEffects.addOutputCopies(player, productId, spare);
+        String animalRoleId = role == null ? null : role.getRoleName();
+        int spare = takeEmptyContainers(player, animalRoleId, emptyContainer, requestedCopies);
+        int committedCopies = inventoryEffects.addOutputCopies(
+                player, false, animalRoleId, productId, spare);
         if (committedCopies < spare) {
-            inventoryEffects.addOutputCopies(player, emptyContainer, spare - committedCopies);
+            inventoryEffects.addOutputCopies(player, true, animalRoleId,
+                    emptyContainer, spare - committedCopies);
         }
         if (committedCopies < requestedCopies && !outcome.preserveCooldown) {
             // No spare container for the rest: the animal stays ready to be harvested again instead.
@@ -638,19 +655,20 @@ final class TameworkInteractEffects {
         }
         LinkedHashMap<String, Integer> addedOutputs = new LinkedHashMap<>();
         for (Map.Entry<String, Integer> entry : convertedOutputs.entrySet()) {
-            int committed = inventoryEffects.addOutputCopies(player, entry.getKey(), entry.getValue());
+            int committed = inventoryEffects.addOutputCopies(
+                    player, false, animalRoleId, entry.getKey(), entry.getValue());
             if (committed != entry.getValue()) {
                 if (committed > 0) {
-                    inventoryEffects.removeOutputCopies(player, entry.getKey(), committed);
+                    inventoryEffects.removeOutputCopies(player, animalRoleId, entry.getKey(), committed);
                 }
-                rollbackConvertedOutputs(player, addedOutputs);
+                rollbackConvertedOutputs(player, animalRoleId, addedOutputs);
                 return outcome.withOutputCopies(productId, committedCopies);
             }
             addedOutputs.put(entry.getKey(), committed);
         }
-        int removedInput = inventoryEffects.removeOutputCopies(player, productId, convertedInput);
+        int removedInput = inventoryEffects.removeOutputCopies(player, animalRoleId, productId, convertedInput);
         if (removedInput != convertedInput) {
-            rollbackConvertedOutputs(player, addedOutputs);
+            rollbackConvertedOutputs(player, animalRoleId, addedOutputs);
             return outcome.withOutputCopies(productId, committedCopies);
         }
         LinkedHashMap<String, Integer> committedQuantities = new LinkedHashMap<>(addedOutputs);
@@ -662,20 +680,20 @@ final class TameworkInteractEffects {
     }
 
     /** Takes up to {@code wanted} of {@code itemId} from the player's inventory; returns how many it took. */
-    private int takeEmptyContainers(Player player, String itemId, int wanted) {
+    private int takeEmptyContainers(Player player, String roleId, String itemId, int wanted) {
         if (itemId == null || itemId.isBlank()) {
             return 0;
         }
         int taken = 0;
-        while (taken < wanted && inventoryEffects.removeOutputCopies(player, itemId, 1) == 1) {
+        while (taken < wanted && inventoryEffects.removeOutputCopies(player, roleId, itemId, 1) == 1) {
             taken++;
         }
         return taken;
     }
 
-    private void rollbackConvertedOutputs(Player player, Map<String, Integer> addedOutputs) {
+    private void rollbackConvertedOutputs(Player player, String roleId, Map<String, Integer> addedOutputs) {
         for (Map.Entry<String, Integer> entry : addedOutputs.entrySet()) {
-            inventoryEffects.removeOutputCopies(player, entry.getKey(), entry.getValue());
+            inventoryEffects.removeOutputCopies(player, roleId, entry.getKey(), entry.getValue());
         }
     }
 

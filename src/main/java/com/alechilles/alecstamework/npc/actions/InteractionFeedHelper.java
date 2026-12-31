@@ -1,5 +1,7 @@
 package com.alechilles.alecstamework.npc.actions;
 
+import com.alechilles.alecstamework.api.internal.ItemChanges;
+import com.alechilles.alecstamework.api.itemchange.ItemChangeReason;
 import com.alechilles.alecstamework.config.assets.TwInteractionConfig.FeedInteraction;
 import com.alechilles.alecstamework.config.assets.TwInteractionConfig.FeedItem;
 import com.hypixel.hytale.server.core.entity.entities.Player;
@@ -45,8 +47,11 @@ final class InteractionFeedHelper {
         return baseHeal != null ? baseHeal : 0;
     }
 
-    // Removes a quantity of the held item from the player's hotbar.
-    boolean consumeHeldItem(Player player, int quantity) {
-        return InteractionItemConsumption.removeHeldItemQuantity(player, quantity);
+    // Removes a quantity of the held item from the player's hotbar, spent on an animal of this role.
+    boolean consumeHeldItem(Player player, int quantity, Role role) {
+        try (ItemChanges.Scope change = ItemChanges.starting(
+                ItemChangeReason.ANIMAL_CARE, role == null ? null : role.getRoleName())) {
+            return InteractionItemConsumption.removeHeldItemQuantity(player, quantity);
+        }
     }
 }

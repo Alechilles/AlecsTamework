@@ -12,6 +12,8 @@ import com.alechilles.alecstamework.companion.index.CompanionRecord;
 import com.alechilles.alecstamework.companion.index.LocationKind;
 import com.alechilles.alecstamework.companion.item.CaptureItemKeys;
 import com.alechilles.alecstamework.companion.network.PortableSync;
+import com.alechilles.alecstamework.api.internal.ItemChanges;
+import com.alechilles.alecstamework.api.itemchange.ItemChangeReason;
 import com.alechilles.alecstamework.config.TameworkMetadataKeys;
 import com.alechilles.alecstamework.items.coop.CapturedItemCoopAuthor;
 import com.alechilles.alecstamework.items.coop.CapturedItemCoopTarget;
@@ -241,7 +243,14 @@ public final class HytaleCapturedItemCoopInteractionService {
             short slot = (short) position.slot();
             ItemStack current = container.getItemStack(slot);
             if (artifacts.matches(current, source)) {
-                container.replaceItemStackInSlot(slot, current, emptied(current, emptyItemIdOverride));
+                ItemStack emptied = emptied(current, emptyItemIdOverride);
+                // Without an empty form the item is used up on the animal.
+                boolean usedUp = ItemStack.isEmpty(emptied);
+                try (ItemChanges.Scope change = ItemChanges.starting(
+                        usedUp ? ItemChangeReason.ANIMAL_CARE : ItemChangeReason.CAPTURE_ITEM,
+                        usedUp ? null : current.getItemId())) {
+                    container.replaceItemStackInSlot(slot, current, emptied);
+                }
             }
         }, null);
     }

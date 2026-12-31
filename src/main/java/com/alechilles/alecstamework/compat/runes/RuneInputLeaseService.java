@@ -1,5 +1,7 @@
 package com.alechilles.alecstamework.compat.runes;
 
+import com.alechilles.alecstamework.api.internal.ItemChanges;
+import com.alechilles.alecstamework.api.itemchange.ItemChangeReason;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.inventory.container.ItemContainer;
 import java.util.Objects;
@@ -89,7 +91,9 @@ final class RuneInputLeaseService {
         }
         filters.lock(slots, slot);
         ItemStack rune = new ItemStack(runeId(line));
-        if (slots.replaceItemStackInSlot(slot, current, rune).succeeded()) return true;
+        try (ItemChanges.Scope change = ItemChanges.starting(ItemChangeReason.TEMPORARY_SWAP, rune.getItemId())) {
+            if (slots.replaceItemStackInSlot(slot, current, rune).succeeded()) return true;
+        }
         filters.unlock(slots, slot);
         return false;
     }
@@ -100,7 +104,9 @@ final class RuneInputLeaseService {
         ItemStack current = slots.getItemStack(slot);
         ItemStack original = lease.original(line);
         if (isRune(current, line)) {
-            if (!slots.replaceItemStackInSlot(slot, current, original).succeeded()) return false;
+            try (ItemChanges.Scope change = ItemChanges.starting(ItemChangeReason.TEMPORARY_SWAP, current.getItemId())) {
+                if (!slots.replaceItemStackInSlot(slot, current, original).succeeded()) return false;
+            }
         } else if (!Objects.equals(current, original)) {
             filters.unlock(slots, slot);
             return false;
