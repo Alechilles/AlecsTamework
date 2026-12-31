@@ -8,11 +8,11 @@ draft: false
 
 Parent: [API Reference](/mod/alecs-tamework/api-reference) | [Public API](/mod/alecs-tamework/public-api)
 
-> **API `3.0.0`**
+> **API `4.0.0`**
 > This reference tracks the current `progression()` contract in `TameworkApi`.
 
-Capabilities: `PROGRESSION`, `PROGRESSION_MUTATIONS`, `COMPANION_LEVELING` (XP and level changes, unreleased),
-`COMPANION_ROLE_CHANGE` (role changes, unreleased)
+Capabilities: `PROGRESSION`, `PROGRESSION_MUTATIONS`, `COMPANION_LEVELING` (XP and level changes, since 6.3.0),
+`COMPANION_ROLE_CHANGE` (role changes, since 6.3.0)
 
 ## Entry Point
 `TameworkApi.progression() -> ProgressionApi`
@@ -32,8 +32,8 @@ Capabilities: `PROGRESSION`, `PROGRESSION_MUTATIONS`, `COMPANION_LEVELING` (XP a
 - `setStoredAttachments(profileId|npcUuid, attachmentSelections)`
 - `syncStoredAttachments(profileId|npcUuid)`
 - `awardXp(profileId|npcUuid, amount)` and `setLevel(profileId|npcUuid, level)`, see
-  [XP and level changes](#unreleased-xp-and-level-changes)
-- `changeRole(profileId|npcUuid, roleId)`, see [Role changes](#unreleased-role-changes)
+  [XP and level changes](#xp-and-level-changes)
+- `changeRole(profileId|npcUuid, roleId)`, see [Role changes](#role-changes)
 
 ## `ProgressionMutationResult`
 - `status`: `APPLIED`, `NOT_FOUND`, `NOT_LOADED`, `INVALID_ARGUMENT`, `UNSUPPORTED`, `ERROR`
@@ -58,15 +58,16 @@ Each subview is optional and only present when the target NPC has that system ac
   stored companions.
 - Use `profileId` when you need stable targeting across UUID remaps.
 - Treat `UNSUPPORTED` and `NOT_LOADED` as expected runtime states, not fatal errors.
-- With the unreleased timed-happiness correction, `applyHappinessDelta` changes
+- `applyHappinessDelta` changes
   underlying mood without removing active timed effects. Display limits can hide
   the change until an effect expires; ordinary environmental convergence still applies.
 - `setHappiness` explicitly rebases happiness and clears existing timed effects
   on reconciliation. Method signatures, capabilities, and mutation statuses are unchanged.
 
-## Unreleased: XP and level changes
+## XP and level changes
 
-Use these for quest rewards, XP potions, training and similar features. Check the `COMPANION_LEVELING` capability first.
+Added in Tamework 6.3.0. Use these for quest rewards, XP potions, training and similar features.
+Check the `COMPANION_LEVELING` capability first.
 
 - `CompletableFuture<CompanionLevelingResult> awardXp(String profileId | UUID npcUuid, double amount)`
 - `CompletableFuture<CompanionLevelingResult> setLevel(String profileId | UUID npcUuid, int level)`
@@ -108,9 +109,10 @@ api.progression().awardXp(profileId, 250.0).thenAccept(result -> {
 - **Capture items:** the level in a filled item's tooltip was written at capture, so it stays the old one until the
   companion comes out. The companion itself has the new level.
 
-## Unreleased: role changes
+## Role changes
 
-Use this for evolutions, curses, seasonal forms and similar features. Check the `COMPANION_ROLE_CHANGE` capability first.
+Added in Tamework 6.3.0. Use this for evolutions, curses, seasonal forms and similar features.
+Check the `COMPANION_ROLE_CHANGE` capability first.
 
 - `CompletableFuture<CompanionRoleChangeResult> changeRole(String profileId | UUID npcUuid, String roleId)`
 
@@ -156,7 +158,7 @@ What changes with the role:
 `changeRole` plays no effect of its own. For an animation or particles, start them first and call it when they end.
 A role can also change itself in its own NPC behavior with the game's `Role` action, which needs no API call.
 
-## Unreleased: happiness explanation
+## Happiness explanation
 
 `HappinessView.presentation()` exposes current/min/max/base/target values, active
 effects, inactive configured effects, and whether food effects are exclusive.

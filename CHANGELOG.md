@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 6.3.0 - Companion Evolution and XP API - 2026-12-30
 
 ### Added
 
