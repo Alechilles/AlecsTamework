@@ -89,7 +89,7 @@ final class CompanionPanelChrome {
 
     static boolean matchesState(LinkedNpcEntry entry, String state) {
         boolean missing = entry.dead() || entry.lost();
-        boolean stored = entry.captured() || entry.inCoop();
+        boolean stored = entry.captured() || entry.inCoop() || entry.stored();
         return switch (state) {
             case "Stored" -> stored && !missing;
             case "LostDead" -> missing;

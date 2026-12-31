@@ -37,6 +37,6 @@ class CommandCompanionRestorationServiceTest {
 
     private static CommandPersistenceView.ProfileSnapshot profile(LifecycleState state) {
         return new CommandPersistenceView.ProfileSnapshot(new ProfileId(UUID.randomUUID()), UUID.randomUUID(),
-                OWNER, "Tamed_Sheep", "Alec", null, Set.of(), state, 0L, 0L);
+                OWNER, "Tamed_Sheep", "Alec", null, Set.of(), state, 0L, 0L, false, null);
     }
 }

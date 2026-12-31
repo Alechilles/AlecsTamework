@@ -364,6 +364,8 @@ public class Tamework extends JavaPlugin {
     private CaptureItemFlows captureItemFlows;
     /** Roster summon and store; null unless the companion module is ready and generic persistence is active. */
     private RosterSummons companionRosterSummons;
+    /** Null until the companion index is ready. */
+    private com.alechilles.alecstamework.companion.flow.CompanionReservations companionReservations;
     private com.alechilles.alecstamework.companion.bonded.IndexBondedCompanionApi bondedCompanionApi;
     /** Summon aura, expiry warning and expiry fall protection of bonded companions; closed with the bonded API. */
     private com.alechilles.alecstamework.companion.bonded.BondedSummonEffects bondedSummonEffects;
@@ -802,6 +804,9 @@ public class Tamework extends JavaPlugin {
             // One store flow serves the bonded API, roster dismiss, summon expiry and owner logout.
             StoreFlow<Ref<EntityStore>> storeFlow = createStoreFlow(companionModule);
             bondedCompanionApi = createBondedCompanionApi(companionModule, restoreFlow, storeFlow, bondedFamilies);
+            companionReservations = new com.alechilles.alecstamework.companion.flow.CompanionReservations(
+                    companionModule.index(), companionModule.writer()::flushNow, storeFlow::storeReserved,
+                    network::refresh, System::currentTimeMillis);
             // A provisioned bonded companion counts against the built-in owned caps, like a captured
             // one. Remove this one call to count provisioned companions against family limits only.
             bondedCompanionApi.useBuiltInCaps(admissionGate::deny);
@@ -889,6 +894,7 @@ public class Tamework extends JavaPlugin {
                     new com.alechilles.alecstamework.companion.form.HytaleRoleBodies(apiModule.loaded()::get),
                     new com.alechilles.alecstamework.companion.form.HytaleRoleRules(),
                     admissionGate::admitRoleChange, bondedFamilies));
+            indexApi.useReservations(companionReservations);
             if (network != null) {
                 indexApi.usePortableCompanions(new PortableCompanionsFacade(network));
             }
@@ -1674,7 +1680,7 @@ public class Tamework extends JavaPlugin {
                     companionReleaseFlow,
                     companions
             );
-            root.addCompanionCommands(captureItemFlows, companions);
+            root.addCompanionCommands(captureItemFlows, companions, companionReservations);
             root.addPersistenceCommands(companionStartFresh);
             root.addBondedCommands(() -> bondedCompanionApi, () -> bondedCompanionRosterRegistry == null
                     ? null : bondedCompanionRosterRegistry.snapshot());
@@ -2356,6 +2362,7 @@ public class Tamework extends JavaPlugin {
         companionReleaseFlow = null;
         captureItemFlows = null;
         companionRosterSummons = null;
+        companionReservations = null;
         companionStartupAdmission = null;
         if (diagnosticRuntime != null) {
             diagnosticRuntime.close();

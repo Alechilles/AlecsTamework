@@ -251,6 +251,8 @@ final class BondedCompanionPanelFeaturePresentationSource {
             String world,
             long cooldown,
             boolean inventoryTrusted) {
+        if (profile.snapshotPresentationData().containsKey(BondedCompanionPresentationAttributes.RESERVED_BY))
+            return BondedCompanionActionBlockReason.RESERVED;
         if (profile.state() == BondedCompanionStateView.STORED && cooldown > 0L)
             return BondedCompanionActionBlockReason.COOLDOWN_ACTIVE;
         if (profile.state() == BondedCompanionStateView.STORED

@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.items;
 
+import com.alechilles.alecstamework.companion.flow.RestoreRules;
 import com.alechilles.alecstamework.access.CompanionAccess;
 import com.alechilles.alecstamework.api.access.AccessAction;
 import com.alechilles.alecstamework.companion.index.CompanionRecord;
@@ -116,11 +117,13 @@ final class CommandOwnedActionService {
     }
 
     /**
-     * Revive and Recover gate for an index record: also open for a captured or cooped companion.
+     * Revive and Recover gate for an index record: also open for a captured or cooped companion, and
+     * for a stored one that has no roster to summon it from.
      * Owner only: a revive spends the owner's resources.
      */
     static boolean allowsRecover(@Nullable UUID owner, @Nullable CompanionRecord companion) {
-        return mayAct(owner, companion, AccessAction.OWNER_ONLY) && stateAllows(state(companion), Gate.RECOVER);
+        return mayAct(owner, companion, AccessAction.OWNER_ONLY)
+                && (stateAllows(state(companion), Gate.RECOVER) || RestoreRules.recoverableFromStorage(companion));
     }
 
     /** Locate gate for an index record: also open for captured and cooped companions. */

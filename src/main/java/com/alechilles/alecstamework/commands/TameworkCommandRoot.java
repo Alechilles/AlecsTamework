@@ -1,6 +1,7 @@
 package com.alechilles.alecstamework.commands;
 
 import com.alechilles.alecstamework.companion.flow.ReleaseFlow;
+import com.alechilles.alecstamework.companion.flow.CompanionReservations;
 import com.alechilles.alecstamework.companion.item.CaptureItemFlows;
 import com.alechilles.alecstamework.companion.runtime.CompanionQueries;
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractCommandCollection;
@@ -39,11 +40,12 @@ public final class TameworkCommandRoot extends AbstractCommandCollection {
     }
 
     /**
-     * Adds {@code /tw companions forget|restore} (spec 8.14). Called once before registration;
-     * {@code flows} and {@code companions} are null when the companion index is not ready.
+     * Adds {@code /tw companions forget|restore|unreserve} (spec 8.14). Called once before registration;
+     * the arguments are null when the companion index is not ready.
      */
-    public void addCompanionCommands(@Nullable CaptureItemFlows flows, @Nullable CompanionQueries companions) {
-        addSubCommand(new TameworkCompanionsCommandGroup(flows, companions));
+    public void addCompanionCommands(@Nullable CaptureItemFlows flows, @Nullable CompanionQueries companions,
+                                     @Nullable CompanionReservations reservations) {
+        addSubCommand(new TameworkCompanionsCommandGroup(flows, companions, reservations));
     }
 
     /**

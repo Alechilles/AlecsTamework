@@ -83,6 +83,8 @@ public enum TameworkApiCapability {
     /** XP awards and level changes for companions, loaded or not. */
     COMPANION_LEVELING,
     /** Role changes for companions, loaded or not. */
-    COMPANION_ROLE_CHANGE
+    COMPANION_ROLE_CHANGE,
+    /** Mods can hold a stored companion so its owner cannot bring it out or abandon it. */
+    COMPANION_RESERVATION
 }
 

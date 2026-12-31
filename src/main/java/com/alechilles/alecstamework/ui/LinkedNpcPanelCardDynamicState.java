@@ -34,6 +34,8 @@ final class LinkedNpcPanelCardDynamicState {
                 && previous.captured() == current.captured()
                 && previous.inCoop() == current.inCoop()
                 && previous.lost() == current.lost()
+                && previous.stored() == current.stored()
+                && Objects.equals(previous.reservation(), current.reservation())
                 && previous.hasHome() == current.hasHome()
                 && sameRespawnActionVisibility(previous, current)
                 && Objects.equals(previous.deathCauseHint(), current.deathCauseHint())

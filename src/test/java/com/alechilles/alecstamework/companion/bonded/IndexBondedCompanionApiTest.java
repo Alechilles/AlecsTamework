@@ -24,6 +24,7 @@ import com.alechilles.alecstamework.companion.admission.CompanionAdmissionGate;
 import com.alechilles.alecstamework.companion.admission.ProviderAdmission;
 import com.alechilles.alecstamework.companion.flow.CaptureFlow;
 import com.alechilles.alecstamework.companion.flow.CompanionBodyLifecycle;
+import com.alechilles.alecstamework.companion.flow.CompanionReservations;
 import com.alechilles.alecstamework.companion.flow.CompanionTransitions;
 import com.alechilles.alecstamework.companion.flow.RestoreFlow;
 import com.alechilles.alecstamework.companion.flow.StoreFlow;
@@ -758,6 +759,30 @@ class IndexBondedCompanionApiTest {
         assertTrue(spawned.isEmpty());
         assertEquals(LocationKind.RELEASED, index.get(stored.profileId()).location().kind());
         assertEquals(0, liveCount());
+    }
+
+    @Test
+    void aCompanionReservedByAModCannotBeSummonedOrAbandonedAndSubscribersHearOfTheHold() {
+        CompanionRecord stored = stored();
+        List<BondedCompanionChangedEvent> events = new ArrayList<>();
+        api.subscribe(events::add);
+        CompanionReservations reservations = new CompanionReservations(index, who -> flush,
+                (id, reason, hold) -> CompletableFuture.completedFuture(StoreFlow.Result.NOT_LIVE),
+                id -> CompletableFuture.completedFuture(true), () -> now);
+
+        reservations.reserve(stored.profileId(), "fusion", null).join();
+
+        assertRefused(BondedCompanionResultCode.POLICY_DENIED, IndexBondedCompanionApi.RESERVED,
+                api.summon(action(stored)).join());
+        assertRefused(BondedCompanionResultCode.POLICY_DENIED, IndexBondedCompanionApi.RESERVED,
+                api.abandon(action(stored)).join());
+        assertFalse(api.list(owner, ROSTER).join().value().getFirst().summonAvailable());
+        assertTrue(spawned.isEmpty());
+
+        reservations.unreserve(stored.profileId(), "fusion").join();
+
+        assertEquals(List.of("updated", "updated"), events.stream().map(BondedCompanionChangedEvent::reason).toList());
+        assertEquals(BondedCompanionResultCode.SUCCESS, api.summon(action(stored)).join().code());
     }
 
     @Test

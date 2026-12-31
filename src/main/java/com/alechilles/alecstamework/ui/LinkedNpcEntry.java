@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.ui;
 
+import com.alechilles.alecstamework.api.CompanionReservation;
 import com.alechilles.alecstamework.api.ProgressionView;
 import com.alechilles.alecstamework.api.access.AccessAction;
 import com.alechilles.alecstamework.api.access.AccessLevel;
@@ -60,6 +61,29 @@ public final class LinkedNpcEntry {
     }
 
     public SharedAccess sharedAccess() { return sharedAccess; }
+
+    private boolean stored;
+    private CompanionReservation reservation;
+
+    /**
+     * In storage with no Summon of its own: a regular companion outside every command roster, which
+     * Recover brings back, or any companion a mod has reserved.
+     */
+    public boolean stored() { return stored; }
+
+    /** The mod's hold on a stored companion, or null when it is not reserved. */
+    public CompanionReservation reservation() { return reservation; }
+
+    /** Returns a copy shown as stored, and as reserved unless {@code hold} is null. */
+    public LinkedNpcEntry withStored(CompanionReservation hold) {
+        LinkedNpcEntry copy = new LinkedNpcEntry(this, ownedActions);
+        copy.stored = true;
+        copy.reservation = hold;
+        return copy;
+    }
+
+    /** Whether Recover can bring this row back: lost, or stored and not reserved. */
+    public boolean recoverable() { return lost || stored && reservation == null; }
 
     /**
      * False only on a shared row whose level does not cover {@code action}. Every other row keeps
@@ -1164,6 +1188,8 @@ public final class LinkedNpcEntry {
         this.companionKey = source.companionKey;
         this.selectionSupported = source.selectionSupported;
         this.sharedAccess = source.sharedAccess;
+        this.stored = source.stored;
+        this.reservation = source.reservation;
         this.groupId = source.groupId;
         this.groupName = source.groupName;
         this.groupColorHex = source.groupColorHex;
@@ -1300,6 +1326,8 @@ public final class LinkedNpcEntry {
                 && selectionSupported == other.selectionSupported
                 && nearby == other.nearby
                 && Objects.equals(sharedAccess, other.sharedAccess)
+                && stored == other.stored
+                && Objects.equals(reservation, other.reservation)
                 && Objects.equals(groupId, other.groupId)
                 && Objects.equals(groupName, other.groupName)
                 && Objects.equals(groupColorHex, other.groupColorHex)

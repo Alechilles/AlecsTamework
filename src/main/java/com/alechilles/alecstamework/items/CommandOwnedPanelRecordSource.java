@@ -162,8 +162,10 @@ final class CommandOwnedPanelRecordSource {
             SharedProfile sharedProfile = shared.get(profile.profileId());
             if (profile.ownerUuid() != null && (profile.ownerUuid().equals(ownerUuid) || sharedProfile != null)) {
                 UUID presentation = CommandRosterPanelRecordSource.presentationUuid(profile.profileId());
-                if (managed.contains(profile.profileId()) || profile.lifecycleState() == LifecycleState.ROSTER_STORED
-                        || profile.lifecycleState() == LifecycleState.PROVISIONED_DORMANT) {
+                // A stored companion with no roster keeps its generic row, whose Recover brings it back.
+                if (managed.contains(profile.profileId()) || !profile.recoverableFromStorage()
+                        && (profile.lifecycleState() == LifecycleState.ROSTER_STORED
+                        || profile.lifecycleState() == LifecycleState.PROVISIONED_DORMANT)) {
                     var feature = CommandPanelFeaturePresentation.readOnlyManaged();
                     features.put(presentation, feature);
                     if (currentAlias != null) features.put(currentAlias, feature);

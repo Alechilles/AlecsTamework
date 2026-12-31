@@ -190,7 +190,7 @@ final class CommandLinkedPanelEntryService {
             long deadRemaining = dead && profile != null ? remainingUntil(profile.restorationAvailableAtMs(), System.currentTimeMillis()) : 0L;
             if (dead && !TameworkRuntimeSettings.reviveSystemEnabled(
                     TwCompanionConfig.resolveEffectiveForRole(record.cachedRoleId).isDeadRespawnEnabled())) deadRemaining = -1L;
-            entries.add(new LinkedNpcEntry(record.npcUuid, displayName,
+            LinkedNpcEntry entry = new LinkedNpcEntry(record.npcUuid, displayName,
                     0, 0, care.happiness, care.maxHappiness, 0, null,
                     care.hunger, care.maxHunger, care.thirst, care.maxThirst,
                     loaded, record.homePosition != null, dead, captured, inCoop, lost, deadRemaining,
@@ -198,7 +198,8 @@ final class CommandLinkedPanelEntryService {
                     false, false, false, false, linkedIds.contains(record.npcUuid), record.active,
                     normalize(role), npcNameResolver.resolveRoleDisplayName(role, record.cachedNameKey),
                     groupId, groupName, groupColor, record.breedingEnabled,
-                    false, 0L, 0.0, false));
+                    false, 0L, 0.0, false);
+            entries.add(profile != null && profile.storedAside() ? entry.withStored(profile.reservation()) : entry);
         }
         return entries;
     }
@@ -476,7 +477,9 @@ final class CommandLinkedPanelEntryService {
                         ? BreedingTimeService.resolveCurrentGameSecondsPerRealSecond(store) : Double.NaN;
                 entry = saved.apply(entry, player.getPlayerRef() == null ? null : player.getPlayerRef().getLanguage(), gameRate);
             }
-            if (!entry.loaded() && !entry.dead() && !entry.lost()) {
+            if (canonicalProfile != null && canonicalProfile.storedAside()) {
+                entry = entry.withStored(canonicalProfile.reservation());
+            } else if (!entry.loaded() && !entry.dead() && !entry.lost()) {
                 entry = entry.withLocation(location(player, record, entry, saved,
                         world == null ? null : world.getName(), viewerX, viewerZ));
             }

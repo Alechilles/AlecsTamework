@@ -94,6 +94,10 @@ final class BondedCompanionCardStatePresentation {
 
     private static Status stored(BondedCompanionPanelPresentation row, @Nullable String language) {
         BondedCompanionStatusPresentation status = row.status();
+        if (row.reserved()) {
+            return Status.line(CompanionReservationText.text(language, row.attributes().get(
+                    BondedCompanionPresentationAttributes.RESERVED_REASON_KEY)), true);
+        }
         if (status.cooldownRemainingMs() > 0L) {
             return new Status(LocalizedText.format(language, PREFIX + "summonIn",
                     clock(status.cooldownRemainingMs(), language)), true, "", Timer.COOLDOWN,

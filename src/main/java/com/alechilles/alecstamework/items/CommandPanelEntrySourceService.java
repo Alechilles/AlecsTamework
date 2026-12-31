@@ -852,7 +852,7 @@ final class CommandPanelEntrySourceService {
         if (sort == CommandPanelPreferenceService.PanelSort.Default) {
             // A stable sort keeps the source order within each status.
             return base.thenComparingInt(entry -> entry.dead() ? 5 : entry.lost() ? 4
-                    : entry.captured() || entry.inCoop() ? 3 : entry.loaded() ? 0 : 1);
+                    : entry.captured() || entry.inCoop() || entry.stored() ? 3 : entry.loaded() ? 0 : 1);
         }
         if (sort == CommandPanelPreferenceService.PanelSort.Happiness) {
             return base.thenComparingDouble((LinkedNpcEntry value) ->

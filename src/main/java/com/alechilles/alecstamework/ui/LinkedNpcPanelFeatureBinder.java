@@ -131,7 +131,8 @@ final class LinkedNpcPanelFeatureBinder {
     }
 
     /**
-     * The bold line under the state caption: the revival status of a dead or lost member, else the
+     * The bold line under the state caption: the revival status of a dead or lost member, else a mod's
+     * reservation, else the
      * running summon time or summon cooldown. Empty when no timer is running; an untimed member
      * shows only its state.
      */
@@ -147,6 +148,9 @@ final class LinkedNpcPanelFeatureBinder {
                             "tamework.ui.linkedPanel.revive.unavailable"
                     )
                     : revivalStatus(row.revival(), language);
+        }
+        if (roster.reservation() != null) {
+            return CompanionReservationText.text(language, roster.reservation().reasonKey());
         }
         if (roster.remainingMs() != null) {
             return LocalizedText.format(

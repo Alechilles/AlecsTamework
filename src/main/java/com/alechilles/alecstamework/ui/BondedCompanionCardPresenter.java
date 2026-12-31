@@ -65,7 +65,8 @@ final class BondedCompanionCardPresenter {
         bindTalents(commands, entrySelector, progression, pendingUnlink, language);
         bindFlightToggle(commands, entrySelector, row, pendingUnlink, language);
         bindShoulderRide(commands, entrySelector, row, pendingUnlink, language);
-        bindUnlink(commands, entrySelector, pendingUnlink);
+        // A reserved companion cannot be abandoned.
+        bindUnlink(commands, entrySelector, pendingUnlink && !row.reserved(), !row.reserved());
         bindIconRow(commands, entrySelector, row);
         bindPrimaryAction(commands, entrySelector, row, pendingUnlink, language);
 
@@ -119,10 +120,11 @@ final class BondedCompanionCardPresenter {
     private static void bindUnlink(
             UICommandBuilder commands,
             String entrySelector,
-            boolean pendingUnlink
+            boolean pendingUnlink,
+            boolean offered
     ) {
         LinkedNpcPanelIconStyles.visible(commands, entrySelector + " #BondedUnlinkButton",
-                !pendingUnlink);
+                offered && !pendingUnlink);
         commands.set(entrySelector + " #BondedUnlinkConfirmButton.Visible",
                 pendingUnlink);
         commands.set(entrySelector + " #BondedUnlinkCancelButton.Visible", pendingUnlink);

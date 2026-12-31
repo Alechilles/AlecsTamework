@@ -1,6 +1,7 @@
 package com.alechilles.alecstamework.ui;
 
 import com.alechilles.alecstamework.api.CommandTimedSummoningState;
+import com.alechilles.alecstamework.api.CompanionReservation;
 import java.util.Objects;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -18,8 +19,20 @@ public record CommandRosterStatusPresentation(
         int activeCount,
         int activeLimit,
         @Nullable String blockingGroupId,
-        @Nullable String blockingReason
+        @Nullable String blockingReason,
+        @Nullable CompanionReservation reservation
 ) {
+    /** A row that no mod has reserved. */
+    public CommandRosterStatusPresentation(
+            @Nonnull String profileId, @Nonnull String commandFamilyId, @Nonnull CommandTimedSummoningState state,
+            long revision, @Nullable Long remainingMs, long configuredDurationMs, boolean unlimitedDuration,
+            long cooldownRemainingMs, int activeCount, int activeLimit, @Nullable String blockingGroupId,
+            @Nullable String blockingReason
+    ) {
+        this(profileId, commandFamilyId, state, revision, remainingMs, configuredDurationMs, unlimitedDuration,
+                cooldownRemainingMs, activeCount, activeLimit, blockingGroupId, blockingReason, null);
+    }
+
     public CommandRosterStatusPresentation {
         profileId = requireText(profileId, "profileId");
         commandFamilyId = requireText(commandFamilyId, "commandFamilyId");
@@ -52,6 +65,7 @@ public record CommandRosterStatusPresentation(
 
     public boolean summonEnabled() {
         return summonVisible()
+                && reservation == null
                 && cooldownRemainingMs == 0L
                 && !capBlocked();
     }

@@ -18,6 +18,11 @@ public final class BondedCompanionPresentationAttributes {
     public static final String ACTIVE_CAPACITY_LABEL =
             "bonded.activeCapacity.label";
 
+    /** The id of the mod that reserved the companion; absent when it is not reserved. */
+    public static final String RESERVED_BY = "bonded.reservation.namespace";
+    /** That mod's translation key for the reason; absent when it gave none. */
+    public static final String RESERVED_REASON_KEY = "bonded.reservation.reasonKey";
+
     private BondedCompanionPresentationAttributes() {
     }
 }

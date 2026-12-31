@@ -4,6 +4,7 @@ import com.alechilles.alecstamework.api.CommandTimedSummoningState;
 import com.alechilles.alecstamework.api.PaidCommandRevivalQuote;
 import com.alechilles.alecstamework.companion.admission.CompanionAdmission;
 import com.alechilles.alecstamework.companion.flow.RosterSummons;
+import com.alechilles.alecstamework.companion.flow.CompanionReservations;
 import com.alechilles.alecstamework.companion.index.CompanionRecord;
 import com.alechilles.alecstamework.companion.index.LocationKind;
 import com.alechilles.alecstamework.companion.population.group.PopulationGroupPolicy;
@@ -189,7 +190,8 @@ final class CommandPanelFeaturePresentationSource {
                 capacity.activeCount(),
                 capacity.activeLimit(),
                 capacity.blockingGroupId(),
-                capacity.blockingReason()
+                capacity.blockingReason(),
+                CompanionReservations.of(record)
         );
     }
 

@@ -2,6 +2,7 @@ package com.alechilles.alecstamework.companion.flow;
 
 import com.alechilles.alecstamework.companion.index.CompanionIndex;
 import com.alechilles.alecstamework.companion.index.CompanionRecord;
+import com.alechilles.alecstamework.companion.index.CompanionReservationEntry;
 import com.alechilles.alecstamework.companion.index.LocationKind;
 import com.alechilles.alecstamework.companion.live.LoadedBodies;
 import com.hypixel.hytale.component.Ref;
@@ -61,7 +62,7 @@ public final class ReleaseFlow {
             if (actingOwner != null && !actingOwner.equals(record.ownerUuid())) {
                 return new Outcome(Result.NOT_OWNER, null);
             }
-            if (!RELEASABLE.contains(record.location().kind())) {
+            if (!RELEASABLE.contains(record.location().kind()) || CompanionReservationEntry.isReserved(record)) {
                 return new Outcome(Result.NOT_RELEASABLE, null);
             }
             if (!index.update(profileId, record.revision(), CompanionTransitions.released(record)).applied()) {

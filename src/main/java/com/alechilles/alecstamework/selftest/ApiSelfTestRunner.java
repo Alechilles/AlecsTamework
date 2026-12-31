@@ -4,6 +4,8 @@ import com.alechilles.alecstamework.api.ClaimAccessDecisionView;
 import com.alechilles.alecstamework.api.CommandLinkView;
 import com.alechilles.alecstamework.api.CommandItemConfigView;
 import com.alechilles.alecstamework.api.CompanionLevelingResult;
+import com.alechilles.alecstamework.api.CompanionReservationResult;
+import com.alechilles.alecstamework.api.CompanionReservationStatus;
 import com.alechilles.alecstamework.api.commandui.CommandUiActionResult;
 import com.alechilles.alecstamework.api.commandui.CommandUiApi;
 import com.alechilles.alecstamework.api.commandui.CommandUiContributorAction;
@@ -188,7 +190,14 @@ public final class ApiSelfTestRunner {
         ArrayList<ApiSelfTestAssertion> assertions = new ArrayList<>();
         ApiSelfTestFixtureSet fixtureSet = requireFixtureSet(context, assertions, "profile");
         if (fixtureSet == null) {
-            return new ApiSelfTestSuiteResult("profile", assertions);
+            // Refused before any work is queued, so the result is ready and this world thread does not wait.
+        CompanionReservationResult badReserve = context.api().profiles().reserve("", "self-test", null).getNow(null);
+        assertions.add(check(
+                "reserve rejects a blank profile id",
+                badReserve != null && badReserve.status() == CompanionReservationStatus.INVALID_ARGUMENT,
+                String.valueOf(badReserve)
+        ));
+        return new ApiSelfTestSuiteResult("profile", assertions);
         }
         for (ApiSelfTestFixtureRecord fixture : fixtureSet.fixtures().values()) {
             UUID npcUuid = fixture.npcUuid();

@@ -60,7 +60,12 @@ class RestoreRulesTest {
                 CompanionLocation.item(), CompanionLocation.coop("w", 1, 2, 3, 0))) {
             assertEquals(Verdict.ALLOWED, RestoreRules.forRecord(at(l), Reason.RECOVER, 0), l.kind().name());
         }
-        assertEquals(Verdict.NOT_ALLOWED, RestoreRules.forRecord(at(CompanionLocation.stored(StoredReason.ROSTER)), Reason.RECOVER, 0));
+        // A stored companion comes back through its roster's Summon; one with no roster has only Recover.
+        CompanionRecord stored = at(CompanionLocation.stored(StoredReason.ROSTER));
+        assertEquals(Verdict.ALLOWED, RestoreRules.forRecord(stored, Reason.RECOVER, 0));
+        assertEquals(Verdict.NOT_ALLOWED,
+                RestoreRules.forRecord(stored.toBuilder().rosterId("dragons").build(), Reason.RECOVER, 0));
+        assertEquals(Verdict.NOT_ALLOWED, RestoreRules.forRecord(stored.toBuilder().bonded(true).build(), Reason.RECOVER, 0));
         assertEquals(Verdict.ALLOWED, RestoreRules.forRecord(at(CompanionLocation.item()), Reason.RELEASE, 0));
         assertEquals(Verdict.NOT_ALLOWED, RestoreRules.forRecord(at(CompanionLocation.live("w", 0, 0, 0)), Reason.RELEASE, 0));
         assertEquals(Verdict.ALLOWED, RestoreRules.forRecord(at(CompanionLocation.coop("w", 1, 2, 3, 0)), Reason.COOP_RELEASE, 0));

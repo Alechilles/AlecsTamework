@@ -31,6 +31,7 @@ import com.alechilles.alecstamework.companion.flow.StoreFlow;
 import com.alechilles.alecstamework.companion.index.CompanionIndex;
 import com.alechilles.alecstamework.companion.index.CompanionLocation;
 import com.alechilles.alecstamework.companion.index.CompanionRecord;
+import com.alechilles.alecstamework.companion.index.CompanionReservationEntry;
 import com.alechilles.alecstamework.companion.index.CompanionSummary;
 import com.alechilles.alecstamework.companion.index.ExtensionEntries;
 import com.alechilles.alecstamework.companion.index.ExtensionEntry;
@@ -102,6 +103,8 @@ public final class IndexBondedCompanionApi
     /** Origin key prefix of a companion an operator granted; the origin namespace is Tamework's own. */
     static final String ADMIN_GRANT_KEY_PREFIX = "admin-grant:";
     static final String POLICY_DENIED = "bonded-policy-denied";
+    /** Another mod holds the companion ({@code NpcProfilesApi.reserve}). */
+    static final String RESERVED = "bonded-companion-reserved";
     static final String PLACEMENT_REQUIRED = "bonded-placement-context-required";
     static final String PLACEMENT_UNAVAILABLE = "bonded-projection-placement-unavailable";
     static final String ALREADY_LIVE = "bonded-summon-already-live";
@@ -483,6 +486,9 @@ public final class IndexBondedCompanionApi
             if (!family.features().summon()) {
                 return done(failure(BondedCompanionResultCode.POLICY_DENIED, FEATURE_DISABLED));
             }
+            if (CompanionReservationEntry.isReserved(record)) {
+                return done(failure(BondedCompanionResultCode.POLICY_DENIED, RESERVED));
+            }
             if (clock.getAsLong() < record.summonCooldownUntilMs()) {
                 return done(failure(BondedCompanionResultCode.POLICY_DENIED, COOLDOWN_ACTIVE));
             }
@@ -574,6 +580,9 @@ public final class IndexBondedCompanionApi
                 }
                 if (record.generation() != request.expectedRevision()) {
                     return failure(BondedCompanionResultCode.REVISION_CONFLICT, PROFILE_REVISION_CONFLICT);
+                }
+                if (CompanionReservationEntry.isReserved(record)) {
+                    return failure(BondedCompanionResultCode.POLICY_DENIED, RESERVED);
                 }
                 if (!index.update(record.profileId(), record.revision(),
                         CompanionTransitions.released(record, CAUSE_ABANDONED)).applied()) {
@@ -1022,7 +1031,8 @@ public final class IndexBondedCompanionApi
                     && before.summonCooldownUntilMs() == after.summonCooldownUntilMs()
                     && before.reviveAvailableAtMs() == after.reviveAvailableAtMs()
                     && Objects.equals(before.displayName(), after.displayName())
-                    && before.roleId().equals(after.roleId())) {
+                    && before.roleId().equals(after.roleId())
+                    && Objects.equals(CompanionReservationEntry.of(before), CompanionReservationEntry.of(after))) {
                 return;
             }
             reason = "updated";
@@ -1087,6 +1097,7 @@ public final class IndexBondedCompanionApi
             case OWNED_LIMIT -> failure(BondedCompanionResultCode.POLICY_DENIED, OWNED_CAPACITY);
             case DEPLOYED_LIMIT -> failure(BondedCompanionResultCode.POLICY_DENIED, DEPLOYED_LIMIT);
             case GROUP_LIMIT -> failure(BondedCompanionResultCode.POLICY_DENIED, ACTIVE_CAPACITY);
+            case RESERVED -> failure(BondedCompanionResultCode.POLICY_DENIED, RESERVED);
             case COMMIT_FAILED, RESTORED -> failure(BondedCompanionResultCode.INTERNAL_FAILURE, OPERATION_FAILED);
             // An admission provider's refusal.
             default -> failure(BondedCompanionResultCode.POLICY_DENIED, POLICY_DENIED);

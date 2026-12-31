@@ -1,5 +1,7 @@
 package com.alechilles.alecstamework.commands;
 
+import com.alechilles.alecstamework.api.CompanionReservation;
+import com.alechilles.alecstamework.companion.flow.CompanionReservations;
 import com.alechilles.alecstamework.companion.flow.RestoreFlow;
 import com.alechilles.alecstamework.companion.index.CompanionRecord;
 import com.alechilles.alecstamework.companion.index.LocationKind;
@@ -27,8 +29,8 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 /**
- * Admin escape hatch for companions Tamework cannot reach (spec 8.14):
- * {@code /tw companions forget|restore <player> <companion> [confirm]}. Without {@code confirm}
+ * Admin escape hatch for companions Tamework cannot reach (spec 8.14) or a mod never gave back:
+ * {@code /tw companions forget|restore|unreserve <player> <companion> [confirm]}. Without {@code confirm}
  * the command only previews. The companion is a profile id or a display name of one of the
  * player's companions.
  */
@@ -37,12 +39,14 @@ public final class TameworkCompanionsCommandGroup extends AbstractCommandCollect
     private static final HytaleLogger LOGGER = HytaleLogger.forEnclosingClass();
     private static final double DEFAULT_SAFE_DISTANCE = 5D;
 
-    /** Both are null when the companion index is not ready; the commands then report that. */
-    public TameworkCompanionsCommandGroup(@Nullable CaptureItemFlows flows, @Nullable CompanionQueries companions) {
+    /** All are null when the companion index is not ready; the commands then report that. */
+    public TameworkCompanionsCommandGroup(@Nullable CaptureItemFlows flows, @Nullable CompanionQueries companions,
+                                          @Nullable CompanionReservations reservations) {
         super("companions", PREFIX + "description");
         requirePermission(TameworkCommandRoot.ROOT_PERMISSION);
         addSubCommand(new Forget(flows, companions));
         addSubCommand(new Restore(flows, companions));
+        addSubCommand(new Unreserve(reservations, companions));
     }
 
     /** The parsed {@code <player> <companion> [confirm]}; null owner when the player is unknown. */
@@ -223,6 +227,51 @@ public final class TameworkCompanionsCommandGroup extends AbstractCommandCollect
             TwCompanionConfig.EffectiveSettings settings = TwCompanionConfig.resolveEffectiveForRole(roleId);
             double configured = settings == null ? Double.NaN : settings.getRecallSafeSpawnDistance();
             return Double.isFinite(configured) && configured > 0D ? configured : DEFAULT_SAFE_DISTANCE;
+        }
+    }
+
+    /** Ends a mod's hold on a companion, for a mod that was removed or never let go. Works from the console. */
+    private static final class Unreserve extends AbstractTameworkServerCommand {
+        @Nullable private final CompanionReservations reservations;
+        @Nullable private final CompanionQueries companions;
+
+        Unreserve(@Nullable CompanionReservations reservations, @Nullable CompanionQueries companions) {
+            super("unreserve", PREFIX + "unreserve.description");
+            requirePermission(TameworkCommandRoot.ROOT_PERMISSION);
+            setAllowsExtraArguments(true);
+            this.reservations = reservations;
+            this.companions = companions;
+        }
+
+        @Override protected void executeServer(@Nonnull CommandContext context) {
+            Target target = parse(context, "unreserve");
+            if (target == null) { context.sendMessage(Message.translation(PREFIX + "unreserve.usage")); return; }
+            if (target.owner() == null) { context.sendMessage(Message.translation(PREFIX + "unknownPlayer")); return; }
+            if (reservations == null || companions == null) { context.sendMessage(Message.translation(PREFIX + "unavailable")); return; }
+            CompanionRecord record = find(companions, target, context);
+            if (record == null) return;
+            String name = name(record);
+            CompanionReservation held = CompanionReservations.of(record);
+            if (held == null) {
+                context.sendMessage(Message.translation(PREFIX + "unreserve.nothingToDo").param("name", name));
+                return;
+            }
+            if (!target.confirm()) {
+                context.sendMessage(Message.translation(PREFIX + "unreserve.preview").param("name", name)
+                        .param("owner", target.ownerArg()).param("id", record.profileId().toString())
+                        .param("mod", held.namespace()));
+                return;
+            }
+            reservations.unreserveAny(record.profileId()).thenAccept(result -> {
+                if (result.applied()) {
+                    LOGGER.at(Level.INFO).log("Admin ended the reservation of companion %s of %s held by %s",
+                            record.profileId(), target.owner(), held.namespace());
+                }
+                context.sendMessage(result.applied()
+                        ? Message.translation(PREFIX + "unreserve.done").param("name", name)
+                        : Message.translation(PREFIX + "unreserve.failed").param("name", name)
+                                .param("result", result.status().name()));
+            });
         }
     }
 }

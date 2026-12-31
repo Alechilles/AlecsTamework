@@ -1,5 +1,8 @@
 package com.alechilles.alecstamework.items;
 
+import com.alechilles.alecstamework.api.CompanionReservation;
+import com.alechilles.alecstamework.companion.flow.CompanionReservations;
+import com.alechilles.alecstamework.companion.flow.RestoreRules;
 import com.alechilles.alecstamework.companion.index.CompanionLocation;
 import com.alechilles.alecstamework.companion.index.CompanionRecord;
 import com.alechilles.alecstamework.companion.index.LocationKind;
@@ -185,7 +188,8 @@ final class CommandPersistenceView {
         }
         return new ProfileSnapshot(new ProfileId(record.profileId()), record.currentNpcUuid(), record.ownerUuid(),
                 record.roleId(), record.displayName(), record.summary().customName(), tools,
-                lifecycleState(record.location()), record.reviveAvailableAtMs(), record.diedAtMs());
+                lifecycleState(record.location()), record.reviveAvailableAtMs(), record.diedAtMs(),
+                RestoreRules.recoverableFromStorage(record), CompanionReservations.of(record));
     }
 
     @Nonnull
@@ -226,7 +230,9 @@ final class CommandPersistenceView {
             @Nonnull Set<UUID> toolIds,
             @Nonnull LifecycleState lifecycleState,
             long restorationAvailableAtMs,
-            long diedAtMs
+            long diedAtMs,
+            boolean storedWithoutRoster,
+            @Nullable CompanionReservation reservation
     ) {
         ProfileSnapshot {
             Objects.requireNonNull(profileId, "Profile ID is required");
@@ -250,6 +256,16 @@ final class CommandPersistenceView {
 
         boolean lost() {
             return lifecycleState == LifecycleState.LOST;
+        }
+
+        /** Stored where no Summon reaches it, so generic rows show it as stored: no roster, or reserved. */
+        boolean storedAside() {
+            return storedWithoutRoster || reservation != null;
+        }
+
+        /** Whether Recover brings it back from storage. A reserved one is refused by the flow. */
+        boolean recoverableFromStorage() {
+            return storedWithoutRoster && reservation == null;
         }
 
         boolean dormant() {

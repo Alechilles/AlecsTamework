@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.ui;
 
+import com.alechilles.alecstamework.api.BondedCompanionPresentationAttributes;
 import com.alechilles.alecstamework.api.BondedCompanionReviveQuote;
 import java.util.Map;
 import java.util.Objects;
@@ -33,6 +34,11 @@ public record BondedCompanionPanelPresentation(
         extensions = Map.copyOf(Objects.requireNonNull(extensions, "extensions"));
         status = Objects.requireNonNull(status, "status");
         if (revision < 0L) throw new IllegalArgumentException("revision cannot be negative");
+    }
+
+    /** Whether a mod holds this companion: it cannot be summoned or abandoned. */
+    public boolean reserved() {
+        return attributes.containsKey(BondedCompanionPresentationAttributes.RESERVED_BY);
     }
 
     private static String required(String value, String field) {

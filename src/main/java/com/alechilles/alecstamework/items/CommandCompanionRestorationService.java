@@ -250,6 +250,7 @@ final class CommandCompanionRestorationService {
             case NO_SNAPSHOT -> RestoreFlow.Result.NO_SNAPSHOT;
             case COOLDOWN -> RestoreFlow.Result.COOLDOWN;
             case STALE -> RestoreFlow.Result.STALE;
+            case RESERVED -> RestoreFlow.Result.RESERVED;
             case ALLOWED -> RestoreFlow.Result.RESTORED;
         };
     }
@@ -284,7 +285,7 @@ final class CommandCompanionRestorationService {
         }
         // A captured or cooped companion is recovered from its snapshot when its item or coop is out
         // of reach (spec 8.14); the generation bump makes the old item or slot entry stale.
-        if (profile.lost() || profile.captured() || profile.inCoop()
+        if (profile.lost() || profile.captured() || profile.inCoop() || profile.storedWithoutRoster()
                 || profile.lifecycleState() == LifecycleState.ACTIVE && !bodyLoaded) {
             return Decision.RECOVER;
         }

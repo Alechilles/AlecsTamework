@@ -2,6 +2,7 @@ package com.alechilles.alecstamework.companion.flow;
 
 import com.alechilles.alecstamework.companion.index.CompanionIndex;
 import com.alechilles.alecstamework.companion.index.CompanionRecord;
+import com.alechilles.alecstamework.companion.index.CompanionReservationEntry;
 import com.alechilles.alecstamework.companion.index.CompanionSummary;
 import com.alechilles.alecstamework.companion.index.LocationKind;
 import com.alechilles.alecstamework.companion.index.StoredReason;
@@ -62,6 +63,17 @@ public final class StoreFlow<R> {
         }
     }
 
+    /** A mod's reservation, written in the store's commit and undone with it. */
+    public record Hold(@Nonnull String namespace, @Nullable String reasonKey, long reservedAtMs) {
+        public Hold {
+            Objects.requireNonNull(namespace, "namespace");
+        }
+    }
+
+    /** What one store writes on the record besides the body's own state. */
+    private record Terms(@Nonnull StoredReason reason, long cooldownUntilMs, @Nullable Hold hold) {
+    }
+
     private final CompanionIndex index;
     private final LoadedBodies<R> loaded;
     private final BodyCapture<R> capture;
@@ -114,16 +126,32 @@ public final class StoreFlow<R> {
      */
     @Nonnull
     public CompletableFuture<Result> store(@Nonnull UUID profileId, @Nonnull StoredReason reason, long cooldownUntilMs) {
+        return store(index.get(profileId), new Terms(reason, cooldownUntilMs, null));
+    }
+
+    /**
+     * As {@link #store}, and reserves the companion in the same commit, so it is never stored without
+     * the hold. Its summon cooldown stays as it is. An undone store leaves it out and not reserved.
+     */
+    @Nonnull
+    public CompletableFuture<Result> storeReserved(@Nonnull UUID profileId, @Nonnull StoredReason reason,
+                                                   @Nonnull Hold hold) {
         CompanionRecord before = index.get(profileId);
+        return store(before, new Terms(reason, before == null ? 0L : before.summonCooldownUntilMs(),
+                Objects.requireNonNull(hold, "hold")));
+    }
+
+    private CompletableFuture<Result> store(@Nullable CompanionRecord before, Terms terms) {
         if (before == null) {
             return CompletableFuture.completedFuture(Result.NOT_FOUND);
         }
         if (before.location().kind() != LocationKind.LIVE) {
             return CompletableFuture.completedFuture(Result.NOT_LIVE);
         }
+        UUID profileId = before.profileId();
         R body = loaded.get(profileId);
         if (body == null) {
-            return storeUnloaded(before, reason, cooldownUntilMs);
+            return storeUnloaded(before, terms);
         }
         CompletableFuture<CapturedBody> captured;
         try {
@@ -137,23 +165,22 @@ public final class StoreFlow<R> {
                         .log("Could not snapshot companion %s for storage; it stays live", profileId);
                 return CompletableFuture.completedFuture(Result.COMMIT_FAILED);
             }
-            return snapshot == null ? storeUnloaded(before, reason, cooldownUntilMs)
-                    : commit(before, body, snapshot, reason, cooldownUntilMs);
+            return snapshot == null ? storeUnloaded(before, terms) : commit(before, body, snapshot, terms);
         }).thenCompose(Function.identity());
     }
 
     /** The body is not loaded (or vanished): the stored snapshot stands. It must be usable for a later recall. */
-    private CompletableFuture<Result> storeUnloaded(CompanionRecord before, StoredReason reason, long cooldownUntilMs) {
+    private CompletableFuture<Result> storeUnloaded(CompanionRecord before, Terms terms) {
         return storedSnapshot.apply(before.profileId()).handle((snapshot, error) -> error == null ? snapshot : null)
                 .thenCompose(snapshot -> RestoreRules.forSnapshot(before, snapshot, RestoreRules.Reason.RECALL)
                         == RestoreRules.Verdict.ALLOWED
-                        ? commit(before, null, null, reason, cooldownUntilMs)
+                        ? commit(before, null, null, terms)
                         : CompletableFuture.completedFuture(Result.NO_SNAPSHOT));
     }
 
     /** {@code body} and {@code fresh} are both null on the unloaded path, which commits only while no body is registered. */
     private CompletableFuture<Result> commit(CompanionRecord before, @Nullable R body, @Nullable CapturedBody fresh,
-                                             StoredReason reason, long cooldownUntilMs) {
+                                             Terms terms) {
         UUID profileId = before.profileId();
         if (fresh != null && RestoreRules.forSnapshot(before,
                 new SnapshotEnvelope(profileId, CompanionSnapshots.FORMAT, before.generation(), fresh.snapshotData()),
@@ -166,8 +193,21 @@ public final class StoreFlow<R> {
         // The body is the authority for its name: a rename the record has not seen is stored with it.
         String name = fresh == null || fresh.displayName() == null || fresh.displayName().isBlank()
                 ? null : fresh.displayName();
-        UnaryOperator<CompanionRecord.Builder> stored =
-                CompanionTransitions.stored(before, reason, summary, snapshotAtMs, cooldownUntilMs);
+        UnaryOperator<CompanionRecord.Builder> transition = CompanionTransitions.stored(
+                before, terms.reason(), summary, snapshotAtMs, terms.cooldownUntilMs());
+        UnaryOperator<CompanionRecord.Builder> stored = b -> {
+            transition.apply(b);
+            if (name != null) {
+                b.displayName(name);
+            }
+            Hold hold = terms.hold();
+            if (hold != null) {
+                b.extension(CompanionReservationEntry.KEY, new CompanionReservationEntry(hold.namespace(),
+                        hold.reasonKey(), hold.reservedAtMs(), before.generation() + 1)
+                        .toEntry(before.extensions().get(CompanionReservationEntry.KEY)));
+            }
+            return b;
+        };
         // The revision check makes a change made while the snapshot was taken or read win. Without a
         // fresh capture, a body that registered meanwhile is not covered by the stored snapshot.
         // A fresh snapshot is queued under the index lock with the commit, so no flush can write the
@@ -177,8 +217,7 @@ public final class StoreFlow<R> {
             if (fresh == null && loaded.get(profileId) != null) {
                 return null;
             }
-            CompanionIndex.Mutation m = index.update(profileId, before.revision(),
-                    name == null ? stored : b -> stored.apply(b).displayName(name));
+            CompanionIndex.Mutation m = index.update(profileId, before.revision(), stored);
             if (!m.applied()) {
                 return null;
             }
@@ -236,7 +275,8 @@ public final class StoreFlow<R> {
     private boolean revertCommit(CompanionRecord before, Commit commit, @Nullable R body, @Nullable CapturedBody fresh) {
         UUID profileId = before.profileId();
         return index.atomically(() -> {
-            if (!RestoreFlow.revertHolder(index, commit.after(), before)) {
+            // The hold belongs to this commit; every other extension entry keeps its newest value.
+            if (!RestoreFlow.revertHolder(index, commit.after(), before, CompanionReservationEntry.KEY)) {
                 return false;
             }
             if (commit.unregistered()) {

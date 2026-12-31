@@ -1,6 +1,7 @@
 package com.alechilles.alecstamework.companion.flow;
 
 import com.alechilles.alecstamework.companion.index.CompanionRecord;
+import com.alechilles.alecstamework.companion.index.CompanionReservationEntry;
 import com.alechilles.alecstamework.companion.index.LocationKind;
 import com.alechilles.alecstamework.companion.index.StoredReason;
 import com.alechilles.alecstamework.companion.live.CompanionSnapshots;
@@ -18,7 +19,7 @@ import javax.annotation.Nullable;
 public final class RestoreRules {
     public enum Reason { RECALL, RECOVER, REVIVE, RELEASE, SUMMON, COOP_RELEASE }
 
-    public enum Verdict { ALLOWED, NOT_FOUND, NOT_ALLOWED, NO_SNAPSHOT, COOLDOWN, STALE }
+    public enum Verdict { ALLOWED, NOT_FOUND, NOT_ALLOWED, NO_SNAPSHOT, COOLDOWN, STALE, RESERVED }
 
     private static final CoopResidentStateSnapshotCodec IMPORTED_STATE_CODEC = new CoopResidentStateSnapshotCodec();
 
@@ -33,9 +34,12 @@ public final class RestoreRules {
     /**
      * Whether the record's location allows this restore. {@code expectedGeneration} is the
      * generation an item or slot entry carries; -1 accepts any. RECALL needs LIVE; RECOVER needs
-     * LOST, LIVE (no visible body), ITEM (the item may be gone) or COOP; REVIVE needs DEAD past
+     * LOST, LIVE (no visible body), ITEM (the item may be gone), COOP, or {@link #recoverableFromStorage}
+     * storage; REVIVE needs DEAD past
      * its wall-clock cooldown; RELEASE needs ITEM; SUMMON needs STORED for ROSTER, TIMED or BONDED,
      * or PROVISIONED on a bonded record, past {@code summonCooldownUntilMs}; COOP_RELEASE needs COOP.
+     *
+     * <p>A reserved companion is RESERVED for every reason that could otherwise bring it out.</p>
      *
      * <p>A holder with a higher generation than the record is newer than this server's copy (it moved
      * on on another server of a network, or the store was restored from a backup): NOT_FOUND, so it
@@ -51,7 +55,7 @@ public final class RestoreRules {
         Verdict verdict = switch (reason) {
             case RECALL -> kind == LocationKind.LIVE ? Verdict.ALLOWED : Verdict.NOT_ALLOWED;
             case RECOVER -> kind == LocationKind.LOST || kind == LocationKind.LIVE || kind == LocationKind.ITEM
-                    || kind == LocationKind.COOP ? Verdict.ALLOWED : Verdict.NOT_ALLOWED;
+                    || kind == LocationKind.COOP || recoverableFromStorage(record) ? Verdict.ALLOWED : Verdict.NOT_ALLOWED;
             case REVIVE -> kind != LocationKind.DEAD ? Verdict.NOT_ALLOWED
                     : nowMs < record.reviveAvailableAtMs() ? Verdict.COOLDOWN : Verdict.ALLOWED;
             case RELEASE -> kind == LocationKind.ITEM ? Verdict.ALLOWED : Verdict.NOT_ALLOWED;
@@ -62,7 +66,16 @@ public final class RestoreRules {
         if (verdict == Verdict.ALLOWED && expectedGeneration >= 0 && record.generation() != expectedGeneration) {
             return Verdict.STALE;
         }
-        return verdict;
+        return verdict != Verdict.NOT_ALLOWED && CompanionReservationEntry.isReserved(record)
+                ? Verdict.RESERVED : verdict;
+    }
+
+    /**
+     * Whether Recover brings this stored companion back: a regular one that belongs to no command
+     * roster, which has no Summon. A mod's reservation can leave one stored.
+     */
+    public static boolean recoverableFromStorage(@Nonnull CompanionRecord record) {
+        return record.location().kind() == LocationKind.STORED && !record.bonded() && record.rosterId() == null;
     }
 
     private static boolean summonable(CompanionRecord record) {

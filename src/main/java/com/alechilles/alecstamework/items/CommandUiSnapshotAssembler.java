@@ -307,6 +307,7 @@ final class CommandUiSnapshotAssembler {
         if (entry.captured()) return "CAPTURED";
         if (entry.inCoop()) return "IN_COOP";
         if (entry.lost()) return "LOST";
+        if (entry.stored()) return "STORED";
         if (!entry.loaded()) return "UNLOADED";
         return entry.active() ? "ACTIVE" : "INACTIVE";
     }

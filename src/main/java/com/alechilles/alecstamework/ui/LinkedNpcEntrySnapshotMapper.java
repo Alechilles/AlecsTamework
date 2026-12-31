@@ -110,6 +110,9 @@ final class LinkedNpcEntrySnapshotMapper {
             if (entry.recoveryHeld()) {
                 snapshot = snapshot.withRecoveryHold(entry.recoveryIncidentId());
             }
+            if (entry.stored()) {
+                snapshot = snapshot.withStored(entry.reservation());
+            }
             if (entry.ownedActions()) {
                 snapshot = snapshot.withOwnedActions();
             }

@@ -44,6 +44,18 @@ class CommandOwnedActionServiceTest {
         assertTrue(CommandOwnedActionService.allowsRecover(owner, companion(owner, CompanionLocation.lost(null))));
     }
 
+    /** A stored companion with no roster has no Summon, so without Recover its owner could never get it back. */
+    @Test void recoverReachesAStoredCompanionOnlyWhenNoRosterCanSummonIt() {
+        UUID owner = UUID.randomUUID();
+        var stored = companion(owner, CompanionLocation.stored(StoredReason.ROSTER));
+        assertTrue(CommandOwnedActionService.allowsRecover(owner, stored));
+        assertFalse(CommandOwnedActionService.allowsRecover(UUID.randomUUID(), stored));
+        assertFalse(CommandOwnedActionService.allows(owner, stored));
+        assertFalse(CommandOwnedActionService.allowsRecover(owner, stored.toBuilder().rosterId("dragons").build()));
+        assertEquals(CommandCompanionRestorationService.Decision.RECOVER, CommandCompanionRestorationService.decide(
+                CommandPersistenceView.from(stored), owner, false, true));
+    }
+
     /** A crafted generic-item action must not reach a command-family roster member; bonded records keep their gate. */
     @Test void indexRosterMembersAreNotActionableFromGenericItems() {
         UUID owner = UUID.randomUUID();

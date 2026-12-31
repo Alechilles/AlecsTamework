@@ -5,6 +5,9 @@ import com.alechilles.alecstamework.api.CommandItemConfigView;
 import com.alechilles.alecstamework.api.CommandLinkView;
 import com.alechilles.alecstamework.api.CommandLinksApi;
 import com.alechilles.alecstamework.api.CompanionLevelingResult;
+import com.alechilles.alecstamework.api.CompanionReservation;
+import com.alechilles.alecstamework.api.CompanionReservationResult;
+import com.alechilles.alecstamework.api.CompanionReservationStatus;
 import com.alechilles.alecstamework.api.CompanionRoleChangeResult;
 import com.alechilles.alecstamework.api.CompanionRoleChangeStatus;
 import com.alechilles.alecstamework.api.commandhud.CommandHudApi;
@@ -51,6 +54,7 @@ import com.alechilles.alecstamework.config.assets.TwBreedingConfig;
 import com.alechilles.alecstamework.config.assets.TwCommandItemConfig;
 import com.alechilles.alecstamework.config.assets.TwCompanionConfig;
 import com.alechilles.alecstamework.companion.form.CompanionRoleUpdates;
+import com.alechilles.alecstamework.companion.flow.CompanionReservations;
 import com.alechilles.alecstamework.companion.leveling.CompanionLevelingUpdates;
 import com.alechilles.alecstamework.companion.runtime.CompanionQueries;
 import com.alechilles.alecstamework.config.assets.TwGlobalConfig;
@@ -397,6 +401,56 @@ public final class TameworkApiImpl
         roleUpdates = Objects.requireNonNull(updates, "updates");
         synchronized (capabilities) {
             capabilities.add(TameworkApiCapability.COMPANION_ROLE_CHANGE);
+        }
+    }
+    @Nullable private volatile CompanionReservations reservations;
+
+    /** Sets what reserves companions; with it, {@code COMPANION_RESERVATION} is advertised. */
+    void useReservations(@Nonnull CompanionReservations reservations) {
+        this.reservations = Objects.requireNonNull(reservations, "reservations");
+        synchronized (capabilities) {
+            capabilities.add(TameworkApiCapability.COMPANION_RESERVATION);
+        }
+    }
+
+    @Override
+    @Nonnull
+    public CompletableFuture<CompanionReservationResult> reserve(String profileId, String namespace,
+                                                                 @Nullable String reasonKey) {
+        CompanionReservations current = reservations;
+        return current == null ? NpcProfilesApi.super.reserve(profileId, namespace, reasonKey)
+                : changeReservation(profileId, id -> current.reserve(id, namespace, reasonKey));
+    }
+
+    @Override
+    @Nonnull
+    public CompletableFuture<CompanionReservationResult> unreserve(String profileId, String namespace) {
+        CompanionReservations current = reservations;
+        return current == null ? NpcProfilesApi.super.unreserve(profileId, namespace)
+                : changeReservation(profileId, id -> current.unreserve(id, namespace));
+    }
+
+    @Override
+    @Nonnull
+    public Optional<CompanionReservation> reservation(String profileId) {
+        CompanionReservations current = reservations;
+        UUID id = profileUuid(profileId);
+        return current == null || id == null ? Optional.empty() : Optional.ofNullable(current.reservation(id));
+    }
+
+    private static CompletableFuture<CompanionReservationResult> changeReservation(
+            @Nullable String profileId, Function<UUID, CompletableFuture<CompanionReservationResult>> change) {
+        UUID id = profileUuid(profileId);
+        return id != null ? change.apply(id) : CompletableFuture.completedFuture(new CompanionReservationResult(
+                CompanionReservationStatus.INVALID_ARGUMENT, "Profile id is not valid.", null));
+    }
+
+    @Nullable
+    private static UUID profileUuid(@Nullable String profileId) {
+        try {
+            return UUID.fromString(profileId == null ? "" : profileId.trim());
+        } catch (IllegalArgumentException malformed) {
+            return null;
         }
     }
     private final EnumSet<TameworkApiCapability> capabilities = EnumSet.of(

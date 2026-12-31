@@ -55,7 +55,9 @@ public final class RestoreFlow<R> {
     public enum Result { RESTORED, NOT_FOUND, NOT_ALLOWED, COOLDOWN, NO_SNAPSHOT, CONFLICT, COMMIT_FAILED, SPAWN_FAILED,
         STALE, OWNED_LIMIT, GROUP_LIMIT, PROVIDER_DENIED, PROVIDER_UNAVAILABLE, DEPLOYED_LIMIT,
         /** The server does not let companions come out in the destination world ({@code DeployPlaces}). */
-        DEPLOY_BLOCKED }
+        DEPLOY_BLOCKED,
+        /** A mod holds the companion ({@code CompanionReservations}). */
+        RESERVED }
 
     /**
      * A restore's result with the translation key of a population refusal (a cap, a provider's
@@ -397,10 +399,22 @@ public final class RestoreFlow<R> {
      */
     static boolean revertHolder(@Nonnull CompanionIndex index, @Nonnull CompanionRecord committed,
                                 @Nonnull CompanionRecord before) {
+        return revertHolder(index, committed, before, null);
+    }
+
+    /** As above, and puts the entry {@code ownExtensionKey}, which the flow wrote itself, back as it was before. */
+    static boolean revertHolder(@Nonnull CompanionIndex index, @Nonnull CompanionRecord committed,
+                                @Nonnull CompanionRecord before, @Nullable String ownExtensionKey) {
         return index.atomically(() -> {
             CompanionRecord now = index.get(committed.profileId());
-            return sameHolder(committed, now) && index.revert(committed.profileId(), now.revision(),
-                    before.toBuilder().extensions(now.extensions()).build()).applied();
+            if (!sameHolder(committed, now)) {
+                return false;
+            }
+            CompanionRecord.Builder reverted = before.toBuilder().extensions(now.extensions());
+            if (ownExtensionKey != null) {
+                reverted.extension(ownExtensionKey, before.extensions().get(ownExtensionKey));
+            }
+            return index.revert(committed.profileId(), now.revision(), reverted.build()).applied();
         });
     }
 
@@ -457,6 +471,7 @@ public final class RestoreFlow<R> {
             case NO_SNAPSHOT -> Result.NO_SNAPSHOT;
             case COOLDOWN -> Result.COOLDOWN;
             case STALE -> Result.STALE;
+            case RESERVED -> Result.RESERVED;
             case ALLOWED -> Result.RESTORED;
         };
     }

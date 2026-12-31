@@ -930,7 +930,7 @@ final class CommandSelectionPageService {
         if (linked && !entry.ownedActions()) addGenericRow(catalog, rowId, "UNLINK", actionLabel(context, "unlink"),
                 npcId, null, npc.unlink(), context.genericAuthority(),
                 false);
-        if (!managed && ownerOnly && !entry.captured() && !entry.inCoop()) {
+        if (!managed && ownerOnly && !entry.captured() && !entry.inCoop() && !entry.stored()) {
             addGenericRow(catalog, rowId, "RELEASE", actionLabel(context, "release"), npcId, null,
                     npc.release(), context.genericAuthority(), true);
         }
@@ -947,17 +947,17 @@ final class CommandSelectionPageService {
                     actionLabel(context, entry.breedingEnabled() ? "disableBreeding" : "enableBreeding"),
                     npcId, null, npc.toggleBreeding(), context.genericAuthority(), false);
         }
-        boolean revive = genericLinkedOrOwned && ownerOnly && (entry.dead() || entry.lost())
+        boolean revive = genericLinkedOrOwned && ownerOnly && (entry.dead() || entry.recoverable())
                 && entry.deadRespawnRemainingMs() == 0L
                 && (feature == null || !feature.managesPaidRevival() || feature.ordinaryPaidRevival());
         if (revive) addGenericRow(catalog, rowId, "RESPAWN", actionLabel(context, "revive"),
                 npcId, null, npc.respawn(), context.genericAuthority(), false);
-        if (genericLinkedOrOwned && mayCommand && !entry.dead() && !entry.lost()) {
+        if (genericLinkedOrOwned && mayCommand && !entry.dead() && !entry.lost() && !entry.stored()) {
             addGenericRow(catalog, rowId, "LOCATE", actionLabel(context, "locate"), npcId, null,
                     npc.locate(), context.genericAuthority(), false);
         }
         if (genericLinkedOrOwned && mayCommand && context.recallTeleportingEnabled() && !entry.dead()
-                && !entry.captured() && !entry.inCoop() && !entry.lost()) {
+                && !entry.captured() && !entry.inCoop() && !entry.lost() && !entry.stored()) {
             addGenericRow(catalog, rowId, "RECALL", actionLabel(context, "recall"), npcId, null,
                     npc.recall(), context.genericAuthority(), false);
         }
@@ -967,7 +967,7 @@ final class CommandSelectionPageService {
                     npc.setHome(), context.genericAuthority(), false);
         }
         if (genericLinkedOrOwned && mayCommand && entry.hasHome() && !entry.dead() && !entry.captured()
-                && !entry.inCoop() && !entry.lost()) {
+                && !entry.inCoop() && !entry.lost() && !entry.stored()) {
             addGenericRow(catalog, rowId, "RETURN_HOME", actionLabel(context, "returnHome"),
                     npcId, null, npc.returnHome(), context.genericAuthority(), false);
         }
@@ -1057,8 +1057,10 @@ final class CommandSelectionPageService {
                         default -> actionLabel(context, "revive");
                     }, "REVIVE".equals(kind));
         }
-        addBondedRow(catalog, context, rowId, feature, "ABANDON",
-                actionLabel(context, "abandon"), true);
+        if (!bonded.reserved()) {
+            addBondedRow(catalog, context, rowId, feature, "ABANDON",
+                    actionLabel(context, "abandon"), true);
+        }
         if (BondedCompanionFlightToggleActionService
                 .isFlightToggleAvailable(feature.bonded())) {
             addFeatureRow(catalog, rowId, "TOGGLE_FLIGHT", actionLabel(context, "toggleFlight"),

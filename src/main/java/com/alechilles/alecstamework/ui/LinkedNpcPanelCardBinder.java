@@ -231,11 +231,11 @@ final class LinkedNpcPanelCardBinder {
                         || !location.coordinates().isBlank());
         // Revive and Recover restore the companion for its owner, at the owner's cost.
         boolean showReviveAction = !paidRevivalManaged && genericLinkedOrOwned && ownerOnly
-                && (entry.dead() || entry.lost())
+                && (entry.dead() || entry.recoverable())
                 && entry.deadRespawnRemainingMs() == 0L
                 && !pendingUnlink;
         boolean showLocate = !showInlineLocation && genericLinkedOrOwned && mayCommand
-                && !entry.dead() && !entry.lost() && !pendingUnlink;
+                && !entry.dead() && !entry.lost() && !entry.stored() && !pendingUnlink;
         // A captured or cooped companion's Recall restores it from its snapshot (spec 8.14): its item
         // or coop may be gone. It does not depend on the recall-teleport setting, and it is the
         // owner's, like Recover.
@@ -244,7 +244,8 @@ final class LinkedNpcPanelCardBinder {
                 && (entry.captured() || entry.inCoop() ? ownerOnly
                         : mayCommand && config.recallActionEnabled()
                         && !entry.dead()
-                        && !entry.lost());
+                        && !entry.lost()
+                        && !entry.stored());
         boolean showSetHome = genericLinkedOrOwned
                 && mayCommand
                 && entry.loaded()
@@ -260,10 +261,11 @@ final class LinkedNpcPanelCardBinder {
                         && !entry.captured()
                         && !entry.inCoop()
                         && !entry.lost()
+                        && !entry.stored()
                         && entry.hasHome()
                         && !pendingUnlink;
         boolean removalMenuAvailable = !managedRoster && removalMenuOffered(entry);
-        boolean canRelease = removalMenuAvailable && ownerOnly && !entry.captured();
+        boolean canRelease = removalMenuAvailable && ownerOnly && !entry.captured() && !entry.stored();
         boolean canCull = removalMenuAvailable && cullable(entry) && entry.viewerMay(AccessAction.CULL);
         // The release slot becomes Forget for a companion in a capture item; the page picks the action.
         boolean canForget = removalMenuAvailable && ownerOnly && genericLinkedOrOwned && entry.captured();
@@ -535,7 +537,7 @@ final class LinkedNpcPanelCardBinder {
         commandBuilder.set(shoulderRideSelector + "Caption.Text", LocalizedText.resolve(language,
                 "tamework.ui.linkedPanel.action." + (entry.shoulderRideMounted() ? "shoulderOff" : "shoulderOn")));
         commandBuilder.set(respawnSelector + "Caption.Text", LocalizedText.resolve(language,
-                "tamework.ui.linkedPanel.action." + (entry.lost() ? "recover" : "revive")));
+                "tamework.ui.linkedPanel.action." + (entry.recoverable() ? "recover" : "revive")));
         LinkedNpcPanelIconStyles.visible(commandBuilder, locateSelector, showLocate);
         LinkedNpcPanelIconStyles.visible(commandBuilder, recallSelector, showRecall);
         if (showInlineLocation && showRecallCountdown) {
@@ -833,7 +835,7 @@ final class LinkedNpcPanelCardBinder {
         if (entry.lost() && !entry.inCoop()) {
             return "lost";
         }
-        if (entry.captured() || entry.inCoop()) {
+        if (entry.captured() || entry.inCoop() || entry.stored()) {
             return "stored";
         }
         return entry.loaded() ? "world" : "rest";
@@ -858,6 +860,8 @@ final class LinkedNpcPanelCardBinder {
                 new PatchStyle(Value.of("Tamework/Slate/Pill.png"), Value.of(7)).setColor(Value.of(color)));
         commands.set(card + " #StatePillText.Text", "world".equals(slateState)
                 ? LocalizedText.resolve(language, "tamework.ui.companions.inWorld")
+                // The pill is short; the status area gives the mod's reason.
+                : entry.reservation() != null ? CompanionReservationText.text(language, null)
                 : LinkedNpcPanelStatusTextService.resolveAvailabilityStatusText(entry, language));
     }
 

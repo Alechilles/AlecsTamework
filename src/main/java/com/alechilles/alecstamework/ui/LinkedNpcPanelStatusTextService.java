@@ -49,7 +49,7 @@ final class LinkedNpcPanelStatusTextService {
 
     /** Uses the same lifecycle precedence as the status label; recovery holds keep their own text. */
     static String resolveAvailabilityEmblem(LinkedNpcEntry entry) {
-        if (entry == null || entry.recoveryHeld()) return null;
+        if (entry == null || entry.recoveryHeld() || entry.stored()) return null;
         String name = entry.dead() ? "Dead" : entry.inCoop() ? "InCoop"
                 : entry.lost() ? "Lost" : entry.captured() ? "Captured"
                 : !entry.loaded() ? "Unloaded" : null;
@@ -71,6 +71,11 @@ final class LinkedNpcPanelStatusTextService {
                         entry.recoveryIncidentId());
             }
             return LocalizedText.resolve(language, "tamework.ui.linkedPanel.status.recoveryHeld");
+        }
+        if (entry.stored()) {
+            return entry.reservation() != null
+                    ? CompanionReservationText.text(language, entry.reservation().reasonKey())
+                    : LocalizedText.resolve(language, "tamework.ui.linkedPanel.roster.state.stored");
         }
         if (entry.dead()) {
             return LocalizedText.resolve(language, "tamework.ui.linkedPanel.status.dead");

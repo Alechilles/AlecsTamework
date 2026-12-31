@@ -7,6 +7,7 @@ import com.alechilles.alecstamework.api.BondedCompanionReviveCost;
 import com.alechilles.alecstamework.api.BondedCompanionReviveQuote;
 import com.alechilles.alecstamework.api.BondedCompanionStateView;
 import com.alechilles.alecstamework.companion.index.CompanionRecord;
+import com.alechilles.alecstamework.companion.index.CompanionReservationEntry;
 import com.alechilles.alecstamework.companion.index.ExtensionEntries;
 import com.alechilles.alecstamework.companion.index.LocationKind;
 import com.alechilles.alecstamework.config.bonded.BondedCompanionRosterRegistry;
@@ -194,7 +195,7 @@ public final class BondedRecords {
     /**
      * The public view of a bonded record, or null when {@link #state} is null.
      *
-     * <p>{@code summonAvailable}: STORED, the Summon feature is on, the summon cooldown has passed
+     * <p>{@code summonAvailable}: STORED, not reserved by a mod, the Summon feature is on, the summon cooldown has passed
      * and the family has a free active place. {@code storeAvailable}: ACTIVE and the Dismiss
      * feature is on. {@code reviveAvailable}: DEAD, the Revive feature is on, the revive cooldown
      * has passed and the family has a free active place, because a revived companion comes back
@@ -217,12 +218,17 @@ public final class BondedRecords {
         FamilyCounts counts = policy == null ? FamilyCounts.NONE : familyCounts(ownerRecords, policy, families);
         int active = counts.active();
         boolean activePlace = policy != null && (policy.maximumActive() == 0 || active < policy.maximumActive());
-        boolean summon = policy != null && state == BondedCompanionStateView.STORED && policy.features().summon()
+        CompanionReservationEntry reserved = CompanionReservationEntry.of(record);
+        boolean summon = policy != null && reserved == null && state == BondedCompanionStateView.STORED && policy.features().summon()
                 && passed(record.summonCooldownUntilMs(), nowMs) && activePlace;
         boolean store = policy != null && state == BondedCompanionStateView.ACTIVE && policy.features().dismiss();
         BondedCompanionReviveQuote quote = policy == null ? null : reviveQuote(record, policy, nowMs);
         boolean revive = quote != null && quote.cooldownRemainingSeconds() == 0L && activePlace;
         LinkedHashMap<String, String> presentation = new LinkedHashMap<>();
+        if (reserved != null) {
+            presentation.put(BondedCompanionPresentationAttributes.RESERVED_BY, reserved.namespace());
+            putIfText(presentation, BondedCompanionPresentationAttributes.RESERVED_REASON_KEY, reserved.reasonKey());
+        }
         if (policy != null) {
             presentation.putAll(capacityAttributes(policy, active));
             presentation.put(FAMILY_ID, policy.familyId());

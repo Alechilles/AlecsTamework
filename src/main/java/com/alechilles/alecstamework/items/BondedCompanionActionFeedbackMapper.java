@@ -32,6 +32,9 @@ public final class BondedCompanionActionFeedbackMapper {
     private static BondedCompanionActionBlockReason fromDiagnostic(
             @Nullable String diagnostic) {
         String detail = normalized(diagnostic);
+        if (contains(detail, "companion_reserved")) {
+            return BondedCompanionActionBlockReason.RESERVED;
+        }
         if (contains(detail, "cooldown")) {
             return BondedCompanionActionBlockReason.COOLDOWN_ACTIVE;
         }
@@ -116,6 +119,7 @@ public final class BondedCompanionActionFeedbackMapper {
             case INVALID_STATE -> "invalidState";
             case VALIDATION_FAILED -> "validation";
             case GENERIC_FAILURE -> "generic";
+            case RESERVED -> "reserved";
         };
     }
 

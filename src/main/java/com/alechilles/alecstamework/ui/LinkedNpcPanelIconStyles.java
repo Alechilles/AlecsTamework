@@ -13,7 +13,7 @@ final class LinkedNpcPanelIconStyles {
                 ? "FlightAirborne" : "FlightGrounded");
         style(commands, card + " #ShoulderRideButton", entry.shoulderRideMounted()
                 ? "ShoulderOn" : "ShoulderOff");
-        style(commands, card + " #RespawnButton", entry.lost() ? "Recover" : "Revive");
+        style(commands, card + " #RespawnButton", entry.recoverable() ? "Recover" : "Revive");
         commands.set(card + " #FlightModeGroundedIcon.Visible", false);
         commands.set(card + " #FlightModeAirborneIcon.Visible", false);
         commands.set(card + " #ShoulderRideIcon.Visible", false);

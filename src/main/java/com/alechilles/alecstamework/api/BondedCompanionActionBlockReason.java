@@ -23,5 +23,7 @@ public enum BondedCompanionActionBlockReason {
     VALIDATION_FAILED,
     GENERIC_FAILURE,
     /** The owner's limit of companions out in the world is reached. */
-    DEPLOYED_LIMIT_REACHED
+    DEPLOYED_LIMIT_REACHED,
+    /** A mod holds the companion ({@link NpcProfilesApi#reserve}). */
+    RESERVED
 }
