@@ -98,5 +98,10 @@ public interface TameworkApi {
     default com.alechilles.alecstamework.api.access.SharedAccessApi sharedAccess() {
         return com.alechilles.alecstamework.api.access.SharedAccessApi.unavailable();
     }
+
+    /** Returns the optional facade that tells a mod why Tamework changes items. */
+    default com.alechilles.alecstamework.api.itemchange.ItemChangeApi itemChanges() {
+        return com.alechilles.alecstamework.api.itemchange.ItemChangeApi.unavailable();
+    }
 }
 

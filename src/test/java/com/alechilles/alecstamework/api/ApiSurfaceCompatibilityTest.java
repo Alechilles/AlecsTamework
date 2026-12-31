@@ -448,6 +448,35 @@ class ApiSurfaceCompatibilityTest {
         assertFalse(extensions.listRequirementIds().contains(requirementId));
     }
 
+    @Test
+    void anotherModHearsItemChangesThroughAProxyBuiltByReflection() throws Exception {
+        String itemPackage = API_PACKAGE + "itemchange.";
+        Class<?> listenerType = Class.forName(itemPackage + "ItemChangeListener");
+        Class<?> changeType = Class.forName(itemPackage + "ItemChange");
+        List<String> heard = new java.util.ArrayList<>();
+        Object listener = Proxy.newProxyInstance(listenerType.getClassLoader(), new Class<?>[] {listenerType},
+                (proxy, method, args) -> {
+                    heard.add(method.getName()
+                            + " " + ((Enum<?>) changeType.getMethod("reason").invoke(args[0])).name()
+                            + " " + changeType.getMethod("detail").invoke(args[0])
+                            + " " + changeType.getMethod("givenBack").invoke(args[0]));
+                    return null;
+                });
+        assertTrue(((Collection<?>) inspector(api, "getCapabilities"))
+                .contains(TameworkApiCapability.valueOf("ITEM_CHANGE_REASONS")));
+        Object itemChanges = Class.forName(API_PACKAGE + "TameworkApi").getMethod("itemChanges").invoke(api);
+        AutoCloseable handle = (AutoCloseable) Class.forName(itemPackage + "ItemChangeApi")
+                .getMethod("register", listenerType).invoke(itemChanges, listener);
+
+        com.alechilles.alecstamework.api.internal.ItemChanges.givingBack(
+                com.alechilles.alecstamework.api.itemchange.ItemChangeReason.ANIMAL_CARE, "Cow").close();
+        handle.close();
+        com.alechilles.alecstamework.api.internal.ItemChanges.starting(
+                com.alechilles.alecstamework.api.itemchange.ItemChangeReason.ANIMAL_CARE, "Cow").close();
+
+        assertEquals(List.of("starting ANIMAL_CARE Cow true", "finished ANIMAL_CARE Cow true"), heard);
+    }
+
     /** A consumer-side implementation of an API interface, as Runeteria builds them. Never called here. */
     private static Object proxy(Class<?> apiInterface) {
         return Proxy.newProxyInstance(apiInterface.getClassLoader(), new Class<?>[] {apiInterface},

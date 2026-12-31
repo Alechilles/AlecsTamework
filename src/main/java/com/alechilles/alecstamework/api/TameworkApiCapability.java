@@ -85,6 +85,8 @@ public enum TameworkApiCapability {
     /** Role changes for companions, loaded or not. */
     COMPANION_ROLE_CHANGE,
     /** Mods can hold a stored companion so its owner cannot bring it out or abandon it. */
-    COMPANION_RESERVATION
+    COMPANION_RESERVATION,
+    /** A mod can hear why Tamework gives, takes or exchanges items. */
+    ITEM_CHANGE_REASONS
 }
 

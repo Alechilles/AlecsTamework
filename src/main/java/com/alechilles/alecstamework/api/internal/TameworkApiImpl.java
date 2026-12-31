@@ -163,6 +163,7 @@ public final class TameworkApiImpl
             new HusbandryRewardTableRegistry();
     private final CapturedItemDisplayRegistry capturedItemDisplayRegistry =
             new CapturedItemDisplayRegistry();
+    private final ItemChanges itemChanges = new ItemChanges();
     private final BreedingCooldownResetService breedingCooldownResetService =
             new BreedingCooldownResetService();
     private final CommandLinksApi commandLinksApi = new CommandLinks();
@@ -480,7 +481,8 @@ public final class TameworkApiImpl
             TameworkApiCapability.HUSBANDRY_FLAT_CARE_BONUS,
             TameworkApiCapability.HUSBANDRY_BREEDING_GENETICS,
             TameworkApiCapability.CAPTURED_ITEM_DISPLAY,
-            TameworkApiCapability.HUSBANDRY_REWARD_TABLES
+            TameworkApiCapability.HUSBANDRY_REWARD_TABLES,
+            TameworkApiCapability.ITEM_CHANGE_REASONS
     );
     private final Gson gson = new Gson();
     @Nullable
@@ -604,6 +606,9 @@ public final class TameworkApiImpl
             if (!husbandryRewardTableRegistry.available()) {
                 current.remove(TameworkApiCapability.HUSBANDRY_REWARD_TABLES);
             }
+            if (!itemChanges.available()) {
+                current.remove(TameworkApiCapability.ITEM_CHANGE_REASONS);
+            }
             return current;
         }
     }
@@ -648,6 +653,7 @@ public final class TameworkApiImpl
             husbandryRewardTableRegistry.close();
             HusbandryOutcomeRuntime.clearRewardTables(husbandryRewardTableRegistry);
             capturedItemDisplayRegistry.close();
+            itemChanges.close();
             synchronized (capabilities) {
                 capabilities.remove(TameworkApiCapability.COMMAND_UI_RENDERERS);
                 capabilities.remove(TameworkApiCapability.COMMAND_UI_CONTRIBUTORS);
@@ -664,6 +670,7 @@ public final class TameworkApiImpl
                 capabilities.remove(TameworkApiCapability.HUSBANDRY_BREEDING_GENETICS);
                 capabilities.remove(TameworkApiCapability.CAPTURED_ITEM_DISPLAY);
                 capabilities.remove(TameworkApiCapability.HUSBANDRY_REWARD_TABLES);
+                capabilities.remove(TameworkApiCapability.ITEM_CHANGE_REASONS);
             }
         } finally {
             damagePolicy.close();
@@ -703,6 +710,11 @@ public final class TameworkApiImpl
     @Override
     public CapturedItemDisplayApi capturedItemDisplay() {
         return capturedItemDisplayRegistry;
+    }
+
+    @Override
+    public com.alechilles.alecstamework.api.itemchange.ItemChangeApi itemChanges() {
+        return itemChanges;
     }
 
     @Override

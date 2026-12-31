@@ -281,6 +281,11 @@ public final class IndexTameworkApi implements TameworkApi, AutoCloseable {
     }
 
     @Override
+    public com.alechilles.alecstamework.api.itemchange.ItemChangeApi itemChanges() {
+        return base.itemChanges();
+    }
+
+    @Override
     public PortableCompanionsApi portableCompanions() {
         PortableCompanionsApi current = portableCompanions;
         return current == null || closed.get() ? PortableCompanionsApi.unavailable() : current;
