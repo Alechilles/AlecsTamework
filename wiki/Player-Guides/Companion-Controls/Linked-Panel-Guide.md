@@ -218,12 +218,16 @@ scans. It keeps a bounded cache, so older sightings can expire from the cache.
 - `Return Home`
 - `Revive` brings back a dead companion when the companion policy and death
   cooldown allow it. It can show a confirmation with exact item costs.
-- `Recover` brings back a `LOST` companion from its saved state. It is free.
+- `Recover` brings back a `LOST` companion from its saved state. It is free. It also brings back a
+  `Stored` companion that has no `Summon` button.
 - The red X opens `Release` in the generic companion tabs. `Cull` also appears for loaded, living animals. Use the selection toggle to leave an animal out of commands without releasing it.
 - `Release` replaces Abandon and permanently frees the ownership slot, including when the animal is off-screen. Loaded animals are removed immediately. Coop occupants can be released too. For a captured companion the red X offers `Forget` instead.
 - Action buttons share normal and hovered frames. Flight, shoulder, and breeding icons show the current mode.
 
 ## Special statuses
+- `Reserved` means another mod is using this stored companion, for example on an expedition. The card can
+  show the reason. You keep the companion, but you cannot bring it out or abandon it until that mod gives it
+  back. If it never does, ask a server admin.
 - `Unloaded` means the companion is not currently loaded near you, but the tool still knows about it.
 - `Captured` means the companion is in its filled capture item. Release that
   item normally or use a supported managed-coop item intake.

@@ -36,6 +36,7 @@ Use this page when an asset or integration loads but behaves incorrectly.
 - `/tw persistence start-fresh [confirm]`
 - `/tw companions forget <self|player|UUID> <companion name or id> [confirm]`
 - `/tw companions restore <self|player|UUID> <companion name or id> [confirm]`
+- `/tw companions unreserve <self|player|UUID> <companion name or id> [confirm]`
 - `/tw bonded grant <self|player|UUID> <rosterId> <roleId> [name]`
 
 `/tw bonded grant` gives an online player one stored bonded companion for
@@ -116,6 +117,16 @@ name, the reply lists their IDs. After either command, any surviving copy of
 the capture item, or the old coop entry, stops working: an item becomes an empty
 capture item. Bonded companions are refused; use the bonded roster panel for
 those. Both commands need the `tamework.command.tw` permission.
+
+### Companions a mod never gave back
+
+Another mod can reserve a stored companion, for example while it is on an
+expedition. Its owner then cannot summon, recover or abandon it. If that mod was
+removed or never lets go, an admin with the same permission can run
+`/tw companions unreserve <self|player|UUID> <companion name or id> [confirm]`.
+Without `confirm` it only says which mod holds the companion. It works from the
+console and on bonded companions. The companion stays stored until its owner
+brings it out.
 
 ## Starting fresh when old data cannot be converted
 
@@ -228,7 +239,7 @@ active even when `/tw debug log respawn-trace` is disabled. A cancelled invalid 
 can appear under `[tw-respawn-trace]` or `[tw-spawn-protection]`, depending on
 active trace evidence.
 
-Revive (dead) and Recover (lost) are gameplay flows. Both restore the companion
+Revive (dead) and Recover (lost, or stored without a command roster) are gameplay flows. Both restore the companion
 from its saved snapshot. A revive can have a role-configured item cost; Recover
 is free.
 

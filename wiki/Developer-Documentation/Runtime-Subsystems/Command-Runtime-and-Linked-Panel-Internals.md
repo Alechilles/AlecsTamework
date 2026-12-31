@@ -216,10 +216,18 @@ authorize a live action or change a record.
   `LIVE` record shows as loaded or unloaded from the runtime loaded-body map.
   Command-item display caches cannot override it.
 - `CommandCompanionRestorationService` backs **Revive** (`DEAD`) and
-  **Recover** (`LOST`, or `LIVE` with no loaded body). Both restore from the
+  **Recover** (`LOST`, `LIVE` with no loaded body, or `STORED` for a regular
+  companion with no roster, which has no Summon). Both restore from the
   saved snapshot through `RestoreFlow`, which raises the generation, so a stale
   body or item copy is refused afterwards. A revive with an item cost takes the
   exact items first and refunds them on any result other than restored.
+- A mod's reservation (`CompanionReservations`) is one extension entry,
+  `tamework/reservation`, on a `STORED` or `LOST` record. It names the record
+  generation it was made at and only counts at that generation, so an entry left
+  by an older Tamework that brought the companion out never locks it again.
+  `RestoreRules.forRecord` answers `RESERVED` for every way out, and the bonded
+  abandon and `ReleaseFlow` check it themselves. Cards show the reason and no
+  buttons that would be refused.
 - Ordinary unloaded presentation reads the record's summary and display name
   before the older display name cached on the command item.
 - Recall follows `RecallRoute`: a `LIVE` companion in the player's world is

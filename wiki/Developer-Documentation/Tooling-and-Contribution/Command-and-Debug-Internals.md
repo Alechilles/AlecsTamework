@@ -55,6 +55,8 @@ Admin persistence commands that remain:
   restores an `ITEM`, `COOP` or `LOST` companion next to the admin, so it must be
   run in game. Both raise the generation, so any surviving copy of the item or
   coop entry stops working. Bonded companions are refused.
+- `/tw companions unreserve <self|player|UUID> <companion name or id> [confirm]`: ends any mod's
+  reservation (`CompanionReservations.unreserveAny`), bonded companions included. It works from the console.
 - `/tw bonded grant` (`TameworkBondedCommandGroup`): gives a player a stored
   bonded companion.
 

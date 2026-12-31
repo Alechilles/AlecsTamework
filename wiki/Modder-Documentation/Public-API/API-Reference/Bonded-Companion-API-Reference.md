@@ -131,6 +131,7 @@ panel match on them. Current reasons:
 | `bonded-extension-revision-conflict` | `REVISION_CONFLICT` | The extension revision is stale. |
 | `bonded-transition-role_not_allowed` | `POLICY_DENIED` | The role resolves to no single family, or not to the requested family. |
 | `bonded-transition-feature_disabled` | `POLICY_DENIED` | The family has this feature turned off. |
+| `bonded-companion-reserved` | `POLICY_DENIED` | A mod holds the companion, so it cannot be summoned or abandoned. See [Reservations](/mod/alecs-tamework/profiles-api-reference#reservations). |
 | `bonded-transition-cooldown_active` | `POLICY_DENIED` | The summon or revive cooldown has not passed. |
 | `bonded-transition-active_capacity_reached` | `POLICY_DENIED` | The family's `MaximumActive` is reached, or a population group limit refused the summon or revive. |
 | `bonded-transition-owned_capacity_reached` | `POLICY_DENIED` | The family's `MaximumOwned` or an owned population limit is reached. |

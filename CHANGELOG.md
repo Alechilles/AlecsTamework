@@ -1,5 +1,19 @@
 # Changelog
 
+## 6.4.0 - Companion Reservations - Unreleased
+
+### Added
+
+- Public API: other mods can reserve a companion with `profiles().reserve` and give it back with `unreserve`, for uses
+  such as expeditions, daycares, trades and fusions. The owner keeps the companion and sees why it is reserved, but
+  cannot summon, recover or abandon it meanwhile. It works on stored companions and on ones that are out, which are
+  stored first. Mods can check for the new `COMPANION_RESERVATION` capability.
+- Admins can end a reservation that a mod never gave back with `/tw companions unreserve`.
+
+### Changed
+
+- Recover now also brings back a stored companion that belongs to no command roster. Its card had no button before.
+
 ## 6.3.0 - Companion Evolution and XP API - 2026-12-30
 
 ### Added

@@ -42,6 +42,7 @@ Parent: [Troubleshooting and Glossary](/mod/alecs-tamework/troubleshooting-and-g
   companion is never `LOST` just because it is unloaded, far away, or a recall
   timed out.
 - `Recover`: brings back a `LOST` companion from its saved state. It is free.
+- `Reserved`: another mod is using this stored companion. You can bring it out again once that mod gives it back.
 - `Being located after the update`: shown after a server update from an older
   Tamework version while Tamework looks for the companion's animal. Recall and
   Recover wait until it is found.
