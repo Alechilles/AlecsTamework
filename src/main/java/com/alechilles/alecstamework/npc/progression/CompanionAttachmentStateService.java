@@ -187,6 +187,40 @@ public final class CompanionAttachmentStateService {
         applyResolvedSelections(npcRef, store, expected);
     }
 
+    /**
+     * Keeps shown linked slots matched while a harvest cooldown runs, without filling the harvested ones. The role
+     * regrows its own default (such as white wool) on its own timer, and the other harvest timer can still be running.
+     */
+    public static void syncLinkedAttachmentsDuringHarvestCooldown(@Nullable Ref<EntityStore> npcRef,
+                                                                  @Nullable Store<EntityStore> store) {
+        if (npcRef == null || !npcRef.isValid() || store == null) {
+            return;
+        }
+        TwAttachmentMigrationConfig migrationConfig =
+                TwAttachmentMigrationConfig.resolveForRole(CompanionRoleIdResolver.resolveRoleId(npcRef, store));
+        if (migrationConfig == null || !migrationConfig.hasLinkedRules()) {
+            return;
+        }
+        Map<String, String> current = CompanionModelAttachmentService.resolveCurrentAttachments(npcRef, store);
+        Map<String, String> linked = withLinkedShownSlots(migrationConfig, current,
+                CompanionModelAttachmentService.resolveAttachmentOptionIds(
+                        CompanionModelAttachmentService.resolveModelAsset(npcRef, store)));
+        if (!linked.equals(current)) {
+            applyResolvedSelections(npcRef, store, linked);
+        }
+    }
+
+    /** Applies linked rules to the slots a model shows and leaves its empty slots empty. */
+    @Nonnull
+    static Map<String, String> withLinkedShownSlots(@Nonnull TwAttachmentMigrationConfig migrationConfig,
+                                                    @Nonnull Map<String, String> current,
+                                                    @Nonnull Map<String, Set<String>> options) {
+        HashMap<String, String> linked = new HashMap<>(
+                CompanionAttachmentMigrationService.applyConfiguredMigrations(migrationConfig, current, options));
+        linked.keySet().retainAll(current.keySet());
+        return Map.copyOf(linked);
+    }
+
     static boolean shouldApplyResolvedSelections(boolean persistedChanged,
                                                  @Nullable Map<String, String> expected,
                                                  @Nullable Map<String, String> current) {

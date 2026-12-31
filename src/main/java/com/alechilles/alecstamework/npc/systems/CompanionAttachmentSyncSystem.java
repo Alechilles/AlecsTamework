@@ -80,20 +80,25 @@ public final class CompanionAttachmentSyncSystem extends TickingSystem<EntitySto
                 continue;
             }
             NPCComponent npc = store.getComponent(ref, npcType);
-            if (CompanionAttachmentSyncGuards.shouldDeferForHarvestCooldown(ref, npc, store)) {
-                continue;
-            }
+            boolean harvestCooldownActive =
+                    CompanionAttachmentSyncGuards.shouldDeferForHarvestCooldown(ref, npc, store);
             TameworkAttachmentsComponent attachments = store.getComponent(ref, attachmentsType);
-            AttachmentSyncFingerprint beforeSync = buildFingerprint(ref, store, npc, attachments);
+            AttachmentSyncFingerprint beforeSync =
+                    buildFingerprint(ref, store, npc, attachments, harvestCooldownActive);
             if (beforeSync != null && beforeSync.equals(tickState.lastSyncedFingerprintByNpc.get(beforeSync.npcUuid()))) {
                 continue;
             }
-            CompanionAttachmentStateService.syncStoredAttachments(ref, store);
+            if (harvestCooldownActive) {
+                CompanionAttachmentStateService.syncLinkedAttachmentsDuringHarvestCooldown(ref, store);
+            } else {
+                CompanionAttachmentStateService.syncStoredAttachments(ref, store);
+            }
             AttachmentSyncFingerprint afterSync = buildFingerprint(
                     ref,
                     store,
                     store.getComponent(ref, npcType),
-                    store.getComponent(ref, attachmentsType)
+                    store.getComponent(ref, attachmentsType),
+                    harvestCooldownActive
             );
             if (afterSync != null) {
                 tickState.lastSyncedFingerprintByNpc.put(afterSync.npcUuid(), afterSync);
@@ -105,7 +110,8 @@ public final class CompanionAttachmentSyncSystem extends TickingSystem<EntitySto
     private static AttachmentSyncFingerprint buildFingerprint(@Nonnull Ref<EntityStore> ref,
                                                              @Nonnull Store<EntityStore> store,
                                                              @Nullable NPCComponent npc,
-                                                             @Nullable TameworkAttachmentsComponent attachments) {
+                                                             @Nullable TameworkAttachmentsComponent attachments,
+                                                             boolean harvestCooldownActive) {
         UUIDComponent uuidComponent = npc != null
                 ? store.getComponent(ref, UUIDComponent.getComponentType())
                 : null;
@@ -124,7 +130,8 @@ public final class CompanionAttachmentSyncSystem extends TickingSystem<EntitySto
                 stableMapHash(attachments.getAttachmentIds()),
                 attachments.getAttachmentIds().size(),
                 stableMapHash(currentAttachmentIds),
-                currentAttachmentIds != null ? currentAttachmentIds.size() : 0
+                currentAttachmentIds != null ? currentAttachmentIds.size() : 0,
+                harvestCooldownActive
         );
     }
 
@@ -160,7 +167,8 @@ public final class CompanionAttachmentSyncSystem extends TickingSystem<EntitySto
                                              int persistedAttachmentsHash,
                                              int persistedAttachmentCount,
                                              int currentAttachmentsHash,
-                                             int currentAttachmentCount) {
+                                             int currentAttachmentCount,
+                                             boolean harvestCooldownActive) {
     }
 
     private static final class TickState {

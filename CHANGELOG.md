@@ -22,6 +22,8 @@
   its progress to the next one. Before, its total XP was counted on the new XP curve, so its level could drop or jump.
 - An animal that grew up from a baby and was then changed into another role now stays in that role. Before, it could
   turn back into the adult it first grew into.
+- Sheared sheep no longer regrow plain white wool when a skin pack links their wool color to another layer. This
+  happened when Animal Husbandry was added or removed while a sheep's wool was growing back.
 
 ## 6.2.1 - Fertility Tooltip Amount - 2026-12-30
 

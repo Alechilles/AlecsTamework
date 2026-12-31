@@ -1,6 +1,7 @@
 package com.alechilles.alecstamework.npc.progression;
 
 import java.util.Map;
+import java.util.Set;
 import com.alechilles.alecstamework.config.assets.TwAttachmentMigrationConfig;
 import com.hypixel.hytale.codec.ExtraInfo;
 import com.hypixel.hytale.server.core.asset.type.model.config.ModelAsset;
@@ -89,6 +90,16 @@ class CompanionAttachmentStateServiceTest {
                 resolved, resolved, Map.of("Fluff", "Brown", "Wool", "White")));
         assertEquals(resolved, CompanionAttachmentStateService.withoutHarvestedSlots(
                 resolved, Map.of("Wool", "White"), Map.of("Wool", "White")));
+    }
+
+    @Test
+    void regrownWoolFollowsFluffWhileACooldownRunsButShearedWoolStaysOff() {
+        Map<String, Set<String>> options = CompanionModelAttachmentService.resolveAttachmentOptionIds(sheepModel());
+
+        assertEquals(Map.of("Fluff", "Brown", "Wool", "Brown"), CompanionAttachmentStateService.withLinkedShownSlots(
+                linkedFluffWool(), Map.of("Fluff", "Brown", "Wool", "White"), options));
+        assertEquals(Map.of("Fluff", "Brown"), CompanionAttachmentStateService.withLinkedShownSlots(
+                linkedFluffWool(), Map.of("Fluff", "Brown"), options));
     }
 
     private static TwAttachmentMigrationConfig linkedFluffWool() {

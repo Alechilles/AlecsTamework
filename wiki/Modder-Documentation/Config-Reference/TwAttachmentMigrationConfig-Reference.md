@@ -86,7 +86,7 @@ A model's random attachment sets are rolled independently, so two slots that sho
 - **Fresh spawns:** roles with a linked rule are resolved and saved when they spawn, so a new animal never keeps a mismatched pair.
 - **Offspring:** after slots are inherited from both parents, linked targets are re-derived from the inherited source.
 - **Loads and reloads:** existing NPCs with a mismatched pair are corrected the next time they load.
-- **Shearing and other harvests:** Tamework does not reapply saved attachments while the harvest cooldown runs. When the cooldown ends, the saved, matched target comes back.
+- **Shearing and other harvests:** Tamework does not reapply saved attachments while the harvest cooldown runs. When the cooldown ends, the saved, matched target comes back. If the role puts its own default back early, such as white wool, linked rules still correct it.
 
 Linked rules run in declaration order and read earlier results, so `Fluff` → `Wool` → `Tail` chains work.
 
