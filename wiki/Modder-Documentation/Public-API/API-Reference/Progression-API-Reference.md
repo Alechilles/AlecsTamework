@@ -152,6 +152,11 @@ What changes with the role:
 - **Growth:** the new role becomes its adult role, so growth does not switch it back. A baby or adolescent is refused
   until it is an adult.
 - **Limits:** a full population group refuses the change. Moving within a group the companion is already in is fine.
+- **Capture items and coops:** a filled capture item keeps its old name and icon until the companion comes out. To
+  capture it again, the item must allow the new role. A coop that does not accept the new role lets the animal out in the
+  morning and does not take it back.
+- **Server networks:** update every server first. A server on an older Tamework shows a changed companion with its old
+  model.
 - **Entity:** a loaded companion keeps its NPC UUID but gets a new entity reference, so look it up again afterwards.
 - **Threads:** the same rules as `awardXp`. The role swap of a loaded companion takes a few ticks.
 
