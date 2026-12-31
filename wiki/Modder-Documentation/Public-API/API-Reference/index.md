@@ -31,6 +31,7 @@ This subsection contains the reference contract for each public API family.
 - [Portable Companions API Reference](/mod/alecs-tamework/portable-companions-api-reference)
 - [Network Settings API Reference](/mod/alecs-tamework/network-settings-api-reference)
 - [Shared Access API Reference](/mod/alecs-tamework/shared-access-api-reference)
+- [Item Changes API Reference](/mod/alecs-tamework/item-changes-api-reference)
 - [Population Groups API Reference](/mod/alecs-tamework/population-groups-api-reference)
 - [Admission Providers API Reference](/mod/alecs-tamework/admission-providers-api-reference)
 - [Bonded Companion API Reference](/mod/alecs-tamework/bonded-companion-api-reference)
