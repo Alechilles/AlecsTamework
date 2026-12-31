@@ -1,6 +1,6 @@
 # Changelog
 
-## 6.4.0 - Companion Reservations - Unreleased
+## 6.4.0 - Companion Reservations API - 2026-12-30
 
 ### Added
 
