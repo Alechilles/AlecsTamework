@@ -33,13 +33,17 @@ public final class BondedCompanionChargeInventory implements BondedCompanionActi
     private final Store<EntityStore> store;
     private final Ref<EntityStore> playerRef;
     private final UUID playerUuid;
+    @Nullable
+    private final String roleId;
 
     BondedCompanionChargeInventory(@Nonnull World world, @Nonnull Store<EntityStore> store,
-                                   @Nonnull Ref<EntityStore> playerRef, @Nonnull UUID playerUuid) {
+                                   @Nonnull Ref<EntityStore> playerRef, @Nonnull UUID playerUuid,
+                                   @Nullable String roleId) {
         this.world = Objects.requireNonNull(world, "world");
         this.store = Objects.requireNonNull(store, "store");
         this.playerRef = Objects.requireNonNull(playerRef, "playerRef");
         this.playerUuid = Objects.requireNonNull(playerUuid, "playerUuid");
+        this.roleId = roleId;
     }
 
     @Override
@@ -95,9 +99,10 @@ public final class BondedCompanionChargeInventory implements BondedCompanionActi
             }
             price[i] = new TwItemCostComponent(cost.itemId(), cost.quantity());
         }
-        CommandReviveCostInventory.Charge charge = CommandReviveCostInventory.charge(store, playerRef, price);
+        CommandReviveCostInventory.Charge charge = CommandReviveCostInventory.charge(
+                store, playerRef, price, roleId);
         return charge.status() == CommandReviveCostInventory.Charge.Status.PAID
-                ? new Receipt(operationId, costs, playerUuid, charge.paid()) : null;
+                ? new Receipt(operationId, costs, playerUuid, charge.paid(), roleId) : null;
     }
 
     /** The player is still the entity this inventory was built for, and this is its world thread. */
@@ -111,14 +116,17 @@ public final class BondedCompanionChargeInventory implements BondedCompanionActi
         private final List<BondedCompanionReviveCost> costs;
         private final UUID playerUuid;
         private final List<ItemStack> paid;
+        @Nullable
+        private final String roleId;
         private final AtomicBoolean refunded = new AtomicBoolean();
 
         private Receipt(String operationId, List<BondedCompanionReviveCost> costs, UUID playerUuid,
-                        List<ItemStack> paid) {
+                        List<ItemStack> paid, @Nullable String roleId) {
             this.operationId = operationId;
             this.costs = List.copyOf(costs);
             this.playerUuid = playerUuid;
             this.paid = List.copyOf(paid);
+            this.roleId = roleId;
         }
 
         @Override
@@ -140,7 +148,7 @@ public final class BondedCompanionChargeInventory implements BondedCompanionActi
         @Override
         public boolean refund() {
             if (refunded.compareAndSet(false, true)) {
-                CommandReviveCostInventory.refund(playerUuid, paid);
+                CommandReviveCostInventory.refund(playerUuid, paid, roleId);
             }
             return true;
         }

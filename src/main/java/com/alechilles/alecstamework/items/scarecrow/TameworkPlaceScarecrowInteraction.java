@@ -1,5 +1,7 @@
 package com.alechilles.alecstamework.items.scarecrow;
 
+import com.alechilles.alecstamework.api.internal.ItemChanges;
+import com.alechilles.alecstamework.api.itemchange.ItemChangeReason;
 import com.alechilles.alecstamework.inventory.PlayerInventoryAccess;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.component.AddReason;
@@ -95,9 +97,12 @@ public final class TameworkPlaceScarecrowInteraction extends SimpleBlockInteract
             Holder<EntityStore> holder
     ) {
         boolean consumed = player.getGameMode() != GameMode.Creative;
-        if (consumed && !PlayerInventoryAccess.removeActiveHotbarItem(player, ScarecrowIds.ITEM_ID, 1)) {
-            fail(context, commandBuffer, actorRef, "server.tamework.scarecrow.itemChanged");
-            return;
+        // The scarecrow is an entity, so the block placing event never sees it.
+        try (ItemChanges.Scope change = ItemChanges.starting(ItemChangeReason.PLACED_BLOCK, null)) {
+            if (consumed && !PlayerInventoryAccess.removeActiveHotbarItem(player, ScarecrowIds.ITEM_ID, 1)) {
+                fail(context, commandBuffer, actorRef, "server.tamework.scarecrow.itemChanged");
+                return;
+            }
         }
         try {
             Ref<EntityStore> placed = commandBuffer.addEntity(holder, AddReason.SPAWN);
@@ -117,10 +122,12 @@ public final class TameworkPlaceScarecrowInteraction extends SimpleBlockInteract
             CommandBuffer<EntityStore> commandBuffer
     ) {
         ItemStack returnedItem = new ItemStack(ScarecrowIds.ITEM_ID, 1);
-        var transaction = Player.giveItem(returnedItem, actorRef, commandBuffer);
-        ItemStack remainder = transaction.getRemainder();
-        if (!ItemStack.isEmpty(remainder)) {
-            ItemUtils.dropItem(actorRef, remainder, commandBuffer);
+        try (ItemChanges.Scope change = ItemChanges.givingBack(ItemChangeReason.PLACED_BLOCK, null)) {
+            var transaction = Player.giveItem(returnedItem, actorRef, commandBuffer);
+            ItemStack remainder = transaction.getRemainder();
+            if (!ItemStack.isEmpty(remainder)) {
+                ItemUtils.dropItem(actorRef, remainder, commandBuffer);
+            }
         }
     }
 

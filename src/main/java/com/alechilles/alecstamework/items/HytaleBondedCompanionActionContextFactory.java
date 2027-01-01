@@ -62,6 +62,6 @@ class HytaleBondedCompanionActionContextFactory {
                         placement.worldKey(), placement.x(), placement.y(),
                         placement.z(), placement.pitchRadians(),
                         placement.yawRadians(), placement.rollRadians()),
-                new BondedCompanionChargeInventory(world, store, playerRef, player.getUuid()));
+                new BondedCompanionChargeInventory(world, store, playerRef, player.getUuid(), roleId));
     }
 }

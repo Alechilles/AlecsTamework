@@ -1,6 +1,8 @@
 package com.alechilles.alecstamework.npc.actions;
 
 import com.alechilles.alecstamework.Tamework;
+import com.alechilles.alecstamework.api.internal.ItemChanges;
+import com.alechilles.alecstamework.api.itemchange.ItemChangeReason;
 import com.alechilles.alecstamework.config.assets.TwInteractionConfig.AddItemInventoryEffect;
 import com.alechilles.alecstamework.config.assets.TwInteractionConfig.AddItemsHandEffect;
 import com.alechilles.alecstamework.config.assets.TwInteractionConfig.DropItemEffect;
@@ -33,7 +35,10 @@ import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.logging.Level;
 
-/** Applies inventory-related interaction effects and item drops. */
+/**
+ * Applies inventory-related interaction effects and item drops. The caller starts the item change of the
+ * {@code applyAdd} and {@code applyRemove} methods.
+ */
 final class InteractionInventoryEffects {
     private final ActionTameworkInteract owner;
 
@@ -182,7 +187,9 @@ final class InteractionInventoryEffects {
         return false;
     }
 
+    /** Turns one held container into its filled form, for the harvest of an animal of {@code roleId}. */
     boolean replaceHeldItem(Player player,
+                            String roleId,
                             InteractionContextSnapshot ctx,
                             String expectedItemId,
                             String replacementItemId) {
@@ -209,15 +216,22 @@ final class InteractionInventoryEffects {
         }
         int activeQuantity = active.getQuantity();
         if (activeQuantity <= 1) {
-            hotbar.setItemStackForSlot((short) activeSlot, new ItemStack(replacementItemId, 1));
+            try (ItemChanges.Scope change = ItemChanges.starting(ItemChangeReason.ANIMAL_PRODUCT, roleId)) {
+                hotbar.setItemStackForSlot((short) activeSlot, new ItemStack(replacementItemId, 1));
+            }
             return true;
         }
         short remainderSlot = findEmptyHotbarSlot(hotbar, activeSlot);
         if (remainderSlot < 0) {
             return false;
         }
-        hotbar.setItemStackForSlot(remainderSlot, cloneWithQuantity(active, activeQuantity - 1));
-        hotbar.setItemStackForSlot((short) activeSlot, new ItemStack(replacementItemId, 1));
+        // The second write takes the whole stack away, so the rest that moves aside here cancels that out.
+        try (ItemChanges.Scope change = ItemChanges.givingBack(ItemChangeReason.ANIMAL_PRODUCT, roleId)) {
+            hotbar.setItemStackForSlot(remainderSlot, cloneWithQuantity(active, activeQuantity - 1));
+        }
+        try (ItemChanges.Scope change = ItemChanges.starting(ItemChangeReason.ANIMAL_PRODUCT, roleId)) {
+            hotbar.setItemStackForSlot((short) activeSlot, new ItemStack(replacementItemId, 1));
+        }
         return true;
     }
 
@@ -268,6 +282,7 @@ final class InteractionInventoryEffects {
             if (stack == null || stack.isEmpty()) {
                 continue;
             }
+            ItemChanges.dropping(ItemChangeReason.ANIMAL_PRODUCT, role == null ? null : role.getRoleName(), stack);
             if (throwSpeed > 0.0f) {
                 ItemUtils.throwItem(npcRef, stack, throwSpeed, store);
             } else {
@@ -289,8 +304,11 @@ final class InteractionInventoryEffects {
         );
     }
 
-    /** Adds product copies to the current inventory and returns the committed quantity. */
-    int addOutputCopies(Player player, String itemId, int copies) {
+    /**
+     * Adds an animal's product, or a spare container for it, and returns the committed quantity.
+     * {@code givingBack} says that an earlier removal for the same animal took these items.
+     */
+    int addOutputCopies(Player player, boolean givingBack, String roleId, String itemId, int copies) {
         if (player == null || itemId == null || itemId.isBlank() || copies <= 0) {
             return 0;
         }
@@ -298,7 +316,12 @@ final class InteractionInventoryEffects {
         if (container == null) {
             return 0;
         }
-        ItemStackTransaction transaction = container.addItemStack(new ItemStack(itemId, copies));
+        ItemStackTransaction transaction;
+        try (ItemChanges.Scope change = givingBack
+                ? ItemChanges.givingBack(ItemChangeReason.ANIMAL_PRODUCT, roleId)
+                : ItemChanges.starting(ItemChangeReason.ANIMAL_PRODUCT, roleId)) {
+            transaction = container.addItemStack(new ItemStack(itemId, copies));
+        }
         if (transaction == null) {
             return 0;
         }
@@ -310,7 +333,7 @@ final class InteractionInventoryEffects {
     }
 
     /** Removes committed output items before a successful auto-process conversion adds its replacement. */
-    int removeOutputCopies(Player player, String itemId, int copies) {
+    int removeOutputCopies(Player player, String roleId, String itemId, int copies) {
         if (player == null || itemId == null || itemId.isBlank() || copies <= 0) {
             return 0;
         }
@@ -318,7 +341,10 @@ final class InteractionInventoryEffects {
         if (container == null) {
             return 0;
         }
-        ItemStackTransaction transaction = container.removeItemStack(new ItemStack(itemId, copies));
+        ItemStackTransaction transaction;
+        try (ItemChanges.Scope change = ItemChanges.starting(ItemChangeReason.ANIMAL_PRODUCT, roleId)) {
+            transaction = container.removeItemStack(new ItemStack(itemId, copies));
+        }
         if (transaction == null) {
             return 0;
         }

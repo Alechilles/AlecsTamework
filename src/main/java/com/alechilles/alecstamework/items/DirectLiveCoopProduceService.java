@@ -3,6 +3,8 @@ package com.alechilles.alecstamework.items;
 import com.alechilles.alecstamework.compat.HytaleChunkAccess;
 import com.alechilles.alecstamework.compat.HytaleBlockStateAccess;
 import com.alechilles.alecstamework.companion.coop.TameworkCoopSlotsComponent;
+import com.alechilles.alecstamework.api.internal.ItemChanges;
+import com.alechilles.alecstamework.api.itemchange.ItemChangeReason;
 import com.alechilles.alecstamework.config.assets.TwCoopConfig;
 import com.hypixel.hytale.assetstore.map.DefaultAssetMap;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
@@ -19,6 +21,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.IntConsumer;
 import javax.annotation.Nonnull;
@@ -50,8 +53,12 @@ public final class DirectLiveCoopProduceService {
     private static final String PRODUCE_READY_INTERACTION_STATE =
             "Produce_Ready";
 
-    /** A current resident: its slot entry and role (a companion's from its record, an unowned one's from its entity). */
-    public record Resident(@Nonnull TameworkCoopSlotsComponent.Slot entry, @Nullable String roleId) {
+    /**
+     * A current resident: its slot entry, its role (a companion's from its record, an unowned one's from its
+     * entity) and its owner, null for none.
+     */
+    public record Resident(@Nonnull TameworkCoopSlotsComponent.Slot entry, @Nullable String roleId,
+                           @Nullable UUID ownerUuid) {
     }
 
     /**
@@ -91,7 +98,7 @@ public final class DirectLiveCoopProduceService {
             }
             TameworkCoopSlotsComponent.Slot entry = resident.entry();
             long next = advance(entry.producedUntilMs(), worldGameTimeMs, windowStartMs, intervalHours,
-                    units -> produceUnits(container, dropId, units, itemsPerTick, random));
+                    units -> produceUnits(container, resident, dropId, units, itemsPerTick, random));
             if (next != entry.producedUntilMs()) {
                 changed.add(new TameworkCoopSlotsComponent.Slot(entry.slot(), entry.profileId(), entry.generation(),
                         entry.unownedEntity(), next));
@@ -151,12 +158,12 @@ public final class DirectLiveCoopProduceService {
     }
 
     /** Rolls the drop {@code itemsPerTick} times per unit; stops when the container is full. */
-    private void produceUnits(ItemContainer container, String dropId, int units, int itemsPerTick,
+    private void produceUnits(ItemContainer container, Resident resident, String dropId, int units, int itemsPerTick,
                               ThreadLocalRandom random) {
         ItemDropList dropList = resolveDropList(ItemDropList.getAssetMap(), dropId);
         for (int unit = 0; unit < units; unit++) {
             for (int item = 0; item < itemsPerTick; item++) {
-                if (!produce(container, dropList, dropId, random)) {
+                if (!produce(container, resident, dropList, dropId, random)) {
                     return;
                 }
             }
@@ -200,12 +207,13 @@ public final class DirectLiveCoopProduceService {
     /** Adds one roll of the drop; false when the container could not take all of it. */
     private boolean produce(
             ItemContainer container,
+            Resident resident,
             @Nullable ItemDropList dropList,
             String dropId,
             ThreadLocalRandom random
     ) {
         if (dropList == null || dropList.getContainer() == null) {
-            return add(container, new ItemStack(dropId, 1));
+            return add(container, resident, new ItemStack(dropId, 1));
         }
         ArrayList<ItemDrop> drops = new ArrayList<>();
         dropList.getContainer().populateDrops(
@@ -217,17 +225,25 @@ public final class DirectLiveCoopProduceService {
                 continue;
             }
             int quantity = drop.getRandomQuantity(random);
-            if (quantity > 0 && !add(container, new ItemStack(drop.getItemId(), quantity, drop.getMetadata()))) {
+            if (quantity > 0 && !add(container, resident,
+                    new ItemStack(drop.getItemId(), quantity, drop.getMetadata()))) {
                 return false;
             }
         }
         return true;
     }
 
-    private boolean add(ItemContainer container, ItemStack stack) {
+    private boolean add(ItemContainer container, Resident resident, ItemStack stack) {
         ItemStackTransaction transaction = container.addItemStack(stack);
         ItemStack remainder = transaction == null
                 ? null : transaction.getRemainder();
+        if (transaction != null) {
+            int added = stack.getQuantity() - (ItemStack.isEmpty(remainder) ? 0 : remainder.getQuantity());
+            if (added > 0) {
+                ItemChanges.changedInContainer(ItemChangeReason.ANIMAL_PRODUCT, resident.roleId(),
+                        resident.ownerUuid(), stack, added);
+            }
+        }
         return transaction != null
                 && (remainder == null || remainder.isEmpty());
     }

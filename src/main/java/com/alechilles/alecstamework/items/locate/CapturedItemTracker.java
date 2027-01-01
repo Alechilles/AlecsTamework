@@ -2,6 +2,8 @@ package com.alechilles.alecstamework.items.locate;
 
 import com.alechilles.alecstamework.compat.HytaleChunkAccess;
 import com.alechilles.alecstamework.compat.HytaleBlockStateAccess;
+import com.alechilles.alecstamework.api.internal.ItemChanges;
+import com.alechilles.alecstamework.api.itemchange.ItemChangeReason;
 import com.alechilles.alecstamework.items.locate.CapturedItemLocationIndex.*;
 import com.alechilles.alecstamework.items.locate.CapturedItemLocationIndex.Holder;
 import com.hypixel.hytale.component.*;
@@ -146,7 +148,13 @@ public final class CapturedItemTracker implements AutoCloseable {
             for (short slot = 0, capacity = container.getCapacity(); slot < capacity; slot++) {
                 ItemStack stack = container.getItemStack(slot);
                 ItemStack replacement = stack == null || stack.isEmpty() ? null : edit.apply(stack);
-                if (replacement != null) container.replaceItemStackInSlot(slot, stack, replacement);
+                if (replacement != null && container.replaceItemStackInSlot(slot, stack, replacement).succeeded()) {
+                    // No player holds this container, so a listener cannot see the exchange itself.
+                    ItemChanges.changedInContainer(ItemChangeReason.CAPTURE_ITEM, stack.getItemId(), null,
+                            stack, -stack.getQuantity());
+                    ItemChanges.changedInContainer(ItemChangeReason.CAPTURE_ITEM, stack.getItemId(), null,
+                            replacement, replacement.getQuantity());
+                }
             }
             return true;
         }

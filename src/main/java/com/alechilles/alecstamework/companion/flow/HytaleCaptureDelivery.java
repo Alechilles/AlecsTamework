@@ -6,6 +6,8 @@ import com.alechilles.alecstamework.companion.index.LocationKind;
 import com.alechilles.alecstamework.companion.item.CaptureItemKeys;
 import com.alechilles.alecstamework.companion.live.CompanionSnapshots;
 import com.alechilles.alecstamework.companion.store.SnapshotEnvelope;
+import com.alechilles.alecstamework.api.internal.ItemChanges;
+import com.alechilles.alecstamework.api.itemchange.ItemChangeReason;
 import com.hypixel.hytale.component.AddReason;
 import com.hypixel.hytale.component.Holder;
 import com.hypixel.hytale.component.Ref;
@@ -184,7 +186,10 @@ public final class HytaleCaptureDelivery {
         ItemStack item = CaptureItemKeys.write(handover.item(), handover.ref());
         boolean scheduled = onPlayerWorld(handover.playerUuid(),
                 (playerWorld, playerStore, playerRef, player) -> {
-                    ItemStack left = place(playerStore, playerRef, player, handover, item);
+                    ItemStack left;
+                    try (ItemChanges.Scope change = ItemChanges.starting(ItemChangeReason.CAPTURE_ITEM, item.getItemId())) {
+                        left = place(playerStore, playerRef, player, handover, item);
+                    }
                     if (left != null) {
                         dropOn(world, dropAt, left, profileId);
                     }
@@ -294,6 +299,7 @@ public final class HytaleCaptureDelivery {
             return;
         }
         Store<EntityStore> store = world.getEntityStore().getStore();
+        ItemChanges.dropping(ItemChangeReason.CAPTURE_ITEM, item.getItemId(), item);
         Holder<EntityStore>[] drops = ItemComponent.generateItemDrops(store, List.of(item), at, Rotation3f.IDENTITY);
         if (drops.length > 0) {
             store.addEntities(drops, AddReason.SPAWN);

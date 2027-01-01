@@ -98,7 +98,7 @@ public final class OwnerKillCullSystem extends DeathSystems.OnDeathSystem {
             return;
         }
         component.setItemsLossMode(DeathConfig.ItemsLossMode.NONE);
-        CullRewardService.Outcome rewards = CullRewardService.apply(prepared, ref, commandBuffer);
+        CullRewardService.Outcome rewards = CullRewardService.apply(prepared, ref, commandBuffer, roleId);
         NPCComponent npc = store.getComponent(ref, NPCComponent.getComponentType());
         UUIDComponent npcUuid = npc == null ? null : store.getComponent(ref, UUIDComponent.getComponentType());
         ActivityRuntime.publishCull(

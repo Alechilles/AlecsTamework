@@ -1,5 +1,7 @@
 package com.alechilles.alecstamework.selftest;
 
+import com.alechilles.alecstamework.api.internal.ItemChanges;
+import com.alechilles.alecstamework.api.itemchange.ItemChangeReason;
 import com.alechilles.alecstamework.config.TameworkIds;
 import com.alechilles.alecstamework.inventory.PlayerInventoryAccess;
 import com.alechilles.alecstamework.items.ApiSelfTestCommandToolFactory;
@@ -538,7 +540,9 @@ public final class ApiSelfTestFixtureManager {
         for (short slot = 0; slot < capacity; slot++) {
             ItemStack existing = hotbar.getItemStack(slot);
             if (existing == null || existing.isEmpty()) {
-                hotbar.setItemStackForSlot(slot, stack);
+                try (ItemChanges.Scope change = ItemChanges.starting(ItemChangeReason.TEST, stack.getItemId())) {
+                    hotbar.setItemStackForSlot(slot, stack);
+                }
                 return slot;
             }
         }
@@ -547,7 +551,9 @@ public final class ApiSelfTestFixtureManager {
         if (fallbackSlot >= capacity) {
             return -1;
         }
-        hotbar.setItemStackForSlot(fallbackSlot, stack);
+        try (ItemChanges.Scope change = ItemChanges.starting(ItemChangeReason.TEST, stack.getItemId())) {
+            hotbar.setItemStackForSlot(fallbackSlot, stack);
+        }
         return fallbackSlot;
     }
 
@@ -561,7 +567,9 @@ public final class ApiSelfTestFixtureManager {
         if (stack == null || stack.isEmpty()) {
             return;
         }
-        hotbar.removeItemStackFromSlot(slot, Math.max(1, stack.getQuantity()));
+        try (ItemChanges.Scope change = ItemChanges.starting(ItemChangeReason.TEST, stack.getItemId())) {
+            hotbar.removeItemStackFromSlot(slot, Math.max(1, stack.getQuantity()));
+        }
     }
 
     @Nonnull

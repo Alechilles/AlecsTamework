@@ -189,7 +189,8 @@ final class CommandCompanionRestorationService {
                             (currentWorld, currentStore, actorRef, actor) -> listener.complete(refused, actor, name));
                     return RequestStatus.STARTED;
                 }
-                CommandReviveCostInventory.Charge charge = CommandReviveCostInventory.charge(store, playerRef, cost);
+                CommandReviveCostInventory.Charge charge = CommandReviveCostInventory.charge(
+                        store, playerRef, cost, roleId);
                 switch (charge.status()) {
                     case PAID -> paid = charge.paid();
                     case INSUFFICIENT -> {
@@ -222,7 +223,7 @@ final class CommandCompanionRestorationService {
                     ? RestoreFlow.Result.COMMIT_FAILED : result.result();
             String refusalKey = error != null || result == null ? null : result.messageKey();
             if (outcome != RestoreFlow.Result.RESTORED) {
-                CommandReviveCostInventory.refund(playerUuid, charged);
+                CommandReviveCostInventory.refund(playerUuid, charged, roleId);
             }
             completions.dispatch(placement.worldKey(), playerUuid, (currentWorld, currentStore, actorRef, actor) -> {
                 if (outcome != RestoreFlow.Result.RESTORED && refusalKey != null) {

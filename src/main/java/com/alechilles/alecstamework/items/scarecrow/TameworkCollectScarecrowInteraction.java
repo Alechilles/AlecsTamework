@@ -1,5 +1,7 @@
 package com.alechilles.alecstamework.items.scarecrow;
 
+import com.alechilles.alecstamework.api.internal.ItemChanges;
+import com.alechilles.alecstamework.api.itemchange.ItemChangeReason;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.Ref;
@@ -83,9 +85,11 @@ public final class TameworkCollectScarecrowInteraction extends SimpleInstantInte
                 return;
             }
             ItemStack returnedItem = new ItemStack(ScarecrowIds.ITEM_ID, 1);
-            var transaction = Player.giveItem(returnedItem, actorRef, store);
-            if (!ItemStack.isEmpty(transaction.getRemainder())) {
-                return;
+            try (ItemChanges.Scope change = ItemChanges.givingBack(ItemChangeReason.PLACED_BLOCK, null)) {
+                var transaction = Player.giveItem(returnedItem, actorRef, store);
+                if (!ItemStack.isEmpty(transaction.getRemainder())) {
+                    return;
+                }
             }
             store.removeEntity(targetRef, RemoveReason.REMOVE);
             Player.notifyPickupItem(actorRef, returnedItem, position, store);

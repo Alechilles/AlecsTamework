@@ -1,5 +1,7 @@
 package com.alechilles.alecstamework.items;
 
+import com.alechilles.alecstamework.api.internal.ItemChanges;
+import com.alechilles.alecstamework.api.itemchange.ItemChangeReason;
 import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
@@ -25,6 +27,9 @@ final class SpawnerSourceItemTransaction {
     @Nullable
     private final HytaleLogger logger;
     private final String flow;
+    /** The role of the animal the source item is spent on. */
+    @Nullable
+    private final String roleId;
     @Nullable
     private ItemStack applied;
     @Nullable
@@ -35,7 +40,8 @@ final class SpawnerSourceItemTransaction {
                                  @Nullable Integer slot,
                                  @Nonnull ItemStack original,
                                  @Nullable HytaleLogger logger,
-                                 @Nonnull String flow) {
+                                 @Nonnull String flow,
+                                 @Nullable String roleId) {
         this.inventory = Objects.requireNonNull(inventory, "inventory");
         this.player = Objects.requireNonNull(player, "player");
         this.world = null;
@@ -44,6 +50,7 @@ final class SpawnerSourceItemTransaction {
         this.original = Objects.requireNonNull(original, "original");
         this.logger = logger;
         this.flow = Objects.requireNonNull(flow, "flow");
+        this.roleId = roleId;
     }
 
     /** Uses stable identity so an async spawn continuation never retains a Player component. */
@@ -53,7 +60,8 @@ final class SpawnerSourceItemTransaction {
                                  @Nullable Integer slot,
                                  @Nonnull ItemStack original,
                                  @Nullable HytaleLogger logger,
-                                 @Nonnull String flow) {
+                                 @Nonnull String flow,
+                                 @Nullable String roleId) {
         this.inventory = Objects.requireNonNull(inventory, "inventory");
         this.player = null;
         this.world = Objects.requireNonNull(world, "world");
@@ -62,10 +70,11 @@ final class SpawnerSourceItemTransaction {
         this.original = Objects.requireNonNull(original, "original");
         this.logger = logger;
         this.flow = Objects.requireNonNull(flow, "flow");
+        this.roleId = roleId;
     }
 
     boolean prepare(@Nonnull ItemStack replacement) {
-        if (!replace(original, replacement)) {
+        if (!replace(original, replacement, slot, false)) {
             log(Level.WARNING, flow + ": source item changed before owner admission could apply.");
             return false;
         }
@@ -94,18 +103,15 @@ final class SpawnerSourceItemTransaction {
         Integer replacementSlot = appliedSlot;
         applied = null;
         appliedSlot = null;
-        if (replacement != null && !replace(replacement, original, replacementSlot)) {
+        if (replacement != null && !replace(replacement, original, replacementSlot, true)) {
             log(Level.SEVERE, flow + ": failed to restore the source item after owner apply failed.");
         }
     }
 
-    private boolean replace(@Nonnull ItemStack expected, @Nonnull ItemStack replacement) {
-        return replace(expected, replacement, slot);
-    }
-
     private boolean replace(@Nonnull ItemStack expected,
                             @Nonnull ItemStack replacement,
-                            @Nullable Integer preferredSlot) {
+                            @Nullable Integer preferredSlot,
+                            boolean givingBack) {
         Player resolved = resolvePlayer();
         if (resolved == null) {
             return false;
@@ -126,8 +132,13 @@ final class SpawnerSourceItemTransaction {
             appliedSlot = resolvedSlot;
             return true;
         }
-        boolean replaced = Objects.equals(current, expected)
-                && inventory.updateHotbarSlot(resolved, resolvedSlot, replacement);
+        boolean replaced;
+        try (ItemChanges.Scope change = givingBack
+                ? ItemChanges.givingBack(ItemChangeReason.ANIMAL_CARE, roleId)
+                : ItemChanges.starting(ItemChangeReason.ANIMAL_CARE, roleId)) {
+            replaced = Objects.equals(current, expected)
+                    && inventory.updateHotbarSlot(resolved, resolvedSlot, replacement);
+        }
         if (replaced) {
             appliedSlot = resolvedSlot;
         }

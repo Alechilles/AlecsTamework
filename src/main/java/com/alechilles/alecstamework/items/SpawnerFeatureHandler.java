@@ -41,6 +41,8 @@ import com.alechilles.alecstamework.companion.network.PortableSync;
 import com.alechilles.alecstamework.companion.live.TameworkCompanionComponent;
 import com.alechilles.alecstamework.companion.migrate.LegacyItemAdoption;
 import com.alechilles.alecstamework.companion.store.SnapshotEnvelope;
+import com.alechilles.alecstamework.api.internal.ItemChanges;
+import com.alechilles.alecstamework.api.itemchange.ItemChangeReason;
 import com.alechilles.alecstamework.config.CommandItemRegistry;
 import com.alechilles.alecstamework.config.ItemFeatureConfig;
 import com.alechilles.alecstamework.config.ItemFeatureRegistry;
@@ -775,7 +777,7 @@ public final class SpawnerFeatureHandler {
         ItemStack current = inventory.getHotbarItem(player, attempt.hotbarSlot());
         if (current != null && !current.isEmpty()) {
             SpawnerSourceItemTransaction spend = new SpawnerSourceItemTransaction(
-                    inventory, player, attempt.hotbarSlot(), current, logger, "capture-failed-roll");
+                    inventory, player, attempt.hotbarSlot(), current, logger, "capture-failed-roll", roll.roleId());
             if (spend.consumeOne()) {
                 spend.commit();
             }
@@ -822,7 +824,7 @@ public final class SpawnerFeatureHandler {
         ItemStack current = inventory.getHotbarItem(player, attempt.hotbarSlot());
         SpawnerSourceItemTransaction spend = current == null || current.isEmpty() ? null
                 : new SpawnerSourceItemTransaction(inventory, player, attempt.hotbarSlot(), current, logger,
-                "capture-tame-and-link");
+                "capture-tame-and-link", targetRole);
         if (spend == null || !spend.consumeOne()) {
             logCaptureChannelDiagnostic("terminal-denied reason=source-changed");
             return false;
@@ -973,7 +975,7 @@ public final class SpawnerFeatureHandler {
         // into an item replaces the source with the filled item in the hand-over instead.
         SpawnerSourceItemTransaction spend = bonded == null ? null : expectedSource == null || expectedSource.isEmpty()
                 ? null : new SpawnerSourceItemTransaction(inventory, world, playerUuid, slot, expectedSource, logger,
-                "capture-into-bonded-storage");
+                "capture-into-bonded-storage", roleId);
         if (bonded != null && (spend == null || !spend.consumeOne())) {
             capturing.remove(busyKey);
             logCaptureChannelDiagnostic("terminal-denied reason=source-changed");
@@ -1326,7 +1328,10 @@ public final class SpawnerFeatureHandler {
                         inventory.resolveExactHotbarSlot(player, legacySource, prepared.slot()))
                 : ref.equals(CaptureItemKeys.readIndexItem(inventory.getHotbarItem(player, prepared.slot())));
         if (held) {
-            inventory.updateHotbarSlot(player, prepared.slot(), prepared.receipt());
+            String filledItemId = inventory.getHotbarItem(player, prepared.slot()).getItemId();
+            try (ItemChanges.Scope change = ItemChanges.starting(ItemChangeReason.CAPTURE_ITEM, filledItemId)) {
+                inventory.updateHotbarSlot(player, prepared.slot(), prepared.receipt());
+            }
         }
     }
 
@@ -1455,7 +1460,10 @@ public final class SpawnerFeatureHandler {
                 ItemStack stack = container.getItemStack(slot);
                 ItemStack emptied = emptiedIfStale(stack, profileId);
                 if (emptied != null) {
-                    container.replaceItemStackInSlot(slot, stack, emptied);
+                    try (ItemChanges.Scope change = ItemChanges.starting(
+                            ItemChangeReason.CAPTURE_ITEM, stack.getItemId())) {
+                        container.replaceItemStackInSlot(slot, stack, emptied);
+                    }
                 }
             }
         }

@@ -1,6 +1,9 @@
 package com.alechilles.alecstamework.npc.progression;
 
+import com.alechilles.alecstamework.activity.ActivityRuntime;
 import com.alechilles.alecstamework.compat.HytaleBlockStateAccess;
+import com.alechilles.alecstamework.api.internal.ItemChanges;
+import com.alechilles.alecstamework.api.itemchange.ItemChangeReason;
 import com.alechilles.alecstamework.config.assets.TwFoodConfig;
 import com.alechilles.alecstamework.config.assets.TwNeedsConfig;
 import com.alechilles.alecstamework.config.assets.TwHappinessConfig;
@@ -1759,7 +1762,9 @@ public final class CompanionNeedsEnvironmentService {
                 container,
                 allowedFoods,
                 maxItems,
-                preferenceResolver
+                preferenceResolver,
+                ItemChanges.listening() ? ActivityRuntime.resolveOwnerId(npcRef, store) : null,
+                roleId
         );
         ContainerConsumeStatus status;
         if (slotResult.consumed > 0) {
@@ -1939,7 +1944,9 @@ public final class CompanionNeedsEnvironmentService {
                             container,
                             allowedFoods,
                             maxItems - consumed,
-                            preferenceResolver
+                            preferenceResolver,
+                            ItemChanges.listening() ? ActivityRuntime.resolveOwnerId(npcRef, store) : null,
+                            roleId
                     );
                     consumed += slotResult.consumed;
                     mergeConsumedItemCounts(consumedByItemId, slotResult.consumedItemCountsByItemId);
@@ -2186,7 +2193,9 @@ public final class CompanionNeedsEnvironmentService {
                 container,
                 allowedFoods,
                 maxItems,
-                FeedItemPreferenceResolver.create((TwHappinessConfig) null)
+                FeedItemPreferenceResolver.create((TwHappinessConfig) null),
+                null,
+                null
         ).consumed;
     }
 
@@ -2194,7 +2203,9 @@ public final class CompanionNeedsEnvironmentService {
     private static SlotConsumeResult consumeFoodFromContainerDetailed(@Nullable ItemContainer container,
                                                                       @Nonnull Set<String> allowedFoods,
                                                                       int maxItems,
-                                                                      @Nonnull FeedItemPreferenceResolver preferenceResolver) {
+                                                                      @Nonnull FeedItemPreferenceResolver preferenceResolver,
+                                                                      @Nullable UUID ownerId,
+                                                                      @Nullable String roleId) {
         if (container == null || maxItems <= 0 || allowedFoods.isEmpty()) {
             return new SlotConsumeResult(0, Map.of(), 0, 0, 0);
         }
@@ -2222,6 +2233,8 @@ public final class CompanionNeedsEnvironmentService {
                 failedSlots.add(bestCandidate.slot);
                 continue;
             }
+            ItemStack eaten = transaction.getSlotBefore();
+            ItemChanges.changedInContainer(ItemChangeReason.ANIMAL_CARE, roleId, ownerId, eaten, -1);
             consumed++;
             consumedByItemId.merge(bestCandidate.normalizedItemId, 1, Integer::sum);
         }

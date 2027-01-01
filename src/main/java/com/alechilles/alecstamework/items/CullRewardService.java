@@ -9,6 +9,8 @@ import com.alechilles.alecstamework.api.HusbandryRewardTable;
 import com.alechilles.alecstamework.api.HusbandryToolContext;
 import com.alechilles.alecstamework.api.internal.HusbandryOutcomeRuntime;
 import com.alechilles.alecstamework.api.internal.HusbandryYieldResolver;
+import com.alechilles.alecstamework.api.internal.ItemChanges;
+import com.alechilles.alecstamework.api.itemchange.ItemChangeReason;
 import com.alechilles.alecstamework.npc.progression.AnimalProgressionService;
 import com.alechilles.alecstamework.output.CompanionOutputService;
 import com.alechilles.alecstamework.output.CompanionOutputService.FinalizedOutput;
@@ -48,7 +50,7 @@ final class CullRewardService {
             @Nullable HusbandryToolContext tool,
             @Nullable java.util.UUID actorId
     ) {
-        return apply(prepare(dropListId, npcRef, store, roleId, tool, actorId), npcRef, store);
+        return apply(prepare(dropListId, npcRef, store, roleId, tool, actorId), npcRef, store, roleId);
     }
 
     /**
@@ -124,11 +126,13 @@ final class CullRewardService {
 
     static Outcome apply(@Nullable PreparedOutcome prepared,
                          Ref<EntityStore> npcRef,
-                         ComponentAccessor<EntityStore> store) {
+                         ComponentAccessor<EntityStore> store,
+                         @Nullable String roleId) {
         if (prepared == null || !prepared.domesticDropsPrepared()) {
             return Outcome.unavailable();
         }
         for (ItemStack stack : prepared.itemStacks()) {
+            ItemChanges.dropping(ItemChangeReason.ANIMAL_PRODUCT, roleId, stack);
             ItemUtils.dropItem(npcRef, stack, store);
         }
         return new Outcome(true, prepared.itemQuantities(), prepared.toolWearMultiplier(), prepared.ageStage());

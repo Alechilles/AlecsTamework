@@ -367,7 +367,7 @@ public final class TameworkNpcCullService {
                 ? CompanionRoleIdResolver.resolveRoleId(target, store) : null;
         CapturedItemUse itemUse = consumeItemUse(actorUuid, target, store);
         CullRewardService.Outcome rewards = managedRewards
-                ? CullRewardService.apply(itemUse.preparedRewards(), target, store)
+                ? CullRewardService.apply(itemUse.preparedRewards(), target, store, roleId)
                 : CullRewardService.Outcome.unavailable();
         unlinkCommandTarget(target, store);
         removeCommandToolRecords(player, targetNpcUuid);

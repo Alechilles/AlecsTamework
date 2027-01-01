@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Public API: a mod that watches inventories can hear why Tamework gives, takes or exchanges items, such as an animal's
+  product, food for an animal or a capture item, with `itemChanges().register`. It also covers drops, coop products and
+  food eaten from a trough. Mods can check for the new `ITEM_CHANGE_REASONS` capability.
+
 ## 6.4.0 - Companion Reservations API - 2026-12-30
 
 ### Added
