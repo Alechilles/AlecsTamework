@@ -1,5 +1,6 @@
 package com.alechilles.alecstamework.config.overrides;
 
+import java.io.FileInputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
@@ -55,5 +56,26 @@ class TwConfigOverrideManagerBackupTest {
 
         assertEquals("{\"A\":1}", Files.readString(override));
         assertEquals(original.toMillis(), Files.getLastModifiedTime(override).toMillis());
+    }
+
+    /** An old backup that another program has open must not stop new applies. Only fails on Windows. */
+    @Test
+    void backupSucceedsWhenAnExpiredBackupCannotBeDeleted() throws Exception {
+        Path overrideRoot = tempDir.resolve("overrides");
+        Path override = overrideRoot.resolve("Pack").resolve("Cow.json");
+        Files.createDirectories(override.getParent());
+        Files.writeString(override, "{\"A\":1}");
+        Path snapshotsRoot = overrideRoot.resolve("_snapshots");
+        for (int i = 1; i <= 10; i++) {
+            Files.createDirectories(snapshotsRoot.resolve(String.format("20260101-1200%02d-%02d", i, i)));
+        }
+        Path openFile = snapshotsRoot.resolve("20260101-120001-01").resolve("Cow.json");
+        Files.writeString(openFile, "{}");
+
+        // FileInputStream, unlike NIO streams, blocks deletion on Windows while it is open.
+        try (FileInputStream ignored = new FileInputStream(openFile.toFile())) {
+            Path backup = TwConfigOverrideManager.createBackupSnapshot(overrideRoot);
+            assertEquals("{\"A\":1}", Files.readString(backup.resolve("Pack").resolve("Cow.json")));
+        }
     }
 }
