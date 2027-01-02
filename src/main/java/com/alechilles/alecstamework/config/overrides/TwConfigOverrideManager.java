@@ -495,6 +495,11 @@ public final class TwConfigOverrideManager {
             );
             return ApplyResult.validationFailed("Could not create rollback snapshot. Apply aborted.");
         }
+        try {
+            pruneSnapshotBackups(overrideRoot.resolve(SNAPSHOT_DIR_NAME), BACKUP_RETENTION);
+        } catch (IOException ex) {
+            plugin.getLogger().at(Level.WARNING).withCause(ex).log("Failed pruning old override backup snapshots.");
+        }
 
         try {
             writeDraftToDisk(world, changed);
@@ -1174,7 +1179,6 @@ public final class TwConfigOverrideManager {
             }
         }
 
-        pruneSnapshotBackups(snapshotsRoot, BACKUP_RETENTION);
         return snapshotDirectory;
     }
 
